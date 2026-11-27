@@ -52,8 +52,11 @@ export class AdminSettingsComponent implements OnInit {
     'smtp.pass': '',
     'smtp.sender': 'Green Office System <no-reply@greensync.com>',
     'smtp.fallback_email': 'admin@greensync.com',
+    'smtp.subject.welcome': 'ยินดีต้อนรับสู่ GreenSync!',
+    'smtp.subject.reset_password': 'คำขอกำหนดรหัสผ่านใหม่ของคุณ',
   };
 
+  editingTemplateKey: 'smtp.subject.welcome' | 'smtp.subject.reset_password' | null = null;
   isLoading = true;
   isSaving = false;
 
@@ -102,7 +105,13 @@ export class AdminSettingsComponent implements OnInit {
     });
   }
 
-  removeQr() {
-    // Deprecated for Stripe
+  toggleEditTemplate(key: 'smtp.subject.welcome' | 'smtp.subject.reset_password') {
+    if (this.editingTemplateKey === key) {
+      this.editingTemplateKey = null;
+      this.saveSettings();
+    } else {
+      this.editingTemplateKey = key;
+    }
+    this.cdr.markForCheck();
   }
 }

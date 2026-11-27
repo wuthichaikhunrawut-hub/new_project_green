@@ -1,10 +1,10 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-assessor-notifications',
@@ -51,7 +51,7 @@ export class AssessorNotificationsComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.toast.error('ไม่สามารถโหลดการแจ้งเตือนได้');
+        this.toast.error('à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¹‚à¸«à¸¥à¸”à¸à¸²à¸£à¹à¸ˆà¹‰à¸‡à¹€à¸•à¸·à¸­à¸™à¹„à¸”à¹‰');
         this.cdr.markForCheck();
       },
     });
@@ -83,7 +83,7 @@ export class AssessorNotificationsComponent implements OnInit {
     }
 
     if (!this.isRouteValid(targetLink)) {
-      this.toast.warning('ไม่พบหน้ารายละเอียดดังกล่าวในระบบ หรือลิงก์ไม่ถูกต้อง');
+      this.toast.warning('à¹„à¸¡à¹ˆà¸žà¸šà¸«à¸™à¹‰à¸²à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸”à¸”à¸±à¸‡à¸à¸¥à¹ˆà¸²à¸§à¹ƒà¸™à¸£à¸°à¸šà¸š à¸«à¸£à¸·à¸­à¸¥à¸´à¸‡à¸à¹Œà¹„à¸¡à¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡');
       return;
     }
 
@@ -140,7 +140,7 @@ export class AssessorNotificationsComponent implements OnInit {
       next: () => {
         this.notifications.forEach((n) => (n.is_read = true));
         this.cdr.markForCheck();
-        this.toast.success('ทำเครื่องหมายว่าอ่านทั้งหมดแล้ว');
+        this.toast.success('à¸—à¸³à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸«à¸¡à¸²à¸¢à¸§à¹ˆà¸²à¸­à¹ˆà¸²à¸™à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¹à¸¥à¹‰à¸§');
       },
     });
   }

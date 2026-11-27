@@ -23,6 +23,8 @@ export class AssessorRegisterComponent {
   isUploading = false;
   errorMessage = '';
   successMessage = '';
+  showPassword = false;
+  showConfirmPassword = false;
 
   userData = {
     email: '',

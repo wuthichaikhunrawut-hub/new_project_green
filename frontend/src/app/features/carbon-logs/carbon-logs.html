@@ -277,6 +277,16 @@
             (input)="onFilterChanged()"
           />
         </div>
+
+        <!-- Export CSV Button -->
+        <button
+          type="button"
+          (click)="exportToCsv()"
+          class="inline-flex items-center rounded-lg border border-emerald-200 bg-white py-1.5 px-3 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50 hover:border-emerald-300 transition-all"
+          title="ส่งออกข้อมูลเป็นไฟล์ CSV (รองรับภาษาไทยใน Excel)"
+        >
+          <i class="fa-solid fa-file-excel mr-1.5 text-emerald-600"></i> ส่งออก CSV
+        </button>
       </div>
     </div>
 
@@ -363,8 +373,10 @@
                   <i class="fa-solid fa-file-invoice text-xs text-indigo-500"></i>
                 </a>
                 <button
+                  type="button"
                   class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
-                  title="รายละเอียด"
+                  (click)="viewLogDetails(log)"
+                  title="ดูรายละเอียด"
                 >
                   <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
                 </button>
@@ -622,3 +634,80 @@
   (confirm)="onDeleteConfirm()"
   (cancel)="onDeleteCancel()"
 />
+
+<!-- Detail Modal -->
+<div
+  *ngIf="selectedLogForDetail"
+  class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+  style="z-index: 1050"
+  (click)="closeLogDetails()"
+>
+  <div
+    class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 animate-in"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+      <div>
+        <h4 class="text-lg font-bold text-slate-800 mb-0">รายละเอียดบันทึกคาร์บอน</h4>
+        <p class="text-xs text-slate-400 mb-0">ข้อมูลการใช้พลังงานและการปล่อยก๊าซเรือนกระจก</p>
+      </div>
+      <button
+        type="button"
+        (click)="closeLogDetails()"
+        class="text-slate-400 hover:text-slate-600"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <div class="p-6 space-y-3 text-sm">
+      <div class="flex justify-between py-2 border-b border-slate-100">
+        <span class="text-slate-500">วันที่บันทึก</span>
+        <span class="font-bold text-slate-800">{{ selectedLogForDetail.date | thaiDate }}</span>
+      </div>
+      <div class="flex justify-between py-2 border-b border-slate-100">
+        <span class="text-slate-500">ประเภทกิจกรรม</span>
+        <span class="font-bold text-slate-800">{{ selectedLogForDetail.type }}</span>
+      </div>
+      <div class="flex justify-between py-2 border-b border-slate-100">
+        <span class="text-slate-500">ปริมาณการใช้</span>
+        <span class="font-bold text-slate-800"
+          >{{ selectedLogForDetail.amount | number }} {{ selectedLogForDetail.unit }}</span
+        >
+      </div>
+      <div class="flex justify-between py-2 border-b border-slate-100">
+        <span class="text-slate-500">ปริมาณคาร์บอน</span>
+        <span class="font-bold text-emerald-600"
+          >{{ selectedLogForDetail.emission | number: '1.2-2' }} kgCO2e</span
+        >
+      </div>
+      <div class="flex justify-between py-2 border-b border-slate-100">
+        <span class="text-slate-500">ช่องทางการบันทึก</span>
+        <span class="font-bold text-slate-800">{{
+          selectedLogForDetail.source === 'AI_OCR' ? 'AI สแกนบิลอัตโนมัติ' : 'กรอกข้อมูลด้วยตนเอง'
+        }}</span>
+      </div>
+      <div
+        *ngIf="selectedLogForDetail.evidence_url"
+        class="pt-2 flex justify-between items-center"
+      >
+        <span class="text-slate-500">ไฟล์หลักฐาน</span>
+        <a
+          [href]="selectedLogForDetail.evidence_url"
+          target="_blank"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-600 font-semibold text-xs hover:bg-indigo-100 transition-colors"
+        >
+          <i class="fa-solid fa-file-invoice"></i> เปิดดูไฟล์หลักฐาน
+        </a>
+      </div>
+    </div>
+    <div class="px-6 pb-6">
+      <button
+        type="button"
+        (click)="closeLogDetails()"
+        class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all"
+      >
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+</div>

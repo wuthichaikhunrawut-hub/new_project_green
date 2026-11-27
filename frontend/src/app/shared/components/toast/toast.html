@@ -1,106 +1,47 @@
-<div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+<div class="fixed top-4 right-4 z-[99999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
   <div
     *ngFor="let toast of toasts"
     [@toastAnimation]
-    class="pointer-events-auto bg-white rounded-lg shadow-lg border border-gray-100 overflow-hidden"
+    class="pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80 border-l-4 overflow-hidden transition-all"
+    [ngClass]="{
+      'border-l-emerald-500': toast.type === 'success',
+      'border-l-red-500': toast.type === 'error',
+      'border-l-amber-500': toast.type === 'warning',
+      'border-l-sky-500': toast.type === 'info'
+    }"
     role="alert"
   >
-    <div class="flex items-start p-4">
-      <!-- Icon based on type -->
-      <div class="flex-shrink-0 mr-3">
-        <!-- Success -->
-        <svg
-          *ngIf="toast.type === 'success'"
-          class="w-5 h-5 text-green-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-          ></path>
-        </svg>
-        <!-- Error -->
-        <svg
-          *ngIf="toast.type === 'error'"
-          class="w-5 h-5 text-red-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          ></path>
-        </svg>
-        <!-- Warning -->
-        <svg
-          *ngIf="toast.type === 'warning'"
-          class="w-5 h-5 text-yellow-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-          ></path>
-        </svg>
-        <!-- Info -->
-        <svg
-          *ngIf="toast.type === 'info'"
-          class="w-5 h-5 text-blue-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          ></path>
-        </svg>
+    <div class="flex items-center p-4 gap-3">
+      <!-- Icon badge based on type -->
+      <div
+        class="flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"
+        [ngClass]="{
+          'bg-emerald-50 text-emerald-600': toast.type === 'success',
+          'bg-red-50 text-red-600': toast.type === 'error',
+          'bg-amber-50 text-amber-600': toast.type === 'warning',
+          'bg-sky-50 text-sky-600': toast.type === 'info'
+        }"
+      >
+        <i *ngIf="toast.type === 'success'" class="fa-solid fa-circle-check text-base"></i>
+        <i *ngIf="toast.type === 'error'" class="fa-solid fa-circle-exclamation text-base"></i>
+        <i *ngIf="toast.type === 'warning'" class="fa-solid fa-triangle-exclamation text-base"></i>
+        <i *ngIf="toast.type === 'info'" class="fa-solid fa-circle-info text-base"></i>
       </div>
 
       <!-- Message -->
-      <div class="flex-1 text-sm font-medium text-gray-900 mt-0.5 whitespace-pre-wrap">
+      <div class="flex-1 text-sm font-semibold text-slate-800 leading-snug whitespace-pre-wrap">
         {{ toast.message }}
       </div>
 
       <!-- Close button -->
-      <div class="ml-4 flex-shrink-0 flex">
-        <button
-          (click)="remove(toast.id)"
-          class="inline-flex text-gray-400 hover:text-gray-500 focus:outline-none transition-colors"
-        >
-          <svg
-            class="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            ></path>
-          </svg>
-        </button>
-      </div>
+      <button
+        type="button"
+        (click)="remove(toast.id)"
+        aria-label="ปิดการแจ้งเตือน"
+        class="flex-shrink-0 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center focus:outline-none transition-colors"
+      >
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
     </div>
   </div>
 </div>

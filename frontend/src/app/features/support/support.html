@@ -22,6 +22,11 @@
               <div
                 class="d-flex align-items-center justify-content-between py-2"
                 (click)="toggleFaq(1)"
+                (keydown.enter)="toggleFaq(1)"
+                (keydown.space)="toggleFaq(1); $event.preventDefault()"
+                role="button"
+                tabindex="0"
+                [attr.aria-expanded]="activeFaq === 1"
                 style="cursor: pointer; user-select: none"
               >
                 <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"
@@ -50,6 +55,11 @@
               <div
                 class="d-flex align-items-center justify-content-between py-2"
                 (click)="toggleFaq(2)"
+                (keydown.enter)="toggleFaq(2)"
+                (keydown.space)="toggleFaq(2); $event.preventDefault()"
+                role="button"
+                tabindex="0"
+                [attr.aria-expanded]="activeFaq === 2"
                 style="cursor: pointer; user-select: none"
               >
                 <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"
@@ -78,6 +88,11 @@
               <div
                 class="d-flex align-items-center justify-content-between py-2"
                 (click)="toggleFaq(3)"
+                (keydown.enter)="toggleFaq(3)"
+                (keydown.space)="toggleFaq(3); $event.preventDefault()"
+                role="button"
+                tabindex="0"
+                [attr.aria-expanded]="activeFaq === 3"
                 style="cursor: pointer; user-select: none"
               >
                 <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"

@@ -63,7 +63,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   assessmentFailed = false;
   rejectionComment: string | null = null;
   isLoading = true;
-  showShowcase = false;
 
   quotaWarnings: string[] = [];
 
@@ -99,6 +98,29 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   aiRecommendations: any[] = [];
   isGeneratingAI = true;
+
+  get displayAvatarUrl(): string {
+    const rawUrl =
+      this.orgData?.logo_url ||
+      this.orgData?.logo ||
+      this.authService.getUser()?.user_profile?.profile_image;
+    if (rawUrl) {
+      if (rawUrl.startsWith('http') || rawUrl.startsWith('data:') || rawUrl.startsWith('blob:')) {
+        return rawUrl;
+      }
+      const base = environment.apiUrl.replace(/\/api\/?$/, '');
+      return `${base}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
+    }
+    const name = encodeURIComponent(this.orgData?.name || this.orgData?.org_name || 'Admin');
+    return `https://ui-avatars.com/api/?name=${name}&background=10B981&color=fff`;
+  }
+
+  onAvatarError(event: any) {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.src = 'https://ui-avatars.com/api/?name=Admin&background=10B981&color=fff';
+    }
+  }
 
   private http = inject(HttpClient);
 
@@ -181,15 +203,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         if (approved) {
           // Parse certified level safely (handling values like '🥇 ทอง (Gold)', '🥈 เงิน (Silver)', '🥉 ทองแดง (Bronze)')
           const rawLevel = approved.certified_level ? approved.certified_level.toUpperCase() : '';
-
-          // Bypassed: G Platinum and G Plus are kept in code but not mapped or displayed
-          /*
-          if (rawLevel.includes('PLATINUM') || rawLevel.includes('แพลทินัม')) {
-            this.certifiedLevel = 'PLATINUM';
-          } else if (rawLevel.includes('PLUS') || rawLevel.includes('พลัส')) {
-            this.certifiedLevel = 'PLUS';
-          } else
-          */
 
           if (rawLevel.includes('GOLD') || rawLevel.includes('ทอง')) {
             this.certifiedLevel = 'GOLD';

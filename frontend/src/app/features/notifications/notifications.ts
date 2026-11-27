@@ -1,8 +1,8 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { NotificationService, Notification } from '../../core/services/notification.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-notifications',
@@ -84,7 +84,7 @@ export class NotificationsComponent implements OnInit {
     // Navigate using Angular router, handle unknown routes
     this.router.navigateByUrl(targetLink).catch((err) => {
       console.error('Navigation error:', err);
-      this.toast.warning('ไม่พบหน้ารายละเอียดดังกล่าวในระบบ หรือลิงก์ไม่ถูกต้อง');
+      this.toast.warning('à¹„à¸¡à¹ˆà¸žà¸šà¸«à¸™à¹‰à¸²à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸”à¸”à¸±à¸‡à¸à¸¥à¹ˆà¸²à¸§à¹ƒà¸™à¸£à¸°à¸šà¸š à¸«à¸£à¸·à¸­à¸¥à¸´à¸‡à¸à¹Œà¹„à¸¡à¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡');
     });
   }
 

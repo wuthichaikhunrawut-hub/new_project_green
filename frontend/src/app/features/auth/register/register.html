@@ -190,23 +190,47 @@
           </div>
           <div class="col-md-6">
             <label class="form-label">รหัสผ่าน</label>
-            <input
-              type="password"
-              class="form-control"
-              [(ngModel)]="userData.password"
-              name="password"
-              required
-            />
+            <div class="input-group">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-control"
+                [(ngModel)]="userData.password"
+                name="password"
+                placeholder="อย่างน้อย 6 ตัวอักษร"
+                required
+              />
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                title="แสดง/ซ่อนรหัสผ่าน"
+              >
+                <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+              </button>
+            </div>
           </div>
           <div class="col-md-6">
             <label class="form-label">ยืนยันรหัสผ่าน</label>
-            <input
-              type="password"
-              class="form-control"
-              [(ngModel)]="userData.confirmPassword"
-              name="confirmPass"
-              required
-            />
+            <div class="input-group">
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                class="form-control"
+                [(ngModel)]="userData.confirmPassword"
+                name="confirmPass"
+                placeholder="กรอกรหัสผ่านอีกครั้ง"
+                required
+              />
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                (click)="showConfirmPassword = !showConfirmPassword"
+                [attr.aria-label]="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                title="แสดง/ซ่อนรหัสผ่าน"
+              >
+                <i class="fa-solid" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
+              </button>
+            </div>
           </div>
         </div>
 

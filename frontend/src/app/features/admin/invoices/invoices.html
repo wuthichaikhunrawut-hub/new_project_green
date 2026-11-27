@@ -5,13 +5,35 @@
         <h2 class="page-title">ประวัติการชำระเงิน / ใบแจ้งหนี้</h2>
         <p class="page-subtitle mb-0">ตรวจสอบสถานะใบแจ้งหนี้และประวัติการชำระเงินขององค์กร</p>
       </div>
-      <div class="page-actions">
+      <div class="page-actions d-flex flex-wrap align-items-center gap-2">
+        <div class="input-group input-group-sm" style="max-width: 220px">
+          <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input
+            type="text"
+            class="form-control border-start-0"
+            placeholder="ค้นหาบิล/องค์กร..."
+            [(ngModel)]="searchQuery"
+          />
+        </div>
+        <select class="form-select form-select-sm" style="width: auto" [(ngModel)]="statusFilter">
+          <option value="ALL">สถานะทั้งหมด</option>
+          <option value="PENDING">รอชำระ</option>
+          <option value="PAID">ชำระแล้ว</option>
+          <option value="CANCELLED">ยกเลิก</option>
+        </select>
         <button
-          class="btn btn-white shadow-sm border-0 rounded-pill px-4 text-muted fw-bold"
-          (click)="loadInvoices()"
-          class="text-sm"
+          type="button"
+          class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold shadow-sm"
+          (click)="exportToCsv()"
+          title="ส่งออก CSV รองรับภาษาไทยใน Excel"
         >
-          <i class="fa-solid fa-rotate-right me-2"></i> รีเฟรชข้อมูล
+          <i class="fa-solid fa-file-excel me-1 text-success"></i> ส่งออก CSV
+        </button>
+        <button
+          class="btn btn-sm btn-white shadow-sm border rounded-pill px-3 text-muted fw-bold"
+          (click)="loadInvoices()"
+        >
+          <i class="fa-solid fa-rotate-right me-1"></i> รีเฟรช
         </button>
       </div>
     </div>
@@ -36,7 +58,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let inv of invoices">
+              <tr *ngFor="let inv of filteredInvoices">
                 <td class="ps-5">
                   <span class="invoice-ref fw-bold text-emerald-600">{{
                     inv.reference_number || '-'
@@ -80,11 +102,11 @@
                   </div>
                 </td>
               </tr>
-              <tr *ngIf="invoices.length === 0">
+              <tr *ngIf="filteredInvoices.length === 0">
                 <td colspan="7" class="text-center py-5">
                   <div class="py-5 opacity-50">
                     <i class="fa-solid fa-receipt fs-1 mb-3 text-muted"></i>
-                    <p class="mb-0 fw-bold text-muted">ยังไม่มีประวัติการชำระเงินในขณะนี้</p>
+                    <p class="mb-0 fw-bold text-muted">ไม่พบข้อมูลใบแจ้งหนี้ที่ค้นหา</p>
                     <small class="text-muted"
                       >ใบแจ้งหนี้จะปรากฏที่นี่เมื่อมีการสั่งซื้อแพ็กเกจเกิดขึ้น</small
                     >
@@ -97,4 +119,15 @@
       </div>
     </div>
   </div>
+
+  <app-confirm-dialog
+    [open]="confirmDialogOpen"
+    [title]="confirmDialogTitle"
+    [message]="confirmDialogMessage"
+    [variant]="confirmDialogVariant"
+    confirmLabel="ยืนยัน"
+    cancelLabel="ยกเลิก"
+    (confirm)="onConfirmInvoiceAction()"
+    (cancel)="onCancelInvoiceAction()"
+  ></app-confirm-dialog>
 </div>

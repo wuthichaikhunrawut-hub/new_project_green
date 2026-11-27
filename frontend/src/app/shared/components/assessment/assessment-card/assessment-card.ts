@@ -9,6 +9,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ScoreSelectorComponent } from '../score-selector/score-selector';
 import { EvidenceUploadComponent } from '../evidence-upload/evidence-upload';
+import { ConfirmDialogComponent } from '../../ui/confirm-dialog';
 import { UploadService } from '../../../../core/services/upload.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -16,7 +17,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 @Component({
   selector: 'app-assessment-card',
   standalone: true,
-  imports: [CommonModule, ScoreSelectorComponent, EvidenceUploadComponent],
+  imports: [CommonModule, ScoreSelectorComponent, EvidenceUploadComponent, ConfirmDialogComponent],
   template: `
     <div
       class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all hover:shadow-md"
@@ -126,6 +127,17 @@ import { ToastService } from '../../../../core/services/toast.service';
           >คำเตือน: ต้องแนบหลักฐานอย่างน้อย 1 ไฟล์ สำหรับระดับคะแนนเต็ม (5)</span
         >
       </div>
+
+      <app-confirm-dialog
+        [open]="showClearFilesConfirm"
+        title="ยืนยันการลบไฟล์หลักฐาน"
+        message="คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานทั้งหมดในข้อนี้?"
+        variant="danger"
+        confirmLabel="ลบทั้งหมด"
+        cancelLabel="ยกเลิก"
+        (confirm)="confirmClearFiles()"
+        (cancel)="showClearFilesConfirm = false"
+      ></app-confirm-dialog>
     </div>
   `,
   styles: [
@@ -154,6 +166,7 @@ export class AssessmentCardComponent {
   @Output() changed = new EventEmitter<any>();
 
   isUploading = false;
+  showClearFilesConfirm = false;
 
   implementationStates = [
     {
@@ -248,35 +261,40 @@ export class AssessmentCardComponent {
 
   onFilesCleared() {
     if (!this.detailId) return;
+    this.showClearFilesConfirm = true;
+    this.cdr.markForCheck();
+  }
 
-    if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานทั้งหมดในข้อนี้?')) {
-      this.isUploading = true;
-      this.uploadService.getFiles().subscribe({
-        next: (allFiles) => {
-          const filesToDelete = allFiles.filter(
-            (f) =>
-              f.assessment_detail_id === this.detailId || f.assessmentDetailId === this.detailId,
-          );
+  confirmClearFiles() {
+    this.showClearFilesConfirm = false;
+    if (!this.detailId) return;
 
-          if (filesToDelete.length === 0) {
-            this.fileCount = 0;
-            this.isUploading = false;
-            this.emitChange();
-            this.toast.success('ลบหลักฐานเรียบร้อยครับ');
-            this.cdr.markForCheck();
-            return;
-          }
+    this.isUploading = true;
+    this.uploadService.getFiles().subscribe({
+      next: (allFiles) => {
+        const filesToDelete = allFiles.filter(
+          (f) =>
+            f.assessment_detail_id === this.detailId || f.assessmentDetailId === this.detailId,
+        );
 
-          this.deleteSequential(filesToDelete, 0);
-        },
-        error: (err) => {
-          console.error('❌ Failed to fetch files for deletion', err);
+        if (filesToDelete.length === 0) {
+          this.fileCount = 0;
           this.isUploading = false;
-          this.toast.error('ไม่สามารถดึงข้อมูลไฟล์หลักฐานเพื่อลบได้');
+          this.emitChange();
+          this.toast.success('ลบหลักฐานเรียบร้อยครับ');
           this.cdr.markForCheck();
-        },
-      });
-    }
+          return;
+        }
+
+        this.deleteSequential(filesToDelete, 0);
+      },
+      error: (err) => {
+        console.error('❌ Failed to fetch files for deletion', err);
+        this.isUploading = false;
+        this.toast.error('ไม่สามารถดึงข้อมูลไฟล์หลักฐานเพื่อลบได้');
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   private deleteSequential(files: any[], index: number) {

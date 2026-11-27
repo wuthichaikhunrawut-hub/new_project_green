@@ -42,6 +42,8 @@ export class RegisterComponent {
     confirmPassword: '',
   };
 
+  showPassword = false;
+  showConfirmPassword = false;
   acceptTerms: boolean = false;
   currentStep = 1;
   isLoading = false;
@@ -60,7 +62,7 @@ export class RegisterComponent {
 
   onRegister() {
     if (this.userData.password !== this.userData.confirmPassword) {
-      this.toast.success('รหัสผ่านไม่ตรงกัน');
+      this.toast.error('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
       return;
     }
 

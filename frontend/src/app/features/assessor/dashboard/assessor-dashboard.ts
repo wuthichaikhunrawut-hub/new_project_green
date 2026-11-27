@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
@@ -7,15 +7,15 @@ import {
   AssessorAssignmentItem,
   AssessorDashboardStats,
 } from '../../../core/models/assessor.model';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
-  PENDING: 'รอตรวจ',
-  SUBMITTED: 'ส่งแล้ว',
-  IN_REVIEW: 'กำลังตรวจ',
-  REVISION_REQUESTED: 'รอแก้ไข',
-  APPROVED: 'อนุมัติ',
-  REJECTED: 'ปฏิเสธ',
+  PENDING: 'à¸£à¸­à¸•à¸£à¸§à¸ˆ',
+  SUBMITTED: 'à¸ªà¹ˆà¸‡à¹à¸¥à¹‰à¸§',
+  IN_REVIEW: 'à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆ',
+  REVISION_REQUESTED: 'à¸£à¸­à¹à¸à¹‰à¹„à¸‚',
+  APPROVED: 'à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´',
+  REJECTED: 'à¸›à¸à¸´à¹€à¸ªà¸˜',
 };
 
 const STATUS_CLASSES: Readonly<Record<string, string>> = {
@@ -70,16 +70,16 @@ export class AssessorDashboardComponent implements OnInit {
       key: 'pending',
       tone: 'stat-amber',
       icon: 'fa-clock',
-      label: 'รอตรวจประเมิน',
+      label: 'à¸£à¸­à¸•à¸£à¸§à¸ˆà¸›à¸£à¸°à¹€à¸¡à¸´à¸™',
       trendIcon: 'fa-arrow-up',
-      trendText: 'ต้องดำเนินการ',
+      trendText: 'à¸•à¹‰à¸­à¸‡à¸”à¸³à¹€à¸™à¸´à¸™à¸à¸²à¸£',
       hideTrendWhenEmpty: true,
     },
     {
       key: 'inReview',
       tone: 'stat-blue',
       icon: 'fa-magnifying-glass',
-      label: 'กำลังตรวจสอบ',
+      label: 'à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸š',
       trendIcon: 'fa-circle-dot',
       trendText: 'In Progress',
     },
@@ -87,17 +87,17 @@ export class AssessorDashboardComponent implements OnInit {
       key: 'revisionRequested',
       tone: 'stat-violet',
       icon: 'fa-rotate-left',
-      label: 'ส่งกลับแก้ไข',
+      label: 'à¸ªà¹ˆà¸‡à¸à¸¥à¸±à¸šà¹à¸à¹‰à¹„à¸‚',
       trendIcon: 'fa-pen',
-      trendText: 'รอองค์กรแก้ไข',
+      trendText: 'à¸£à¸­à¸­à¸‡à¸„à¹Œà¸à¸£à¹à¸à¹‰à¹„à¸‚',
     },
     {
       key: 'nearDeadline',
       tone: 'stat-red',
       icon: 'fa-triangle-exclamation',
-      label: 'ใกล้ครบกำหนด',
+      label: 'à¹ƒà¸à¸¥à¹‰à¸„à¸£à¸šà¸à¸³à¸«à¸™à¸”',
       trendIcon: 'fa-fire',
-      trendText: 'ต้องรีบดำเนินการ!',
+      trendText: 'à¸•à¹‰à¸­à¸‡à¸£à¸µà¸šà¸”à¸³à¹€à¸™à¸´à¸™à¸à¸²à¸£!',
       deadline: true,
     },
   ];
@@ -107,9 +107,9 @@ export class AssessorDashboardComponent implements OnInit {
   }
   get greeting(): string {
     const h = new Date().getHours();
-    if (h < 12) return 'อรุณสวัสดิ์';
-    if (h < 18) return 'สวัสดีตอนบ่าย';
-    return 'สวัสดีตอนเย็น';
+    if (h < 12) return 'à¸­à¸£à¸¸à¸“à¸ªà¸§à¸±à¸ªà¸”à¸´à¹Œ';
+    if (h < 18) return 'à¸ªà¸§à¸±à¸ªà¸”à¸µà¸•à¸­à¸™à¸šà¹ˆà¸²à¸¢';
+    return 'à¸ªà¸§à¸±à¸ªà¸”à¸µà¸•à¸­à¸™à¹€à¸¢à¹‡à¸™';
   }
 
   get nearDeadlineItems(): AssessorAssignmentItem[] {
@@ -139,7 +139,7 @@ export class AssessorDashboardComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.toast.error('โหลดแดชบอร์ดไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง');
+        this.toast.error('à¹‚à¸«à¸¥à¸”à¹à¸”à¸Šà¸šà¸­à¸£à¹Œà¸”à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ', 'à¸à¸£à¸¸à¸“à¸²à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸­à¸µà¸à¸„à¸£à¸±à¹‰à¸‡');
         this.cdr.markForCheck();
       },
     });
@@ -169,9 +169,9 @@ export class AssessorDashboardComponent implements OnInit {
   }
 
   getCertLevelFromScore(score: number): string {
-    if (score >= 90) return '🥇 ทอง';
-    if (score >= 70) return '🥈 เงิน';
-    if (score >= 50) return '🥉 ทองแดง';
+    if (score >= 90) return 'ðŸ¥‡ à¸—à¸­à¸‡';
+    if (score >= 70) return 'ðŸ¥ˆ à¹€à¸‡à¸´à¸™';
+    if (score >= 50) return 'ðŸ¥‰ à¸—à¸­à¸‡à¹à¸”à¸‡';
     return '-';
   }
 }

@@ -75,15 +75,6 @@
         <i class="fa-solid fa-chart-simple"></i>
         <span>ภาพรวมผู้ตรวจประเมิน</span>
       </a>
-      <a
-        routerLink="/admin/notifications"
-        routerLinkActive="active"
-        class="nav-item"
-        (click)="onNavItemClick()"
-      >
-        <i class="fa-solid fa-scale-balanced text-amber-500"></i>
-        <span>อนุมัติข้อเสนอวิชาการ</span>
-      </a>
 
       <div class="nav-label">ข้อมูลวิชาการ & เกณฑ์</div>
       <a
@@ -507,16 +498,14 @@
         <i class="fa-solid fa-clock-rotate-left"></i>
         <span>ประวัติการประเมิน</span>
       </a>
-
-      <div class="nav-label">ทางลัดด่วน</div>
       <a
-        routerLink="/assessor/assignments"
+        routerLink="/assessor/calendar"
         routerLinkActive="active"
-        class="nav-item nav-item-featured"
+        class="nav-item"
         (click)="onNavItemClick()"
       >
-        <i class="fa-solid fa-bolt"></i>
-        <span>เริ่มตรวจประเมิน (งานค้าง)</span>
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>ปฏิทินงานตรวจ</span>
       </a>
 
       <div class="nav-label">วิชาการ & เกณฑ์</div>
@@ -572,8 +561,17 @@
   <div class="sidebar-footer">
     <div class="user-card">
       <div class="user-avatar-wrapper">
-        <div class="user-avatar">
-          {{ initials }}
+        <div class="user-avatar overflow-hidden d-flex align-items-center justify-content-center">
+          <img
+            *ngIf="avatarUrl"
+            [src]="avatarUrl"
+            [alt]="displayName"
+            class="w-100 h-100 object-fit-cover rounded-circle"
+            (error)="avatarLoadError = true"
+          />
+          <span *ngIf="!avatarUrl">
+            {{ initials }}
+          </span>
         </div>
         <div class="status-indicator online"></div>
       </div>

@@ -103,16 +103,17 @@
   padding: 10px 14px;
   color: #475569;
   text-decoration: none;
-  border-radius: 0;
+  border-radius: 10px;
   margin-bottom: 4px;
   font-weight: 500;
   font-size: 0.9rem;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border-left: 3px solid transparent;
 }
 
 .nav-item i {
   width: 24px;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   margin-right: 12px;
   text-align: center;
   transition: all 0.2s ease;
@@ -120,24 +121,26 @@
 }
 
 .nav-item:hover {
-  background-color: #f8fafc;
+  background-color: #f1f5f9;
   color: #0f172a;
+  transform: translateX(2px);
 }
 
 .nav-item:hover i {
-  color: #0f766e;
+  color: #059669;
 }
 
 .nav-item.active {
-  background-color: rgba(15, 118, 110, 0.08);
-  color: #0f766e;
+  background: linear-gradient(90deg, rgba(5, 150, 105, 0.12) 0%, rgba(5, 150, 105, 0.04) 100%);
+  color: #059669;
   font-weight: 600;
-  border-left: 3px solid #0f766e;
-  border-radius: 0;
+  border-left: 3px solid #059669;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.06);
 }
 
 .nav-item.active i {
-  color: #0f766e;
+  color: #059669;
 }
 
 .ai-feature {

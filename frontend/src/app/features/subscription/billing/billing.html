@@ -142,21 +142,188 @@
                   {{
                     selectedPlan && selectedPlan.price_per_month <= 0
                       ? 'เปิดใช้งานแพ็กเกจทันที'
-                      : 'ข้อมูลบัตรเครดิต/เดบิต'
+                      : paymentTab === 'bank_transfer'
+                        ? 'โอนชำระผ่านธนาคาร / ขอใบแจ้งหนี้'
+                        : 'ข้อมูลบัตรเครดิต/เดบิต'
                   }}
                 </h5>
                 <p class="text-muted small m-0">
                   {{
                     selectedPlan && selectedPlan.price_per_month <= 0
                       ? 'ยืนยันเพื่อเปิดใช้งานแพ็กเกจฟรี'
-                      : 'ระบบรองรับบัตรทุกประเภท ปลอดภัย 100%'
+                      : paymentTab === 'bank_transfer'
+                        ? 'ออกเอกสารใบแจ้งหนี้เพื่อโอนชำระเงินหรือเบิกจ่ายภายในองค์กร'
+                        : 'ระบบรองรับบัตรทุกประเภท ปลอดภัย 100%'
                   }}
                 </p>
               </div>
             </div>
+
+            <!-- Payment Method Tabs (Only for paid plans) -->
+            <div class="mt-3 pt-2 d-flex gap-2" *ngIf="selectedPlan && selectedPlan.price_per_month > 0 && !showInvoiceSuccess">
+              <button
+                type="button"
+                (click)="switchTab('card')"
+                class="btn btn-sm rounded-pill px-3 py-2 fw-semibold transition-all d-flex align-items-center"
+                [class.btn-primary]="paymentTab === 'card'"
+                [class.btn-light]="paymentTab !== 'card'"
+              >
+                <i class="fa-solid fa-credit-card me-2"></i> บัตรเครดิต/เดบิต
+              </button>
+              <button
+                type="button"
+                (click)="switchTab('bank_transfer')"
+                class="btn btn-sm rounded-pill px-3 py-2 fw-semibold transition-all d-flex align-items-center"
+                [class.btn-primary]="paymentTab === 'bank_transfer'"
+                [class.btn-light]="paymentTab !== 'bank_transfer'"
+              >
+                <i class="fa-solid fa-building-columns me-2"></i> โอนผ่านธนาคาร / ขอใบแจ้งหนี้
+              </button>
+            </div>
           </div>
 
           <div class="card-body p-4 p-lg-5 position-relative">
+            <!-- Success View for Bank Transfer / Invoice Request -->
+            <div *ngIf="showInvoiceSuccess" class="text-center py-4 animate-in">
+              <div
+                class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm"
+                style="width: 72px; height: 72px"
+              >
+                <i class="fa-solid fa-file-invoice-dollar fs-1"></i>
+              </div>
+              <h4 class="fw-bold text-dark mb-1">บันทึกคำสั่งซื้อสำเร็จ!</h4>
+              <p class="text-muted small mb-4">หมายเลขอ้างอิงคำสั่งซื้อ: <strong class="text-dark">{{ createdOrderNumber }}</strong></p>
+
+              <div class="p-4 bg-light rounded-4 text-start mb-4 border">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <span class="text-muted small">ชื่อองค์กร / บริษัท:</span>
+                  <strong class="text-dark">{{ invoiceOrgName }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" *ngIf="invoiceTaxId">
+                  <span class="text-muted small">เลขประจำตัวผู้เสียภาษี:</span>
+                  <strong class="text-dark">{{ invoiceTaxId }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <span class="text-muted small">แพ็กเกจที่เลือก:</span>
+                  <span class="badge bg-success">{{ selectedPlan?.plan_name }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <span class="text-muted small">ยอดชำระสุทธิ:</span>
+                  <span class="h5 fw-bold text-primary mb-0">฿{{
+                    (billingCycle === 'monthly'
+                      ? (selectedPlan?.price_per_month ?? 0)
+                      : (selectedPlan?.price_per_month ?? 0) * 12 * 0.8
+                    ) | number: '1.0-0'
+                  }}</span>
+                </div>
+                <div class="alert alert-info border-0 rounded-3 mb-0 mt-3 small">
+                  <div class="fw-bold mb-1"><i class="fa-solid fa-circle-info me-1"></i> ขั้นตอนการชำระเงิน:</div>
+                  1. โอนเงินเข้าบัญชี <strong>ธนาคารกสิกรไทย 123-4-56789-0</strong> (บจก. กรีนซิงค์ เทคโนโลยี)<br />
+                  2. แนบสลิปหรือหลักฐานการโอนส่งมาที่อีเมล <strong>billing@greensync.com</strong> พร้อมระบุหมายเลขอ้างอิง<br />
+                  3. เจ้าหน้าที่จะเปิดใช้งานสิทธิ์พรีเมียมให้องค์กรของท่านทันทีภายใน 1 ชม.
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 justify-content-center">
+                <button (click)="printInvoiceSummary()" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                  <i class="fa-solid fa-print me-2"></i> พิมพ์เอกสาร
+                </button>
+                <button routerLink="/subscription" class="btn btn-primary rounded-pill px-4 py-2 text-white">
+                  <i class="fa-solid fa-check me-2"></i> กลับหน้ารายการแพ็กเกจ
+                </button>
+              </div>
+            </div>
+
+            <!-- Bank Transfer & Invoice Request Form View -->
+            <div *ngIf="paymentTab === 'bank_transfer' && !showInvoiceSuccess" class="animate-in">
+              <div class="card border border-light bg-light rounded-4 p-4 mb-4">
+                <h6 class="fw-bold text-dark mb-3 d-flex align-items-center">
+                  <i class="fa-solid fa-building-columns text-primary me-2"></i> ข้อมูลบัญชีธนาคารสำหรับโอนชำระ
+                </h6>
+                <div class="row g-3 small">
+                  <div class="col-sm-6">
+                    <span class="text-muted d-block">ธนาคาร</span>
+                    <strong class="text-dark fs-6">ธนาคารกสิกรไทย (KBANK)</strong>
+                  </div>
+                  <div class="col-sm-6">
+                    <span class="text-muted d-block">ชื่อบัญชี</span>
+                    <strong class="text-dark">บจก. กรีนซิงค์ เทคโนโลยี (ประเทศไทย)</strong>
+                  </div>
+                  <div class="col-sm-6">
+                    <span class="text-muted d-block">เลขที่บัญชี</span>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                      <span class="font-monospace fs-5 fw-bold text-primary">123-4-56789-0</span>
+                      <button
+                        type="button"
+                        (click)="copyBankAccount()"
+                        class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1"
+                        title="คัดลอกเลขบัญชี"
+                      >
+                        <i class="fa-solid" [class.fa-copy]="!copiedBank" [class.fa-check]="copiedBank"></i>
+                        {{ copiedBank ? 'คัดลอกแล้ว' : 'คัดลอก' }}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <span class="text-muted d-block">ยอดเงินที่ต้องโอน</span>
+                    <span class="h5 fw-bold text-success mb-0">฿{{
+                      (billingCycle === 'monthly'
+                        ? (selectedPlan?.price_per_month ?? 0)
+                        : (selectedPlan?.price_per_month ?? 0) * 12 * 0.8
+                      ) | number: '1.0-0'
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Invoice Details Form -->
+              <h6 class="fw-bold text-dark mb-3">ข้อมูลสำหรับการออกใบแจ้งหนี้ / ใบกำกับภาษี</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">ชื่อบริษัท / องค์กร <span class="text-danger">*</span></label>
+                  <input
+                    type="text"
+                    class="form-control rounded-3"
+                    [(ngModel)]="invoiceOrgName"
+                    placeholder="เช่น บริษัท กรีน นวัตกรรม จำกัด"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">เลขประจำตัวผู้เสียภาษี (Tax ID)</label>
+                  <input
+                    type="text"
+                    class="form-control rounded-3"
+                    [(ngModel)]="invoiceTaxId"
+                    placeholder="เลข 13 หลัก"
+                    maxlength="13"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">หมายเหตุ / ความต้องการเพิ่มเติม</label>
+                  <input
+                    type="text"
+                    class="form-control rounded-3"
+                    [(ngModel)]="invoiceNotes"
+                    placeholder="เช่น สาขาสำนักงานใหญ่ หรือเบิกจ่ายล่วงหน้า"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                [disabled]="isSaving"
+                (click)="requestInvoice()"
+                class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm text-white"
+              >
+                <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+                <i class="fa-solid fa-paper-plane me-2" *ngIf="!isSaving"></i>
+                ขอใบแจ้งหนี้และยืนยันคำสั่งซื้อ
+              </button>
+            </div>
+
+            <!-- Card Payment Form View -->
+            <div *ngIf="paymentTab === 'card' && !showInvoiceSuccess">
             <!-- Loading Overlay -->
             <div
               *ngIf="isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)"
@@ -169,20 +336,29 @@
             <!-- Error Alert -->
             <div
               *ngIf="errorMessage"
-              class="alert alert-danger border-0 rounded-3 shadow-sm mb-4 d-flex align-items-center"
+              class="alert alert-danger border-0 rounded-3 shadow-sm mb-4 d-flex align-items-center flex-wrap gap-2"
             >
-              <i class="fa-solid fa-circle-exclamation fs-4 me-3"></i>
+              <i class="fa-solid fa-circle-exclamation fs-4 me-2"></i>
               <div class="flex-grow-1">
-                <div class="fw-bold">เกิดข้อผิดพลาด</div>
+                <div class="fw-bold">ระบบบัตรเครดิตยังไม่พร้อมให้บริการ</div>
                 <div class="small">{{ errorMessage }}</div>
               </div>
-              <button
-                (click)="initStripe()"
-                class="btn btn-sm btn-outline-danger ms-3 rounded-pill px-3"
-                *ngIf="!selectedPlan || selectedPlan.price_per_month > 0"
-              >
-                ลองอีกครั้ง
-              </button>
+              <div class="d-flex gap-2 mt-2 mt-sm-0">
+                <button
+                  (click)="switchTab('bank_transfer')"
+                  class="btn btn-sm btn-primary rounded-pill px-3 text-white"
+                  *ngIf="!selectedPlan || selectedPlan.price_per_month > 0"
+                >
+                  <i class="fa-solid fa-building-columns me-1"></i> โอนผ่านธนาคารแทน
+                </button>
+                <button
+                  (click)="initStripe()"
+                  class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                  *ngIf="!selectedPlan || selectedPlan.price_per_month > 0"
+                >
+                  ลองใหม่
+                </button>
+              </div>
             </div>
 
             <!-- Stripe Payment Wrapper -->
@@ -390,6 +566,8 @@
               </button>
             </div>
             <!-- End stripe-payment-wrapper -->
+            </div>
+            <!-- End card-payment-tab-wrapper -->
           </div>
           <!-- End card-body -->
         </div>

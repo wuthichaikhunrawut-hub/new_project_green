@@ -176,11 +176,26 @@
           </h6>
         </div>
         <div class="card-body p-4 text-center border-2 border-dashed rounded-4 m-4">
+          <input
+            type="file"
+            id="qualificationFileInput"
+            hidden
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onQualificationFileSelected($event)"
+          />
           <div *ngIf="!user.assessor_profile?.qualification_file_url" class="py-3">
             <i class="fa-solid fa-cloud-arrow-up fs-1 text-muted mb-3"></i>
             <p class="mb-2">ลากไฟล์มาวางหรือคลิกเพื่ออัปโหลดใบรับรอง</p>
             <small class="text-muted d-block mb-3">PDF, JPG หรือ PNG (สูงสุด 5MB)</small>
-            <button class="btn btn-sm btn-outline-primary px-4">เลือกไฟล์</button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-primary px-4"
+              (click)="triggerQualificationUpload()"
+              [disabled]="isUploadingDoc"
+            >
+              <span *ngIf="isUploadingDoc" class="spinner-border spinner-border-sm me-1"></span>
+              {{ isUploadingDoc ? 'กำลังอัปโหลด...' : 'เลือกไฟล์' }}
+            </button>
           </div>
           <div
             *ngIf="user.assessor_profile?.qualification_file_url"
@@ -204,7 +219,12 @@
                 class="btn btn-sm btn-light border"
                 ><i class="fa-solid fa-eye me-1"></i>ดูไฟล์</a
               >
-              <button class="btn btn-sm btn-outline-danger border">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger border"
+                (click)="showRemoveDocConfirm = true"
+                title="ลบเอกสาร"
+              >
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
@@ -288,6 +308,17 @@
       </div>
     </div>
   </div>
+
+  <app-confirm-dialog
+    [open]="showRemoveDocConfirm"
+    title="ยืนยันการลบเอกสาร"
+    message="คุณแน่ใจหรือไม่ว่าต้องการนำเอกสารรับรองคุณสมบัตินี้ออก?"
+    variant="danger"
+    confirmLabel="ลบเอกสาร"
+    cancelLabel="ยกเลิก"
+    (confirm)="confirmRemoveQualificationDoc()"
+    (cancel)="showRemoveDocConfirm = false"
+  ></app-confirm-dialog>
 </div>
 
 <style>

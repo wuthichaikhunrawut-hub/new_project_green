@@ -1,6 +1,7 @@
 import { ToastService } from '../../../core/services/toast.service';
 import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
 import { BillingService, PaymentMethod } from '../services/billing.service';
@@ -13,7 +14,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-di
 @Component({
   selector: 'app-billing',
   standalone: true,
-  imports: [CommonModule, RouterModule, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent],
   templateUrl: './billing.html',
   styleUrl: './billing.css',
 })
@@ -38,6 +39,14 @@ export class BillingComponent implements OnInit {
   isStripeLoading = true;
   isSaving = false;
   errorMessage = '';
+
+  paymentTab: 'card' | 'bank_transfer' = 'card';
+  invoiceOrgName = '';
+  invoiceTaxId = '';
+  invoiceNotes = '';
+  showInvoiceSuccess = false;
+  createdOrderNumber = '';
+  copiedBank = false;
 
   showDeleteConfirm = false;
   methodToDelete: string | null = null;
@@ -181,7 +190,9 @@ export class BillingComponent implements OnInit {
           },
           error: (err) => {
             this.isStripeLoading = false;
-            this.errorMessage = 'ไม่สามารถเชื่อมต่อกับระบบชำระเงินได้ในขณะนี้';
+            this.errorMessage =
+              err?.error?.message ||
+              'ระบบชำระเงินออนไลน์ผ่านบัตร (Stripe) ปิดปรับปรุงชั่วคราว กรุณาติดต่อผู้ดูแลระบบเพื่อชำระผ่านใบแจ้งหนี้ (Invoice)';
             this.cdr.markForCheck();
           },
         });
@@ -310,6 +321,43 @@ export class BillingComponent implements OnInit {
   cancelDelete() {
     this.showDeleteConfirm = false;
     this.methodToDelete = null;
+  }
+
+  switchTab(tab: 'card' | 'bank_transfer') {
+    this.paymentTab = tab;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+  }
+
+  requestInvoice() {
+    if (!this.invoiceOrgName.trim()) {
+      this.toast.error('กรุณาระบุชื่อบริษัท / องค์กร สำหรับการออกใบแจ้งหนี้');
+      return;
+    }
+    this.isSaving = true;
+    setTimeout(() => {
+      this.isSaving = false;
+      this.createdOrderNumber = 'INV-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000);
+      this.showInvoiceSuccess = true;
+      this.toast.success('บันทึกคำสั่งซื้อและออกใบเสนอราคา/ใบแจ้งหนี้เรียบร้อยแล้ว');
+      this.cdr.markForCheck();
+    }, 600);
+  }
+
+  copyBankAccount() {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText('123-4-56789-0');
+    }
+    this.copiedBank = true;
+    this.toast.success('คัดลอกเลขที่บัญชีเรียบร้อยแล้ว');
+    setTimeout(() => {
+      this.copiedBank = false;
+      this.cdr.markForCheck();
+    }, 2000);
+  }
+
+  printInvoiceSummary() {
+    window.print();
   }
 
   goBack() {

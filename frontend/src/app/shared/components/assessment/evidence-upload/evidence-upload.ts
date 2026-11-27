@@ -1,5 +1,6 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   selector: 'app-evidence-upload',
@@ -56,6 +57,8 @@ import { CommonModule } from '@angular/common';
   ],
 })
 export class EvidenceUploadComponent {
+  private toast = inject(ToastService);
+
   @Input() fileCount: number = 0;
   @Output() filesSelected = new EventEmitter<FileList>();
   @Output() filesCleared = new EventEmitter<void>();
@@ -70,7 +73,7 @@ export class EvidenceUploadComponent {
       });
 
       if (invalidFiles.length > 0) {
-        alert('ระบบรองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้นครับ');
+        this.toast.error('ระบบรองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้นครับ');
         event.target.value = ''; // Reset file input
         return;
       }

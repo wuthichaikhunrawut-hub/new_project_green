@@ -13,6 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { UsersService } from '../../../core/services/users.service';
 import { Subscription } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-sidebar',
@@ -35,6 +36,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   user: any = null;
   pendingCount = 0;
+  avatarLoadError = false;
   private subscription: Subscription = new Subscription();
 
   ngOnInit() {
@@ -107,6 +109,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
       return this.user.user_profile.first_name.charAt(0).toUpperCase();
     }
     return (this.user?.username || this.user?.email || 'G').charAt(0).toUpperCase();
+  }
+
+  get avatarUrl(): string | null {
+    if (this.avatarLoadError) return null;
+    const img = this.user?.user_profile?.profile_image || this.user?.profile_image;
+    if (!img) return null;
+    if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) {
+      return img;
+    }
+    const base = environment.apiUrl.replace(/\/api\/?$/, '');
+    return `${base}${img.startsWith('/') ? '' : '/'}${img}`;
   }
 
   get displayName(): string {

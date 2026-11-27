@@ -223,4 +223,15 @@
 
   <!-- Hidden file input for uploads -->
   <input type="file" #fileInput class="hidden" (change)="onFileSelected($event)" />
+
+  <app-confirm-dialog
+    [open]="pendingDeleteFile !== null"
+    title="ยืนยันการลบไฟล์หลักฐาน"
+    message="คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานนี้ถาวร?"
+    variant="danger"
+    confirmLabel="ลบไฟล์"
+    cancelLabel="ยกเลิก"
+    (confirm)="confirmDeleteFile()"
+    (cancel)="cancelDeleteFile()"
+  ></app-confirm-dialog>
 </div>

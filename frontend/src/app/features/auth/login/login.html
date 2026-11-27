@@ -64,17 +64,44 @@
               >ลืมรหัสผ่าน?</a
             >
           </label>
-          <div class="input-wrapper">
+          <div class="input-wrapper" style="position: relative">
             <i class="fa-solid fa-lock"></i>
             <input
-              type="password"
+              [type]="showPassword ? 'text' : 'password'"
               id="password"
               placeholder="••••••••"
               [(ngModel)]="password"
               name="password"
               required
               autocomplete="current-password"
+              style="padding-right: 2.75rem"
             />
+            <button
+              type="button"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+              title="แสดง/ซ่อนรหัสผ่าน"
+              style="
+                position: absolute;
+                right: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: transparent;
+                border: none;
+                color: #94a3b8;
+                padding: 4px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <i
+                class="fa-solid"
+                [class.fa-eye]="!showPassword"
+                [class.fa-eye-slash]="showPassword"
+                style="position: static; transform: none; pointer-events: auto"
+              ></i>
+            </button>
           </div>
         </div>
 

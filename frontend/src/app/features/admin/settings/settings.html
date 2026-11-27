@@ -259,19 +259,67 @@
               <tbody>
                 <tr>
                   <td class="px-4 py-3 fw-bold">ระบบตอบรับการสมัครสมาชิก</td>
-                  <td class="px-4 py-3 text-muted">ยินดีต้อนรับสู่ GreenSync!</td>
+                  <td class="px-4 py-3 text-muted">
+                    <span *ngIf="editingTemplateKey !== 'smtp.subject.welcome'">{{
+                      settings['smtp.subject.welcome']
+                    }}</span>
+                    <input
+                      *ngIf="editingTemplateKey === 'smtp.subject.welcome'"
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="settings['smtp.subject.welcome']"
+                      (keydown.enter)="toggleEditTemplate('smtp.subject.welcome')"
+                    />
+                  </td>
                   <td class="px-4 py-3 text-end">
-                    <button class="btn btn-sm btn-light border">
-                      <i class="fa-solid fa-pen"></i>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-light border"
+                      (click)="toggleEditTemplate('smtp.subject.welcome')"
+                      [title]="
+                        editingTemplateKey === 'smtp.subject.welcome' ? 'บันทึกหัวข้อ' : 'แก้ไขหัวข้อ'
+                      "
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-pen]="editingTemplateKey !== 'smtp.subject.welcome'"
+                        [class.fa-check]="editingTemplateKey === 'smtp.subject.welcome'"
+                        [class.text-success]="editingTemplateKey === 'smtp.subject.welcome'"
+                      ></i>
                     </button>
                   </td>
                 </tr>
                 <tr>
                   <td class="px-4 py-3 fw-bold">อีเมลแจ้งเตือนการรีเซ็ตรหัสผ่าน</td>
-                  <td class="px-4 py-3 text-muted">คำขอกำหนดรหัสผ่านใหม่ของคุณ</td>
+                  <td class="px-4 py-3 text-muted">
+                    <span *ngIf="editingTemplateKey !== 'smtp.subject.reset_password'">{{
+                      settings['smtp.subject.reset_password']
+                    }}</span>
+                    <input
+                      *ngIf="editingTemplateKey === 'smtp.subject.reset_password'"
+                      type="text"
+                      class="form-control form-control-sm"
+                      [(ngModel)]="settings['smtp.subject.reset_password']"
+                      (keydown.enter)="toggleEditTemplate('smtp.subject.reset_password')"
+                    />
+                  </td>
                   <td class="px-4 py-3 text-end">
-                    <button class="btn btn-sm btn-light border">
-                      <i class="fa-solid fa-pen"></i>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-light border"
+                      (click)="toggleEditTemplate('smtp.subject.reset_password')"
+                      [title]="
+                        editingTemplateKey === 'smtp.subject.reset_password'
+                          ? 'บันทึกหัวข้อ'
+                          : 'แก้ไขหัวข้อ'
+                      "
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-pen]="editingTemplateKey !== 'smtp.subject.reset_password'"
+                        [class.fa-check]="editingTemplateKey === 'smtp.subject.reset_password'"
+                        [class.text-success]="editingTemplateKey === 'smtp.subject.reset_password'"
+                      ></i>
                     </button>
                   </td>
                 </tr>

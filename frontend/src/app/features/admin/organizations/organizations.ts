@@ -2,13 +2,14 @@ import { ToastService } from '../../../core/services/toast.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { OrgService } from '../../../core/services/org.service';
 import { Organization, OrgType } from '../../../core/models/organization.model';
 
 @Component({
   selector: 'app-admin-organizations',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './organizations.html',
 })
 export class AdminOrganizationsComponent implements OnInit {

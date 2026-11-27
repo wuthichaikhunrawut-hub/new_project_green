@@ -206,20 +206,14 @@
                       </button>
                     </li>
                     <li>
-                      <button
-                        class="dropdown-item"
-                        (click)="toast.info('ฟีเจอร์ ดูรายงาน Carbon กำลังอยู่ในช่วงพัฒนา')"
-                      >
+                      <a class="dropdown-item" [routerLink]="['/carbon/logs']">
                         <i class="fa-solid fa-chart-line text-info me-2"></i> ดูรายงาน Carbon
-                      </button>
+                      </a>
                     </li>
                     <li>
-                      <button
-                        class="dropdown-item"
-                        (click)="toast.info('ฟีเจอร์ ประวัติการประเมิน กำลังอยู่ในช่วงพัฒนา')"
-                      >
+                      <a class="dropdown-item" [routerLink]="['/requests']">
                         <i class="fa-solid fa-history text-muted me-2"></i> ประวัติการประเมิน
-                      </button>
+                      </a>
                     </li>
                     <li>
                       <hr class="dropdown-divider" />

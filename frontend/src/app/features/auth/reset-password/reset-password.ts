@@ -20,6 +20,8 @@ export class ResetPasswordComponent implements OnInit {
   token = '';
   newPassword = '';
   confirmPassword = '';
+  showPassword = false;
+  showConfirmPassword = false;
   isLoading = false;
   errorMessage = '';
   isSuccess = false;

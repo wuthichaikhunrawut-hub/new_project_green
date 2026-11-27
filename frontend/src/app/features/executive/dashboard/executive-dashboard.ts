@@ -1,7 +1,6 @@
 import {
   Component,
   OnInit,
-  AfterViewInit,
   inject,
   PLATFORM_ID,
   ChangeDetectorRef,
@@ -18,7 +17,7 @@ import { ExecutiveDashboardResponse } from '../models/executive.model';
   templateUrl: './executive-dashboard.html',
   styleUrls: ['./executive-dashboard.css'],
 })
-export class ExecutiveDashboardComponent implements OnInit, AfterViewInit {
+export class ExecutiveDashboardComponent implements OnInit {
   private executiveService = inject(ExecutiveService);
   private insightsService = inject(InsightsService);
   private platformId = inject(PLATFORM_ID);
@@ -50,10 +49,6 @@ export class ExecutiveDashboardComponent implements OnInit, AfterViewInit {
 
   ngOnInit() {
     this.loadDashboardData();
-  }
-
-  ngAfterViewInit() {
-    // Initial empty rendering or handled after data load
   }
 
   private loadDashboardData() {

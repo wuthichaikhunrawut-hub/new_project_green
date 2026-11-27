@@ -1,0 +1,50 @@
+<div class="not-found-wrapper">
+  <!-- Eco Ambient Glow -->
+  <div class="eco-blob-1"></div>
+  <div class="eco-blob-2"></div>
+
+  <div class="not-found-card animate-in">
+    <!-- Header Illustration / Icon -->
+    <div class="not-found-badge">
+      <div class="badge-icon-wrap">
+        <i class="fa-solid fa-leaf text-emerald-500"></i>
+      </div>
+      <span class="badge-text">Green Sync Platform</span>
+    </div>
+
+    <!-- 404 Display -->
+    <div class="code-container">
+      <span class="code-num">4</span>
+      <div class="code-circle">
+        <i class="fa-solid fa-seedling"></i>
+      </div>
+      <span class="code-num">4</span>
+    </div>
+
+    <h1 class="not-found-title">ไม่พบหน้าที่คุณต้องการ</h1>
+    <p class="not-found-description">
+      หน้าที่คุณกำลังค้นหาอาจถูกเปลี่ยนเส้นทาง ลบออก หรือคุณอาจพิมพ์ URL ไม่ถูกต้อง
+      ไม่ต้องกังวล เราพร้อมช่วยพาคุณกลับสู่เส้นทางที่ถูกต้อง
+    </p>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <a [routerLink]="dashboardLink" class="btn-primary-action">
+        <i class="fa-solid fa-compass me-2"></i>
+        {{ dashboardLabel }}
+      </a>
+      <button (click)="goBack()" class="btn-secondary-action">
+        <i class="fa-solid fa-arrow-left me-2"></i> ย้อนกลับ
+      </button>
+      <a routerLink="/support" class="btn-link-support">
+        <i class="fa-solid fa-headset me-1.5"></i> ศูนย์ช่วยเหลือ
+      </a>
+    </div>
+
+    <!-- Quick Footer Links -->
+    <div class="card-footer-note">
+      <span>ต้องการแจ้งปัญหาการใช้งาน?</span>
+      <a href="mailto:support@greensync.com" class="footer-link">support@greensync.com</a>
+    </div>
+  </div>
+</div>
