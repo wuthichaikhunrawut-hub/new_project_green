@@ -4,11 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AssessorAssessment, OrgCarbonSummary } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../shared/services/toast.service';
+import { weightedCategoryBreakdown, CategoryScoreRow } from '../../../core/utils/category-scoring';
 
 interface CategorySummary {
   categoryId: number;
   name: string;
-  maxScore: number;
+  weight: number;
   score: number;
 }
 
@@ -30,7 +31,7 @@ export class AssessorReportComponent implements OnInit {
   assessmentId!: number;
   assessment: AssessorAssessment | null = null;
   categories: CategorySummary[] = [];
-  maxScoreSum = 0;
+  totalWeight = 0;
   isLoading = true;
   carbonSummary: OrgCarbonSummary | null = null;
   currentYear = new Date().getFullYear() + 543; // พ.ศ.
@@ -85,33 +86,31 @@ export class AssessorReportComponent implements OnInit {
     });
   }
 
+  // Weighted per-category breakdown — same formula as form.ts / CategoryScoring.java, via the
+  // shared category-scoring util. A raw (unweighted) sum was previously computed here
+  // independently and disagreed with assessment.total_score once that field was fixed to be
+  // weighted, so this must stay on the same scale (out of each category's point weight, out of
+  // 100 overall) as everywhere else.
   calculateCategories() {
     if (!this.assessment || !this.assessment.details) return;
 
-    const catMap = new Map<number, CategorySummary>();
-    this.maxScoreSum = 0;
+    const rows: CategoryScoreRow[] = weightedCategoryBreakdown(
+      this.assessment.details
+        .filter((d) => d.criteria)
+        .map((d) => ({
+          categoryNumber: d.criteria!.category_number ?? d.criteria!.category_id,
+          score: d.assessor_score,
+          maxScore: d.criteria!.max_score,
+        })),
+    );
 
-    for (const detail of this.assessment.details) {
-      if (!detail.criteria) continue;
-      const catNum = detail.criteria.category_number ?? detail.criteria.category_id ?? 0;
-      const catName = detail.criteria.category_name ?? 'หมวดทั่วไป';
-
-      const existing = catMap.get(catNum);
-      if (existing) {
-        existing.maxScore += detail.criteria.max_score || 0;
-        existing.score += detail.assessor_score || 0;
-      } else {
-        catMap.set(catNum, {
-          categoryId: catNum,
-          name: catName,
-          maxScore: detail.criteria.max_score || 0,
-          score: detail.assessor_score || 0,
-        });
-      }
-    }
-
-    this.categories = Array.from(catMap.values()).sort((a, b) => a.categoryId - b.categoryId);
-    this.maxScoreSum = this.categories.reduce((sum, c) => sum + c.maxScore, 0);
+    this.categories = rows.map((row) => ({
+      categoryId: row.categoryNumber,
+      name: row.name,
+      weight: row.weight,
+      score: row.score,
+    }));
+    this.totalWeight = rows.reduce((sum, row) => sum + row.weight, 0);
   }
 
   /** ผลการรับรอง (ภาษาไทยล้วน) */
@@ -119,10 +118,12 @@ export class AssessorReportComponent implements OnInit {
     if (this.assessment?.certified_level) {
       return this.assessment.certified_level;
     }
+    // Thresholds match certification-decision.ts / AssessorService.resolveCertificationLevel —
+    // this is only a fallback for an assessment that has no certified_level yet.
     const score = this.assessment?.total_score || 0;
     if (score >= 90) return '🥇 ผ่านเกณฑ์ระดับทอง';
-    if (score >= 70) return '🥈 ผ่านเกณฑ์ระดับเงิน';
-    if (score >= 50) return '🥉 ผ่านเกณฑ์ระดับทองแดง';
+    if (score >= 80) return '🥈 ผ่านเกณฑ์ระดับเงิน';
+    if (score >= 60) return '🥉 ผ่านเกณฑ์ระดับทองแดง';
     return '— ไม่ผ่านเกณฑ์';
   }
 

@@ -7,6 +7,7 @@ import { ScoreReviewItem } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { AuthService } from '../../../core/services/auth.service';
+import { weightedCategoryTotal } from '../../../core/utils/category-scoring';
 
 type PendingAction = 'approve' | 'revision' | null;
 
@@ -43,14 +44,29 @@ export class AssessorCertificationDecisionComponent implements OnInit {
   passwordError = false;
   isVerifyingPassword = false;
 
+  // Raw (unweighted) point count — only for the "คะแนน X/Y" display, never for the
+  // certification decision itself (see weightedScore).
   get totalScore(): number {
     return this.scoreItems.reduce((a, i) => a + (i.assessor_score || 0), 0);
   }
   get totalMaxScore(): number {
     return this.scoreItems.reduce((a, i) => a + (i.max_score || 5), 0);
   }
+
+  // Category-weighted score out of 100 — same formula as form.ts / CategoryScoring.java.
+  // This, not the raw totalScore above, is what decides the certification level and what
+  // gets persisted as assessment.total_score.
+  get weightedScore(): number {
+    return weightedCategoryTotal(
+      this.scoreItems.map((i) => ({
+        categoryNumber: i.category_number,
+        score: i.assessor_score,
+        maxScore: i.max_score,
+      })),
+    );
+  }
   get scorePercent(): number {
-    return this.totalMaxScore > 0 ? (this.totalScore / this.totalMaxScore) * 100 : 0;
+    return this.weightedScore;
   }
 
   ngOnInit(): void {
@@ -68,6 +84,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
           assessment_detail_id: d.id,
           criteria_code: d.criteria?.criteria_code,
           criteria_name: d.criteria?.criteria_name ?? 'เกณฑ์',
+          category_number: d.criteria?.category_number,
           assessor_score: d.assessor_score ?? 0,
           max_score: d.criteria?.max_score ?? 5,
           auditor_comment: d.auditor_comment ?? '',
@@ -176,7 +193,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     this.assessorService
       .approve(this.requestId, {
         notes: this.overallComment,
-        total_score: this.totalScore,
+        total_score: this.weightedScore,
         certified_level: this.getCertificationLevel(),
         details: this.buildDetailsPayload(),
       })

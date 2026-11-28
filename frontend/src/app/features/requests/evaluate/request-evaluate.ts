@@ -16,6 +16,7 @@ import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
+import { CATEGORY_NAMES, weightedCategoryTotal } from '../../../core/utils/category-scoring';
 
 interface CarbonScope {
   scope: number;
@@ -78,15 +79,6 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   // Auto-save
   private autoSaveTimer: any;
 
-  readonly CATEGORY_NAMES: Record<number, string> = {
-    1: 'นโยบายและการจัดการ',
-    2: 'การใช้พลังงานและทรัพยากร',
-    3: 'คุณภาพสิ่งแวดล้อม',
-    4: 'การปล่อยก๊าซเรือนกระจก',
-    5: 'สภาพแวดล้อมและความปลอดภัย',
-    6: 'การจัดซื้อจัดจ้างสีเขียว',
-    7: 'การพัฒนาอย่างต่อเนื่อง',
-  };
 
   get canEdit(): boolean {
     return this.request?.status !== 'APPROVED' && this.request?.status !== 'REJECTED';
@@ -186,7 +178,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
       if (!map.has(cat)) {
         map.set(cat, {
           categoryNumber: cat,
-          categoryName: this.CATEGORY_NAMES[cat] ?? `หมวด ${cat}`,
+          categoryName: CATEGORY_NAMES[cat] ?? `หมวด ${cat}`,
           details: [],
           maxScore: 0,
           assessorScore: 0,
@@ -233,12 +225,25 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Category-weighted score out of 100 — same formula as form.ts / CategoryScoring.java —
+  // used for the certification decision. calculateTotalAssessorScore()/calculateTotalMaxScore()
+  // above stay raw (unweighted) and are only for the "X/Y points" display.
+  get weightedScore(): number {
+    if (!this.request?.details) return 0;
+    return weightedCategoryTotal(
+      this.request.details.map((d: any) => ({
+        categoryNumber: d.criteria?.category_number,
+        score: d.assessor_score,
+        maxScore: d.criteria?.max_score,
+      })),
+    );
+  }
+
   getCertificationLevel(): { level: string; percent: number; color: string; bg: string } {
-    const total = this.calculateTotalAssessorScore();
     const max = this.calculateTotalMaxScore();
     if (max === 0)
       return { level: 'ยังไม่มีข้อมูล', percent: 0, color: 'text-muted', bg: '#6b7280' };
-    const percent = Math.round((total / max) * 100);
+    const percent = Math.round(this.weightedScore);
     /*
     if (percent >= 95) return { level: '🏆 แพลทินัม (Platinum)', percent, color: 'text-info', bg: '#a855f7' };
     */
@@ -370,7 +375,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
     const payload: Partial<Assessment> = {
       status: finalStatus,
       notes: this.overallComment,
-      total_score: this.calculateTotalAssessorScore(),
+      total_score: this.weightedScore,
       certified_level: finalStatus === 'APPROVED' ? this.getCertificationLevel().level : undefined,
       details: (this.request.details ?? []).map((d: any) => ({
         assessment_detail_id: d.id,

@@ -62,6 +62,7 @@ export interface ScoreReviewItem {
   assessment_detail_id: number;
   criteria_code?: string;
   criteria_name?: string;
+  category_number?: number;
   assessor_score: number;
   max_score: number;
   auditor_comment: string;

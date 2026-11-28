@@ -87,7 +87,7 @@
         <div class="blk-score">
           <span class="sc-label">ผลการประเมินรวม</span>
           <div class="sc-num">{{ assessment.total_score | number: '1.1-1' }}</div>
-          <span class="sc-max">คะแนนจากเต็ม {{ maxScoreSum }}</span>
+          <span class="sc-max">คะแนนจากเต็ม {{ totalWeight }}</span>
         </div>
       </div>
 
@@ -116,12 +116,12 @@
               <tr *ngFor="let cat of categories">
                 <td class="c-num">{{ cat.categoryId }}</td>
                 <td>{{ cat.name }}</td>
-                <td class="c-max">{{ cat.maxScore | number: '1.0-0' }}</td>
+                <td class="c-max">{{ cat.weight | number: '1.0-0' }}</td>
                 <td class="c-score">{{ cat.score | number: '1.1-1' }}</td>
               </tr>
               <tr class="row-total">
                 <td colspan="2" class="text-right">คะแนนรวมสะสมสุทธิ</td>
-                <td class="c-max">{{ maxScoreSum }}</td>
+                <td class="c-max">{{ totalWeight }}</td>
                 <td class="c-score">{{ assessment.total_score | number: '1.1-1' }}</td>
               </tr>
             </tbody>
