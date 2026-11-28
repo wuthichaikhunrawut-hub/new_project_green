@@ -6,24 +6,15 @@ pipeline {
                 checkout scm
             }
         }
-        stage('Install') {
+        stage('Docker Build') {
             steps {
-                dir('frontend') {
-                    sh 'npm ci'
-                }
+                sh 'docker compose -f docker-compose.prod.yml build'
             }
         }
-        stage('Build') {
+        stage('Deploy') {
             steps {
-                dir('frontend') {
-                    sh 'npx ng build --configuration production'
-                }
+                sh 'docker compose -f docker-compose.prod.yml up -d'
             }
-        }
-    }
-    post {
-        success {
-            archiveArtifacts artifacts: 'frontend/dist/**', allowEmptyArchive: true
         }
     }
 }
