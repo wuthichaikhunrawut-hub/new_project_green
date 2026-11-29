@@ -18,6 +18,7 @@ import { InsightsService } from '../../core/services/insights.service';
 import { ScoreIndicatorInput } from '../../core/services/audit-score.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { environment } from '../../../environments/environment';
+import { openPdfBlob } from '../../core/utils/pdf-download';
 
 @Component({
   selector: 'app-dashboard',
@@ -739,30 +740,26 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.energyBar.render();
   }
 
-  async exportPDF() {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const element = document.getElementById('dashboard-wrapper');
-    if (!element) return;
-    const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
-      import('jspdf'),
-      import('html2canvas'),
-    ]);
-    const canvas = await html2canvas(element, { scale: 2 });
-    const imgData = canvas.toDataURL('image/png');
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const imgWidth = 210;
-    const pageHeight = 295;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    let heightLeft = imgHeight;
-    let position = 0;
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
-    while (heightLeft >= 0) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-    }
-    pdf.save(`GreenSync_Report_Dashboard.pdf`);
+  isDownloadingPdf = false;
+
+  /** Server-rendered PDF (JasperReports) — real green-score/carbon numbers from the backend,
+   * not a screenshot of whatever happens to be rendered on screen at the time. */
+  exportPDF() {
+    if (!isPlatformBrowser(this.platformId) || this.isDownloadingPdf) return;
+    this.isDownloadingPdf = true;
+    this.http
+      .get(`${environment.apiUrl}/reports/dashboard-summary`, { responseType: 'blob' })
+      .subscribe({
+        next: (blob) => {
+          openPdfBlob(blob);
+          this.isDownloadingPdf = false;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Failed to generate dashboard PDF', err);
+          this.isDownloadingPdf = false;
+          this.cdr.markForCheck();
+        },
+      });
   }
 }

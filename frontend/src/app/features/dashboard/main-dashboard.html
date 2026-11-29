@@ -36,6 +36,14 @@
     </div>
 
     <div class="flex items-center gap-3">
+      <button
+        class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-all"
+        (click)="exportPDF()"
+        [disabled]="isDownloadingPdf"
+      >
+        <i class="fa-solid fa-file-pdf mr-2 text-emerald-600"></i>
+        {{ isDownloadingPdf ? 'กำลังสร้าง...' : 'ส่งออกรายงาน PDF' }}
+      </button>
       <img
         [src]="
           'https://ui-avatars.com/api/?name=' +

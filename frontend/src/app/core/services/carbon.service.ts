@@ -117,6 +117,15 @@ export class CarbonService {
     });
   }
 
+  /** Server-rendered Excel export (JasperReports) — same org-scoped log list as getLogs(),
+   * unpaginated, formatted as a spreadsheet rather than for on-screen display. */
+  downloadExcel(): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/reports/carbon-logs`, {
+      headers: this.getHeaders(),
+      responseType: 'blob',
+    });
+  }
+
   // อัพโหลดไฟล์ไปที่ Supabase ผ่าน Backend
   uploadFile(
     file: File,

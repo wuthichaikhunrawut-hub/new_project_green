@@ -12,6 +12,7 @@ import {
   EmissionFactor,
 } from '../../core/services/emission-factors.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
+import { downloadBlob } from '../../core/utils/pdf-download';
 
 import { ConfirmDialogComponent } from '../../shared/components/ui/confirm-dialog';
 
@@ -73,6 +74,24 @@ export class CarbonLogsComponent implements OnInit {
   showManualModal = false;
   isScanning = false;
   isUploading = false;
+  isDownloadingExcel = false;
+
+  exportExcel() {
+    if (this.isDownloadingExcel) return;
+    this.isDownloadingExcel = true;
+    this.carbonService.downloadExcel().subscribe({
+      next: (blob) => {
+        downloadBlob(blob, `carbon-logs-${new Date().toISOString().slice(0, 10)}.xlsx`);
+        this.isDownloadingExcel = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toast.error('สร้างไฟล์ Excel ไม่สำเร็จ');
+        this.isDownloadingExcel = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
 
   openManualModal() {
     this.showManualModal = true;

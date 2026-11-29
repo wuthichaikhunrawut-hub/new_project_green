@@ -14,6 +14,14 @@
     <div class="flex flex-wrap gap-2 shrink-0">
       <button
         class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 hover:-translate-y-0.5 transition-all"
+        (click)="exportExcel()"
+        [disabled]="isDownloadingExcel || logs.length === 0"
+      >
+        <i class="fa-solid fa-file-excel mr-2 text-green-600"></i>
+        {{ isDownloadingExcel ? 'กำลังสร้าง...' : 'ส่งออก Excel' }}
+      </button>
+      <button
+        class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 hover:-translate-y-0.5 transition-all"
         routerLink="/ai-scan"
       >
         <i class="fa-solid fa-wand-magic-sparkles mr-2 text-green-600"></i> สแกนบิลด้วย AI
