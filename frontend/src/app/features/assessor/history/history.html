@@ -18,6 +18,15 @@
         <i class="fa-solid fa-file-csv"></i>
         ส่งออก CSV
       </button>
+      <button
+        class="export-btn"
+        (click)="exportPdf()"
+        [disabled]="history.length === 0 || isDownloadingPdf"
+        title="ส่งออก PDF"
+      >
+        <i class="fa-solid fa-file-pdf"></i>
+        {{ isDownloadingPdf ? 'กำลังสร้าง...' : 'ส่งออก PDF' }}
+      </button>
       <button class="refresh-btn" (click)="load()" [disabled]="isLoading">
         <i class="fa-solid fa-rotate" [class.spin-anim]="isLoading"></i>
         รีเฟรช

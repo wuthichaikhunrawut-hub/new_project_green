@@ -13,8 +13,9 @@
     <button class="btn-pdf btn-back" (click)="goBack()">
       <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
     </button>
-    <button class="btn-pdf" (click)="print()">
-      <i class="fa-solid fa-file-pdf"></i> บันทึกเป็น PDF / พิมพ์รายงาน
+    <button class="btn-pdf" (click)="print()" [disabled]="isDownloadingPdf">
+      <i class="fa-solid fa-file-pdf"></i>
+      {{ isDownloadingPdf ? 'กำลังสร้าง PDF...' : 'บันทึกเป็น PDF / พิมพ์รายงาน' }}
     </button>
   </div>
 

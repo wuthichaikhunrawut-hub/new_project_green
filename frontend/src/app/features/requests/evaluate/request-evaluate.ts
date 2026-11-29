@@ -17,6 +17,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
 import { CATEGORY_NAMES, weightedCategoryTotal } from '../../../core/utils/category-scoring';
+import { openPdfBlob } from '../../../core/utils/pdf-download';
+import { AssessorService } from '../../../core/services/assessor.service';
 
 interface CarbonScope {
   scope: number;
@@ -52,6 +54,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private requestsService = inject(RequestsService);
+  private assessorService = inject(AssessorService);
   private cdr = inject(ChangeDetectorRef);
   private http = inject(HttpClient);
   private authService = inject(AuthService);
@@ -60,6 +63,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   request: Assessment | null = null;
   isLoading = true;
   isSaving = false;
+  isDownloadingPdf = false;
   overallComment = '';
 
   // Tab / Category grouping
@@ -365,7 +369,20 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   }
 
   exportToPdf() {
-    window.print();
+    if (!this.request?.id || !isPlatformBrowser(this.platformId) || this.isDownloadingPdf) return;
+    this.isDownloadingPdf = true;
+    this.assessorService.downloadAssessorReportPdf(this.request.id).subscribe({
+      next: (blob) => {
+        openPdfBlob(blob);
+        this.isDownloadingPdf = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ');
+        this.isDownloadingPdf = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   private saveData(newStatus?: 'APPROVED' | 'REVISION_REQUESTED' | 'REJECTED') {

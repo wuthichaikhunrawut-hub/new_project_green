@@ -5,6 +5,7 @@ import { AssessorService } from '../../../core/services/assessor.service';
 import { AssessorAssessment, OrgCarbonSummary } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../shared/services/toast.service';
 import { weightedCategoryBreakdown, CategoryScoreRow } from '../../../core/utils/category-scoring';
+import { openPdfBlob } from '../../../core/utils/pdf-download';
 
 interface CategorySummary {
   categoryId: number;
@@ -35,6 +36,7 @@ export class AssessorReportComponent implements OnInit {
   isLoading = true;
   carbonSummary: OrgCarbonSummary | null = null;
   currentYear = new Date().getFullYear() + 543; // พ.ศ.
+  isDownloadingPdf = false;
 
   ngOnInit() {
     this.assessmentId = Number(this.route.snapshot.paramMap.get('id'));
@@ -150,9 +152,20 @@ export class AssessorReportComponent implements OnInit {
   }
 
   print() {
-    if (isPlatformBrowser(this.platformId)) {
-      window.print();
-    }
+    if (!isPlatformBrowser(this.platformId) || this.isDownloadingPdf) return;
+    this.isDownloadingPdf = true;
+    this.assessorService.downloadAssessorReportPdf(this.assessmentId).subscribe({
+      next: (blob) => {
+        openPdfBlob(blob);
+        this.isDownloadingPdf = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ');
+        this.isDownloadingPdf = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   goBack() {

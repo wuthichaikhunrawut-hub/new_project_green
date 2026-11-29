@@ -6,6 +6,7 @@ import { AssessorService } from '../../../core/services/assessor.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { AssessorAssignmentItem } from '../../../core/models/assessor.model';
+import { openPdfBlob } from '../../../core/utils/pdf-download';
 
 @Component({
   selector: 'app-assessor-history',
@@ -22,6 +23,7 @@ export class AssessorHistoryComponent implements OnInit {
 
   history: AssessorAssignmentItem[] = [];
   isLoading = true;
+  isDownloadingPdf = false;
 
   // Certificate Modal
   isCertModalOpen = false;
@@ -123,6 +125,23 @@ export class AssessorHistoryComponent implements OnInit {
     window.open(url, '_blank');
   }
 
+  exportPdf(): void {
+    if (this.isDownloadingPdf) return;
+    this.isDownloadingPdf = true;
+    this.assessorService.downloadHistoryPdf().subscribe({
+      next: (blob) => {
+        openPdfBlob(blob);
+        this.isDownloadingPdf = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ');
+        this.isDownloadingPdf = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
   exportCsv(): void {
     const rows = [
       [
@@ -173,18 +192,20 @@ export class AssessorHistoryComponent implements OnInit {
     return map[status] ?? '';
   }
 
+  // Thresholds match AssessorService.resolveCertificationLevel / CategoryScoring — a stale
+  // 90/70/50 set was found duplicated here independently and disagreed with the rest of the app.
   certLevel(score: number): string {
     if (score >= 90) return 'ทอง (Gold)';
-    if (score >= 70) return 'เงิน (Silver)';
-    if (score >= 50) return 'ทองแดง (Bronze)';
+    if (score >= 80) return 'เงิน (Silver)';
+    if (score >= 60) return 'ทองแดง (Bronze)';
     if (score > 0) return 'ไม่ผ่านเกณฑ์';
     return '-';
   }
 
   certEmoji(score: number): string {
     if (score >= 90) return '🥇';
-    if (score >= 70) return '🥈';
-    if (score >= 50) return '🥉';
+    if (score >= 80) return '🥈';
+    if (score >= 60) return '🥉';
     if (score > 0) return '❌';
     return '—';
   }

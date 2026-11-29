@@ -111,4 +111,21 @@ export class AssessorService {
       headers: this.getHeaders(),
     });
   }
+
+  /** Server-rendered PDF (JasperReports) — category scores + carbon footprint summary.
+   * Lives under /reports, not /assessor, since ReportsResource is a separate resource. */
+  downloadAssessorReportPdf(id: number): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/reports/assessor-report/${id}`, {
+      headers: this.getHeaders(),
+      responseType: 'blob',
+    });
+  }
+
+  /** Server-rendered PDF (JasperReports) — same list as getHistory(), formatted as a document. */
+  downloadHistoryPdf(): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/reports/assessor-history`, {
+      headers: this.getHeaders(),
+      responseType: 'blob',
+    });
+  }
 }
