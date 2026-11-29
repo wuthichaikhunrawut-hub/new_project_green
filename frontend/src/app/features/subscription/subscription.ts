@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
@@ -8,6 +8,7 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-subscription',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule],
   templateUrl: './subscription.html',
   styleUrl: './subscription.css',

@@ -40,11 +40,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   ],
 })
 export class ToastComponent implements OnInit {
+  toastService = inject(ToastService);
+
   toasts: Toast[] = [];
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
-
-  constructor(public toastService: ToastService) {}
 
   ngOnInit() {
     this.toastService.toasts$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toasts) => {

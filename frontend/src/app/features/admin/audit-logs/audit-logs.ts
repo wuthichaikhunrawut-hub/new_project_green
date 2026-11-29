@@ -1,13 +1,16 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuditLogsService, AuditLog } from '../services/audit-logs.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { SkeletonTableComponent } from '../../../shared/components/ui/skeleton-table';
+import { EmptyStateComponent } from '../../../shared/components/ui/empty-state';
 
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, SkeletonTableComponent, EmptyStateComponent],
   providers: [DatePipe],
   templateUrl: './audit-logs.html',
   styleUrls: ['./audit-logs.css'],
@@ -67,7 +70,7 @@ export class AdminAuditLogsComponent implements OnInit {
       this.toast.error('ไม่พบรายการข้อมูลสำหรับส่งออก');
       return;
     }
-    const headers = ['ลำดับ', 'วัน-เวลา', 'ผู้ทำรายการ', 'อีเมล', 'การกระทำ (Action)', 'รายละเอียด'];
+    const headers = ['ลำดับ', 'วัน-เวลา', 'ผู้ทำรายการ', 'อีเมล', 'การกระทำ', 'รายละเอียด'];
     const rows = this.filteredLogs.map((log, index) => [
       index + 1,
       log.created_at ? new Date(log.created_at).toLocaleString('th-TH') : '',

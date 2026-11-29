@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +13,7 @@ type PendingAction = 'approve' | 'revision' | null;
 @Component({
   selector: 'app-assessor-certification-decision',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent],
   templateUrl: './certification-decision.html',
 })
@@ -62,12 +63,12 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     this.isLoading = true;
     this.assessorService.getAssessment(this.requestId).subscribe({
       next: (req) => {
-        this.requestName = req.organization?.name ?? 'à¹„à¸¡à¹ˆà¸žà¸šà¸‚à¹‰à¸­à¸¡à¸¹à¸¥';
+        this.requestName = req.organization?.name ?? 'ไม่พบข้อมูล';
         this.overallComment = req.notes ?? '';
         this.scoreItems = (req.details ?? []).map((d) => ({
           assessment_detail_id: d.id,
           criteria_code: d.criteria?.criteria_code,
-          criteria_name: d.criteria?.criteria_name ?? 'à¹€à¸à¸“à¸‘à¹Œ',
+          criteria_name: d.criteria?.criteria_name ?? 'เกณฑ์',
           assessor_score: d.assessor_score ?? 0,
           max_score: d.criteria?.max_score ?? 5,
           auditor_comment: d.auditor_comment ?? '',
@@ -77,7 +78,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.toast.error('à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+        this.toast.error('โหลดข้อมูลไม่สำเร็จ');
         this.cdr.markForCheck();
       },
     });
@@ -85,31 +86,31 @@ export class AssessorCertificationDecisionComponent implements OnInit {
 
   getCertificationLevel(): string {
     /*
-    if (this.scorePercent >= 95) return 'à¸£à¸°à¸”à¸±à¸š à¹à¸žà¸¥à¸—à¸´à¸™à¸±à¸¡ (G Platinum)';
+    if (this.scorePercent >= 95) return 'ระดับ แพลทินัม (G Platinum)';
     */
-    if (this.scorePercent >= 90) return 'à¸£à¸°à¸”à¸±à¸š à¸—à¸­à¸‡ (Gold)';
-    if (this.scorePercent >= 80) return 'à¸£à¸°à¸”à¸±à¸š à¹€à¸‡à¸´à¸™ (Silver)';
-    if (this.scorePercent >= 60) return 'à¸£à¸°à¸”à¸±à¸š à¸—à¸­à¸‡à¹à¸”à¸‡ (Bronze)';
-    return 'à¹„à¸¡à¹ˆà¸œà¹ˆà¸²à¸™à¸à¸²à¸£à¸£à¸±à¸šà¸£à¸­à¸‡';
+    if (this.scorePercent >= 90) return 'ระดับทอง';
+    if (this.scorePercent >= 80) return 'ระดับเงิน';
+    if (this.scorePercent >= 60) return 'ระดับทองแดง';
+    return 'ไม่ผ่านการรับรอง';
   }
 
   openApproveConfirm(): void {
     this.pendingAction = 'approve';
     this.confirmVariant = 'primary';
-    this.confirmTitle = 'à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´à¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œ';
-    this.confirmMessage = `à¸¢à¸·à¸™à¸¢à¸±à¸™à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´ ${this.requestName} à¸£à¸°à¸”à¸±à¸š ${this.getCertificationLevel()} (${Math.round(this.scorePercent)}% à¸„à¸°à¹à¸™à¸™à¸£à¸§à¸¡)`;
+    this.confirmTitle = 'อนุมัติผ่านเกณฑ์';
+    this.confirmMessage = `ยืนยันอนุมัติ ${this.requestName} ระดับ ${this.getCertificationLevel()} (${Math.round(this.scorePercent)}% คะแนนรวม)`;
     this.confirmOpen = true;
   }
 
   openRevisionConfirm(): void {
     if (!this.overallComment.trim()) {
-      this.toast.error('à¸à¸£à¸¸à¸“à¸²à¸£à¸°à¸šà¸¸à¹€à¸«à¸•à¸¸à¸œà¸¥', 'à¸•à¹‰à¸­à¸‡à¸à¸£à¸­à¸à¸„à¸§à¸²à¸¡à¹€à¸«à¹‡à¸™à¸à¹ˆà¸­à¸™à¸ªà¹ˆà¸‡à¸à¸¥à¸±à¸šà¹à¸à¹‰à¹„à¸‚');
+      this.toast.error('กรุณาระบุเหตุผล', 'ต้องกรอกความเห็นก่อนส่งกลับแก้ไข');
       return;
     }
     this.pendingAction = 'revision';
     this.confirmVariant = 'danger';
-    this.confirmTitle = 'à¸ªà¹ˆà¸‡à¸à¸¥à¸±à¸šà¹„à¸›à¹à¸à¹‰à¹„à¸‚';
-    this.confirmMessage = `à¸ªà¹ˆà¸‡à¸„à¸³à¸‚à¸­à¸‚à¸­à¸‡ ${this.requestName} à¸à¸¥à¸±à¸šà¹ƒà¸«à¹‰à¸­à¸‡à¸„à¹Œà¸à¸£à¹à¸à¹‰à¹„à¸‚à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹à¸¥à¸°à¸«à¸¥à¸±à¸à¸à¸²à¸™`;
+    this.confirmTitle = 'ส่งกลับไปแก้ไข';
+    this.confirmMessage = `ส่งคำขอของ ${this.requestName} กลับให้องค์กรแก้ไขข้อมูลและหลักฐาน`;
     this.confirmOpen = true;
   }
 
@@ -134,7 +135,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
   verifyPasswordAndApprove(): void {
     const user = this.authService.getUser();
     if (!user || !user.email) {
-      this.toast.error('à¸šà¸±à¸à¸Šà¸µà¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¹„à¸¡à¹ˆà¸ªà¸¡à¸šà¸¹à¸£à¸“à¹Œ');
+      this.toast.error('บัญชีผู้ใช้ไม่สมบูรณ์');
       return;
     }
 
@@ -157,7 +158,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
         error: () => {
           this.isVerifyingPassword = false;
           this.passwordError = true;
-          this.toast.error('à¸¢à¸·à¸™à¸¢à¸±à¸™à¸£à¸«à¸±à¸ªà¸œà¹ˆà¸²à¸™à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+          this.toast.error('ยืนยันรหัสผ่านไม่สำเร็จ');
           this.cdr.markForCheck();
         },
       });
@@ -183,13 +184,13 @@ export class AssessorCertificationDecisionComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isSaving = false;
-          this.toast.success('à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´à¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œà¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢');
+          this.toast.success('อนุมัติผ่านเกณฑ์เรียบร้อย');
           this.router.navigate(['/assessor/history']);
         },
         error: (err) => {
           this.isSaving = false;
-          const msg = err?.error?.message ?? 'à¹€à¸à¸´à¸”à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”';
-          this.toast.error('à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ', Array.isArray(msg) ? msg.join(', ') : String(msg));
+          const msg = err?.error?.message ?? 'เกิดข้อผิดพลาด';
+          this.toast.error('อนุมัติไม่สำเร็จ', Array.isArray(msg) ? msg.join(', ') : String(msg));
           this.cdr.markForCheck();
         },
       });
@@ -208,13 +209,13 @@ export class AssessorCertificationDecisionComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isSaving = false;
-          this.toast.success('à¸ªà¹ˆà¸‡à¸à¸¥à¸±à¸šà¹à¸à¹‰à¹„à¸‚à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢');
+          this.toast.success('ส่งกลับแก้ไขเรียบร้อย');
           this.router.navigate(['/assessor/assignments']);
         },
         error: (err) => {
           this.isSaving = false;
-          const msg = err?.error?.message ?? 'à¹€à¸à¸´à¸”à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”';
-          this.toast.error('à¸ªà¹ˆà¸‡à¸à¸¥à¸±à¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ', Array.isArray(msg) ? msg.join(', ') : String(msg));
+          const msg = err?.error?.message ?? 'เกิดข้อผิดพลาด';
+          this.toast.error('ส่งกลับไม่สำเร็จ', Array.isArray(msg) ? msg.join(', ') : String(msg));
           this.cdr.markForCheck();
         },
       });
@@ -234,11 +235,11 @@ export class AssessorCertificationDecisionComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isSaving = false;
-          this.toast.success('à¸šà¸±à¸™à¸—à¸¶à¸à¸£à¹ˆà¸²à¸‡à¸„à¸°à¹à¸™à¸™à¹à¸¥à¹‰à¸§');
+          this.toast.success('บันทึกร่างคะแนนแล้ว');
         },
         error: () => {
           this.isSaving = false;
-          this.toast.error('à¸šà¸±à¸™à¸—à¸¶à¸à¸£à¹ˆà¸²à¸‡à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+          this.toast.error('บันทึกร่างไม่สำเร็จ');
           this.cdr.markForCheck();
         },
       });

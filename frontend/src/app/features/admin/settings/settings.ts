@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SettingsService } from '../../../core/services/settings.service';
@@ -8,7 +8,8 @@ import { SettingsService } from '../../../core/services/settings.service';
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterModule],
   templateUrl: './settings.html',
   styles: `
     .qr-preview {

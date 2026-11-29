@@ -19,20 +19,25 @@
 
     <div class="hero-content">
       <div class="ai-summary-text relative">
-        <div *ngIf="isLoadingSummary" class="flex flex-col gap-3">
-          <div class="skeleton skel-text"></div>
-          <div class="skeleton skel-text"></div>
-          <div class="skeleton skel-text short"></div>
-        </div>
-        <div *ngIf="!isLoadingSummary" class="ai-typing">
-          {{ executiveSummary }}
-          <span
-            *ngIf="isUpdatingSummary"
-            class="ml-2 inline-flex items-center text-sm text-emerald-500 font-medium whitespace-nowrap animate-pulse"
-          >
-            <i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังอัปเดตบทวิเคราะห์...
-          </span>
-        </div>
+        @if (isLoadingSummary) {
+          <div class="flex flex-col gap-3">
+            <div class="skeleton skel-text"></div>
+            <div class="skeleton skel-text"></div>
+            <div class="skeleton skel-text short"></div>
+          </div>
+        }
+        @if (!isLoadingSummary) {
+          <div class="ai-typing">
+            {{ executiveSummary }}
+            @if (isUpdatingSummary) {
+              <span
+                class="ml-2 inline-flex items-center text-sm text-emerald-500 font-medium whitespace-nowrap animate-pulse"
+              >
+                <i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังอัปเดตบทวิเคราะห์...
+              </span>
+            }
+          </div>
+        }
       </div>
 
       <div class="hero-stats">
@@ -147,78 +152,80 @@
   </div>
 
   <!-- Real Certificates Table -->
-  <div
-    class="panel fade-in-up"
-    style="margin-bottom: 2rem"
-    *ngIf="dashboardData && dashboardData.approvedAssessments.length > 0"
-  >
-    <div class="panel-header">
-      <div>
-        <h3 class="panel-title">
-          <i class="fa-solid fa-certificate text-teal-600 mr-2"></i>
-          เอกสารใบรับรองและผลประเมินที่เป็นทางการ
-        </h3>
-        <p class="panel-subtitle">
-          ดาวน์โหลดและเปิดดูใบรับรองจริงที่ได้รับอนุมัติจากผู้ประเมินอย่างเป็นทางการ (อบก.)
-        </p>
+  @if (dashboardData && dashboardData.approvedAssessments.length > 0) {
+    <div class="panel fade-in-up" style="margin-bottom: 2rem">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">
+            <i class="fa-solid fa-certificate text-teal-600 mr-2"></i>
+            เอกสารใบรับรองและผลประเมินที่เป็นทางการ
+          </h3>
+          <p class="panel-subtitle">
+            ดาวน์โหลดและเปิดดูใบรับรองจริงที่ได้รับอนุมัติจากผู้ประเมินอย่างเป็นทางการ (อบก.)
+          </p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm" style="border-collapse: collapse">
+          <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600">
+              <th class="py-3 px-4">ปีการประเมิน</th>
+              <th class="py-3 px-4">คะแนนรวม</th>
+              <th class="py-3 px-4">ระดับการรับรอง</th>
+              <th class="py-3 px-4">เลขที่ใบรับรอง</th>
+              <th class="py-3 px-4">วันที่รับอนุมัติ</th>
+              <th class="py-3 px-4 text-center">ใบรับรอง อบก.</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of dashboardData.approvedAssessments; track item) {
+              <tr
+                style="border-bottom: 1px solid #e2e8f0; font-weight: 500"
+                class="hover:bg-slate-50 transition-colors"
+              >
+                <td class="py-3 px-4 text-teal-700 font-bold">ปี {{ item.assessmentYear }}</td>
+                <td class="py-3 px-4 font-bold">{{ item.totalScore }} คะแนน</td>
+                <td class="py-3 px-4">
+                  <span
+                    class="impact-badge"
+                    [ngClass]="{
+                      low: item.certifiedLevel === 'GOLD' || item.certifiedLevel === 'ดีเยี่ยม',
+                      medium: item.certifiedLevel === 'SILVER' || item.certifiedLevel === 'ดีมาก',
+                      high: item.certifiedLevel === 'BRONZE' || item.certifiedLevel === 'ดี',
+                    }"
+                  >
+                    {{ item.certifiedLevel }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-gray-600">
+                  {{ item.certificateNo || 'รอออกเลขใบรับรอง' }}
+                </td>
+                <td class="py-3 px-4 text-gray-500">
+                  {{ item.approvedAt | date: 'd MMMM yyyy' : '' : 'th-TH' }}
+                </td>
+                <td class="py-3 px-4 text-center">
+                  @if (item.certificateUrl) {
+                    <a
+                      [href]="item.certificateUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="pill-btn active inline-flex items-center gap-1 py-1 px-3 no-underline"
+                    >
+                      <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF
+                    </a>
+                  }
+                  @if (!item.certificateUrl) {
+                    <span class="text-xs text-gray-400">ไม่มีเอกสารอัปโหลด</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
     </div>
-
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm" style="border-collapse: collapse">
-        <thead>
-          <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600">
-            <th class="py-3 px-4">ปีการประเมิน</th>
-            <th class="py-3 px-4">คะแนนรวม</th>
-            <th class="py-3 px-4">ระดับการรับรอง</th>
-            <th class="py-3 px-4">เลขที่ใบรับรอง</th>
-            <th class="py-3 px-4">วันที่รับอนุมัติ</th>
-            <th class="py-3 px-4 text-center">ใบรับรอง อบก.</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let item of dashboardData.approvedAssessments"
-            style="border-bottom: 1px solid #e2e8f0; font-weight: 500"
-            class="hover:bg-slate-50 transition-colors"
-          >
-            <td class="py-3 px-4 text-teal-700 font-bold">ปี {{ item.assessmentYear }}</td>
-            <td class="py-3 px-4 font-bold">{{ item.totalScore }} คะแนน</td>
-            <td class="py-3 px-4">
-              <span
-                class="impact-badge"
-                [ngClass]="{
-                  low: item.certifiedLevel === 'GOLD' || item.certifiedLevel === 'ดีเยี่ยม',
-                  medium: item.certifiedLevel === 'SILVER' || item.certifiedLevel === 'ดีมาก',
-                  high: item.certifiedLevel === 'BRONZE' || item.certifiedLevel === 'ดี',
-                }"
-              >
-                {{ item.certifiedLevel }}
-              </span>
-            </td>
-            <td class="py-3 px-4 text-gray-600">{{ item.certificateNo || 'รอออกเลขใบรับรอง' }}</td>
-            <td class="py-3 px-4 text-gray-500">
-              {{ item.approvedAt | date: 'd MMMM yyyy' : '' : 'th-TH' }}
-            </td>
-            <td class="py-3 px-4 text-center">
-              <a
-                *ngIf="item.certificateUrl"
-                [href]="item.certificateUrl"
-                target="_blank"
-                class="pill-btn active inline-flex items-center gap-1 py-1 px-3"
-                style="text-decoration: none"
-              >
-                <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF
-              </a>
-              <span *ngIf="!item.certificateUrl" class="text-xs text-gray-400"
-                >ไม่มีเอกสารอัปโหลด</span
-              >
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  }
 
   <!-- AI Recommendations -->
   <div class="panel fade-in-up">
@@ -227,12 +234,11 @@
         <h3 class="panel-title">
           <i class="fa-solid fa-wand-magic-sparkles text-emerald-500 mr-2"></i>
           มาตรการและคำแนะนำอัจฉริยะจาก AI (Smart Interventions)
-          <span
-            *ngIf="isUpdatingRecommendations"
-            class="ml-2 text-xs text-amber-500 font-medium animate-pulse inline-block"
-          >
-            <i class="fa-solid fa-spinner fa-spin mr-1"></i>
-          </span>
+          @if (isUpdatingRecommendations) {
+            <span class="ml-2 text-xs text-amber-500 font-medium animate-pulse inline-block">
+              <i class="fa-solid fa-spinner fa-spin mr-1"></i>
+            </span>
+          }
         </h3>
         <p class="panel-subtitle">
           แผนการดำเนินการที่เสนอแนะเพื่อยกระดับความยั่งยืนและลดต้นทุนพลังงานขององค์กร
@@ -242,71 +248,72 @@
 
     <div class="rec-grid">
       <!-- Loading State -->
-      <ng-container *ngIf="isLoadingRecommendations">
-        <div class="rec-card" *ngFor="let i of [1, 2]">
-          <div class="rec-header">
-            <div class="skeleton w-[40px]"></div>
-            <div class="rec-content w-[100%]">
-              <div class="skeleton skel-text w-[60%]"></div>
-              <div class="skeleton skel-text w-[100%]"></div>
+      @if (isLoadingRecommendations) {
+        @for (i of [1, 2]; track i) {
+          <div class="rec-card">
+            <div class="rec-header">
+              <div class="skeleton w-[40px]"></div>
+              <div class="rec-content w-[100%]">
+                <div class="skeleton skel-text w-[60%]"></div>
+                <div class="skeleton skel-text w-[100%]"></div>
+              </div>
             </div>
           </div>
-        </div>
-      </ng-container>
+        }
+      }
 
       <!-- Empty State -->
-      <div
-        *ngIf="!isLoadingRecommendations && recommendations.length === 0"
-        class="p-4 text-center text-gray-500 w-full col-span-2"
-      >
-        ยังไม่มีคำแนะนำในขณะนี้
-      </div>
+      @if (!isLoadingRecommendations && recommendations.length === 0) {
+        <div class="p-4 text-center text-gray-500 w-full col-span-2">ยังไม่มีคำแนะนำในขณะนี้</div>
+      }
 
       <!-- Real Data -->
-      <ng-container *ngIf="!isLoadingRecommendations && recommendations.length > 0">
-        <div class="rec-card" *ngFor="let rec of recommendations; let i = index">
-          <div class="rec-header">
-            <div
-              class="rec-icon"
-              [ngClass]="{
-                high: rec.expectedImpact === 'High' || rec.expectedImpact === 'high',
-                medium: rec.expectedImpact === 'Medium' || rec.expectedImpact === 'medium',
-                low: rec.expectedImpact === 'Low' || rec.expectedImpact === 'low',
-              }"
-            >
-              <i
-                class="fa-solid"
+      @if (!isLoadingRecommendations && recommendations.length > 0) {
+        @for (rec of recommendations; track rec; let i = $index) {
+          <div class="rec-card">
+            <div class="rec-header">
+              <div
+                class="rec-icon"
                 [ngClass]="{
-                  'fa-bolt': i % 3 === 0,
-                  'fa-recycle': i % 3 === 1,
-                  'fa-file-contract': i % 3 === 2,
+                  high: rec.expectedImpact === 'High' || rec.expectedImpact === 'high',
+                  medium: rec.expectedImpact === 'Medium' || rec.expectedImpact === 'medium',
+                  low: rec.expectedImpact === 'Low' || rec.expectedImpact === 'low',
                 }"
-              ></i>
+              >
+                <i
+                  class="fa-solid"
+                  [ngClass]="{
+                    'fa-bolt': i % 3 === 0,
+                    'fa-recycle': i % 3 === 1,
+                    'fa-file-contract': i % 3 === 2,
+                  }"
+                ></i>
+              </div>
+              <div class="rec-content">
+                <h4>{{ rec.title }}</h4>
+                <p>{{ rec.action }}</p>
+              </div>
             </div>
-            <div class="rec-content">
-              <h4>{{ rec.title }}</h4>
-              <p>{{ rec.action }}</p>
+            <div class="rec-footer">
+              <span
+                class="impact-badge"
+                [ngClass]="{
+                  high: rec.expectedImpact === 'High' || rec.expectedImpact === 'high',
+                  medium: rec.expectedImpact === 'Medium' || rec.expectedImpact === 'medium',
+                  low: rec.expectedImpact === 'Low' || rec.expectedImpact === 'low',
+                }"
+                >ผลกระทบระดับ{{
+                  rec.expectedImpact === 'High'
+                    ? 'สูง'
+                    : rec.expectedImpact === 'Medium'
+                      ? 'ปานกลาง'
+                      : 'ทั่วไป'
+                }}</span
+              >
             </div>
           </div>
-          <div class="rec-footer">
-            <span
-              class="impact-badge"
-              [ngClass]="{
-                high: rec.expectedImpact === 'High' || rec.expectedImpact === 'high',
-                medium: rec.expectedImpact === 'Medium' || rec.expectedImpact === 'medium',
-                low: rec.expectedImpact === 'Low' || rec.expectedImpact === 'low',
-              }"
-              >ผลกระทบระดับ{{
-                rec.expectedImpact === 'High'
-                  ? 'สูง'
-                  : rec.expectedImpact === 'Medium'
-                    ? 'ปานกลาง'
-                    : 'ทั่วไป'
-              }}</span
-            >
-          </div>
-        </div>
-      </ng-container>
+        }
+      }
     </div>
   </div>
 </div>

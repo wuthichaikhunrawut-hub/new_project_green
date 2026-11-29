@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { RequestsService } from '../../../core/services/requests.service';
@@ -10,7 +10,8 @@ import { Assessment } from '../../../core/models/assessment.model';
 @Component({
   selector: 'app-create-request',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterModule],
   templateUrl: './create-request.html',
 })
 export class CreateRequestComponent implements OnInit {

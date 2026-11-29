@@ -9,7 +9,7 @@
 
 .solid-card {
   background-color: white;
-  border: 1px solid #f1f5f9;
+  border: 1px solid var(--color-bg-subtle);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
@@ -86,7 +86,7 @@
   background-color: #16a34a;
 }
 .bg-amber-500 {
-  background-color: #f59e0b;
+  background-color: var(--color-warning-bright);
 }
 .bg-sky-500 {
   background-color: #0ea5e9;
@@ -95,11 +95,11 @@
   background-color: #f43f5e;
 }
 .bg-slate-500 {
-  background-color: #64748b;
+  background-color: var(--color-text-muted);
 }
 
 .bg-primary bg-opacity-10 {
-  background-color: #ecfdf5;
+  background-color: var(--color-primary-soft);
 }
 .bg-amber-subtle {
   background-color: #fffbeb;
@@ -111,14 +111,14 @@
   background-color: #fff1f2;
 }
 .bg-slate-subtle {
-  background-color: #f8fafc;
+  background-color: var(--color-bg-app);
 }
 
 .text-primary {
   color: #16a34a;
 }
 .text-amber {
-  color: #f59e0b;
+  color: var(--color-warning-bright);
 }
 .text-sky {
   color: #0ea5e9;
@@ -127,7 +127,7 @@
   color: #f43f5e;
 }
 .text-slate {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .trend-badge {

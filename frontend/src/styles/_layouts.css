@@ -1,0 +1,128 @@
+/* ==========================================================================
+   GLOBAL LAYOUTS, PAGE HEADERS, MODALS & SCROLLBARS
+   ========================================================================== */
+
+/* Standard Page Header */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.page-header-left {
+  min-width: 0;
+}
+
+.page-header-left h1,
+.page-header-left h2,
+.page-header-left h3,
+.page-header-left .page-title,
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 700 !important;
+  color: var(--color-primary) !important;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.page-title-sm {
+  font-size: 1.35rem;
+}
+
+.page-header-left p,
+.page-header-left .page-subtitle,
+.page-subtitle {
+  color: var(--color-text-muted) !important;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Global Fix for Layout Stacking & Modals */
+.sidebar,
+app-sidebar .sidebar,
+app-sidebar {
+  z-index: 1050 !important;
+}
+
+.main-wrapper {
+  z-index: 1 !important;
+}
+
+.app-layout,
+.main-wrapper,
+.content-view,
+app-admin-criteria,
+app-admin-emission-factors,
+router-outlet {
+  transform: none !important;
+  filter: none !important;
+  perspective: none !important;
+  contain: none !important;
+}
+
+.modal[style*='position: fixed'],
+.modal.d-block {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 99999 !important;
+}
+
+/* Modern Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-subtle);
+}
+
+/* Global Stripe Assistant Suppression */
+body > iframe[src*='stripe.com'],
+body > div > iframe[src*='stripe.com'][title*='dev'],
+body > div > iframe[src*='stripe.com'][title*='Dev'],
+body > div > iframe[src*='stripe.com'][title*='assistant'],
+div[style*='position: fixed'][style*='z-index: 2147483647'],
+.StripeDevTools,
+.stripe-dev-tools,
+stripe-dev-tools,
+#stripe-assistant-frame,
+[id^='stripe-assistant'],
+[id^='stripe-dev-tools'],
+iframe[name^='__privateStripeAssistant'],
+iframe[name*='stripeAssistant'],
+div[data-testid='stripe-assistant-widget'] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: -9999 !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}

@@ -1,25 +1,29 @@
 <div class="min-h-screen bg-slate-50/50 px-4 sm:px-6 lg:px-8 py-8">
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-32 gap-4">
-    <div
-      class="w-12 h-12 rounded-full border-4 border-green-200 border-t-green-600 animate-spin"
-    ></div>
-    <p class="text-slate-500 font-medium">กำลังโหลดเกณฑ์การประเมิน...</p>
-  </div>
+  @if (isLoading) {
+    <div class="flex flex-col items-center justify-center py-32 gap-4">
+      <div
+        class="w-12 h-12 rounded-full border-4 border-green-200 border-t-green-600 animate-spin"
+      ></div>
+      <p class="text-slate-500 font-medium">กำลังโหลดเกณฑ์การประเมิน...</p>
+    </div>
+  }
 
   <!-- Error State -->
-  <div *ngIf="!isLoading && errorMsg" class="flex flex-col items-center justify-center py-32 gap-4">
-    <i class="fa-solid fa-circle-exclamation text-red-400 text-5xl"></i>
-    <p class="text-slate-700 font-bold">{{ errorMsg }}</p>
-    <button
-      (click)="loadCriteria()"
-      class="px-6 py-2.5 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors"
-    >
-      <i class="fa-solid fa-rotate-right mr-2"></i>ลองใหม่
-    </button>
-  </div>
+  @if (!isLoading && errorMsg) {
+    <div class="flex flex-col items-center justify-center py-32 gap-4">
+      <i class="fa-solid fa-circle-exclamation text-red-400 text-5xl"></i>
+      <p class="text-slate-700 font-bold">{{ errorMsg }}</p>
+      <button
+        (click)="loadCriteria()"
+        class="px-6 py-2.5 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors"
+      >
+        <i class="fa-solid fa-rotate-right mr-2"></i>ลองใหม่
+      </button>
+    </div>
+  }
 
-  <ng-container *ngIf="!isLoading && !errorMsg">
+  @if (!isLoading && !errorMsg) {
     <!-- ── Page Header ── -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6 mb-8">
       <div>
@@ -107,53 +111,52 @@
             </p>
           </div>
           <div class="p-2 flex flex-col gap-1">
-            <button
-              *ngFor="let cat of categories"
-              (click)="selectCategory(cat.id)"
-              class="w-full text-left px-4 py-3.5 rounded-xl transition-all group flex flex-col gap-2.5"
-              [class.bg-green-50]="activeCategory === cat.id"
-              [class.border-l-4]="activeCategory === cat.id"
-              [class.border-green-600]="activeCategory === cat.id"
-              [class.hover:bg-slate-50]="activeCategory !== cat.id"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <span
-                  class="text-xs font-bold leading-tight"
-                  [class.text-green-700]="activeCategory === cat.id"
-                  [class.text-slate-600]="activeCategory !== cat.id"
-                >
-                  {{ cat.title }}
-                </span>
-                <i
-                  *ngIf="cat.status === 'completed'"
-                  class="fa-solid fa-circle-check text-green-500 text-sm"
-                ></i>
-                <span
-                  *ngIf="cat.status === 'in-progress'"
-                  class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"
-                ></span>
-              </div>
-
-              <div class="flex items-center gap-3">
-                <div class="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    class="h-full transition-all duration-500 rounded-full"
-                    [class.bg-green-600]="cat.progress === 100"
-                    [class.bg-amber-400]="cat.progress > 0 && cat.progress < 100"
-                    [class.bg-slate-200]="cat.progress === 0"
-                    [style.width.%]="cat.progress"
-                  ></div>
+            @for (cat of categories; track cat) {
+              <button
+                (click)="selectCategory(cat.id)"
+                class="w-full text-left px-4 py-3.5 rounded-xl transition-all group flex flex-col gap-2.5"
+                [class.bg-green-50]="activeCategory === cat.id"
+                [class.border-l-4]="activeCategory === cat.id"
+                [class.border-green-600]="activeCategory === cat.id"
+                [class.hover:bg-slate-50]="activeCategory !== cat.id"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <span
+                    class="text-xs font-bold leading-tight"
+                    [class.text-green-700]="activeCategory === cat.id"
+                    [class.text-slate-600]="activeCategory !== cat.id"
+                  >
+                    {{ cat.title }}
+                  </span>
+                  @if (cat.status === 'completed') {
+                    <i class="fa-solid fa-circle-check text-green-500 text-sm"></i>
+                  }
+                  @if (cat.status === 'in-progress') {
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  }
                 </div>
-                <span
-                  class="text-[10px] font-black"
-                  [class.text-green-600]="cat.progress === 100"
-                  [class.text-amber-600]="cat.progress > 0 && cat.progress < 100"
-                  [class.text-slate-400]="cat.progress === 0"
-                >
-                  {{ cat.progress }}%
-                </span>
-              </div>
-            </button>
+
+                <div class="flex items-center gap-3">
+                  <div class="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      class="h-full transition-all duration-500 rounded-full"
+                      [class.bg-green-600]="cat.progress === 100"
+                      [class.bg-amber-400]="cat.progress > 0 && cat.progress < 100"
+                      [class.bg-slate-200]="cat.progress === 0"
+                      [style.width.%]="cat.progress"
+                    ></div>
+                  </div>
+                  <span
+                    class="text-[10px] font-black"
+                    [class.text-green-600]="cat.progress === 100"
+                    [class.text-amber-600]="cat.progress > 0 && cat.progress < 100"
+                    [class.text-slate-400]="cat.progress === 0"
+                  >
+                    {{ cat.progress }}%
+                  </span>
+                </div>
+              </button>
+            }
           </div>
         </div>
       </div>
@@ -195,34 +198,36 @@
 
         <!-- Sub-Category Tabs -->
         <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          <button
-            *ngFor="let sub of subCategories"
-            (click)="selectSubCategory(sub)"
-            [class]="
-              'px-6 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all border ' +
-              (activeSubCategory === sub
-                ? 'bg-green-600 text-white border-green-600 shadow-md shadow-green-100'
-                : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50')
-            "
-          >
-            หัวข้อที่ {{ sub }}
-          </button>
+          @for (sub of subCategories; track sub) {
+            <button
+              (click)="selectSubCategory(sub)"
+              [class]="
+                'px-6 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all border ' +
+                (activeSubCategory === sub
+                  ? 'bg-green-600 text-white border-green-600 shadow-md shadow-green-100'
+                  : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50')
+              "
+            >
+              หัวข้อที่ {{ sub }}
+            </button>
+          }
         </div>
 
         <!-- Assessment Question Cards -->
         <div class="flex flex-col gap-6">
-          <app-assessment-card
-            *ngFor="let q of filteredQuestions; let i = index"
-            [questionId]="q.id"
-            [detailId]="q.detailId"
-            [title]="q.title"
-            [description]="q.description"
-            [implementationStatus]="q.implementationStatus"
-            [score]="q.score"
-            [details]="q.details"
-            [fileCount]="q.fileCount"
-            (changed)="onCardChanged(i, $event)"
-          ></app-assessment-card>
+          @for (q of filteredQuestions; track q; let i = $index) {
+            <app-assessment-card
+              [questionId]="q.id"
+              [detailId]="q.detailId"
+              [title]="q.title"
+              [description]="q.description"
+              [implementationStatus]="q.implementationStatus"
+              [score]="q.score"
+              [details]="q.details"
+              [fileCount]="q.fileCount"
+              (changed)="onCardChanged(i, $event)"
+            ></app-assessment-card>
+          }
         </div>
 
         <!-- Pagination Navigation -->
@@ -243,17 +248,18 @@
                 >ความคืบหน้าภาพรวม</span
               >
               <div class="flex items-center gap-2">
-                <div
-                  *ngFor="let cat of categories"
-                  [class]="
-                    'w-2 h-2 rounded-full transition-all ' +
-                    (activeCategory === cat.id
-                      ? 'w-6 bg-green-600'
-                      : cat.status === 'completed'
-                        ? 'bg-green-200'
-                        : 'bg-slate-200')
-                  "
-                ></div>
+                @for (cat of categories; track cat) {
+                  <div
+                    [class]="
+                      'w-2 h-2 rounded-full transition-all ' +
+                      (activeCategory === cat.id
+                        ? 'w-6 bg-green-600'
+                        : cat.status === 'completed'
+                          ? 'bg-green-200'
+                          : 'bg-slate-200')
+                    "
+                  ></div>
+                }
               </div>
             </div>
           </div>
@@ -273,115 +279,131 @@
     </div>
 
     <!-- AI Analysis Modal -->
-    <div
-      *ngIf="showAIModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-    >
+    @if (showAIModal) {
       <div
-        class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
       >
-        <!-- Modal Header -->
         <div
-          class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-emerald-50"
+          class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200"
         >
-          <div class="flex items-center gap-3">
-            <div
-              class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-100"
-            >
-              <i class="fa-solid fa-robot text-white"></i>
-            </div>
-            <div>
-              <h3 class="text-slate-900 font-black text-base leading-tight">
-                ผลการวิเคราะห์แนะนำโดย AI
-              </h3>
-              <p class="text-xs text-slate-500 font-medium mt-0.5">
-                วิเคราะห์ประเมินจากแบบร่างปัจจุบันของท่าน
-              </p>
-            </div>
-          </div>
-          <button
-            (click)="showAIModal = false"
-            class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors"
+          <!-- Modal Header -->
+          <div
+            class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-emerald-50"
           >
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <!-- Modal Body -->
-        <div class="flex-1 overflow-y-auto p-6 space-y-6">
-          <!-- Loading State -->
-          <div *ngIf="aiLoading" class="flex flex-col items-center justify-center py-12">
-            <div
-              class="w-12 h-12 rounded-full border-4 border-slate-100 border-t-indigo-600 animate-spin mb-4"
-            ></div>
-            <p class="text-sm font-bold text-slate-600">GreenSync AI กำลังวิเคราะห์จุดอ่อน...</p>
-            <p class="text-xs text-slate-400 mt-1">กรุณารอสักครู่ (อาจใช้เวลาประมาณ 5-10 วินาที)</p>
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-100"
+              >
+                <i class="fa-solid fa-robot text-white"></i>
+              </div>
+              <div>
+                <h3 class="text-slate-900 font-black text-base leading-tight">
+                  ผลการวิเคราะห์แนะนำโดย AI
+                </h3>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">
+                  วิเคราะห์ประเมินจากแบบร่างปัจจุบันของท่าน
+                </p>
+              </div>
+            </div>
+            <button
+              (click)="showAIModal = false"
+              class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
           </div>
 
-          <!-- Result Content -->
-          <ng-container *ngIf="!aiLoading && aiResult">
-            <!-- Recommendations Section -->
-            <div>
-              <h4
-                class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"
-              >
-                <i class="fa-solid fa-lightbulb text-amber-500"></i> แผนปฏิบัติการที่แนะนำ (Action
-                Plan)
-              </h4>
-              <div class="space-y-3">
+          <!-- Modal Body -->
+          <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Loading State -->
+            @if (aiLoading) {
+              <div class="flex flex-col items-center justify-center py-12">
                 <div
-                  *ngFor="let rec of aiResult.recommendations"
-                  class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col gap-1.5"
+                  class="w-12 h-12 rounded-full border-4 border-slate-100 border-t-indigo-600 animate-spin mb-4"
+                ></div>
+                <p class="text-sm font-bold text-slate-600">
+                  GreenSync AI กำลังวิเคราะห์จุดอ่อน...
+                </p>
+                <p class="text-xs text-slate-400 mt-1">
+                  กรุณารอสักครู่ (อาจใช้เวลาประมาณ 5-10 วินาที)
+                </p>
+              </div>
+            }
+
+            <!-- Result Content -->
+            @if (!aiLoading && aiResult) {
+              <!-- Recommendations Section -->
+              <div>
+                <h4
+                  class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"
                 >
-                  <div class="flex items-start justify-between gap-3">
-                    <span class="font-bold text-slate-800 text-sm leading-tight">{{
-                      rec.title
-                    }}</span>
-                    <span
-                      [class]="
-                        'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ' +
-                        (rec.expectedImpact === 'High'
-                          ? 'bg-red-50 text-red-600 border border-red-100'
-                          : rec.expectedImpact === 'Medium'
-                            ? 'bg-amber-50 text-amber-600 border border-amber-100'
-                            : 'bg-blue-50 text-blue-600 border border-blue-100')
-                      "
+                  <i class="fa-solid fa-lightbulb text-amber-500"></i> แผนปฏิบัติการที่แนะนำ (Action
+                  Plan)
+                </h4>
+                <div class="space-y-3">
+                  @for (rec of aiResult.recommendations; track rec) {
+                    <div
+                      class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col gap-1.5"
                     >
-                      Impact: {{ rec.expectedImpact }}
-                    </span>
-                  </div>
-                  <p class="text-xs text-slate-600 leading-relaxed font-medium">{{ rec.action }}</p>
+                      <div class="flex items-start justify-between gap-3">
+                        <span class="font-bold text-slate-800 text-sm leading-tight">{{
+                          rec.title
+                        }}</span>
+                        <span
+                          [class]="
+                            'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ' +
+                            (rec.expectedImpact === 'High'
+                              ? 'bg-red-50 text-red-600 border border-red-100'
+                              : rec.expectedImpact === 'Medium'
+                                ? 'bg-amber-50 text-amber-600 border border-amber-100'
+                                : 'bg-blue-50 text-blue-600 border border-blue-100')
+                          "
+                        >
+                          Impact: {{ rec.expectedImpact }}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                        {{ rec.action }}
+                      </p>
+                    </div>
+                  }
                 </div>
               </div>
-            </div>
 
-            <!-- Missing Documents Section -->
-            <div *ngIf="aiResult.missingDocuments && aiResult.missingDocuments.length > 0">
-              <h4
-                class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"
-              >
-                <i class="fa-solid fa-file-circle-exclamation text-indigo-500"></i>
-                เอกสารหลักฐานที่ยังขาดอยู่
-              </h4>
-              <div class="p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100/50">
-                <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600 font-medium">
-                  <li *ngFor="let doc of aiResult.missingDocuments">{{ doc }}</li>
-                </ul>
-              </div>
-            </div>
-          </ng-container>
-        </div>
+              <!-- Missing Documents Section -->
+              @if (aiResult.missingDocuments && aiResult.missingDocuments.length > 0) {
+                <div>
+                  <h4
+                    class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"
+                  >
+                    <i class="fa-solid fa-file-circle-exclamation text-indigo-500"></i>
+                    เอกสารหลักฐานที่ยังขาดอยู่
+                  </h4>
+                  <div class="p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100/50">
+                    <ul
+                      class="list-disc list-inside space-y-1.5 text-xs text-slate-600 font-medium"
+                    >
+                      @for (doc of aiResult.missingDocuments; track doc) {
+                        <li>{{ doc }}</li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              }
+            }
+          </div>
 
-        <!-- Modal Footer -->
-        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-end">
-          <button
-            (click)="showAIModal = false"
-            class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-md transition-colors"
-          >
-            เข้าใจแล้ว
-          </button>
+          <!-- Modal Footer -->
+          <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-end">
+            <button
+              (click)="showAIModal = false"
+              class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-md transition-colors"
+            >
+              เข้าใจแล้ว
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  </ng-container>
+    }
+  }
 </div>

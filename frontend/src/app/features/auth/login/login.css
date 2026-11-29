@@ -17,7 +17,7 @@
   height: 100vh;
   width: 100vw;
   overflow: hidden;
-  font-family: 'Inter', 'Prompt', sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ============================================================
@@ -25,7 +25,7 @@
    ============================================================ */
 .login-left {
   position: relative;
-  background-image: url('/image/001.png');
+  background-image: url('/assets/image/001.png');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -80,11 +80,11 @@
 }
 
 .brand-logo i {
-  color: #10b981;
+  color: var(--color-primary-bright);
   font-size: 1.1rem;
 }
 .brand-logo span {
-  color: #10b981;
+  color: var(--color-primary-bright);
 }
 
 /* Bottom text overlay — sits on top of image at the bottom */
@@ -123,7 +123,7 @@
 }
 
 .left-bottom-overlay h1 {
-  font-family: 'Prompt', sans-serif;
+  font-family: var(--font-sans);
   font-size: 2rem;
   font-weight: 900;
   line-height: 1.15;
@@ -142,7 +142,7 @@
 }
 
 .text-em {
-  color: #10b981;
+  color: var(--color-primary-bright);
 }
 
 /* Remove old glass card */
@@ -167,7 +167,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 8px 14px;
   border-radius: 10px;
-  color: #e2e8f0;
+  color: var(--color-border);
   font-size: 0.8rem;
   transition: background 0.2s;
 }
@@ -197,7 +197,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
+  background: var(--color-bg-app);
   padding: 2rem;
   overflow-y: auto;
 }
@@ -212,7 +212,7 @@
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.05),
     0 10px 40px rgba(0, 0, 0, 0.08);
-  border: 1px solid #f1f5f9;
+  border: 1px solid var(--color-bg-subtle);
 }
 
 /* Form Header */
@@ -221,16 +221,16 @@
 }
 
 .form-header h2 {
-  font-family: 'Prompt', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.6rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-text-main);
   letter-spacing: -0.75px;
   margin-bottom: 0.35rem;
 }
 
 .form-header p {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -254,20 +254,20 @@
   align-items: center;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--color-text-secondary);
   letter-spacing: 0.2px;
 }
 
 .forgot-link {
   font-weight: 500;
-  color: #10b981;
+  color: var(--color-primary-bright);
   text-decoration: none;
   font-size: 0.78rem;
   transition: color 0.2s;
 }
 
 .forgot-link:hover {
-  color: #059669;
+  color: var(--color-primary);
 }
 
 .input-wrapper {
@@ -279,35 +279,35 @@
 .input-wrapper i {
   position: absolute;
   left: 14px;
-  color: #cbd5e1;
+  color: var(--color-border-strong);
   font-size: 0.8rem;
   pointer-events: none;
   transition: color 0.2s;
 }
 
 .input-wrapper:focus-within i {
-  color: #10b981;
+  color: var(--color-primary-bright);
 }
 
 .input-wrapper input {
   width: 100%;
   padding: 11px 14px 11px 38px;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid var(--color-border);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--color-bg-app);
   font-size: 0.875rem;
-  color: #0f172a;
+  color: var(--color-text-main);
   transition: all 0.2s ease;
   outline: none;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .input-wrapper input::placeholder {
-  color: #cbd5e1;
+  color: var(--color-border-strong);
 }
 
 .input-wrapper input:focus {
-  border-color: #10b981;
+  border-color: var(--color-primary-bright);
   background: white;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
@@ -324,7 +324,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   cursor: pointer;
   user-select: none;
 }
@@ -332,7 +332,7 @@
 .remember-me input[type='checkbox'] {
   width: 14px;
   height: 14px;
-  accent-color: #10b981;
+  accent-color: var(--color-primary-bright);
   cursor: pointer;
 }
 
@@ -343,7 +343,7 @@
   gap: 0.6rem;
   background: #fef2f2;
   border: 1px solid #fecaca;
-  color: #dc2626;
+  color: var(--color-danger);
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 0.8rem;
@@ -354,13 +354,13 @@
 .btn-login-submit {
   width: 100%;
   padding: 13px;
-  background: #10b981;
+  background: var(--color-primary-bright);
   color: white;
   border: none;
   border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 700;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: 0.2px;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -372,7 +372,7 @@
 }
 
 .btn-login-submit:hover:not(:disabled) {
-  background: #059669;
+  background: var(--color-primary);
   transform: translateY(-1px);
   box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
 }
@@ -394,24 +394,24 @@
 
 .form-footer p {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   margin-bottom: 0.25rem;
 }
 
 .form-footer a {
-  color: #10b981;
+  color: var(--color-primary-bright);
   font-weight: 700;
   text-decoration: none;
   transition: color 0.2s;
 }
 
 .form-footer a:hover {
-  color: #059669;
+  color: var(--color-primary);
 }
 
 .form-footer .copyright {
   font-size: 0.7rem;
-  color: #cbd5e1;
+  color: var(--color-border-strong);
   margin-top: 1.25rem;
   margin-bottom: 0;
 }
@@ -499,7 +499,7 @@
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-primary-light));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -508,20 +508,20 @@
 
 .forgot-icon-wrap i {
   font-size: 1.4rem;
-  color: #059669;
+  color: var(--color-primary);
 }
 
 .forgot-modal-header h3 {
-  font-family: 'Prompt', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.3rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-text-main);
   margin: 0 0 0.4rem;
   letter-spacing: -0.5px;
 }
 
 .forgot-modal-header p {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 0.82rem;
   margin: 0;
   line-height: 1.5;
@@ -539,26 +539,26 @@
 .btn-forgot-cancel {
   flex: 1;
   padding: 12px;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid var(--color-border);
   background: white;
-  color: #64748b;
+  color: var(--color-text-muted);
   border-radius: 12px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .btn-forgot-cancel:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--color-bg-app);
+  border-color: var(--color-border-strong);
 }
 
 .btn-forgot-submit {
   flex: 1.5;
   padding: 12px;
-  background: #10b981;
+  background: var(--color-primary-bright);
   color: white;
   border: none;
   border-radius: 12px;
@@ -566,7 +566,7 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -574,7 +574,7 @@
 }
 
 .btn-forgot-submit:hover:not(:disabled) {
-  background: #059669;
+  background: var(--color-primary);
   box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
 }
 
@@ -593,7 +593,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, var(--color-primary-bright), var(--color-primary));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -607,29 +607,29 @@
 }
 
 .forgot-success-state h3 {
-  font-family: 'Prompt', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.25rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-text-main);
   margin: 0 0 0.5rem;
 }
 
 .forgot-success-state p {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   line-height: 1.6;
   margin: 0 0 0.25rem;
 }
 
 .forgot-hint {
-  color: #94a3b8 !important;
+  color: var(--color-text-subtle) !important;
   font-size: 0.78rem !important;
 }
 
 .btn-forgot-close {
   margin-top: 1.25rem;
   padding: 12px 28px;
-  background: #10b981;
+  background: var(--color-primary-bright);
   color: white;
   border: none;
   border-radius: 12px;
@@ -637,21 +637,12 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .btn-forgot-close:hover {
-  background: #059669;
+  background: var(--color-primary);
   box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 @keyframes bounceIn {

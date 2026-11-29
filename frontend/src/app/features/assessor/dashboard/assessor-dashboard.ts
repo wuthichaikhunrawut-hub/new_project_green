@@ -1,5 +1,13 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+﻿import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,14 +16,16 @@ import {
   AssessorDashboardStats,
 } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../core/services/toast.service';
+import { AppIconComponent } from '../../../shared/components/ui/icon/icon';
+import { IconName } from '../../../shared/components/ui/icon/icon-registry';
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
-  PENDING: 'à¸£à¸­à¸•à¸£à¸§à¸ˆ',
-  SUBMITTED: 'à¸ªà¹ˆà¸‡à¹à¸¥à¹‰à¸§',
-  IN_REVIEW: 'à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆ',
-  REVISION_REQUESTED: 'à¸£à¸­à¹à¸à¹‰à¹„à¸‚',
-  APPROVED: 'à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´',
-  REJECTED: 'à¸›à¸à¸´à¹€à¸ªà¸˜',
+  PENDING: 'รอตรวจ',
+  SUBMITTED: 'ส่งแล้ว',
+  IN_REVIEW: 'กำลังตรวจ',
+  REVISION_REQUESTED: 'รอแก้ไข',
+  APPROVED: 'อนุมัติ',
+  REJECTED: 'ปฏิเสธ',
 };
 
 const STATUS_CLASSES: Readonly<Record<string, string>> = {
@@ -36,7 +46,8 @@ const SCOPE_COLORS: Readonly<Record<number, string>> = {
 @Component({
   selector: 'app-assessor-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, RouterModule, AppIconComponent],
   templateUrl: './assessor-dashboard.html',
   styleUrl: './assessor-dashboard.css',
 })
@@ -45,6 +56,7 @@ export class AssessorDashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   isLoading = true;
   stats: AssessorDashboardStats = {
@@ -59,9 +71,9 @@ export class AssessorDashboardComponent implements OnInit {
   readonly statCards: ReadonlyArray<{
     key: 'pending' | 'inReview' | 'revisionRequested' | 'nearDeadline';
     tone: string;
-    icon: string;
+    icon: IconName;
     label: string;
-    trendIcon: string;
+    trendIcon: IconName;
     trendText: string;
     hideTrendWhenEmpty?: boolean;
     deadline?: boolean;
@@ -69,35 +81,35 @@ export class AssessorDashboardComponent implements OnInit {
     {
       key: 'pending',
       tone: 'stat-amber',
-      icon: 'fa-clock',
-      label: 'à¸£à¸­à¸•à¸£à¸§à¸ˆà¸›à¸£à¸°à¹€à¸¡à¸´à¸™',
-      trendIcon: 'fa-arrow-up',
-      trendText: 'à¸•à¹‰à¸­à¸‡à¸”à¸³à¹€à¸™à¸´à¸™à¸à¸²à¸£',
+      icon: 'clock',
+      label: 'รอตรวจประเมิน',
+      trendIcon: 'arrow-right',
+      trendText: 'ต้องดำเนินการ',
       hideTrendWhenEmpty: true,
     },
     {
       key: 'inReview',
       tone: 'stat-blue',
-      icon: 'fa-magnifying-glass',
-      label: 'à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸š',
-      trendIcon: 'fa-circle-dot',
-      trendText: 'In Progress',
+      icon: 'search',
+      label: 'กำลังตรวจสอบ',
+      trendIcon: 'clock',
+      trendText: 'กำลังดำเนินการ',
     },
     {
       key: 'revisionRequested',
       tone: 'stat-violet',
-      icon: 'fa-rotate-left',
-      label: 'à¸ªà¹ˆà¸‡à¸à¸¥à¸±à¸šà¹à¸à¹‰à¹„à¸‚',
-      trendIcon: 'fa-pen',
-      trendText: 'à¸£à¸­à¸­à¸‡à¸„à¹Œà¸à¸£à¹à¸à¹‰à¹„à¸‚',
+      icon: 'revision',
+      label: 'ส่งกลับแก้ไข',
+      trendIcon: 'edit',
+      trendText: 'รอองค์กรแก้ไข',
     },
     {
       key: 'nearDeadline',
       tone: 'stat-red',
-      icon: 'fa-triangle-exclamation',
-      label: 'à¹ƒà¸à¸¥à¹‰à¸„à¸£à¸šà¸à¸³à¸«à¸™à¸”',
-      trendIcon: 'fa-fire',
-      trendText: 'à¸•à¹‰à¸­à¸‡à¸£à¸µà¸šà¸”à¸³à¹€à¸™à¸´à¸™à¸à¸²à¸£!',
+      icon: 'alert',
+      label: 'ใกล้ครบกำหนด',
+      trendIcon: 'fire',
+      trendText: 'ต้องรีบดำเนินการ!',
       deadline: true,
     },
   ];
@@ -105,11 +117,12 @@ export class AssessorDashboardComponent implements OnInit {
   get currentUser() {
     return this.authService.getUser();
   }
+
   get greeting(): string {
     const h = new Date().getHours();
-    if (h < 12) return 'à¸­à¸£à¸¸à¸“à¸ªà¸§à¸±à¸ªà¸”à¸´à¹Œ';
-    if (h < 18) return 'à¸ªà¸§à¸±à¸ªà¸”à¸µà¸•à¸­à¸™à¸šà¹ˆà¸²à¸¢';
-    return 'à¸ªà¸§à¸±à¸ªà¸”à¸µà¸•à¸­à¸™à¹€à¸¢à¹‡à¸™';
+    if (h < 12) return 'อรุณสวัสดิ์';
+    if (h < 18) return 'สวัสดีตอนบ่าย';
+    return 'สวัสดีตอนเย็น';
   }
 
   get nearDeadlineItems(): AssessorAssignmentItem[] {
@@ -130,19 +143,23 @@ export class AssessorDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.isLoading = true;
-    this.assessorService.getDashboard().subscribe({
-      next: (data) => {
-        this.stats = data.stats;
-        this.assignments = data.assignments;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoading = false;
-        this.toast.error('à¹‚à¸«à¸¥à¸”à¹à¸”à¸Šà¸šà¸­à¸£à¹Œà¸”à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ', 'à¸à¸£à¸¸à¸“à¸²à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸­à¸µà¸à¸„à¸£à¸±à¹‰à¸‡');
-        this.cdr.markForCheck();
-      },
-    });
+    this.cdr.markForCheck();
+    this.assessorService
+      .getDashboard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.stats = data.stats;
+          this.assignments = data.assignments;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isLoading = false;
+          this.toast.error('โหลดแดชบอร์ดไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   statusLabel(status: string): string {
@@ -169,9 +186,9 @@ export class AssessorDashboardComponent implements OnInit {
   }
 
   getCertLevelFromScore(score: number): string {
-    if (score >= 90) return 'ðŸ¥‡ à¸—à¸­à¸‡';
-    if (score >= 70) return 'ðŸ¥ˆ à¹€à¸‡à¸´à¸™';
-    if (score >= 50) return 'ðŸ¥‰ à¸—à¸­à¸‡à¹à¸”à¸‡';
+    if (score >= 90) return 'ระดับทอง';
+    if (score >= 70) return 'ระดับเงิน';
+    if (score >= 50) return 'ระดับทองแดง';
     return '-';
   }
 }

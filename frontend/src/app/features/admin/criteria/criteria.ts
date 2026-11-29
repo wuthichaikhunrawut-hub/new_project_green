@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
 import { environment } from '../../../../environments/environment';
-import {
+import { ChangeDetectionStrategy,
   Component,
   OnInit,
   inject,
@@ -26,6 +26,7 @@ interface GroupedCriteria {
 @Component({
   selector: 'app-admin-criteria',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],
   templateUrl: './criteria.html',
   styleUrls: ['./criteria.css'],

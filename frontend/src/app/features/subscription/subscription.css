@@ -1,11 +1,11 @@
 :root {
-  --primary: #10b981;
-  --primary-dark: #059669;
-  --primary-light: #ecfdf5;
-  --dark-navy: #0f172a;
-  --slate-600: #475569;
-  --slate-400: #94a3b8;
-  --slate-100: #f1f5f9;
+  --primary: var(--color-primary-bright);
+  --primary-dark: var(--color-primary);
+  --primary-light: var(--color-primary-soft);
+  --dark-navy: var(--color-text-main);
+  --slate-600: var(--color-text-body);
+  --slate-400: var(--color-text-subtle);
+  --slate-100: var(--color-bg-subtle);
   --amber-400: #fbbf24;
 }
 
@@ -22,8 +22,8 @@ h2 {
 
 /* Billing Toggle - FIXED & PREMIUM */
 .billing-toggle-container {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--color-bg-app);
+  border: 1px solid var(--color-border);
   display: inline-flex;
   padding: 6px;
   border-radius: 9999px;
@@ -37,7 +37,7 @@ h2 {
   padding: 10px 28px;
   font-size: 0.95rem;
   font-weight: 800;
-  color: #475569; /* Much clearer slate color */
+  color: var(--color-text-body); /* Much clearer slate color */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 9999px !important;
   position: relative;
@@ -50,8 +50,8 @@ h2 {
 }
 
 .toggle-btn.active {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--color-primary-bright) 0%, var(--color-primary) 100%) !important;
+  color: var(--color-surface) !important;
   box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35) !important;
 }
 
@@ -64,7 +64,7 @@ h2 {
 /* Pricing Cards - COMPACT */
 .pricing-card {
   background: white;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--color-border) !important;
   transition: all 0.3s ease;
   border-radius: 1.25rem !important;
 }
@@ -135,20 +135,6 @@ h2 {
 }
 
 /* Animations */
-.animate-in {
-  animation: fadeIn 0.5s ease-out forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 /* Premium Glassmorphism Payment Table */
 .billing-history-card {
@@ -197,7 +183,7 @@ h2 {
 
 .badge-paid {
   background: rgba(16, 185, 129, 0.1) !important;
-  color: #059669 !important;
+  color: var(--color-primary) !important;
   border: 1px solid rgba(16, 185, 129, 0.15);
   font-weight: 800;
   font-size: 0.725rem;
@@ -209,7 +195,7 @@ h2 {
 
 .badge-pending {
   background: rgba(245, 158, 11, 0.1) !important;
-  color: #d97706 !important;
+  color: var(--color-warning) !important;
   border: 1px solid rgba(245, 158, 11, 0.15);
   font-weight: 800;
   font-size: 0.725rem;
@@ -221,7 +207,7 @@ h2 {
 
 .badge-failed {
   background: rgba(239, 68, 68, 0.1) !important;
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
   border: 1px solid rgba(239, 68, 68, 0.15);
   font-weight: 800;
   font-size: 0.725rem;

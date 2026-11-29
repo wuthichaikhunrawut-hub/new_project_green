@@ -1,50 +1,52 @@
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterOutlet } from '@angular/router';
+
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarComponent } from '../components/sidebar/sidebar';
 import { HeaderComponent } from '../components/header/header';
 import { AiChatComponent } from '../../shared/components/ai-chat/ai-chat';
-import { Subscription } from 'rxjs';
+import { ConfirmDialogComponent } from '../../shared/components/ui/confirm-dialog';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterOutlet,
-    SidebarComponent,
-    HeaderComponent,
-    AiChatComponent,
-  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, SidebarComponent, HeaderComponent, AiChatComponent, ConfirmDialogComponent],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css',
 })
-export class MainLayoutComponent implements OnInit, OnDestroy {
-  authService = inject(AuthService);
-  private cdr = inject(ChangeDetectorRef);
+export class MainLayoutComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
-  // ดึงข้อมูล User จาก Database Table 'users' (ผ่าน Service)
-  user: any = null;
-  private subscription: Subscription = new Subscription();
+  readonly user = signal<any>(null);
+  readonly isCollapsed = signal(false);
+  readonly showLogoutConfirm = signal(false);
 
-  // สถานะ Sidebar (สำหรับ Desktop/Mobile)
-  isCollapsed = false;
-
-  ngOnInit() {
-    this.subscription.add(
-      this.authService.currentUser$.subscribe((user) => {
-        this.user = user;
-        this.cdr.markForCheck();
-      }),
-    );
+  ngOnInit(): void {
+    this.authService.currentUser$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((currentUser) => {
+        this.user.set(currentUser);
+      });
   }
 
-  ngOnDestroy() {
-    this.subscription.unsubscribe();
+  toggleSidebar(): void {
+    this.isCollapsed.update((collapsed) => !collapsed);
   }
 
-  toggleSidebar() {
-    this.isCollapsed = !this.isCollapsed;
+  confirmLogout(): void {
+    this.showLogoutConfirm.set(false);
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

@@ -1,0 +1,60 @@
+/* ==========================================================================
+   BASE TYPOGRAPHY
+   ========================================================================== */
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-app);
+  color: var(--color-text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-text-main);
+  letter-spacing: -0.015em;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.5rem;
+}
+h3 {
+  font-size: 1.25rem;
+}
+h4 {
+  font-size: 1.1rem;
+}
+h5 {
+  font-size: 1rem;
+}
+h6 {
+  font-size: 0.9rem;
+}
+
+.text-primary {
+  color: var(--color-primary) !important;
+}
+
+/* Tabular numerals for aligned KPIs, financial figures, scores, and data tables */
+table,
+.stat-value,
+.kpi-value,
+.sum-num,
+.badge,
+.status-badge,
+.nav-badge {
+  font-variant-numeric: tabular-nums;
+}

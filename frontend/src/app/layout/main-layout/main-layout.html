@@ -1,5 +1,9 @@
-<div class="app-layout" [class.collapsed]="isCollapsed">
-  <app-sidebar [isCollapsed]="isCollapsed"></app-sidebar>
+<div class="app-layout" [class.collapsed]="isCollapsed()">
+  <app-sidebar
+    [isCollapsed]="isCollapsed()"
+    (toggleCollapseRequest)="toggleSidebar()"
+    (logoutRequest)="showLogoutConfirm.set(true)"
+  ></app-sidebar>
 
   <main class="main-wrapper">
     <app-header (toggleSidebarEvent)="toggleSidebar()"></app-header>
@@ -9,6 +13,21 @@
     </section>
   </main>
 
-  <!-- Global AI Chatbot -->
-  <app-ai-chat *ngIf="user?.role !== 'ADMIN'"></app-ai-chat>
+  <!-- Global AI Chatbot (Lazy-loaded on browser idle via @defer) -->
+  @if (user()?.role !== 'ADMIN' && user()?.role !== 'SYSTEM_ADMIN') {
+    @defer (on idle) {
+      <app-ai-chat></app-ai-chat>
+    }
+  }
+
+  <app-confirm-dialog
+    [open]="showLogoutConfirm()"
+    title="ยืนยันการออกจากระบบ"
+    message="คุณต้องการออกจากระบบ GreenSync ใช่หรือไม่?"
+    [variant]="'danger'"
+    confirmLabel="ออกจากระบบ"
+    cancelLabel="ยกเลิก"
+    (confirm)="confirmLogout()"
+    (cancel)="showLogoutConfirm.set(false)"
+  ></app-confirm-dialog>
 </div>

@@ -1,4 +1,4 @@
-import {
+import { ChangeDetectionStrategy,
   Component,
   OnInit,
   OnDestroy,
@@ -15,6 +15,7 @@ import { forkJoin, Subscription } from 'rxjs';
 @Component({
   selector: 'app-quota-usage',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule],
   templateUrl: './quota-usage.html',
 })
@@ -190,7 +191,7 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
     const options = {
       series: [
         {
-          name: 'ใช้งานแล้ว (Used)',
+          name: 'ใช้งานแล้ว',
           data: usedData,
         },
       ],

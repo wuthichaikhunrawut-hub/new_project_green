@@ -11,7 +11,7 @@
     <!-- Header -->
     <div class="card-header text-center">
       <div class="logo-wrapper">
-        <img src="assets/image/Green_office_imge.png" alt="Project Green Logo" class="brand-logo" />
+        <app-brand-logo [size]="52"></app-brand-logo>
       </div>
       <h1 class="register-title">ลงทะเบียนเป็นผู้ตรวจประเมิน Green Office</h1>
       <p class="register-subtitle">เข้าร่วมเครือข่ายผู้เชี่ยวชาญด้านการประเมินความยั่งยืน</p>
@@ -21,32 +21,48 @@
     <div class="step-indicator">
       <div class="step-item" [class.active]="step === 1" [class.completed]="step > 1">
         <div class="step-icon">
-          <i class="fa-solid fa-check" *ngIf="step > 1"></i>
-          <i class="fa-solid fa-lock" *ngIf="step <= 1"></i>
+          @if (step > 1) {
+            <i class="fa-solid fa-check"></i>
+          }
+          @if (step <= 1) {
+            <i class="fa-solid fa-lock"></i>
+          }
         </div>
         <div class="step-label">บัญชี</div>
       </div>
       <div class="step-line" [class.active]="step > 1"></div>
       <div class="step-item" [class.active]="step === 2" [class.completed]="step > 2">
         <div class="step-icon">
-          <i class="fa-solid fa-check" *ngIf="step > 2"></i>
-          <i class="fa-solid fa-user" *ngIf="step <= 2"></i>
+          @if (step > 2) {
+            <i class="fa-solid fa-check"></i>
+          }
+          @if (step <= 2) {
+            <i class="fa-solid fa-user"></i>
+          }
         </div>
         <div class="step-label">โปรไฟล์</div>
       </div>
       <div class="step-line" [class.active]="step > 2"></div>
       <div class="step-item" [class.active]="step === 3" [class.completed]="step > 3">
         <div class="step-icon">
-          <i class="fa-solid fa-check" *ngIf="step > 3"></i>
-          <i class="fa-solid fa-certificate" *ngIf="step <= 3"></i>
+          @if (step > 3) {
+            <i class="fa-solid fa-check"></i>
+          }
+          @if (step <= 3) {
+            <i class="fa-solid fa-certificate"></i>
+          }
         </div>
         <div class="step-label">วิชาชีพ</div>
       </div>
       <div class="step-line" [class.active]="step > 3"></div>
       <div class="step-item" [class.active]="step === 4" [class.completed]="step > 4">
         <div class="step-icon">
-          <i class="fa-solid fa-check" *ngIf="step > 4"></i>
-          <i class="fa-solid fa-credit-card" *ngIf="step <= 4"></i>
+          @if (step > 4) {
+            <i class="fa-solid fa-check"></i>
+          }
+          @if (step <= 4) {
+            <i class="fa-solid fa-credit-card"></i>
+          }
         </div>
         <div class="step-label">การรับเงิน</div>
       </div>
@@ -97,9 +113,26 @@
                 (click)="showPassword = !showPassword"
                 [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                 title="แสดง/ซ่อนรหัสผ่าน"
-                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #64748b; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;"
+                style="
+                  position: absolute;
+                  right: 12px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  background: transparent;
+                  border: none;
+                  color: #64748b;
+                  cursor: pointer;
+                  padding: 4px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
               >
-                <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                <i
+                  class="fa-solid"
+                  [class.fa-eye]="!showPassword"
+                  [class.fa-eye-slash]="showPassword"
+                ></i>
               </button>
             </div>
           </div>
@@ -122,9 +155,26 @@
                 (click)="showConfirmPassword = !showConfirmPassword"
                 [attr.aria-label]="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                 title="แสดง/ซ่อนรหัสผ่าน"
-                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #64748b; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;"
+                style="
+                  position: absolute;
+                  right: 12px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  background: transparent;
+                  border: none;
+                  color: #64748b;
+                  cursor: pointer;
+                  padding: 4px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
               >
-                <i class="fa-solid" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
+                <i
+                  class="fa-solid"
+                  [class.fa-eye]="!showConfirmPassword"
+                  [class.fa-eye-slash]="showConfirmPassword"
+                ></i>
               </button>
             </div>
           </div>
@@ -235,29 +285,31 @@
               accept=".pdf,.jpg,.jpeg,.png"
             />
             <label for="evidenceFile" class="file-upload-label">
-              <div
-                class="upload-content"
-                *ngIf="!isUploading && !profileData.qualification_file_url"
-              >
-                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
-                <span>เลือกไฟล์หลักฐาน (PDF, Image)</span>
-              </div>
-              <div class="upload-content" *ngIf="isUploading">
-                <span class="spinner-border spinner-border-sm me-2"></span>
-                <span>กำลังอัปโหลด...</span>
-              </div>
-              <div
-                class="upload-content success"
-                *ngIf="profileData.qualification_file_url && !isUploading"
-              >
-                <i class="fa-solid fa-circle-check me-2"></i>
-                <span>อัปโหลดสำเร็จแล้ว</span>
-              </div>
+              @if (!isUploading && !profileData.qualification_file_url) {
+                <div class="upload-content">
+                  <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                  <span>เลือกไฟล์หลักฐาน (PDF, Image)</span>
+                </div>
+              }
+              @if (isUploading) {
+                <div class="upload-content">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  <span>กำลังอัปโหลด...</span>
+                </div>
+              }
+              @if (profileData.qualification_file_url && !isUploading) {
+                <div class="upload-content success">
+                  <i class="fa-solid fa-circle-check me-2"></i>
+                  <span>อัปโหลดสำเร็จแล้ว</span>
+                </div>
+              }
             </label>
           </div>
-          <small class="form-help text-primary" *ngIf="profileData.qualification_file_url">
-            <i class="fa-solid fa-link me-1"></i> เชื่อมโยงไฟล์เรียบร้อยแล้ว
-          </small>
+          @if (profileData.qualification_file_url) {
+            <small class="form-help text-primary">
+              <i class="fa-solid fa-link me-1"></i> เชื่อมโยงไฟล์เรียบร้อยแล้ว
+            </small>
+          }
         </div>
 
         <div class="form-group compact">
@@ -330,46 +382,53 @@
       </div>
 
       <!-- Messages -->
-      <div *ngIf="errorMessage" class="error-message">
-        <i class="fa-solid fa-exclamation-triangle"></i>
-        {{ errorMessage }}
-      </div>
-      <div *ngIf="successMessage" class="success-message text-success small mb-3 text-center">
-        <i class="fa-solid fa-circle-check"></i>
-        {{ successMessage }}
-      </div>
+      @if (errorMessage) {
+        <div class="error-message">
+          <i class="fa-solid fa-exclamation-triangle"></i>
+          {{ errorMessage }}
+        </div>
+      }
+      @if (successMessage) {
+        <div class="success-message text-success small mb-3 text-center">
+          <i class="fa-solid fa-circle-check"></i>
+          {{ successMessage }}
+        </div>
+      }
 
       <!-- Action Buttons -->
       <div class="form-actions">
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="prevStep()"
-          *ngIf="step > 1"
-          [disabled]="isLoading || isUploading"
-        >
-          <i class="fa-solid fa-arrow-left"></i> กลับ
-        </button>
+        @if (step > 1) {
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="prevStep()"
+            [disabled]="isLoading || isUploading"
+          >
+            <i class="fa-solid fa-arrow-left"></i> กลับ
+          </button>
+        }
 
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="nextStep()"
-          *ngIf="step < 4"
-          [disabled]="isLoading || isUploading"
-        >
-          ถัดไป <i class="fa-solid fa-arrow-right"></i>
-        </button>
+        @if (step < 4) {
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="nextStep()"
+            [disabled]="isLoading || isUploading"
+          >
+            ถัดไป <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        }
 
-        <button
-          type="submit"
-          class="btn-primary"
-          *ngIf="step === 4"
-          [disabled]="isLoading || isUploading"
-        >
-          <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          <span *ngIf="!isLoading">ยืนยันการลงทะเบียน</span>
-        </button>
+        @if (step === 4) {
+          <button type="submit" class="btn-primary" [disabled]="isLoading || isUploading">
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            @if (!isLoading) {
+              <span>ยืนยันการลงทะเบียน</span>
+            }
+          </button>
+        }
       </div>
     </form>
 

@@ -17,14 +17,14 @@
 
           <div class="mb-3">
             <label class="form-label small fw-bold text-muted"
-              >ปีฐานเริ่มต้น (Default Base Year)</label
+              >ปีฐานเริ่มต้น</label
             >
             <input type="number" class="form-control" [(ngModel)]="settings.defaultBaseYear" />
             <div class="form-text">ปีที่ใช้เป็นมาตรฐานในการเปรียบเทียบการลดคาร์บอน</div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-bold text-muted">ชื่อระบบ (System Name)</label>
+            <label class="form-label small fw-bold text-muted">ชื่อระบบ</label>
             <input type="text" class="form-control" [(ngModel)]="settings.systemName" />
           </div>
 
@@ -36,7 +36,7 @@
               [(ngModel)]="settings.maintenanceMode"
             />
             <label class="form-check-label small fw-bold" for="maintenance"
-              >โหมดปิดปรับปรุง (Maintenance Mode)</label
+              >โหมดปิดปรับปรุง</label
             >
           </div>
         </div>
@@ -48,12 +48,12 @@
       <div class="card border-0 shadow-sm rounded-4 h-100">
         <div class="card-body p-4">
           <h5 class="fw-bold mb-4 border-bottom pb-2">
-            <i class="fa-solid fa-leaf me-2 text-success"></i>กฎการประมวลผลคาร์บอน (Carbon Rules)
+            <i class="fa-solid fa-leaf me-2 text-success"></i>กฎการประมวลผลคาร์บอน
           </h5>
 
           <div class="mb-3">
             <label class="form-label small fw-bold text-muted"
-              >มาตรฐานอ้างอิง (Default Standard)</label
+              >มาตรฐานอ้างอิง</label
             >
             <select class="form-select" [(ngModel)]="settings.carbonStandard">
               <option value="GWP_AR5">IPCC GWP AR5</option>
@@ -72,7 +72,7 @@
           </div>
 
           <button class="btn btn-outline-success btn-sm mt-2" routerLink="/admin/emission-factors">
-            <i class="fa-solid fa-arrow-right me-2"></i>จัดการค่าสัมประสิทธิ์ (Emission Factors)
+            <i class="fa-solid fa-arrow-right me-2"></i>จัดการค่าสัมประสิทธิ์
           </button>
         </div>
       </div>
@@ -133,7 +133,7 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">สกุลเงินเริ่มต้น (Currency)</label>
+              <label class="form-label small fw-bold text-muted">สกุลเงินเริ่มต้น</label>
               <select class="form-select" [(ngModel)]="settings['stripe.currency']">
                 <option value="thb">THB (Thai Baht)</option>
                 <option value="usd">USD (US Dollar)</option>
@@ -156,14 +156,14 @@
           <div class="alert alert-info border-0 rounded-3 small">
             <i class="fa-solid fa-circle-info me-2"></i>
             ใช้สำหรับตั้งค่าการส่งอีเมลระบบ เช่น จดหมายต้อนรับ การยืนยันตัวตน และรีเซ็ตรหัสผ่าน
-            สามารถเปิดโหมดจำลอง (Mock) เพื่อส่งข้อมูลกลับไปยังอีเมลแจ้งเตือนกลางได้โดยไม่ต้องใช้
+            สามารถเปิดโหมดจำลอง เพื่อส่งข้อมูลกลับไปยังอีเมลแจ้งเตือนกลางได้โดยไม่ต้องใช้
             SMTP จริง
           </div>
 
           <div class="row g-4 mt-1">
             <div class="col-md-6">
               <label class="form-label small fw-bold text-muted"
-                >โหมดการส่งจดหมาย (Mailer Mode)</label
+                >โหมดการส่งจดหมาย</label
               >
               <select class="form-select" [(ngModel)]="settings['smtp.mode']">
                 <option value="mock">Mock Mode (จำลองการส่ง)</option>
@@ -172,7 +172,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-bold text-muted"
-                >อีเมลแจ้งเตือนกลางขององค์กร (Fallback/Central Email)</label
+                >อีเมลแจ้งเตือนกลางขององค์กร</label
               >
               <input
                 type="email"
@@ -224,7 +224,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-bold text-muted"
-                >ชื่อผู้ส่งเริ่มต้น (Sender Signature)</label
+                >ชื่อผู้ส่งเริ่มต้น</label
               >
               <input
                 type="text"
@@ -244,7 +244,7 @@
       <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4">
           <h5 class="fw-bold mb-4 border-bottom pb-2">
-            <i class="fa-solid fa-envelope me-2 text-info"></i>อีเมลเทมเพลต (Email Templates)
+            <i class="fa-solid fa-envelope me-2 text-info"></i>อีเมลเทมเพลต
           </h5>
 
           <div class="table-responsive">
@@ -252,7 +252,7 @@
               <thead class="bg-light">
                 <tr>
                   <th class="py-3 px-4">ชื่อเทมเพลต</th>
-                  <th class="py-3 px-4">หัวข้ออีเมล (Subject)</th>
+                  <th class="py-3 px-4">หัวข้ออีเมล</th>
                   <th class="py-3 px-4 text-end">จัดการ</th>
                 </tr>
               </thead>
@@ -260,16 +260,17 @@
                 <tr>
                   <td class="px-4 py-3 fw-bold">ระบบตอบรับการสมัครสมาชิก</td>
                   <td class="px-4 py-3 text-muted">
-                    <span *ngIf="editingTemplateKey !== 'smtp.subject.welcome'">{{
-                      settings['smtp.subject.welcome']
-                    }}</span>
-                    <input
-                      *ngIf="editingTemplateKey === 'smtp.subject.welcome'"
-                      type="text"
-                      class="form-control form-control-sm"
-                      [(ngModel)]="settings['smtp.subject.welcome']"
-                      (keydown.enter)="toggleEditTemplate('smtp.subject.welcome')"
-                    />
+                    @if (editingTemplateKey !== 'smtp.subject.welcome') {
+                      <span>{{ settings['smtp.subject.welcome'] }}</span>
+                    }
+                    @if (editingTemplateKey === 'smtp.subject.welcome') {
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        [(ngModel)]="settings['smtp.subject.welcome']"
+                        (keydown.enter)="toggleEditTemplate('smtp.subject.welcome')"
+                      />
+                    }
                   </td>
                   <td class="px-4 py-3 text-end">
                     <button
@@ -277,7 +278,9 @@
                       class="btn btn-sm btn-light border"
                       (click)="toggleEditTemplate('smtp.subject.welcome')"
                       [title]="
-                        editingTemplateKey === 'smtp.subject.welcome' ? 'บันทึกหัวข้อ' : 'แก้ไขหัวข้อ'
+                        editingTemplateKey === 'smtp.subject.welcome'
+                          ? 'บันทึกหัวข้อ'
+                          : 'แก้ไขหัวข้อ'
                       "
                     >
                       <i
@@ -292,16 +295,17 @@
                 <tr>
                   <td class="px-4 py-3 fw-bold">อีเมลแจ้งเตือนการรีเซ็ตรหัสผ่าน</td>
                   <td class="px-4 py-3 text-muted">
-                    <span *ngIf="editingTemplateKey !== 'smtp.subject.reset_password'">{{
-                      settings['smtp.subject.reset_password']
-                    }}</span>
-                    <input
-                      *ngIf="editingTemplateKey === 'smtp.subject.reset_password'"
-                      type="text"
-                      class="form-control form-control-sm"
-                      [(ngModel)]="settings['smtp.subject.reset_password']"
-                      (keydown.enter)="toggleEditTemplate('smtp.subject.reset_password')"
-                    />
+                    @if (editingTemplateKey !== 'smtp.subject.reset_password') {
+                      <span>{{ settings['smtp.subject.reset_password'] }}</span>
+                    }
+                    @if (editingTemplateKey === 'smtp.subject.reset_password') {
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        [(ngModel)]="settings['smtp.subject.reset_password']"
+                        (keydown.enter)="toggleEditTemplate('smtp.subject.reset_password')"
+                      />
+                    }
                   </td>
                   <td class="px-4 py-3 text-end">
                     <button
@@ -337,8 +341,13 @@
       (click)="saveSettings()"
       [disabled]="isSaving"
     >
-      <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
-      <i *ngIf="!isSaving" class="fa-solid fa-floppy-disk me-2"></i> บันทึกการตั้งค่าทั้งหมด
+      @if (isSaving) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      @if (!isSaving) {
+        <i class="fa-solid fa-floppy-disk me-2"></i>
+      }
+      บันทึกการตั้งค่าทั้งหมด
     </button>
   </div>
 </div>

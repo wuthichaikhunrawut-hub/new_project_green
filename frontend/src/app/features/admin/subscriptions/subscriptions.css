@@ -1,26 +1,19 @@
-/* Premium Green Design System (Minimal & Cohesive) */
+/* Premium Green Design System (Using Global Design Tokens) */
 
 .admin-subscription-container {
   background: transparent;
   min-height: 100vh;
-  font-family:
-    'Inter',
-    'IBM Plex Sans Thai',
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-sans);
   display: flex;
   flex-direction: column;
 }
 
 :host {
-  --brand-green: var(--color-primary, #16a34a);
-  --brand-green-dark: var(--color-primary-hover, #15803d);
-  --brand-green-soft: var(--color-primary-light, #dcfce7);
-  --slate-50: #f8fafc;
-  --slate-100: #f1f5f9;
-  --slate-200: #e2e8f0;
-  --slate-400: #94a3b8;
-  --slate-600: #475569;
+  --slate-50: var(--color-bg-app);
+  --slate-100: var(--color-bg-subtle);
+  --slate-200: var(--color-border);
+  --slate-400: var(--color-text-subtle);
+  --slate-600: var(--color-text-body);
   --slate-900: #064e3b;
   --border-subtle: #f1f3f2;
 }
@@ -200,7 +193,7 @@
 }
 
 .btn-admin-action.delete:hover {
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 /* Premium Modal Enhancements */
@@ -263,12 +256,12 @@
 }
 
 .badge-popular {
-  background: #3b82f6; /* Blue for popular */
+  background: var(--color-info-bright); /* Blue for popular */
   color: white;
 }
 
 .badge-enterprise {
-  background: #1f2937; /* Dark slate for enterprise */
+  background: var(--color-text-main); /* Dark slate for enterprise */
   color: white;
 }
 

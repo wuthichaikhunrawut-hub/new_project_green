@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -17,41 +17,45 @@ interface ChatMessage {
 @Component({
   selector: 'app-chatbot',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="min-h-screen bg-slate-900 flex">
+    <div class="h-[calc(100vh-110px)] rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex">
       <!-- Sidebar -->
       <div
-        class="w-64 bg-slate-950 border-r border-white/10 flex flex-col flex-shrink-0 transition-all duration-300"
+        class="w-64 bg-slate-50 border-r border-slate-200 flex flex-col flex-shrink-0 transition-all duration-300"
       >
-        <div class="p-4">
+        <div class="p-4 border-b border-slate-200">
           <button
+            type="button"
             (click)="newSession()"
-            class="w-full py-2 px-4 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors flex items-center justify-center gap-2"
+            class="w-full py-2 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 shadow-xs"
           >
-            <i class="fa-solid fa-plus"></i> แชทใหม่
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> แชทใหม่
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto px-2 pb-4 space-y-1">
-          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 mb-2">
+        <div class="flex-1 overflow-y-auto p-2 space-y-1">
+          <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1.5">
             ประวัติการสนทนา
           </div>
           @for (session of sessions; track session.id) {
             <div
-              class="group flex items-center justify-between rounded-lg px-3 py-2 cursor-pointer hover:bg-white/5 transition-colors"
-              [ngClass]="{ 'bg-white/10': currentSessionId === session.id }"
+              class="group flex items-center justify-between rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-200/60 transition-colors"
+              [ngClass]="{ 'bg-emerald-50 text-emerald-700 font-semibold': currentSessionId === session.id }"
               (click)="selectSession(session.id)"
             >
               <div class="flex items-center gap-2 overflow-hidden">
-                <i class="fa-regular fa-message text-slate-400 text-sm"></i>
-                <span class="text-slate-300 text-sm truncate">{{ session.title }}</span>
+                <i class="fa-regular fa-message text-slate-400 text-sm" aria-hidden="true"></i>
+                <span class="text-slate-700 text-sm truncate">{{ session.title }}</span>
               </div>
               <button
+                type="button"
                 (click)="deleteSession(session.id, $event)"
-                class="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label="ลบการสนทนา"
+                class="text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
               >
-                <i class="fa-solid fa-trash-can text-xs"></i>
+                <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
               </button>
             </div>
           }
@@ -59,56 +63,51 @@ interface ChatMessage {
       </div>
 
       <!-- Main Chat Area -->
-      <div
-        class="flex-1 flex flex-col min-w-0 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900"
-      >
+      <div class="flex-1 flex flex-col min-w-0 bg-slate-50/40">
         <!-- Header -->
         <div
-          class="border-b border-white/10 bg-white/5 backdrop-blur px-6 py-4 flex items-center gap-4 flex-shrink-0"
+          class="border-b border-slate-200 bg-white px-6 py-3.5 flex items-center gap-3.5 flex-shrink-0"
         >
           <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg"
+            class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-xs"
           >
-            <i class="fa-solid fa-robot text-white"></i>
+            <i class="fa-solid fa-robot text-white" aria-hidden="true"></i>
           </div>
           <div>
-            <h1 class="text-white font-bold text-lg">GreenSync AI Assistant</h1>
+            <h1 class="text-slate-900 font-bold text-base mb-0">GreenSync AI Assistant</h1>
             <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-emerald-400 text-xs font-medium">พร้อมให้บริการ</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span class="text-emerald-700 text-xs font-medium">พร้อมให้บริการ</span>
             </div>
           </div>
         </div>
 
         <!-- Messages -->
-        <div
-          class="flex-1 overflow-y-auto px-4 py-6 space-y-4"
-          #chatArea
-          style="max-height: calc(100vh - 140px);"
-        >
+        <div class="flex-1 overflow-y-auto px-6 py-6 space-y-4" #chatArea>
           <!-- Welcome -->
           @if (messages.length === 0) {
-            <div class="flex flex-col items-center justify-center py-16 text-center">
+            <div class="flex flex-col items-center justify-center py-14 text-center">
               <div
-                class="w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-2xl mb-6"
+                class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-5"
               >
-                <i class="fa-solid fa-leaf text-white text-3xl"></i>
+                <i class="fa-solid fa-leaf text-emerald-600 text-2xl" aria-hidden="true"></i>
               </div>
-              <h2 class="text-white text-2xl font-bold mb-2">สวัสดี! ฉันคือ GreenSync AI</h2>
-              <p class="text-slate-400 text-sm max-w-md">
-                ผมช่วยตอบคำถามเกี่ยวกับ Green Office · คาร์บอน · กลยุทธ์ความยั่งยืน และอื่นๆ
-                ได้เลยครับ
+              <h2 class="text-slate-900 text-xl font-bold mb-1.5">สวัสดีครับ GreenSync AI พร้อมช่วยเหลือ</h2>
+              <p class="text-slate-500 text-sm max-w-md">
+                สอบถามข้อมูลเกี่ยวกับเกณฑ์ Green Office, การคำนวณคาร์บอน และแนวทางลดการปล่อยก๊าซเรือนกระจกได้ทันที
               </p>
 
               <!-- Quick prompts -->
-              <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
+              <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
                 @for (prompt of quickPrompts; track prompt) {
                   <button
+                    type="button"
                     (click)="sendQuick(prompt)"
-                    class="text-left p-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-sm hover:bg-white/10 hover:border-emerald-500/50 transition-all group"
+                    class="text-left p-3.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm hover:border-emerald-500 hover:bg-emerald-50/40 transition-all group shadow-2xs"
                   >
                     <i
-                      class="fa-solid fa-arrow-right text-emerald-400 mr-2 group-hover:translate-x-0.5 transition-transform"
+                      class="fa-solid fa-arrow-right text-emerald-600 mr-2 group-hover:translate-x-0.5 transition-transform"
+                      aria-hidden="true"
                     ></i
                     >{{ prompt }}
                   </button>
@@ -122,11 +121,11 @@ interface ChatMessage {
             <div class="flex gap-3" [class.flex-row-reverse]="msg.role === 'user'">
               <!-- Avatar -->
               <div
-                class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold"
+                class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold"
                 [ngClass]="
                   msg.role === 'user'
-                    ? 'bg-indigo-500 text-white'
-                    : 'bg-gradient-to-br from-emerald-400 to-teal-500 text-white'
+                    ? 'bg-slate-800 text-white'
+                    : 'bg-emerald-600 text-white'
                 "
               >
                 {{ msg.role === 'user' ? 'คุณ' : 'AI' }}
@@ -136,29 +135,20 @@ interface ChatMessage {
                 class="max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed"
                 [ngClass]="
                   msg.role === 'user'
-                    ? 'bg-indigo-600 text-white rounded-tr-sm'
-                    : 'bg-white/10 text-slate-200 rounded-tl-sm border border-white/10'
+                    ? 'bg-emerald-600 text-white rounded-tr-sm shadow-xs'
+                    : 'bg-white text-slate-800 rounded-tl-sm border border-slate-200 shadow-2xs'
                 "
               >
                 @if (msg.isLoading) {
-                  <div class="flex gap-1 items-center py-1">
-                    <span
-                      class="w-2 h-2 rounded-full bg-emerald-400 animate-bounce"
-                      style="animation-delay:0ms"
-                    ></span>
-                    <span
-                      class="w-2 h-2 rounded-full bg-emerald-400 animate-bounce"
-                      style="animation-delay:150ms"
-                    ></span>
-                    <span
-                      class="w-2 h-2 rounded-full bg-emerald-400 animate-bounce"
-                      style="animation-delay:300ms"
-                    ></span>
+                  <div class="flex gap-1.5 items-center py-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:0ms]"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:150ms]"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:300ms]"></span>
                   </div>
                 } @else {
                   <div [innerHTML]="formatMessage(msg.content)"></div>
                 }
-                <div class="text-xs opacity-40 mt-1.5 text-right">
+                <div class="text-[11px] opacity-60 mt-1.5 text-right">
                   {{ msg.timestamp | date: 'HH:mm' }}
                 </div>
               </div>
@@ -167,34 +157,35 @@ interface ChatMessage {
         </div>
 
         <!-- Input area -->
-        <div class="border-t border-white/10 bg-white/5 backdrop-blur px-4 py-4 flex-shrink-0">
+        <div class="border-t border-slate-200 bg-white px-6 py-3.5 flex-shrink-0">
           <div class="flex items-end gap-3 max-w-4xl mx-auto">
             <div
-              class="flex-1 rounded-2xl bg-white/10 border border-white/20 focus-within:border-emerald-500/60 transition-colors overflow-hidden"
+              class="flex-1 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 focus-within:bg-white transition-colors overflow-hidden"
             >
               <textarea
                 [(ngModel)]="inputText"
                 (keydown.enter)="onEnter($event)"
                 placeholder="ถามเกี่ยวกับ Green Office, คาร์บอน, กลยุทธ์ความยั่งยืน..."
                 rows="1"
-                class="w-full bg-transparent text-white placeholder-slate-500 text-sm px-4 py-3 resize-none focus:outline-none"
-                style="max-height: 120px;"
+                class="w-full max-h-[120px] bg-transparent text-slate-900 placeholder-slate-400 text-sm px-4 py-3 resize-none focus:outline-none"
                 [disabled]="isTyping"
-              >
-              </textarea>
+              ></textarea>
             </div>
             <button
+              type="button"
               (click)="sendMessage()"
               [disabled]="!inputText.trim() || isTyping"
-              class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+              aria-label="ส่งข้อความ"
+              class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs hover:bg-emerald-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
             >
               <i
                 class="fa-solid"
                 [ngClass]="isTyping ? 'fa-spinner fa-spin' : 'fa-paper-plane'"
+                aria-hidden="true"
               ></i>
             </button>
           </div>
-          <p class="text-center text-slate-600 text-xs mt-2">
+          <p class="text-center text-slate-400 text-xs mt-2 mb-0">
             GreenSync AI อาจเกิดข้อผิดพลาดได้ กรุณาตรวจสอบข้อมูลสำคัญก่อนนำไปใช้
           </p>
         </div>

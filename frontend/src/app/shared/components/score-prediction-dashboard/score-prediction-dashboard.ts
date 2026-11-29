@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
 import {
   AuditScoreService,
   ScoreIndicatorInput,
@@ -14,12 +14,12 @@ import {
   styleUrls: ['./score-prediction-dashboard.css'],
 })
 export class ScorePredictionDashboardComponent {
-  @Input({ required: true }) indicators: ScoreIndicatorInput[] = [];
+  private auditScoreService = inject(AuditScoreService);
 
-  constructor(private auditScoreService: AuditScoreService) {}
+  readonly indicators = input.required<ScoreIndicatorInput[]>();
 
   get summary(): ScorePredictionSummary {
-    return this.auditScoreService.summarize(this.indicators);
+    return this.auditScoreService.summarize(this.indicators());
   }
 
   get circleDasharray(): string {

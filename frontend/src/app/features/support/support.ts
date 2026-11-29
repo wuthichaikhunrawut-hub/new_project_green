@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-support',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],
   templateUrl: './support.html',
 })
@@ -154,10 +155,10 @@ export class SupportComponent implements OnInit {
 
     // Map subject value to clean text
     const subjectMap: Record<string, string> = {
-      technical: 'ปัญหาการใช้งานระบบ (Technical Issue)',
-      billing: 'ปัญหาการชำระเงิน (Billing/Invoice)',
-      feature: 'เสนอแนะฟีเจอร์ใหม่ (Feature Request)',
-      other: 'อื่นๆ (Other)',
+      technical: 'ปัญหาการใช้งานระบบ',
+      billing: 'ปัญหาการชำระเงิน',
+      feature: 'เสนอแนะฟีเจอร์ใหม่',
+      other: 'อื่นๆ',
     };
     const cleanSubject = subjectMap[this.ticket.subject] || this.ticket.subject;
 

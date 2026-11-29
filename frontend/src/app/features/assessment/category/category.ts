@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GreenCriteriaService, GreenCriteria } from '../../../core/services/green-criteria.service';
@@ -42,7 +42,8 @@ interface UploadedFile {
 @Component({
   selector: 'app-assessment-category',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ConfirmDialogComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterModule, FormsModule, ConfirmDialogComponent],
   templateUrl: './category.html',
   styleUrls: ['./category.css'],
 })

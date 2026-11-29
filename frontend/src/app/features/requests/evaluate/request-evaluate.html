@@ -1,36 +1,38 @@
 <div class="evaluate-wrapper animate-in" [class.loading]="isLoading">
   <!-- ═══ CONFIRM DIALOG ═══ -->
-  <div class="confirm-overlay" *ngIf="showConfirm" (click)="onConfirmCancel()">
-    <div class="confirm-dialog" (click)="$event.stopPropagation()">
-      <div
-        class="confirm-icon"
-        [class.icon-approve]="confirmAction === 'APPROVED'"
-        [class.icon-reject]="confirmAction === 'REJECTED'"
-        [class.icon-revision]="confirmAction === 'REVISION_REQUESTED'"
-      >
-        <i
-          class="fa-solid"
-          [class.fa-check]="confirmAction === 'APPROVED'"
-          [class.fa-xmark]="confirmAction === 'REJECTED'"
-          [class.fa-rotate-left]="confirmAction === 'REVISION_REQUESTED'"
-        ></i>
-      </div>
-      <h5 class="confirm-title">{{ confirmTitle }}</h5>
-      <p class="confirm-msg">{{ confirmMsg }}</p>
-      <div class="confirm-actions">
-        <button class="btn-cancel" (click)="onConfirmCancel()">ยกเลิก</button>
-        <button
-          class="btn-confirm"
-          [class.btn-confirm-approve]="confirmAction === 'APPROVED'"
-          [class.btn-confirm-reject]="confirmAction === 'REJECTED'"
-          [class.btn-confirm-revision]="confirmAction === 'REVISION_REQUESTED'"
-          (click)="onConfirmOk()"
+  @if (showConfirm) {
+    <div class="confirm-overlay" (click)="onConfirmCancel()">
+      <div class="confirm-dialog" (click)="$event.stopPropagation()">
+        <div
+          class="confirm-icon"
+          [class.icon-approve]="confirmAction === 'APPROVED'"
+          [class.icon-reject]="confirmAction === 'REJECTED'"
+          [class.icon-revision]="confirmAction === 'REVISION_REQUESTED'"
         >
-          ยืนยัน
-        </button>
+          <i
+            class="fa-solid"
+            [class.fa-check]="confirmAction === 'APPROVED'"
+            [class.fa-xmark]="confirmAction === 'REJECTED'"
+            [class.fa-rotate-left]="confirmAction === 'REVISION_REQUESTED'"
+          ></i>
+        </div>
+        <h5 class="confirm-title">{{ confirmTitle }}</h5>
+        <p class="confirm-msg">{{ confirmMsg }}</p>
+        <div class="confirm-actions">
+          <button class="btn-cancel" (click)="onConfirmCancel()">ยกเลิก</button>
+          <button
+            class="btn-confirm"
+            [class.btn-confirm-approve]="confirmAction === 'APPROVED'"
+            [class.btn-confirm-reject]="confirmAction === 'REJECTED'"
+            [class.btn-confirm-revision]="confirmAction === 'REVISION_REQUESTED'"
+            (click)="onConfirmOk()"
+          >
+            ยืนยัน
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <!-- ═══ TOP HEADER BAR ═══ -->
   <div class="evaluate-header">
@@ -41,9 +43,9 @@
       <div class="header-info">
         <h1 class="header-title">
           ตรวจประเมิน
-          <span class="org-name" *ngIf="request?.organization?.name">{{
-            request!.organization.name
-          }}</span>
+          @if (request?.organization?.name) {
+            <span class="org-name">{{ request!.organization.name }}</span>
+          }
           <span class="req-id text-muted">#{{ request?.id }}</span>
         </h1>
         <div class="header-meta">
@@ -57,411 +59,466 @@
         </div>
       </div>
     </div>
-    <div class="header-right" *ngIf="!isLoading">
-      <div class="progress-indicator">
-        <span class="progress-label">ตรวจแล้ว {{ scoredCount }}/{{ totalCount }} ข้อ</span>
-        <div class="progress-bar-mini">
-          <div class="progress-fill" [style.width.%]="progressPercent"></div>
+    @if (!isLoading) {
+      <div class="header-right">
+        <div class="progress-indicator">
+          <span class="progress-label">ตรวจแล้ว {{ scoredCount }}/{{ totalCount }} ข้อ</span>
+          <div class="progress-bar-mini">
+            <div class="progress-fill" [style.width.%]="progressPercent"></div>
+          </div>
         </div>
       </div>
-    </div>
+    }
   </div>
 
   <!-- ═══ LOADING STATE ═══ -->
-  <div class="loading-state" *ngIf="isLoading">
-    <div class="spinner-ring"></div>
-    <p>กำลังโหลดข้อมูลคำขอรับรอง...</p>
-  </div>
+  @if (isLoading) {
+    <div class="loading-state">
+      <div class="spinner-ring"></div>
+      <p>กำลังโหลดข้อมูลคำขอรับรอง...</p>
+    </div>
+  }
 
   <!-- ═══ MAIN 3-COLUMN LAYOUT ═══ -->
-  <div class="evaluate-body" *ngIf="!isLoading && request">
-    <!-- ── LEFT PANEL: ข้อมูลองค์กร + Carbon ── -->
-    <aside class="left-panel">
-      <!-- Organization Info -->
-      <div class="info-card">
-        <div class="card-header-label">
-          <i class="fa-solid fa-building"></i>
-          ข้อมูลองค์กร
-        </div>
-        <div class="org-info-grid">
-          <div class="info-row">
-            <span class="info-label">ชื่อองค์กร</span>
-            <span class="info-val fw-semibold">{{ request.organization?.name ?? '-' }}</span>
+  @if (!isLoading && request) {
+    <div class="evaluate-body">
+      <!-- ── LEFT PANEL: ข้อมูลองค์กร + Carbon ── -->
+      <aside class="left-panel">
+        <!-- Organization Info -->
+        <div class="info-card">
+          <div class="card-header-label">
+            <i class="fa-solid fa-building"></i>
+            ข้อมูลองค์กร
           </div>
-          <div class="info-row">
-            <span class="info-label">ประเภทธุรกิจ</span>
-            <span class="info-val">{{ request.organization?.industry_type ?? '-' }}</span>
-          </div>
-          <div class="info-row">
-            <span class="info-label">จำนวนพนักงาน</span>
-            <span class="info-val"
-              >{{ request.organization?.number_of_employees ?? '-' | number }} คน</span
-            >
-          </div>
-          <div class="info-row">
-            <span class="info-label">พื้นที่ใช้สอย</span>
-            <span class="info-val">{{ request.organization?.total_floor_area ?? '-' }} ตร.ม.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Carbon Summary -->
-      <div class="info-card carbon-card">
-        <div class="card-header-label">
-          <i class="fa-solid fa-leaf"></i>
-          ข้อมูล Carbon Footprint
-        </div>
-
-        <div class="carbon-loading" *ngIf="carbonLoading">
-          <div class="mini-spinner"></div>
-          <span>กำลังโหลด...</span>
-        </div>
-
-        <ng-container *ngIf="!carbonLoading && carbonSummary">
-          <div class="scope-list">
-            <div class="scope-item" *ngFor="let scope of carbonSummary.scopes">
-              <div class="scope-icon-wrap" [style.background]="getScopeColor(scope.scope) + '20'">
-                <i
-                  class="fa-solid"
-                  [class]="getScopeIcon(scope.scope)"
-                  [style.color]="getScopeColor(scope.scope)"
-                ></i>
-              </div>
-              <div class="scope-details">
-                <div class="scope-name">Scope {{ scope.scope }}</div>
-                <div class="scope-desc">{{ scope.label | slice: 9 }}</div>
-              </div>
-              <div class="scope-value" [style.color]="getScopeColor(scope.scope)">
-                {{ scope.totalEmission.toFixed(1) }}<small>tCO₂e</small>
-              </div>
+          <div class="org-info-grid">
+            <div class="info-row">
+              <span class="info-label">ชื่อองค์กร</span>
+              <span class="info-val fw-semibold">{{ request.organization?.name ?? '-' }}</span>
             </div>
-          </div>
-          <div class="carbon-total">
-            <span>รวมทั้งหมด</span>
-            <strong>{{ carbonSummary.totalEmission.toFixed(1) }} tCO₂e</strong>
-          </div>
-        </ng-container>
-
-        <div class="carbon-empty" *ngIf="!carbonLoading && !carbonSummary">
-          <i class="fa-regular fa-circle-xmark"></i>
-          <span>ไม่พบข้อมูลคาร์บอน</span>
-        </div>
-      </div>
-
-      <!-- Progress summary -->
-      <div class="info-card progress-card">
-        <div class="card-header-label">
-          <i class="fa-solid fa-chart-pie"></i>
-          ความคืบหน้าการตรวจ
-        </div>
-        <div class="category-score-list">
-          <div class="category-score-item" *ngFor="let group of categoryGroups">
-            <div class="cat-name">{{ group.categoryName }}</div>
-            <div class="cat-bar-wrap">
-              <div class="cat-bar">
-                <div
-                  class="cat-bar-fill"
-                  [style.width.%]="getCategoryPercent(group)"
-                  [class.cat-bar-gold]="getCategoryPercent(group) >= 90"
-                  [class.cat-bar-silver]="
-                    getCategoryPercent(group) >= 70 && getCategoryPercent(group) < 90
-                  "
-                  [class.cat-bar-bronze]="
-                    getCategoryPercent(group) >= 50 && getCategoryPercent(group) < 70
-                  "
-                  [class.cat-bar-fail]="getCategoryPercent(group) < 50"
-                ></div>
-              </div>
-              <span class="cat-score-text"
-                >{{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}</span
+            <div class="info-row">
+              <span class="info-label">ประเภทธุรกิจ</span>
+              <span class="info-val">{{ request.organization?.industry_type ?? '-' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">จำนวนพนักงาน</span>
+              <span class="info-val"
+                >{{ request.organization?.number_of_employees ?? '-' | number }} คน</span
+              >
+            </div>
+            <div class="info-row">
+              <span class="info-label">พื้นที่ใช้สอย</span>
+              <span class="info-val"
+                >{{ request.organization?.total_floor_area ?? '-' }} ตร.ม.</span
               >
             </div>
           </div>
         </div>
-      </div>
-    </aside>
 
-    <!-- ── CENTER PANEL: เกณฑ์การประเมิน ── -->
-    <main class="center-panel">
-      <!-- Tab Navigation -->
-      <div class="tab-nav" *ngIf="categoryGroups.length > 0">
-        <button
-          *ngFor="let group of categoryGroups; let i = index"
-          class="tab-btn"
-          [class.active]="activeTab === i"
-          (click)="activeTab = i"
-        >
-          <span class="tab-num">{{ group.categoryNumber }}</span>
-          <span class="tab-label">{{ group.categoryName }}</span>
-          <span class="tab-score" [class.tab-score-done]="getCategoryPercent(group) > 0">
-            {{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}
-          </span>
-        </button>
-      </div>
-
-      <!-- Criteria Items for Active Tab -->
-      <ng-container *ngFor="let group of categoryGroups; let gi = index">
-        <div class="criteria-group" *ngIf="activeTab === gi">
-          <div class="group-banner">
-            <span class="group-num">หมวด {{ group.categoryNumber }}</span>
-            <span class="group-name">{{ group.categoryName }}</span>
-            <span class="group-total-score"
-              >{{ getCategoryAssessorScore(group) }} / {{ getCategoryMaxScore(group) }} คะแนน</span
-            >
+        <!-- Carbon Summary -->
+        <div class="info-card carbon-card">
+          <div class="card-header-label">
+            <i class="fa-solid fa-leaf"></i>
+            ข้อมูล Carbon Footprint
           </div>
 
-          <div class="criteria-card" *ngFor="let item of group.details; let idx = index">
-            <!-- Criteria Header -->
-            <div class="criteria-card-header">
-              <div class="criteria-meta">
-                <span class="criteria-code">{{
-                  item.criteria?.criteria_code ?? 'ข้อ ' + (idx + 1)
-                }}</span>
-                <span class="criteria-name">{{
-                  item.criteria?.criteria_name ?? 'ไม่ระบุชื่อเกณฑ์'
-                }}</span>
-              </div>
-              <span class="max-score-badge">เต็ม {{ item.criteria?.max_score ?? 5 }}</span>
+          @if (carbonLoading) {
+            <div class="carbon-loading">
+              <div class="mini-spinner"></div>
+              <span>กำลังโหลด...</span>
             </div>
+          }
 
-            <!-- Description -->
-            <div class="criteria-desc" *ngIf="item.criteria?.description">
-              <i class="fa-solid fa-circle-info"></i>
-              {{ item.criteria?.description }}
-            </div>
-
-            <div class="criteria-body">
-              <!-- Org Self Assessment -->
-              <div class="section-block self-assessment-block">
-                <div class="section-label"><i class="fa-solid fa-user"></i> ข้อมูลจากองค์กร</div>
-                <div class="self-info">
-                  <div class="self-score-display">
-                    <span>ประเมินตนเอง</span>
-                    <strong>{{ getSelfScore(item) }} / {{ item.criteria?.max_score ?? 5 }}</strong>
-                  </div>
-                  <div class="self-comment" *ngIf="getApplicantComment(item)">
-                    <i class="fa-regular fa-comment"></i>
-                    {{ getApplicantComment(item) }}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Evidence Files -->
-              <div class="section-block evidence-block">
-                <div class="section-label">
-                  <i class="fa-solid fa-paperclip"></i> ไฟล์หลักฐาน
-                  <span class="file-count">{{ getEvidenceFiles(item).length }} ไฟล์</span>
-                </div>
-                <div class="evidence-list" *ngIf="getEvidenceFiles(item).length > 0; else noFiles">
-                  <a
-                    *ngFor="let file of getEvidenceFiles(item)"
-                    [href]="getFileUrl(file)"
-                    target="_blank"
-                    class="file-chip"
-                    [title]="getFileName(file)"
+          @if (!carbonLoading && carbonSummary) {
+            <div class="scope-list">
+              @for (scope of carbonSummary.scopes; track scope) {
+                <div class="scope-item">
+                  <div
+                    class="scope-icon-wrap"
+                    [style.background]="getScopeColor(scope.scope) + '20'"
                   >
-                    <i class="fa-regular fa-file"></i>
-                    <span>{{ getFileName(file) | slice: 0 : 30 }}</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square open-icon"></i>
-                  </a>
-                </div>
-                <ng-template #noFiles>
-                  <div class="no-files"><i class="fa-solid fa-ban"></i> ไม่มีไฟล์แนบ</div>
-                </ng-template>
-              </div>
-
-              <!-- Assessor Score Input -->
-              <div class="section-block assessor-input-block">
-                <div class="section-label">
-                  <i class="fa-solid fa-clipboard-check"></i> ผลการตรวจของท่าน
-                </div>
-
-                <div class="score-row">
-                  <div class="score-input-wrap">
-                    <label>คะแนนที่ให้</label>
-                    <div class="score-input-group">
-                      <input
-                        type="number"
-                        [value]="getScore(item)"
-                        (change)="setScore(item, $event)"
-                        [disabled]="!canEdit"
-                        min="0"
-                        [max]="item.criteria?.max_score ?? 5"
-                        class="score-input"
-                        [class.score-pass]="isPass(item)"
-                        [class.score-fail]="isFailing(item)"
-                      />
-                      <span class="score-max">/ {{ item.criteria?.max_score ?? 5 }}</span>
-
-                      <span class="score-status-badge score-status-pass" *ngIf="isPass(item)">
-                        <i class="fa-solid fa-circle-check"></i> ผ่านเกณฑ์
-                      </span>
-                      <span class="score-status-badge score-status-fail" *ngIf="isFailing(item)">
-                        <i class="fa-solid fa-circle-xmark"></i> ไม่ผ่านเกณฑ์
-                      </span>
-                    </div>
+                    <i
+                      class="fa-solid"
+                      [class]="getScopeIcon(scope.scope)"
+                      [style.color]="getScopeColor(scope.scope)"
+                    ></i>
                   </div>
-
-                  <div class="pass-fail-wrap" *ngIf="canEdit">
-                    <label>ผลตรวจเร็ว</label>
-                    <div class="pass-fail-btns">
-                      <button
-                        type="button"
-                        class="pf-btn pf-pass"
-                        [class.active]="isPass(item)"
-                        (click)="setPassFail(item, true)"
-                      >
-                        <i class="fa-solid fa-check"></i> ผ่าน
-                      </button>
-                      <button
-                        type="button"
-                        class="pf-btn pf-fail"
-                        [class.active]="isFailing(item)"
-                        (click)="setPassFail(item, false)"
-                      >
-                        <i class="fa-solid fa-xmark"></i> ไม่ผ่าน
-                      </button>
-                    </div>
+                  <div class="scope-details">
+                    <div class="scope-name">Scope {{ scope.scope }}</div>
+                    <div class="scope-desc">{{ scope.label | slice: 9 }}</div>
+                  </div>
+                  <div class="scope-value" [style.color]="getScopeColor(scope.scope)">
+                    {{ scope.totalEmission.toFixed(1) }}<small>tCO₂e</small>
                   </div>
                 </div>
+              }
+            </div>
+            <div class="carbon-total">
+              <span>รวมทั้งหมด</span>
+              <strong>{{ carbonSummary.totalEmission.toFixed(1) }} tCO₂e</strong>
+            </div>
+          }
 
-                <div class="comment-wrap">
-                  <label>ข้อคิดเห็นเฉพาะข้อ</label>
-                  <textarea
-                    class="comment-input"
-                    rows="3"
-                    [value]="getComment(item)"
-                    (input)="setComment(item, $any($event.target).value)"
-                    [disabled]="!canEdit"
-                    placeholder="ระบุข้อเสนอแนะ ข้อบกพร่อง หรือจุดที่ต้องปรับปรุง..."
-                  ></textarea>
+          @if (!carbonLoading && !carbonSummary) {
+            <div class="carbon-empty">
+              <i class="fa-regular fa-circle-xmark"></i>
+              <span>ไม่พบข้อมูลคาร์บอน</span>
+            </div>
+          }
+        </div>
+
+        <!-- Progress summary -->
+        <div class="info-card progress-card">
+          <div class="card-header-label">
+            <i class="fa-solid fa-chart-pie"></i>
+            ความคืบหน้าการตรวจ
+          </div>
+          <div class="category-score-list">
+            @for (group of categoryGroups; track group) {
+              <div class="category-score-item">
+                <div class="cat-name">{{ group.categoryName }}</div>
+                <div class="cat-bar-wrap">
+                  <div class="cat-bar">
+                    <div
+                      class="cat-bar-fill"
+                      [style.width.%]="getCategoryPercent(group)"
+                      [class.cat-bar-gold]="getCategoryPercent(group) >= 90"
+                      [class.cat-bar-silver]="
+                        getCategoryPercent(group) >= 70 && getCategoryPercent(group) < 90
+                      "
+                      [class.cat-bar-bronze]="
+                        getCategoryPercent(group) >= 50 && getCategoryPercent(group) < 70
+                      "
+                      [class.cat-bar-fail]="getCategoryPercent(group) < 50"
+                    ></div>
+                  </div>
+                  <span class="cat-score-text"
+                    >{{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}</span
+                  >
                 </div>
               </div>
+            }
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── CENTER PANEL: เกณฑ์การประเมิน ── -->
+      <main class="center-panel">
+        <!-- Tab Navigation -->
+        @if (categoryGroups.length > 0) {
+          <div class="tab-nav">
+            @for (group of categoryGroups; track group; let i = $index) {
+              <button class="tab-btn" [class.active]="activeTab === i" (click)="activeTab = i">
+                <span class="tab-num">{{ group.categoryNumber }}</span>
+                <span class="tab-label">{{ group.categoryName }}</span>
+                <span class="tab-score" [class.tab-score-done]="getCategoryPercent(group) > 0">
+                  {{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}
+                </span>
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Criteria Items for Active Tab -->
+        @for (group of categoryGroups; track group; let gi = $index) {
+          @if (activeTab === gi) {
+            <div class="criteria-group">
+              <div class="group-banner">
+                <span class="group-num">หมวด {{ group.categoryNumber }}</span>
+                <span class="group-name">{{ group.categoryName }}</span>
+                <span class="group-total-score"
+                  >{{ getCategoryAssessorScore(group) }} /
+                  {{ getCategoryMaxScore(group) }} คะแนน</span
+                >
+              </div>
+
+              @for (item of group.details; track item; let idx = $index) {
+                <div class="criteria-card">
+                  <!-- Criteria Header -->
+                  <div class="criteria-card-header">
+                    <div class="criteria-meta">
+                      <span class="criteria-code">{{
+                        item.criteria?.criteria_code ?? 'ข้อ ' + (idx + 1)
+                      }}</span>
+                      <span class="criteria-name">{{
+                        item.criteria?.criteria_name ?? 'ไม่ระบุชื่อเกณฑ์'
+                      }}</span>
+                    </div>
+                    <span class="max-score-badge">เต็ม {{ item.criteria?.max_score ?? 5 }}</span>
+                  </div>
+
+                  <!-- Description -->
+                  @if (item.criteria?.description) {
+                    <div class="criteria-desc">
+                      <i class="fa-solid fa-circle-info"></i>
+                      {{ item.criteria?.description }}
+                    </div>
+                  }
+
+                  <div class="criteria-body">
+                    <!-- Org Self Assessment -->
+                    <div class="section-block self-assessment-block">
+                      <div class="section-label">
+                        <i class="fa-solid fa-user"></i> ข้อมูลจากองค์กร
+                      </div>
+                      <div class="self-info">
+                        <div class="self-score-display">
+                          <span>ประเมินตนเอง</span>
+                          <strong
+                            >{{ getSelfScore(item) }} / {{ item.criteria?.max_score ?? 5 }}</strong
+                          >
+                        </div>
+                        @if (getApplicantComment(item)) {
+                          <div class="self-comment">
+                            <i class="fa-regular fa-comment"></i>
+                            {{ getApplicantComment(item) }}
+                          </div>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Evidence Files -->
+                    <div class="section-block evidence-block">
+                      <div class="section-label">
+                        <i class="fa-solid fa-paperclip"></i> ไฟล์หลักฐาน
+                        <span class="file-count">{{ getEvidenceFiles(item).length }} ไฟล์</span>
+                      </div>
+                      @if (getEvidenceFiles(item).length > 0) {
+                        <div class="evidence-list">
+                          @for (file of getEvidenceFiles(item); track file) {
+                            <a
+                              [href]="getFileUrl(file)"
+                              target="_blank"
+                              class="file-chip"
+                              [title]="getFileName(file)"
+                            >
+                              <i class="fa-regular fa-file"></i>
+                              <span>{{ getFileName(file) | slice: 0 : 30 }}</span>
+                              <i class="fa-solid fa-arrow-up-right-from-square open-icon"></i>
+                            </a>
+                          }
+                        </div>
+                      } @else {
+                        <div class="no-files"><i class="fa-solid fa-ban"></i> ไม่มีไฟล์แนบ</div>
+                      }
+                    </div>
+
+                    <!-- Assessor Score Input -->
+                    <div class="section-block assessor-input-block">
+                      <div class="section-label">
+                        <i class="fa-solid fa-clipboard-check"></i> ผลการตรวจของท่าน
+                      </div>
+
+                      <div class="score-row">
+                        <div class="score-input-wrap">
+                          <label>คะแนนที่ให้</label>
+                          <div class="score-input-group">
+                            <input
+                              type="number"
+                              [value]="getScore(item)"
+                              (change)="setScore(item, $event)"
+                              [disabled]="!canEdit"
+                              min="0"
+                              [max]="item.criteria?.max_score ?? 5"
+                              class="score-input"
+                              [class.score-pass]="isPass(item)"
+                              [class.score-fail]="isFailing(item)"
+                            />
+                            <span class="score-max">/ {{ item.criteria?.max_score ?? 5 }}</span>
+
+                            @if (isPass(item)) {
+                              <span class="score-status-badge score-status-pass">
+                                <i class="fa-solid fa-circle-check"></i> ผ่านเกณฑ์
+                              </span>
+                            }
+                            @if (isFailing(item)) {
+                              <span class="score-status-badge score-status-fail">
+                                <i class="fa-solid fa-circle-xmark"></i> ไม่ผ่านเกณฑ์
+                              </span>
+                            }
+                          </div>
+                        </div>
+
+                        @if (canEdit) {
+                          <div class="pass-fail-wrap">
+                            <label>ผลตรวจเร็ว</label>
+                            <div class="pass-fail-btns">
+                              <button
+                                type="button"
+                                class="pf-btn pf-pass"
+                                [class.active]="isPass(item)"
+                                (click)="setPassFail(item, true)"
+                              >
+                                <i class="fa-solid fa-check"></i> ผ่าน
+                              </button>
+                              <button
+                                type="button"
+                                class="pf-btn pf-fail"
+                                [class.active]="isFailing(item)"
+                                (click)="setPassFail(item, false)"
+                              >
+                                <i class="fa-solid fa-xmark"></i> ไม่ผ่าน
+                              </button>
+                            </div>
+                          </div>
+                        }
+                      </div>
+
+                      <div class="comment-wrap">
+                        <label>ข้อคิดเห็นเฉพาะข้อ</label>
+                        <textarea
+                          class="comment-input"
+                          rows="3"
+                          [value]="getComment(item)"
+                          (input)="setComment(item, $any($event.target).value)"
+                          [disabled]="!canEdit"
+                          placeholder="ระบุข้อเสนอแนะ ข้อบกพร่อง หรือจุดที่ต้องปรับปรุง..."
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- Save draft for this category -->
+              @if (canEdit) {
+                <div class="group-footer">
+                  <button class="btn-save-draft" (click)="saveDraft()" [disabled]="isSaving">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    {{ isSaving ? 'กำลังบันทึก...' : 'บันทึกร่างหมวดนี้' }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- Empty state -->
+        @if (categoryGroups.length === 0) {
+          <div class="criteria-empty">
+            <i class="fa-regular fa-folder-open"></i>
+            <p>ไม่มีข้อมูลเกณฑ์การประเมินในคำขอนี้</p>
+          </div>
+        }
+      </main>
+
+      <!-- ── RIGHT PANEL: สรุปคะแนน + Action ── -->
+      <aside class="right-panel">
+        <!-- Score Summary -->
+        <div class="score-summary-card">
+          <div class="card-header-label">
+            <i class="fa-solid fa-chart-bar"></i>
+            สรุปคะแนนรวม
+          </div>
+
+          <div class="total-score-display">
+            <div class="total-num">{{ calculateTotalAssessorScore() }}</div>
+            <div class="total-denom">/ {{ calculateTotalMaxScore() }}</div>
+          </div>
+
+          <!-- Certification Level -->
+          <div class="cert-level-display">
+            <div
+              class="cert-level-badge"
+              [style.background]="getCertificationLevel().bg + '20'"
+              [style.border-color]="getCertificationLevel().bg"
+            >
+              <span class="cert-level-text" [style.color]="getCertificationLevel().bg">{{
+                getCertificationLevel().level
+              }}</span>
+              <span class="cert-percent">({{ getCertificationLevel().percent }}%)</span>
             </div>
           </div>
 
-          <!-- Save draft for this category -->
-          <div class="group-footer" *ngIf="canEdit">
-            <button class="btn-save-draft" (click)="saveDraft()" [disabled]="isSaving">
+          <!-- Per-category mini bars -->
+          <div class="mini-bar-list">
+            @for (group of categoryGroups; track group) {
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">หมวด {{ group.categoryNumber }}</span>
+                <div class="mini-bar">
+                  <div class="mini-bar-fill" [style.width.%]="getCategoryPercent(group)"></div>
+                </div>
+                <span class="mini-bar-val"
+                  >{{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}</span
+                >
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Overall Comment -->
+        <div class="overall-comment-card">
+          <div class="card-header-label">
+            <i class="fa-solid fa-comment-dots"></i>
+            ข้อคิดเห็นภาพรวม
+            @if (canEdit) {
+              <span class="required-mark">*</span>
+            }
+          </div>
+          <textarea
+            class="overall-textarea"
+            rows="5"
+            [(ngModel)]="overallComment"
+            [disabled]="!canEdit"
+            placeholder="สรุปผลการตรวจประเมินโดยรวม, ข้อแนะนำสำหรับองค์กร, และเหตุผลในการตัดสิน..."
+          ></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        @if (canEdit) {
+          <div class="action-buttons">
+            <button class="action-btn btn-pdf" (click)="exportToPdf()">
+              <i class="fa-solid fa-print"></i> พิมพ์ / PDF
+            </button>
+            <button class="action-btn btn-draft" (click)="saveDraft()" [disabled]="isSaving">
               <i class="fa-solid fa-floppy-disk"></i>
-              {{ isSaving ? 'กำลังบันทึก...' : 'บันทึกร่างหมวดนี้' }}
+              {{ isSaving ? 'กำลังบันทึก...' : 'บันทึกร่าง' }}
+            </button>
+            <button
+              class="action-btn btn-revision"
+              (click)="openConfirm('REVISION_REQUESTED')"
+              [disabled]="isSaving"
+            >
+              <i class="fa-solid fa-rotate-left"></i> ขอให้แก้ไข
+            </button>
+            <button
+              class="action-btn btn-reject"
+              (click)="openConfirm('REJECTED')"
+              [disabled]="isSaving"
+            >
+              <i class="fa-solid fa-xmark"></i> ปฏิเสธคำขอ
+            </button>
+            <button
+              class="action-btn btn-approve"
+              (click)="openConfirm('APPROVED')"
+              [disabled]="isSaving || !allScoredAndHasComment"
+              [title]="
+                !allScoredAndHasComment
+                  ? 'กรอกคะแนนครบทุกข้อและเพิ่มข้อคิดเห็นภาพรวมก่อนอนุมัติ'
+                  : ''
+              "
+            >
+              <i class="fa-solid fa-check"></i> อนุมัติผ่านรับรอง
+            </button>
+            @if (!allScoredAndHasComment) {
+              <div class="approve-hint">
+                <i class="fa-solid fa-circle-info"></i>
+                กรอกคะแนนครบ {{ totalCount }} ข้อ และเพิ่มข้อคิดเห็นภาพรวมก่อนอนุมัติ
+              </div>
+            }
+          </div>
+        }
+
+        <!-- View-only note -->
+        @if (!canEdit) {
+          <div class="readonly-note">
+            <i class="fa-solid fa-lock"></i>
+            คำขอนี้ปิดการแก้ไขแล้ว ({{ getStatusLabel(request.status) }})
+            <button class="back-link" (click)="goBack()">
+              <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
             </button>
           </div>
-        </div>
-      </ng-container>
-
-      <!-- Empty state -->
-      <div class="criteria-empty" *ngIf="categoryGroups.length === 0">
-        <i class="fa-regular fa-folder-open"></i>
-        <p>ไม่มีข้อมูลเกณฑ์การประเมินในคำขอนี้</p>
-      </div>
-    </main>
-
-    <!-- ── RIGHT PANEL: สรุปคะแนน + Action ── -->
-    <aside class="right-panel">
-      <!-- Score Summary -->
-      <div class="score-summary-card">
-        <div class="card-header-label">
-          <i class="fa-solid fa-chart-bar"></i>
-          สรุปคะแนนรวม
-        </div>
-
-        <div class="total-score-display">
-          <div class="total-num">{{ calculateTotalAssessorScore() }}</div>
-          <div class="total-denom">/ {{ calculateTotalMaxScore() }}</div>
-        </div>
-
-        <!-- Certification Level -->
-        <div class="cert-level-display">
-          <div
-            class="cert-level-badge"
-            [style.background]="getCertificationLevel().bg + '20'"
-            [style.border-color]="getCertificationLevel().bg"
-          >
-            <span class="cert-level-text" [style.color]="getCertificationLevel().bg">{{
-              getCertificationLevel().level
-            }}</span>
-            <span class="cert-percent">({{ getCertificationLevel().percent }}%)</span>
-          </div>
-        </div>
-
-        <!-- Per-category mini bars -->
-        <div class="mini-bar-list">
-          <div class="mini-bar-row" *ngFor="let group of categoryGroups">
-            <span class="mini-bar-label">หมวด {{ group.categoryNumber }}</span>
-            <div class="mini-bar">
-              <div class="mini-bar-fill" [style.width.%]="getCategoryPercent(group)"></div>
-            </div>
-            <span class="mini-bar-val"
-              >{{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}</span
-            >
-          </div>
-        </div>
-      </div>
-
-      <!-- Overall Comment -->
-      <div class="overall-comment-card">
-        <div class="card-header-label">
-          <i class="fa-solid fa-comment-dots"></i>
-          ข้อคิดเห็นภาพรวม
-          <span class="required-mark" *ngIf="canEdit">*</span>
-        </div>
-        <textarea
-          class="overall-textarea"
-          rows="5"
-          [(ngModel)]="overallComment"
-          [disabled]="!canEdit"
-          placeholder="สรุปผลการตรวจประเมินโดยรวม, ข้อแนะนำสำหรับองค์กร, และเหตุผลในการตัดสิน..."
-        ></textarea>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="action-buttons" *ngIf="canEdit">
-        <button class="action-btn btn-pdf" (click)="exportToPdf()">
-          <i class="fa-solid fa-print"></i> พิมพ์ / PDF
-        </button>
-        <button class="action-btn btn-draft" (click)="saveDraft()" [disabled]="isSaving">
-          <i class="fa-solid fa-floppy-disk"></i>
-          {{ isSaving ? 'กำลังบันทึก...' : 'บันทึกร่าง' }}
-        </button>
-        <button
-          class="action-btn btn-revision"
-          (click)="openConfirm('REVISION_REQUESTED')"
-          [disabled]="isSaving"
-        >
-          <i class="fa-solid fa-rotate-left"></i> ขอให้แก้ไข
-        </button>
-        <button
-          class="action-btn btn-reject"
-          (click)="openConfirm('REJECTED')"
-          [disabled]="isSaving"
-        >
-          <i class="fa-solid fa-xmark"></i> ปฏิเสธคำขอ
-        </button>
-        <button
-          class="action-btn btn-approve"
-          (click)="openConfirm('APPROVED')"
-          [disabled]="isSaving || !allScoredAndHasComment"
-          [title]="
-            !allScoredAndHasComment ? 'กรอกคะแนนครบทุกข้อและเพิ่มข้อคิดเห็นภาพรวมก่อนอนุมัติ' : ''
-          "
-        >
-          <i class="fa-solid fa-check"></i> อนุมัติผ่านรับรอง
-        </button>
-        <div class="approve-hint" *ngIf="!allScoredAndHasComment">
-          <i class="fa-solid fa-circle-info"></i>
-          กรอกคะแนนครบ {{ totalCount }} ข้อ และเพิ่มข้อคิดเห็นภาพรวมก่อนอนุมัติ
-        </div>
-      </div>
-
-      <!-- View-only note -->
-      <div class="readonly-note" *ngIf="!canEdit">
-        <i class="fa-solid fa-lock"></i>
-        คำขอนี้ปิดการแก้ไขแล้ว ({{ getStatusLabel(request.status) }})
-        <button class="back-link" (click)="goBack()">
-          <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
-        </button>
-      </div>
-    </aside>
-  </div>
+        }
+      </aside>
+    </div>
+  }
 </div>

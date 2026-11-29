@@ -1,18 +1,21 @@
 <button
-  [type]="type"
+  [type]="type()"
   [class]="buttonClasses"
   (click)="onClick.emit($event)"
-  [disabled]="disabled || isLoading"
+  [disabled]="disabled() || isLoading()"
 >
-  <span
-    *ngIf="isLoading"
-    class="spinner-border spinner-border-sm me-2 btn-spinner"
-    role="status"
-    aria-hidden="true"
-  ></span>
-  <i *ngIf="iconClass && !isLoading" [class]="iconClass + ' me-2 btn-icon'"></i>
+  @if (isLoading()) {
+    <span
+      class="spinner-border spinner-border-sm me-2 btn-spinner"
+      role="status"
+      aria-hidden="true"
+    ></span>
+  }
+  @if (iconClass() && !isLoading()) {
+    <i [class]="iconClass() + ' me-2 btn-icon'"></i>
+  }
 
-  <span class="btn-content" [class.opacity-0]="isLoading && !iconClass">
+  <span class="btn-content" [class.opacity-0]="isLoading() && !iconClass()">
     <ng-content></ng-content>
   </span>
 </button>

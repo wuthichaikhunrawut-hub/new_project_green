@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
 import { environment } from '../../../../environments/environment';
-import {
+import { ChangeDetectionStrategy,
   Component,
   OnInit,
   inject,
@@ -23,6 +23,7 @@ import {
 @Component({
   selector: 'app-admin-emission-factors',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],
   templateUrl: './emission-factors.html',
   styleUrls: ['./emission-factors.css'],

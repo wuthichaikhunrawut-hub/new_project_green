@@ -1,47 +1,58 @@
-<div class="fixed top-4 right-4 z-[99999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
-  <div
-    *ngFor="let toast of toasts"
-    [@toastAnimation]
-    class="pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80 border-l-4 overflow-hidden transition-all"
-    [ngClass]="{
-      'border-l-emerald-500': toast.type === 'success',
-      'border-l-red-500': toast.type === 'error',
-      'border-l-amber-500': toast.type === 'warning',
-      'border-l-sky-500': toast.type === 'info'
-    }"
-    role="alert"
-  >
-    <div class="flex items-center p-4 gap-3">
-      <!-- Icon badge based on type -->
-      <div
-        class="flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"
-        [ngClass]="{
-          'bg-emerald-50 text-emerald-600': toast.type === 'success',
-          'bg-red-50 text-red-600': toast.type === 'error',
-          'bg-amber-50 text-amber-600': toast.type === 'warning',
-          'bg-sky-50 text-sky-600': toast.type === 'info'
-        }"
-      >
-        <i *ngIf="toast.type === 'success'" class="fa-solid fa-circle-check text-base"></i>
-        <i *ngIf="toast.type === 'error'" class="fa-solid fa-circle-exclamation text-base"></i>
-        <i *ngIf="toast.type === 'warning'" class="fa-solid fa-triangle-exclamation text-base"></i>
-        <i *ngIf="toast.type === 'info'" class="fa-solid fa-circle-info text-base"></i>
-      </div>
+<div
+  class="fixed top-4 right-4 z-[99999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"
+>
+  @for (toast of toasts; track toast) {
+    <div
+      [@toastAnimation]
+      class="pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80 border-l-4 overflow-hidden transition-all"
+      [ngClass]="{
+        'border-l-emerald-500': toast.type === 'success',
+        'border-l-red-500': toast.type === 'error',
+        'border-l-amber-500': toast.type === 'warning',
+        'border-l-sky-500': toast.type === 'info',
+      }"
+      role="alert"
+    >
+      <div class="flex items-center p-4 gap-3">
+        <!-- Icon badge based on type -->
+        <div
+          class="flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"
+          [ngClass]="{
+            'bg-emerald-50 text-emerald-600': toast.type === 'success',
+            'bg-red-50 text-red-600': toast.type === 'error',
+            'bg-amber-50 text-amber-600': toast.type === 'warning',
+            'bg-sky-50 text-sky-600': toast.type === 'info',
+          }"
+        >
+          @if (toast.type === 'success') {
+            <i class="fa-solid fa-circle-check text-base"></i>
+          }
+          @if (toast.type === 'error') {
+            <i class="fa-solid fa-circle-exclamation text-base"></i>
+          }
+          @if (toast.type === 'warning') {
+            <i class="fa-solid fa-triangle-exclamation text-base"></i>
+          }
+          @if (toast.type === 'info') {
+            <i class="fa-solid fa-circle-info text-base"></i>
+          }
+        </div>
 
-      <!-- Message -->
-      <div class="flex-1 text-sm font-semibold text-slate-800 leading-snug whitespace-pre-wrap">
-        {{ toast.message }}
-      </div>
+        <!-- Message -->
+        <div class="flex-1 text-sm font-semibold text-slate-800 leading-snug whitespace-pre-wrap">
+          {{ toast.message }}
+        </div>
 
-      <!-- Close button -->
-      <button
-        type="button"
-        (click)="remove(toast.id)"
-        aria-label="ปิดการแจ้งเตือน"
-        class="flex-shrink-0 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center focus:outline-none transition-colors"
-      >
-        <i class="fa-solid fa-xmark text-xs"></i>
-      </button>
+        <!-- Close button -->
+        <button
+          type="button"
+          (click)="remove(toast.id)"
+          aria-label="ปิดการแจ้งเตือน"
+          class="flex-shrink-0 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center focus:outline-none transition-colors"
+        >
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
     </div>
-  </div>
+  }
 </div>

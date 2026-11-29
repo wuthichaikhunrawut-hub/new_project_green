@@ -15,209 +15,230 @@
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="flex justify-center items-center py-20">
-    <div
-      class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12"
-    ></div>
-  </div>
-
-  <div *ngIf="!isLoading" class="w-full">
-    <!-- Empty State -->
-    <div
-      *ngIf="branches.length === 0"
-      class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center max-w-xl mx-auto"
-    >
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-20">
       <div
-        class="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"
-      >
-        <i class="fa-solid fa-building"></i>
-      </div>
-      <h3 class="text-lg font-semibold text-slate-800 mb-1">ยังไม่มีสาขาย่อย</h3>
-      <p class="text-slate-500 mb-6">องค์กรของคุณยังไม่ได้เพิ่มสาขาหรือแผนกใดๆ</p>
-      <button (click)="openModal()" class="text-emerald-600 font-medium hover:text-emerald-700">
-        + เพิ่มสาขาแรกของคุณ
-      </button>
+        class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12"
+      ></div>
     </div>
+  }
 
-    <!-- Branches Grid -->
-    <div *ngIf="branches.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div
-        *ngFor="let branch of branches"
-        class="branch-card bg-white rounded-2xl shadow-sm border border-slate-150 overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow"
-      >
-        <!-- Card Header -->
-        <div class="p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50/30">
-          <div class="flex items-center gap-4">
-            <div
-              class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-inner"
-            >
-              <i class="fa-solid fa-hotel"></i>
-            </div>
-            <div>
-              <div class="flex items-center gap-3">
-                <h3 class="text-lg font-bold text-slate-800">{{ branch.unit_name }}</h3>
-                <span
-                  class="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-full"
-                  >{{ branch.unit_type || 'Branch' }}</span
-                >
-              </div>
-              <p class="text-xs text-slate-400 mt-1">
-                สร้างเมื่อ {{ branch.created_at | date: 'dd/MM/yyyy' }}
-              </p>
-            </div>
+  @if (!isLoading) {
+    <div class="w-full">
+      <!-- Empty State -->
+      @if (branches.length === 0) {
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center max-w-xl mx-auto"
+        >
+          <div
+            class="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"
+          >
+            <i class="fa-solid fa-building"></i>
           </div>
-
-          <!-- Actions -->
-          <div class="flex gap-2">
-            <button
-              (click)="openModal(branch)"
-              class="w-8 h-8 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 flex items-center justify-center transition-colors"
-              title="แก้ไขสาขา"
-            >
-              <i class="fa-solid fa-pen-to-square"></i>
-            </button>
-            <button
-              (click)="deleteBranch(branch.id!)"
-              class="w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors"
-              title="ลบสาขา"
-            >
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </div>
+          <h3 class="text-lg font-semibold text-slate-800 mb-1">ยังไม่มีสาขาย่อย</h3>
+          <p class="text-slate-500 mb-6">องค์กรของคุณยังไม่ได้เพิ่มสาขาหรือแผนกใดๆ</p>
+          <button (click)="openModal()" class="text-emerald-600 font-medium hover:text-emerald-700">
+            + เพิ่มสาขาแรกของคุณ
+          </button>
         </div>
+      }
 
-        <!-- Card Content -->
-        <div class="p-6 flex-grow space-y-4">
-          <!-- Details Section -->
-          <div class="grid grid-cols-2 gap-4 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-            <div>
-              <span class="block text-xs text-slate-400 uppercase tracking-wider">ขนาดพื้นที่</span>
-              <span class="text-sm font-semibold text-slate-700">
-                <i class="fa-solid fa-chart-area text-emerald-500 mr-1.5"></i>
-                {{ branch.area ? branch.area + ' ตร.ม.' : 'ไม่ได้ระบุพื้นที่' }}
-              </span>
-            </div>
-            <div>
-              <span class="block text-xs text-slate-400 uppercase tracking-wider"
-                >จำนวนพนักงาน</span
-              >
-              <span class="text-sm font-semibold text-slate-700">
-                <i class="fa-solid fa-users text-emerald-500 mr-1.5"></i>
-                {{ getEmployeesInBranch(branch.id!).length }} คน
-              </span>
-            </div>
-          </div>
-
-          <!-- Employee List in Branch -->
-          <div>
-            <h4 class="text-sm font-semibold text-slate-700 mb-2">รายชื่อพนักงาน</h4>
-
+      <!-- Branches Grid -->
+      @if (branches.length > 0) {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          @for (branch of branches; track branch) {
             <div
-              *ngIf="getEmployeesInBranch(branch.id!).length === 0"
-              class="text-sm text-slate-400 italic py-2 text-center bg-slate-50/20 rounded-lg"
+              class="branch-card bg-white rounded-2xl shadow-sm border border-slate-150 overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow"
             >
-              ยังไม่มีพนักงานในสาขานี้
-            </div>
-
-            <div class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
+              <!-- Card Header -->
               <div
-                *ngFor="let emp of getEmployeesInBranch(branch.id!)"
-                class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 text-xs shadow-sm group"
+                class="p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50/30"
               >
-                <div
-                  class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold"
-                >
-                  {{ emp.user_profile?.first_name?.[0] || emp.username[0] || 'U' }}
+                <div class="flex items-center gap-4">
+                  <div
+                    class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-inner"
+                  >
+                    <i class="fa-solid fa-hotel"></i>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-3">
+                      <h3 class="text-lg font-bold text-slate-800">{{ branch.unit_name }}</h3>
+                      <span
+                        class="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-full"
+                        >{{ branch.unit_type || 'Branch' }}</span
+                      >
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">
+                      สร้างเมื่อ {{ branch.created_at | date: 'dd/MM/yyyy' }}
+                    </p>
+                  </div>
                 </div>
-                <span class="text-slate-700 font-medium">{{
-                  emp.user_profile?.first_name || emp.username
-                }}</span>
-                <button
-                  (click)="assignEmployee(emp.id, null)"
-                  class="text-slate-400 hover:text-red-500 ml-1"
-                  title="ลบออกจากสาขา"
+
+                <!-- Actions -->
+                <div class="flex gap-2">
+                  <button
+                    (click)="openModal(branch)"
+                    class="w-8 h-8 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 flex items-center justify-center transition-colors"
+                    title="แก้ไขสาขา"
+                  >
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <button
+                    (click)="deleteBranch(branch.id!)"
+                    class="w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors"
+                    title="ลบสาขา"
+                  >
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card Content -->
+              <div class="p-6 flex-grow space-y-4">
+                <!-- Details Section -->
+                <div
+                  class="grid grid-cols-2 gap-4 bg-slate-50/50 p-4 rounded-xl border border-slate-100"
                 >
-                  <i class="fa-solid fa-xmark text-[10px]"></i>
-                </button>
+                  <div>
+                    <span class="block text-xs text-slate-400 uppercase tracking-wider"
+                      >ขนาดพื้นที่</span
+                    >
+                    <span class="text-sm font-semibold text-slate-700">
+                      <i class="fa-solid fa-chart-area text-emerald-500 mr-1.5"></i>
+                      {{ branch.area ? branch.area + ' ตร.ม.' : 'ไม่ได้ระบุพื้นที่' }}
+                    </span>
+                  </div>
+                  <div>
+                    <span class="block text-xs text-slate-400 uppercase tracking-wider"
+                      >จำนวนพนักงาน</span
+                    >
+                    <span class="text-sm font-semibold text-slate-700">
+                      <i class="fa-solid fa-users text-emerald-500 mr-1.5"></i>
+                      {{ getEmployeesInBranch(branch.id!).length }} คน
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Employee List in Branch -->
+                <div>
+                  <h4 class="text-sm font-semibold text-slate-700 mb-2">รายชื่อพนักงาน</h4>
+
+                  @if (getEmployeesInBranch(branch.id!).length === 0) {
+                    <div
+                      class="text-sm text-slate-400 italic py-2 text-center bg-slate-50/20 rounded-lg"
+                    >
+                      ยังไม่มีพนักงานในสาขานี้
+                    </div>
+                  }
+
+                  <div class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
+                    @for (emp of getEmployeesInBranch(branch.id!); track emp) {
+                      <div
+                        class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 text-xs shadow-sm group"
+                      >
+                        <div
+                          class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold"
+                        >
+                          {{ emp.user_profile?.first_name?.[0] || emp.username[0] || 'U' }}
+                        </div>
+                        <span class="text-slate-700 font-medium">{{
+                          emp.user_profile?.first_name || emp.username
+                        }}</span>
+                        <button
+                          (click)="assignEmployee(emp.id, null)"
+                          class="text-slate-400 hover:text-red-500 ml-1"
+                          title="ลบออกจากสาขา"
+                        >
+                          <i class="fa-solid fa-xmark text-[10px]"></i>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          }
         </div>
-      </div>
+      }
     </div>
-  </div>
+  }
 </div>
 
 <!-- Add/Edit Branch Modal -->
-<div
-  *ngIf="showModal"
-  class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-fade-in"
->
-  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up">
-    <div
-      class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50"
-    >
-      <h3 class="text-lg font-bold text-slate-800">
-        {{ editingBranch?.id ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่' }}
-      </h3>
-      <button (click)="closeModal()" class="text-slate-400 hover:text-slate-600">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
-    </div>
-
-    <div class="p-6 space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1"
-          >ชื่อสาขา/แผนก <span class="text-red-500">*</span></label
-        >
-        <input
-          type="text"
-          [(ngModel)]="editingBranch!.unit_name"
-          class="w-full px-3 py-2 border rounded-xl border-slate-250 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
-          placeholder="เช่น สาขาเชียงใหม่, แผนกจัดซื้อ"
-        />
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">ประเภท</label>
-        <select
-          [(ngModel)]="editingBranch!.unit_type"
-          class="w-full px-3 py-2 border rounded-xl border-slate-250 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white"
-        >
-          <option value="Branch">สาขา (Branch)</option>
-          <option value="Department">แผนก (Department)</option>
-          <option value="Building">อาคาร (Building)</option>
-          <option value="Zone">โซน (Zone)</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">ขนาดพื้นที่ (ตารางเมตร)</label>
-        <input
-          type="number"
-          [(ngModel)]="editingBranch!.area"
-          class="w-full px-3 py-2 border rounded-xl border-slate-250 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
-          placeholder="เช่น 250"
-        />
-      </div>
-    </div>
-
-    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
-      <button
-        (click)="closeModal()"
-        class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
+@if (showModal) {
+  <div
+    class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-fade-in"
+  >
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up">
+      <div
+        class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50"
       >
-        ยกเลิก
-      </button>
-      <button
-        (click)="saveBranch()"
-        [disabled]="isSaving || !editingBranch?.unit_name"
-        class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2"
-      >
-        <i class="fa-solid fa-spinner animate-spin" *ngIf="isSaving"></i>
-        บันทึกข้อมูล
-      </button>
+        <h3 class="text-lg font-bold text-slate-800">
+          {{ editingBranch?.id ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่' }}
+        </h3>
+        <button (click)="closeModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1"
+            >ชื่อสาขา/แผนก <span class="text-red-500">*</span></label
+          >
+          <input
+            type="text"
+            [(ngModel)]="editingBranch!.unit_name"
+            class="w-full px-3 py-2 border rounded-xl border-slate-250 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+            placeholder="เช่น สาขาเชียงใหม่, แผนกจัดซื้อ"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ประเภท</label>
+          <select
+            [(ngModel)]="editingBranch!.unit_type"
+            class="w-full px-3 py-2 border rounded-xl border-slate-250 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white"
+          >
+            <option value="Branch">สาขา</option>
+            <option value="Department">แผนก</option>
+            <option value="Building">อาคาร</option>
+            <option value="Zone">โซน</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1"
+            >ขนาดพื้นที่ (ตารางเมตร)</label
+          >
+          <input
+            type="number"
+            [(ngModel)]="editingBranch!.area"
+            class="w-full px-3 py-2 border rounded-xl border-slate-250 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+            placeholder="เช่น 250"
+          />
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+        <button
+          (click)="closeModal()"
+          class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
+        >
+          ยกเลิก
+        </button>
+        <button
+          (click)="saveBranch()"
+          [disabled]="isSaving || !editingBranch?.unit_name"
+          class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2"
+        >
+          @if (isSaving) {
+            <i class="fa-solid fa-spinner animate-spin"></i>
+          }
+          บันทึกข้อมูล
+        </button>
+      </div>
     </div>
   </div>
-</div>
+}
 
 <app-confirm-dialog
   [open]="showDeleteConfirm"

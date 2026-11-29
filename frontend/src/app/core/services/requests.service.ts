@@ -8,11 +8,11 @@ import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class RequestsService {
+  private http = inject(HttpClient);
+
   private apiUrl = `${environment.apiUrl}/assessments`;
   private platformId = inject(PLATFORM_ID);
   private authService = inject(AuthService);
-
-  constructor(private http: HttpClient) {}
 
   private getHeaders(): HttpHeaders {
     let headers = new HttpHeaders();

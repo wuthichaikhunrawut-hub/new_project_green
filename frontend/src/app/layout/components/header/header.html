@@ -1,64 +1,61 @@
 <header class="top-navbar border-bottom px-4 d-flex align-items-center justify-content-between">
-  <div class="d-flex align-items-center">
-    <button
-      type="button"
-      class="btn-toggle me-3 d-none d-lg-inline-flex"
-      (click)="toggleSidebar()"
-      aria-label="เปิดหรือย่อแถบเมนูด้านข้าง"
-      title="เปิด/ย่อแถบเมนู"
-    >
-      <i class="fa-solid fa-bars-staggered"></i>
-    </button>
-    <nav aria-label="breadcrumb" class="d-none d-md-block">
-      <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item" [class.active]="!currentPageTitle">
-          <span class="text-muted fw-medium">
-            <ng-container *ngIf="roleKey === 'SYSTEM_ADMIN'">System Admin Portal</ng-container>
-            <ng-container *ngIf="roleKey === 'ASSESSOR'">Assessor Portal</ng-container>
-            <ng-container *ngIf="roleKey === 'ORG_ADMIN'">Organization Admin Portal</ng-container>
-            <ng-container *ngIf="roleKey === 'EXECUTIVE'">Executive Portal</ng-container>
-            <ng-container
-              *ngIf="!['SYSTEM_ADMIN', 'ASSESSOR', 'ORG_ADMIN', 'EXECUTIVE'].includes(roleKey)"
-              >Applicant Portal</ng-container
-            >
-          </span>
+  <div class="d-flex align-items-center min-w-0">
+    <nav aria-label="breadcrumb" class="d-none d-md-block min-w-0">
+      <ol class="breadcrumb mb-0 flex-nowrap">
+        <li class="breadcrumb-item" [class.active]="!currentPageTitle()">
+          <span class="text-muted fw-medium">{{ portalLabel() }}</span>
         </li>
-        <li
-          *ngIf="currentPageTitle"
-          class="breadcrumb-item active fw-semibold text-dark"
-          aria-current="page"
-        >
-          {{ currentPageTitle }}
-        </li>
+        @if (currentPageTitle()) {
+          <li
+            class="breadcrumb-item active fw-semibold text-dark text-truncate"
+            aria-current="page"
+          >
+            {{ currentPageTitle() }}
+          </li>
+        }
       </ol>
     </nav>
   </div>
 
-  <div class="top-actions d-flex align-items-center gap-3">
-    <div class="quota-info d-none d-lg-block" *ngIf="showAiQuota">
-      <a
-        [routerLink]="['/org-admin/quota-usage']"
-        class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-medium text-muted text-decoration-none"
-        [title]="'โควตาการใช้เครื่องมือ AI วิเคราะห์ข้อมูลประจำเดือน (' + aiQuotaDisplay + ')'"
+  <div class="top-actions d-flex align-items-center gap-3 shrink-0">
+    @if (showAiQuota()) {
+      <div class="quota-info d-none d-lg-block">
+        @if (canOpenQuotaPage()) {
+          <a
+            [routerLink]="['/org-admin/quota-usage']"
+            class="quota-pill"
+            [title]="'โควตาการใช้เครื่องมือ AI วิเคราะห์ข้อมูลประจำเดือน (' + aiQuotaDisplay() + ')'"
+          >
+            <app-icon name="bolt" [size]="15" class="text-amber-500 me-1.5"></app-icon>
+            AI Usage: {{ aiQuotaDisplay() }}
+          </a>
+        } @else {
+          <span
+            class="quota-pill"
+            [title]="'โควตาการใช้เครื่องมือ AI วิเคราะห์ข้อมูลประจำเดือน (' + aiQuotaDisplay() + ')'"
+          >
+            <app-icon name="bolt" [size]="15" class="text-amber-500 me-1.5"></app-icon>
+            AI Usage: {{ aiQuotaDisplay() }}
+          </span>
+        }
+      </div>
+    }
+
+    @if (roleKey() !== 'SYSTEM_ADMIN') {
+      <button
+        type="button"
+        class="btn-notif position-relative"
+        [routerLink]="['/notifications']"
+        aria-label="ดูการแจ้งเตือน"
+        title="การแจ้งเตือน"
       >
-        <i class="fa-solid fa-bolt text-amber-500 me-1"></i> AI Usage: {{ aiQuotaDisplay }}
-      </a>
-    </div>
-    <button
-      type="button"
-      *ngIf="roleKey !== 'SYSTEM_ADMIN'"
-      class="btn-icon position-relative border-0 bg-transparent text-secondary p-2 rounded-circle hover-bg-light transition-all"
-      [routerLink]="['/notifications']"
-      aria-label="ดูการแจ้งเตือน"
-      title="การแจ้งเตือน"
-    >
-      <i class="fa-solid fa-bell fs-5"></i>
-      <span
-        *ngIf="unreadNotifications > 0"
-        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger text-[0.65rem]"
-      >
-        {{ unreadNotifications > 99 ? '99+' : unreadNotifications }}
-      </span>
-    </button>
+        <app-icon name="bell" [size]="19"></app-icon>
+        @if (unreadNotifications() > 0) {
+          <span class="notif-badge">
+            {{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}
+          </span>
+        }
+      </button>
+    }
   </div>
 </header>

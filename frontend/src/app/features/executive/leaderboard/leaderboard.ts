@@ -1,4 +1,14 @@
-import { Component, OnInit, inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ExecutiveService } from '../services/executive.service';
 import { forkJoin } from 'rxjs';
@@ -6,14 +16,16 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-executive-leaderboard',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './leaderboard.html',
   styleUrls: ['./leaderboard.css'],
 })
-export class ExecutiveLeaderboardComponent implements OnInit {
+export class ExecutiveLeaderboardComponent implements OnInit, OnDestroy {
   private executiveService = inject(ExecutiveService);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   leaderboardData: any[] = [];
   isLoading = true;
@@ -25,6 +37,10 @@ export class ExecutiveLeaderboardComponent implements OnInit {
     this.loadLeaderboard();
   }
 
+  ngOnDestroy() {
+    this.rankChart?.destroy();
+  }
+
   loadLeaderboard() {
     if (!isPlatformBrowser(this.platformId)) return;
     this.isLoading = true;
@@ -32,7 +48,9 @@ export class ExecutiveLeaderboardComponent implements OnInit {
     forkJoin({
       dashboard: this.executiveService.getDashboard(),
       leaderboard: this.executiveService.getLeaderboard(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ dashboard, leaderboard }) => {
         this.orgName = dashboard.orgName;
 

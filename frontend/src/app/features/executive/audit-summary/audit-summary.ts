@@ -1,10 +1,20 @@
-import { Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  PLATFORM_ID,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ExecutiveService } from '../services/executive.service';
 
 @Component({
   selector: 'app-executive-audit-summary',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './audit-summary.html',
   styleUrls: ['./audit-summary.css'],
@@ -13,6 +23,7 @@ export class ExecutiveAuditSummaryComponent implements OnInit {
   private executiveService = inject(ExecutiveService);
   private cdr = inject(ChangeDetectorRef);
   private platformId = inject(PLATFORM_ID);
+  private destroyRef = inject(DestroyRef);
 
   auditData: any[] = [];
   isLoading = true;
@@ -28,7 +39,10 @@ export class ExecutiveAuditSummaryComponent implements OnInit {
       return;
     }
     this.isLoading = true;
-    this.executiveService.getDashboard().subscribe({
+    this.executiveService
+      .getDashboard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (data) => {
         this.orgName = data.orgName;
 

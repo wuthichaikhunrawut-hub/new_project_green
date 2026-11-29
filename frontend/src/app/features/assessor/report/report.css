@@ -14,14 +14,14 @@
   --gold: #c9a227;
   --gold-light: #f5e6a3;
   --ink: #1e293b;
-  --ink-soft: #475569;
-  --ink-muted: #94a3b8;
+  --ink-soft: var(--color-text-body);
+  --ink-muted: var(--color-text-subtle);
   --surface: #f8faf9;
   font-family: 'Sarabun', sans-serif;
 }
 
 .report-shell {
-  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f0f9ff 100%);
+  background: linear-gradient(135deg, var(--color-primary-tint) 0%, var(--color-primary-soft) 50%, #f0f9ff 100%);
   min-height: 100vh;
   padding: 24px 12px;
   font-family: 'Sarabun', sans-serif;

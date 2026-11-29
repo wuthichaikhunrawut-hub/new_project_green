@@ -53,48 +53,48 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0284c7; /* Sky 600 */
+  background-color: var(--color-info); /* Sky 600 */
 }
 
 .btn-success {
-  background-color: #10b981; /* Emerald 500 */
+  background-color: var(--color-primary-bright); /* Emerald 500 */
   color: white;
   box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.39);
 }
 
 .btn-success:hover:not(:disabled) {
-  background-color: #059669; /* Emerald 600 */
+  background-color: var(--color-primary); /* Emerald 600 */
 }
 
 .btn-danger {
-  background-color: #ef4444; /* Red 500 */
+  background-color: var(--color-danger-bright); /* Red 500 */
   color: white;
   box-shadow: 0 4px 14px 0 rgba(239, 68, 68, 0.39);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #dc2626; /* Red 600 */
+  background-color: var(--color-danger); /* Red 600 */
 }
 
 .btn-secondary {
-  background-color: #f1f5f9; /* Slate 100 */
-  color: #334155; /* Slate 700 */
+  background-color: var(--color-bg-subtle); /* Slate 100 */
+  color: var(--color-text-secondary); /* Slate 700 */
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #e2e8f0; /* Slate 200 */
+  background-color: var(--color-border); /* Slate 200 */
 }
 
 .btn-outline {
   background-color: transparent;
-  color: #64748b; /* Slate 500 */
-  border: 1px solid #cbd5e1; /* Slate 300 */
+  color: var(--color-text-muted); /* Slate 500 */
+  border: 1px solid var(--color-border-strong); /* Slate 300 */
 }
 
 .btn-outline:hover:not(:disabled) {
-  background-color: #f8fafc; /* Slate 50 */
-  color: #0f172a; /* Slate 900 */
-  border-color: #94a3b8; /* Slate 400 */
+  background-color: var(--color-bg-app); /* Slate 50 */
+  color: var(--color-text-main); /* Slate 900 */
+  border-color: var(--color-text-subtle); /* Slate 400 */
 }
 
 /* Utilities */

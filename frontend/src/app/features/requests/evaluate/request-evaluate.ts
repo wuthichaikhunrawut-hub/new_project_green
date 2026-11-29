@@ -1,5 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
 import {
+  ChangeDetectionStrategy,
   Component,
   OnInit,
   OnDestroy,
@@ -42,6 +43,7 @@ interface CategoryGroup {
 @Component({
   selector: 'app-request-evaluate',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, ThaiDatePipe],
   templateUrl: './request-evaluate.html',
   styleUrl: './request-evaluate.css',
@@ -243,12 +245,12 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
     if (percent >= 95) return { level: '🏆 แพลทินัม (Platinum)', percent, color: 'text-info', bg: '#a855f7' };
     */
     if (percent >= 90)
-      return { level: '🥇 ทอง (Gold)', percent, color: 'text-warning', bg: '#f59e0b' };
+      return { level: 'ระดับทอง', percent, color: 'text-warning', bg: '#f59e0b' };
     if (percent >= 80)
-      return { level: '🥈 เงิน (Silver)', percent, color: 'text-secondary', bg: '#6b7280' };
+      return { level: 'ระดับเงิน', percent, color: 'text-secondary', bg: '#6b7280' };
     if (percent >= 60)
-      return { level: '🥉 ทองแดง (Bronze)', percent, color: 'text-danger', bg: '#b45309' };
-    return { level: '❌ ไม่ผ่านเกณฑ์', percent, color: 'text-dark', bg: '#ef4444' };
+      return { level: 'ระดับทองแดง', percent, color: 'text-danger', bg: '#b45309' };
+    return { level: 'ไม่ผ่านเกณฑ์', percent, color: 'text-dark', bg: '#ef4444' };
   }
 
   getStatusLabel(status: string): string {
@@ -385,10 +387,10 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
         if (newStatus) {
           this.toast.success(
             newStatus === 'APPROVED'
-              ? '✅ อนุมัติคำขอเรียบร้อยแล้ว'
+              ? 'อนุมัติคำขอเรียบร้อยแล้ว'
               : newStatus === 'REVISION_REQUESTED'
-                ? '🔄 ส่งกลับให้องค์กรแก้ไขแล้ว'
-                : '❌ ปฏิเสธคำขอเรียบร้อยแล้ว',
+                ? 'ส่งกลับให้องค์กรแก้ไขแล้ว'
+                : 'ปฏิเสธคำขอเรียบร้อยแล้ว',
           );
           this.goBack();
         }

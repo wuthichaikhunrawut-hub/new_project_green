@@ -1,48 +1,49 @@
 import {
+  ChangeDetectionStrategy,
   Component,
-  inject,
-  Output,
-  EventEmitter,
+  DestroyRef,
   OnInit,
-  OnDestroy,
-  ChangeDetectorRef,
+  computed,
+  inject,
+  output,
+  signal,
 } from '@angular/core';
-import { Subscription, filter } from 'rxjs';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../../../core/services/auth.service';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { filter } from 'rxjs';
+
+import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { UserSubscriptionsService } from '../../../core/services/user-subscriptions.service';
+import { AppIconComponent } from '../../../shared/components/ui/icon/icon';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterModule, AppIconComponent],
   templateUrl: './header.html',
   styleUrls: ['./header.css'],
 })
-export class HeaderComponent implements OnInit, OnDestroy {
-  authService = inject(AuthService);
-  router = inject(Router);
-  notificationService = inject(NotificationService);
+export class HeaderComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
   private userSubscriptionsService = inject(UserSubscriptionsService);
   private titleService = inject(Title);
-  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
-  @Output() toggleSidebarEvent = new EventEmitter<void>();
+  readonly toggleSidebarEvent = output<void>();
 
-  user: any = null;
-  username = 'Guest';
-  role = 'Visitor';
-  unreadNotifications = 0;
-  currentPageTitle = '';
-  aiQuotaUsed: number | null = null;
-  aiQuotaLimit: number | null = null;
-  private subscription: Subscription = new Subscription();
+  readonly role = signal<string>('');
+  readonly unreadNotifications = signal<number>(0);
+  readonly currentPageTitle = signal<string>('');
+  readonly aiQuotaUsed = signal<number | null>(null);
+  readonly aiQuotaLimit = signal<number | null>(null);
 
-  get roleKey(): string {
-    const r = String(this.role || '')
+  readonly roleKey = computed<string>(() => {
+    const r = String(this.role() || '')
       .trim()
       .toUpperCase()
       .split(' ')
@@ -54,112 +55,116 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (r === 'EMPLOYEE') return 'EMPLOYEE';
     if (r === 'USER') return 'USER';
     return '';
-  }
+  });
 
-  get showAiQuota(): boolean {
-    return (
-      ['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'].includes(this.roleKey) &&
-      this.aiQuotaUsed !== null &&
-      this.aiQuotaLimit !== null
-    );
-  }
-
-  get aiQuotaDisplay(): string {
-    if (this.aiQuotaLimit === 0 || (this.aiQuotaLimit ?? 0) >= 999999) {
-      return `${this.aiQuotaUsed ?? 0}/ไม่จำกัด`;
+  readonly portalLabel = computed<string>(() => {
+    switch (this.roleKey()) {
+      case 'SYSTEM_ADMIN':
+        return 'System Admin Portal';
+      case 'ASSESSOR':
+        return 'Assessor Portal';
+      case 'ORG_ADMIN':
+        return 'Organization Admin Portal';
+      case 'EXECUTIVE':
+        return 'Executive Portal';
+      default:
+        return 'Applicant Portal';
     }
-    return `${this.aiQuotaUsed ?? 0}/${this.aiQuotaLimit ?? 0}`;
-  }
+  });
 
-  ngOnInit() {
+  readonly canOpenQuotaPage = computed<boolean>(() =>
+    ['ORG_ADMIN', 'EXECUTIVE'].includes(this.roleKey()),
+  );
+
+  readonly showAiQuota = computed<boolean>(
+    () =>
+      ['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'].includes(this.roleKey()) &&
+      this.aiQuotaUsed() !== null &&
+      this.aiQuotaLimit() !== null,
+  );
+
+  readonly aiQuotaDisplay = computed<string>(() => {
+    const used = this.aiQuotaUsed() ?? 0;
+    const limit = this.aiQuotaLimit() ?? 0;
+    if (limit === 0 || limit >= 999999) {
+      return `${used}/ไม่จำกัด`;
+    }
+    return `${used}/${limit}`;
+  });
+
+  ngOnInit(): void {
     this.updateCurrentPageTitle();
 
-    this.subscription.add(
-      this.router.events
-        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-        .subscribe(() => {
-          setTimeout(() => {
-            this.updateCurrentPageTitle();
-            this.cdr.markForCheck();
-          }, 0);
-        }),
-    );
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        setTimeout(() => this.updateCurrentPageTitle(), 0);
+      });
 
-    this.subscription.add(
-      this.authService.currentUser$.subscribe((user) => {
-        this.user = user;
-        this.username = user?.username || 'Guest';
-        this.role = user?.role || 'Visitor';
+    this.authService.currentUser$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((user) => {
+        this.role.set(user?.role || '');
         if (user) {
-          this.fetchUnreadCount();
+          this.notificationService.updateUnreadCount();
           this.fetchAiQuota();
         } else {
-          this.aiQuotaUsed = null;
-          this.aiQuotaLimit = null;
+          this.aiQuotaUsed.set(null);
+          this.aiQuotaLimit.set(null);
         }
-        this.cdr.markForCheck();
-      }),
-    );
+      });
 
-    this.subscription.add(
-      this.notificationService.unreadCount$.subscribe((count) => {
-        this.unreadNotifications = count;
-        this.cdr.markForCheck();
-      }),
-    );
+    this.notificationService.unreadCount$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((count) => {
+        this.unreadNotifications.set(count);
+      });
   }
 
-  private updateCurrentPageTitle() {
+  private updateCurrentPageTitle(): void {
     const rawTitle = this.titleService.getTitle() || '';
     const cleaned = rawTitle
       .replace(/\s*-\s*Green\s*Sync$/i, '')
       .replace(/^Green\s*Sync\s*-\s*/i, '')
       .trim();
-    this.currentPageTitle = cleaned && cleaned.toLowerCase() !== 'green sync' ? cleaned : '';
+    this.currentPageTitle.set(
+      cleaned && cleaned.toLowerCase() !== 'green sync' ? cleaned : '',
+    );
   }
 
-  fetchAiQuota() {
-    if (!['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'].includes(this.roleKey)) {
-      this.aiQuotaUsed = null;
-      this.aiQuotaLimit = null;
+  private fetchAiQuota(): void {
+    if (!['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'].includes(this.roleKey())) {
+      this.aiQuotaUsed.set(null);
+      this.aiQuotaLimit.set(null);
       return;
     }
-    this.userSubscriptionsService.getMyQuotas().subscribe({
-      next: (quotas) => {
-        const aiQuota = (quotas || []).find(
-          (q: any) => String(q.feature_code || '').toUpperCase() === 'AI_SCAN',
-        );
-        if (aiQuota) {
-          this.aiQuotaUsed = Number(aiQuota.used ?? 0);
-          this.aiQuotaLimit = Number(aiQuota.limit ?? 0);
-        } else {
-          this.aiQuotaUsed = null;
-          this.aiQuotaLimit = null;
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.aiQuotaUsed = null;
-        this.aiQuotaLimit = null;
-        this.cdr.markForCheck();
-      },
-    });
+    this.userSubscriptionsService
+      .getMyQuotas()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (quotas) => {
+          const aiQuota = (quotas || []).find(
+            (q: any) => String(q.feature_code || '').toUpperCase() === 'AI_SCAN',
+          );
+          if (aiQuota) {
+            this.aiQuotaUsed.set(Number(aiQuota.used ?? 0));
+            this.aiQuotaLimit.set(Number(aiQuota.limit ?? 0));
+          } else {
+            this.aiQuotaUsed.set(null);
+            this.aiQuotaLimit.set(null);
+          }
+        },
+        error: () => {
+          this.aiQuotaUsed.set(null);
+          this.aiQuotaLimit.set(null);
+        },
+      });
   }
 
-  fetchUnreadCount() {
-    this.notificationService.updateUnreadCount();
-  }
-
-  ngOnDestroy() {
-    this.subscription.unsubscribe();
-  }
-
-  toggleSidebar() {
+  toggleSidebar(): void {
     this.toggleSidebarEvent.emit();
-  }
-
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/login']);
   }
 }

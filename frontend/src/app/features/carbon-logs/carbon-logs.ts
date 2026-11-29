@@ -1,5 +1,5 @@
 import { ToastService } from '../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ import { ConfirmDialogComponent } from '../../shared/components/ui/confirm-dialo
 @Component({
   selector: 'app-carbon-logs',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterLink, ThaiDatePipe, ConfirmDialogComponent],
   templateUrl: './carbon-logs.html',
   styleUrl: './carbon-logs.css',

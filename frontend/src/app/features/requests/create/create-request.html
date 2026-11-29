@@ -51,7 +51,9 @@
                 name="assessment_year"
                 required
               >
-                <option *ngFor="let year of yearOptions" [value]="year">{{ year + 543 }}</option>
+                @for (year of yearOptions; track year) {
+                  <option [value]="year">{{ year + 543 }}</option>
+                }
               </select>
               <div class="form-text">เลือกปีที่ต้องการทำเรื่องขอรับการตรวจประเมิน</div>
             </div>
@@ -76,7 +78,7 @@
             <div class="alert alert-soft-success py-3 small border-0 rounded-4 mb-4">
               <i class="fa-solid fa-circle-info me-2 text-success"></i>
               หลังจากส่งคำขอรับรองแล้ว สถานะของคำขอจะเป็น
-              <strong>"รอการตรวจประเมิน" (PENDING)</strong>
+              <strong>"รอการตรวจประเมิน"</strong>
               ผู้ประเมินจะสามารถเข้ามาดูและเริ่มการประเมินได้
             </div>
 
@@ -97,8 +99,12 @@
                 class="btn btn-primary fw-bold px-4 shadow-sm"
                 [disabled]="!requestForm.form.valid || isSubmitting"
               >
-                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
-                <i *ngIf="!isSubmitting" class="fa-solid fa-paper-plane me-2"></i>
+                @if (isSubmitting) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                @if (!isSubmitting) {
+                  <i class="fa-solid fa-paper-plane me-2"></i>
+                }
                 ยืนยันส่งคำขอ
               </button>
             </div>

@@ -2,14 +2,14 @@
   <div class="flex items-start justify-between gap-6">
     <div>
       <div class="text-[10px] font-black tracking-[0.18em] uppercase text-slate-500">1.6.2</div>
-      <div class="mt-2 text-2xl font-black text-slate-800 tracking-tight">{{ title }}</div>
-      <div class="mt-2 text-sm text-slate-500 font-medium">{{ subtitle }}</div>
+      <div class="mt-2 text-2xl font-black text-slate-800 tracking-tight">{{ title() }}</div>
+      <div class="mt-2 text-sm text-slate-500 font-medium">{{ subtitle() }}</div>
     </div>
 
     <div class="shrink-0 rounded-2xl bg-emerald-500/10 border border-emerald-200/60 px-4 py-3">
       <div class="text-[10px] font-black tracking-widest uppercase text-emerald-700">Reduced</div>
       <div class="text-2xl font-black text-emerald-800 tabular-nums">
-        {{ reducedTco2e | number: '1.2-2' }}
+        {{ reducedTco2e() | number: '1.2-2' }}
       </div>
       <div class="text-xs font-bold text-emerald-700">tCO2e</div>
     </div>

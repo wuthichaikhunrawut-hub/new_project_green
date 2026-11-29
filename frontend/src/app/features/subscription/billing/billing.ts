@@ -1,5 +1,5 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -14,6 +14,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-di
 @Component({
   selector: 'app-billing',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent],
   templateUrl: './billing.html',
   styleUrl: './billing.css',
@@ -192,7 +193,7 @@ export class BillingComponent implements OnInit {
             this.isStripeLoading = false;
             this.errorMessage =
               err?.error?.message ||
-              'ระบบชำระเงินออนไลน์ผ่านบัตร (Stripe) ปิดปรับปรุงชั่วคราว กรุณาติดต่อผู้ดูแลระบบเพื่อชำระผ่านใบแจ้งหนี้ (Invoice)';
+              'ระบบชำระเงินออนไลน์ผ่านบัตรปิดปรับปรุงชั่วคราว กรุณาติดต่อผู้ดูแลระบบเพื่อชำระผ่านใบแจ้งหนี้';
             this.cdr.markForCheck();
           },
         });

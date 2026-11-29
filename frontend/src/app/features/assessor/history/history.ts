@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -10,6 +10,7 @@ import { AssessorAssignmentItem } from '../../../core/models/assessor.model';
 @Component({
   selector: 'app-assessor-history',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './history.html',
   styleUrl: './history.css',
@@ -106,7 +107,7 @@ export class AssessorHistoryComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.toast.error('à¹‚à¸«à¸¥à¸”à¸›à¸£à¸°à¸§à¸±à¸•à¸´à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+        this.toast.error('โหลดประวัติไม่สำเร็จ');
         this.cdr.markForCheck();
       },
     });
@@ -126,13 +127,13 @@ export class AssessorHistoryComponent implements OnInit {
   exportCsv(): void {
     const rows = [
       [
-        'à¸¥à¸³à¸”à¸±à¸š',
-        'à¸Šà¸·à¹ˆà¸­à¸­à¸‡à¸„à¹Œà¸à¸£',
-        'à¸›à¸µà¸›à¸£à¸°à¹€à¸¡à¸´à¸™',
-        'à¸ªà¸–à¸²à¸™à¸°',
-        'à¸„à¸°à¹à¸™à¸™à¸£à¸§à¸¡',
-        'à¸£à¸°à¸”à¸±à¸šà¸à¸²à¸£à¸£à¸±à¸šà¸£à¸­à¸‡',
-        'Carbon à¸£à¸§à¸¡ (tCOâ‚‚e)',
+        'ลำดับ',
+        'ชื่อองค์กร',
+        'ปีประเมิน',
+        'สถานะ',
+        'คะแนนรวม',
+        'ระดับการรับรอง',
+        'Carbon รวม (tCOâ‚‚e)',
       ],
       ...this.filteredHistory.map((h, i) => [
         String(i + 1),
@@ -157,9 +158,9 @@ export class AssessorHistoryComponent implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      APPROVED: 'à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´à¹à¸¥à¹‰à¸§',
-      REJECTED: 'à¸›à¸à¸´à¹€à¸ªà¸˜',
-      REVISION_REQUESTED: 'à¸£à¸­à¹à¸à¹‰à¹„à¸‚',
+      APPROVED: 'อนุมัติแล้ว',
+      REJECTED: 'ปฏิเสธ',
+      REVISION_REQUESTED: 'รอแก้ไข',
     };
     return map[status] ?? status;
   }
@@ -174,19 +175,19 @@ export class AssessorHistoryComponent implements OnInit {
   }
 
   certLevel(score: number): string {
-    if (score >= 90) return 'à¸—à¸­à¸‡ (Gold)';
-    if (score >= 70) return 'à¹€à¸‡à¸´à¸™ (Silver)';
-    if (score >= 50) return 'à¸—à¸­à¸‡à¹à¸”à¸‡ (Bronze)';
-    if (score > 0) return 'à¹„à¸¡à¹ˆà¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œ';
+    if (score >= 90) return 'ทอง';
+    if (score >= 70) return 'เงิน';
+    if (score >= 50) return 'ทองแดง';
+    if (score > 0) return 'ไม่ผ่านเกณฑ์';
     return '-';
   }
 
   certEmoji(score: number): string {
-    if (score >= 90) return 'ðŸ¥‡';
-    if (score >= 70) return 'ðŸ¥ˆ';
-    if (score >= 50) return 'ðŸ¥‰';
+    if (score >= 90) return '🥇';
+    if (score >= 70) return '🥈';
+    if (score >= 50) return '🥉';
     if (score > 0) return 'âŒ';
-    return 'â€”';
+    return '—';
   }
 
   certClass(score: number): string {
@@ -256,12 +257,12 @@ export class AssessorHistoryComponent implements OnInit {
         next: (res) => {
           this.certFileUrl = res.file_url || res.url || '';
           this.isUploading = false;
-          this.toast.success('à¸­à¸±à¸›à¹‚à¸«à¸¥à¸”à¹„à¸Ÿà¸¥à¹Œà¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡à¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+          this.toast.success('อัปโหลดไฟล์ใบรับรองสำเร็จ');
           this.cdr.markForCheck();
         },
         error: (err) => {
           this.isUploading = false;
-          this.toast.error('à¸­à¸±à¸›à¹‚à¸«à¸¥à¸”à¹„à¸Ÿà¸¥à¹Œà¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡à¸¥à¹‰à¸¡à¹€à¸«à¸¥à¸§');
+          this.toast.error('อัปโหลดไฟล์ใบรับรองล้มเหลว');
           this.cdr.markForCheck();
         },
       });
@@ -286,13 +287,13 @@ export class AssessorHistoryComponent implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.toast.success('à¸šà¸±à¸™à¸—à¸¶à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§');
+          this.toast.success('บันทึกข้อมูลใบรับรองเรียบร้อยแล้ว');
           this.isSavingCert = false;
           this.closeCertModal();
           this.load(); // Refresh to update status
         },
         error: () => {
-          this.toast.error('à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸šà¸±à¸™à¸—à¸¶à¸à¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡à¹„à¸”à¹‰');
+          this.toast.error('ไม่สามารถบันทึกใบรับรองได้');
           this.isSavingCert = false;
           this.cdr.markForCheck();
         },

@@ -36,96 +36,98 @@
 
         <div class="p-5">
           <!-- Drop zone -->
-          <div
-            class="relative border-2 border-dashed rounded-xl min-h-[180px] flex flex-col items-center justify-center cursor-pointer transition-all duration-200 text-center px-6 py-8 group"
-            [class.border-gray-200]="!isDragging"
-            [class.bg-gray-50]="!isDragging"
-            [class.hover:border-blue-300]="!isDragging"
-            [class.hover:bg-blue-50]="!isDragging"
-            [class.border-blue-400]="isDragging"
-            [class.bg-blue-50]="isDragging"
-            (dragover)="onDragOver($event)"
-            (dragleave)="onDragLeave($event)"
-            (drop)="onDrop($event)"
-            (click)="triggerFileInput()"
-            *ngIf="!pendingFile"
-          >
-            <input type="file" id="fileInput" hidden (change)="onFileSelect($event)" />
-
+          @if (!pendingFile) {
             <div
-              class="w-14 h-14 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform"
+              class="relative border-2 border-dashed rounded-xl min-h-[180px] flex flex-col items-center justify-center cursor-pointer transition-all duration-200 text-center px-6 py-8 group"
+              [class.border-gray-200]="!isDragging"
+              [class.bg-gray-50]="!isDragging"
+              [class.hover:border-blue-300]="!isDragging"
+              [class.hover:bg-blue-50]="!isDragging"
+              [class.border-blue-400]="isDragging"
+              [class.bg-blue-50]="isDragging"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)"
+              (click)="triggerFileInput()"
             >
-              <i class="fa-solid fa-cloud-arrow-up text-2xl text-blue-400"></i>
+              <input type="file" id="fileInput" hidden (change)="onFileSelect($event)" />
+
+              <div
+                class="w-14 h-14 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform"
+              >
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-blue-400"></i>
+              </div>
+              <p class="font-bold text-gray-700 mb-1 text-sm">คลิกหรือลากไฟล์มาวางที่นี่</p>
+              <p class="text-[11px] text-gray-400">PDF, JPG, PNG, DOCX (สูงสุด 10MB)</p>
             </div>
-            <p class="font-bold text-gray-700 mb-1 text-sm">คลิกหรือลากไฟล์มาวางที่นี่</p>
-            <p class="text-[11px] text-gray-400">PDF, JPG, PNG, DOCX (สูงสุด 10MB)</p>
-          </div>
+          }
 
           <!-- Pending File Preview -->
-          <div
-            *ngIf="pendingFile"
-            class="bg-blue-50 border border-blue-200 rounded-xl p-4 animate-in fade-in zoom-in duration-300"
-          >
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-3">
-                <div
-                  class="w-10 h-10 rounded-lg bg-white flex items-center justify-center border border-blue-100 shadow-sm"
+          @if (pendingFile) {
+            <div
+              class="bg-blue-50 border border-blue-200 rounded-xl p-4 animate-in fade-in zoom-in duration-300"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-lg bg-white flex items-center justify-center border border-blue-100 shadow-sm"
+                  >
+                    <i class="fa-solid fa-file-arrow-up text-blue-500"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-gray-700 truncate max-w-[150px]">
+                      {{ pendingFile.name }}
+                    </p>
+                    <p class="text-[10px] text-gray-400 uppercase">
+                      {{ (pendingFile.size / 1024 / 1024).toFixed(2) }} MB
+                    </p>
+                  </div>
+                </div>
+                <button
+                  (click)="removePendingFile()"
+                  class="w-7 h-7 rounded-full hover:bg-red-100 text-gray-400 hover:text-red-500 transition-colors flex items-center justify-center"
                 >
-                  <i class="fa-solid fa-file-arrow-up text-blue-500"></i>
-                </div>
-                <div>
-                  <p class="text-xs font-bold text-gray-700 truncate max-w-[150px]">
-                    {{ pendingFile.name }}
-                  </p>
-                  <p class="text-[10px] text-gray-400 uppercase">
-                    {{ (pendingFile.size / 1024 / 1024).toFixed(2) }} MB
-                  </p>
-                </div>
+                  <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
               </div>
+
+              <!-- Category Selection -->
+              <div class="space-y-1.5 mb-4">
+                <label class="block text-[10px] font-black uppercase tracking-widest text-blue-400"
+                  >ระบุหมวดหมู่เอกสาร <span class="text-red-400">*</span></label
+                >
+                <select
+                  class="w-full rounded-lg border border-blue-200 py-2.5 px-3 text-xs font-bold text-gray-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                  [(ngModel)]="selectedCategory"
+                >
+                  <option value="" disabled>คลิกเพื่อเลือกหมวดหมู่...</option>
+                  <option value="หมวดที่ 1">หมวดที่ 1 — การกำหนดนโยบายฯ</option>
+                  <option value="หมวดที่ 2">หมวดที่ 2 — การสื่อสารและสร้างจิตสำนึก</option>
+                  <option value="หมวดที่ 3">หมวดที่ 3 — การใช้ทรัพยากรและพลังงาน</option>
+                  <option value="หมวดที่ 4">หมวดที่ 4 — การจัดการของเสีย</option>
+                  <option value="หมวดที่ 5">หมวดที่ 5 — สภาพแวดล้อมและความปลอดภัย</option>
+                  <option value="หมวดที่ 6">หมวดที่ 6 — การจัดซื้อจัดจ้างที่เป็นมิตรฯ</option>
+                  @if (hasCategory7) {
+                    <option value="หมวดที่ 7">หมวดที่ 7 — การดำเนินงานเพื่อความต่อเนื่อง</option>
+                  }
+                </select>
+              </div>
+
               <button
-                (click)="removePendingFile()"
-                class="w-7 h-7 rounded-full hover:bg-red-100 text-gray-400 hover:text-red-500 transition-colors flex items-center justify-center"
+                (click)="confirmUpload()"
+                [disabled]="isUploading || !selectedCategory"
+                class="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-xl text-xs font-black transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
               >
-                <i class="fa-solid fa-xmark text-xs"></i>
+                <i
+                  class="fa-solid"
+                  [class.fa-cloud-arrow-up]="!isUploading"
+                  [class.fa-spinner]="isUploading"
+                  [class.fa-spin]="isUploading"
+                ></i>
+                {{ isUploading ? 'กำลังอัปโหลด...' : 'ยืนยันเพื่ออัปโหลดไฟล์' }}
               </button>
             </div>
-
-            <!-- Category Selection -->
-            <div class="space-y-1.5 mb-4">
-              <label class="block text-[10px] font-black uppercase tracking-widest text-blue-400"
-                >ระบุหมวดหมู่เอกสาร <span class="text-red-400">*</span></label
-              >
-              <select
-                class="w-full rounded-lg border border-blue-200 py-2.5 px-3 text-xs font-bold text-gray-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                [(ngModel)]="selectedCategory"
-              >
-                <option value="" disabled>คลิกเพื่อเลือกหมวดหมู่...</option>
-                <option value="หมวดที่ 1">หมวดที่ 1 — การกำหนดนโยบายฯ</option>
-                <option value="หมวดที่ 2">หมวดที่ 2 — การสื่อสารและสร้างจิตสำนึก</option>
-                <option value="หมวดที่ 3">หมวดที่ 3 — การใช้ทรัพยากรและพลังงาน</option>
-                <option value="หมวดที่ 4">หมวดที่ 4 — การจัดการของเสีย</option>
-                <option value="หมวดที่ 5">หมวดที่ 5 — สภาพแวดล้อมและความปลอดภัย</option>
-                <option value="หมวดที่ 6">หมวดที่ 6 — การจัดซื้อจัดจ้างที่เป็นมิตรฯ</option>
-                <option value="หมวดที่ 7" *ngIf="hasCategory7">
-                  หมวดที่ 7 — การดำเนินงานเพื่อความต่อเนื่อง
-                </option>
-              </select>
-            </div>
-
-            <button
-              (click)="confirmUpload()"
-              [disabled]="isUploading || !selectedCategory"
-              class="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-xl text-xs font-black transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
-            >
-              <i
-                class="fa-solid"
-                [class.fa-cloud-arrow-up]="!isUploading"
-                [class.fa-spinner]="isUploading"
-                [class.fa-spin]="isUploading"
-              ></i>
-              {{ isUploading ? 'กำลังอัปโหลด...' : 'ยืนยันเพื่ออัปโหลดไฟล์' }}
-            </button>
-          </div>
+          }
 
           <!-- Guide text -->
           <div
@@ -218,7 +220,9 @@
                 <option value="หมวดที่ 4">หมวดที่ 4</option>
                 <option value="หมวดที่ 5">หมวดที่ 5</option>
                 <option value="หมวดที่ 6">หมวดที่ 6</option>
-                <option value="หมวดที่ 7" *ngIf="hasCategory7">หมวดที่ 7</option>
+                @if (hasCategory7) {
+                  <option value="หมวดที่ 7">หมวดที่ 7</option>
+                }
               </select>
             </div>
 
@@ -242,352 +246,368 @@
         <!-- File List -->
         <div class="divide-y divide-gray-50">
           <!-- Empty state -->
-          <div
-            *ngIf="filteredFiles.length === 0"
-            class="flex flex-col items-center justify-center py-16 text-center px-6"
-          >
-            <div
-              class="w-14 h-14 mb-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center"
-            >
-              <i class="fa-solid fa-folder-open text-2xl text-gray-300"></i>
+          @if (filteredFiles.length === 0) {
+            <div class="flex flex-col items-center justify-center py-16 text-center px-6">
+              <div
+                class="w-14 h-14 mb-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center"
+              >
+                <i class="fa-solid fa-folder-open text-2xl text-gray-300"></i>
+              </div>
+              <p class="font-bold text-gray-400 mb-1 text-sm">ไม่พบเอกสาร</p>
+              <p class="text-xs text-gray-400">อัปโหลดเอกสารจากแผงด้านซ้ายเพื่อเริ่มต้น</p>
             </div>
-            <p class="font-bold text-gray-400 mb-1 text-sm">ไม่พบเอกสาร</p>
-            <p class="text-xs text-gray-400">อัปโหลดเอกสารจากแผงด้านซ้ายเพื่อเริ่มต้น</p>
-          </div>
+          }
 
           <!-- File row -->
-          <div *ngFor="let file of filteredFiles" class="group">
-            <div class="flex items-center gap-4 px-5 py-3.5 hover:bg-gray-50/60 transition-colors">
-              <!-- File icon -->
+          @for (file of filteredFiles; track file) {
+            <div class="group">
               <div
-                class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border"
-                [ngClass]="{
-                  'bg-red-50 border-red-100': file.name.includes('.pdf'),
-                  'bg-blue-50 border-blue-100':
-                    file.name.includes('.jpg') || file.name.includes('.png'),
-                  'bg-indigo-50 border-indigo-100': file.name.includes('.docx'),
-                  'bg-gray-50 border-gray-100':
-                    !file.name.includes('.pdf') &&
-                    !file.name.includes('.jpg') &&
-                    !file.name.includes('.png') &&
-                    !file.name.includes('.docx'),
-                }"
+                class="flex items-center gap-4 px-5 py-3.5 hover:bg-gray-50/60 transition-colors"
               >
-                <i
-                  class="fa-solid text-base"
+                <!-- File icon -->
+                <div
+                  class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border"
                   [ngClass]="{
-                    'fa-file-pdf text-red-500': file.name.includes('.pdf'),
-                    'fa-file-image text-blue-500':
+                    'bg-red-50 border-red-100': file.name.includes('.pdf'),
+                    'bg-blue-50 border-blue-100':
                       file.name.includes('.jpg') || file.name.includes('.png'),
-                    'fa-file-word text-indigo-500': file.name.includes('.docx'),
-                    'fa-file text-gray-400':
+                    'bg-indigo-50 border-indigo-100': file.name.includes('.docx'),
+                    'bg-gray-50 border-gray-100':
                       !file.name.includes('.pdf') &&
                       !file.name.includes('.jpg') &&
                       !file.name.includes('.png') &&
                       !file.name.includes('.docx'),
                   }"
-                ></i>
-              </div>
-
-              <!-- File info -->
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold text-gray-800 truncate">{{ file.name }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">{{ file.size }} · {{ file.uploadDate }}</p>
-              </div>
-
-              <!-- Category badge / Editor -->
-              <div class="hidden sm:flex shrink-0 items-center">
-                <span
-                  *ngIf="editingFileId !== file.id"
-                  class="px-2 py-1 rounded-md bg-gray-100 text-xs font-semibold text-gray-500 border border-gray-200 cursor-pointer hover:bg-gray-200 transition-colors"
-                  (click)="startEdit(file)"
                 >
-                  {{ file.category }}
-                </span>
+                  <i
+                    class="fa-solid text-base"
+                    [ngClass]="{
+                      'fa-file-pdf text-red-500': file.name.includes('.pdf'),
+                      'fa-file-image text-blue-500':
+                        file.name.includes('.jpg') || file.name.includes('.png'),
+                      'fa-file-word text-indigo-500': file.name.includes('.docx'),
+                      'fa-file text-gray-400':
+                        !file.name.includes('.pdf') &&
+                        !file.name.includes('.jpg') &&
+                        !file.name.includes('.png') &&
+                        !file.name.includes('.docx'),
+                    }"
+                  ></i>
+                </div>
 
-                <div *ngIf="editingFileId === file.id" class="flex items-center gap-2">
-                  <select
-                    class="rounded-lg border border-indigo-200 py-1 px-2 text-[10px] font-bold text-gray-700 outline-none focus:ring-2 focus:ring-indigo-500"
-                    #categorySelect
-                    (change)="updateCategory(file, categorySelect.value)"
-                  >
-                    <option value="" disabled>เลือกหมวดหมู่...</option>
-                    <option [selected]="file.category === 'หมวดที่ 1'" value="หมวดที่ 1">
-                      หมวดที่ 1
-                    </option>
-                    <option [selected]="file.category === 'หมวดที่ 2'" value="หมวดที่ 2">
-                      หมวดที่ 2
-                    </option>
-                    <option [selected]="file.category === 'หมวดที่ 3'" value="หมวดที่ 3">
-                      หมวดที่ 3
-                    </option>
-                    <option [selected]="file.category === 'หมวดที่ 4'" value="หมวดที่ 4">
-                      หมวดที่ 4
-                    </option>
-                    <option [selected]="file.category === 'หมวดที่ 5'" value="หมวดที่ 5">
-                      หมวดที่ 5
-                    </option>
-                    <option [selected]="file.category === 'หมวดที่ 6'" value="หมวดที่ 6">
-                      หมวดที่ 6
-                    </option>
-                    <option
-                      [selected]="file.category === 'หมวดที่ 7'"
-                      value="หมวดที่ 7"
-                      *ngIf="hasCategory7"
+                <!-- File info -->
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-semibold text-gray-800 truncate">{{ file.name }}</p>
+                  <p class="text-xs text-gray-400 mt-0.5">
+                    {{ file.size }} · {{ file.uploadDate }}
+                  </p>
+                </div>
+
+                <!-- Category badge / Editor -->
+                <div class="hidden sm:flex shrink-0 items-center">
+                  @if (editingFileId !== file.id) {
+                    <span
+                      class="px-2 py-1 rounded-md bg-gray-100 text-xs font-semibold text-gray-500 border border-gray-200 cursor-pointer hover:bg-gray-200 transition-colors"
+                      (click)="startEdit(file)"
                     >
-                      หมวดที่ 7
-                    </option>
-                  </select>
-                  <button (click)="cancelEdit()" class="text-gray-400 hover:text-red-500">
-                    <i class="fa-solid fa-xmark text-[10px]"></i>
+                      {{ file.category }}
+                    </span>
+                  }
+
+                  @if (editingFileId === file.id) {
+                    <div class="flex items-center gap-2">
+                      <select
+                        class="rounded-lg border border-indigo-200 py-1 px-2 text-[10px] font-bold text-gray-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                        #categorySelect
+                        (change)="updateCategory(file, categorySelect.value)"
+                      >
+                        <option value="" disabled>เลือกหมวดหมู่...</option>
+                        <option [selected]="file.category === 'หมวดที่ 1'" value="หมวดที่ 1">
+                          หมวดที่ 1
+                        </option>
+                        <option [selected]="file.category === 'หมวดที่ 2'" value="หมวดที่ 2">
+                          หมวดที่ 2
+                        </option>
+                        <option [selected]="file.category === 'หมวดที่ 3'" value="หมวดที่ 3">
+                          หมวดที่ 3
+                        </option>
+                        <option [selected]="file.category === 'หมวดที่ 4'" value="หมวดที่ 4">
+                          หมวดที่ 4
+                        </option>
+                        <option [selected]="file.category === 'หมวดที่ 5'" value="หมวดที่ 5">
+                          หมวดที่ 5
+                        </option>
+                        <option [selected]="file.category === 'หมวดที่ 6'" value="หมวดที่ 6">
+                          หมวดที่ 6
+                        </option>
+                        @if (hasCategory7) {
+                          <option [selected]="file.category === 'หมวดที่ 7'" value="หมวดที่ 7">
+                            หมวดที่ 7
+                          </option>
+                        }
+                      </select>
+                      <button (click)="cancelEdit()" class="text-gray-400 hover:text-red-500">
+                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                      </button>
+                    </div>
+                  }
+                </div>
+
+                <!-- Status badge -->
+                <div class="shrink-0">
+                  @if (file.status === 'approved') {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-200"
+                    >
+                      <i class="fa-solid fa-check text-[10px]"></i> ผ่าน
+                    </span>
+                  }
+                  @if (file.status === 'pending') {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-50 text-yellow-700 border border-yellow-200"
+                    >
+                      <i class="fa-solid fa-clock text-[10px]"></i> รอตรวจ
+                    </span>
+                  }
+                  @if (file.status === 'rejected') {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200"
+                    >
+                      <i class="fa-solid fa-xmark text-[10px]"></i> ไม่ผ่าน
+                    </span>
+                  }
+                </div>
+
+                <!-- Action buttons -->
+                <div class="shrink-0 flex items-center gap-1 transition-opacity">
+                  <button
+                    class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-center transition-colors"
+                    title="ดูไฟล์"
+                    (click)="openPreview(file)"
+                  >
+                    <i class="fa-regular fa-eye text-xs text-gray-500 hover:text-blue-600"></i>
+                  </button>
+                  @if (file.rawFile && !file.isValidating) {
+                    <button
+                      class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-green-100 hover:text-green-600 flex items-center justify-center transition-colors"
+                      title="ตรวจสอบด้วย AI"
+                      (click)="validateFile(file)"
+                    >
+                      <i class="fa-solid fa-robot text-xs text-gray-500 hover:text-green-600"></i>
+                    </button>
+                  }
+                  <button
+                    class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-indigo-100 hover:text-indigo-600 flex items-center justify-center transition-colors"
+                    title="แก้ไขหมวดหมู่"
+                    (click)="startEdit(file)"
+                  >
+                    <i
+                      class="fa-regular fa-pen-to-square text-xs text-gray-500 hover:text-indigo-600"
+                    ></i>
+                  </button>
+                  <button
+                    class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-red-100 flex items-center justify-center transition-colors"
+                    title="ลบไฟล์"
+                    (click)="deleteFile(file.id, $event)"
+                  >
+                    <i class="fa-regular fa-trash-can text-xs text-gray-500 hover:text-red-500"></i>
                   </button>
                 </div>
               </div>
 
-              <!-- Status badge -->
-              <div class="shrink-0">
-                <span
-                  *ngIf="file.status === 'approved'"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-200"
-                >
-                  <i class="fa-solid fa-check text-[10px]"></i> ผ่าน
-                </span>
-                <span
-                  *ngIf="file.status === 'pending'"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-50 text-yellow-700 border border-yellow-200"
-                >
-                  <i class="fa-solid fa-clock text-[10px]"></i> รอตรวจ
-                </span>
-                <span
-                  *ngIf="file.status === 'rejected'"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200"
-                >
-                  <i class="fa-solid fa-xmark text-[10px]"></i> ไม่ผ่าน
-                </span>
-              </div>
+              <!-- AI Validation Result (Expandable) -->
+              @if (file.isValidating || file.aiResult) {
+                <div class="px-5 pb-4 pt-1 bg-gray-50/30 border-t border-dashed border-gray-100">
+                  @if (file.isValidating) {
+                    <div class="flex items-center gap-2 text-xs text-blue-500 font-semibold py-2">
+                      <i class="fa-solid fa-robot fa-bounce"></i> AI
+                      กำลังวิเคราะห์เอกสารเทียบกับเกณฑ์ {{ file.category }}...
+                    </div>
+                  }
 
-              <!-- Action buttons -->
-              <div class="shrink-0 flex items-center gap-1 transition-opacity">
-                <button
-                  class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-center transition-colors"
-                  title="ดูไฟล์"
-                  (click)="openPreview(file)"
-                >
-                  <i class="fa-regular fa-eye text-xs text-gray-500 hover:text-blue-600"></i>
-                </button>
-                <button
-                  *ngIf="file.rawFile && !file.isValidating"
-                  class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-green-100 hover:text-green-600 flex items-center justify-center transition-colors"
-                  title="ตรวจสอบด้วย AI"
-                  (click)="validateFile(file)"
-                >
-                  <i class="fa-solid fa-robot text-xs text-gray-500 hover:text-green-600"></i>
-                </button>
-                <button
-                  class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-indigo-100 hover:text-indigo-600 flex items-center justify-center transition-colors"
-                  title="แก้ไขหมวดหมู่"
-                  (click)="startEdit(file)"
-                >
-                  <i
-                    class="fa-regular fa-pen-to-square text-xs text-gray-500 hover:text-indigo-600"
-                  ></i>
-                </button>
-                <button
-                  class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-red-100 flex items-center justify-center transition-colors"
-                  title="ลบไฟล์"
-                  (click)="deleteFile(file.id, $event)"
-                >
-                  <i class="fa-regular fa-trash-can text-xs text-gray-500 hover:text-red-500"></i>
-                </button>
-              </div>
-            </div>
+                  @if (file.aiResult && !file.isValidating) {
+                    <div
+                      class="mt-2 p-4 rounded-xl border"
+                      [ngClass]="
+                        file.aiResult.isValid
+                          ? 'bg-green-50/50 border-green-100'
+                          : 'bg-orange-50/50 border-orange-100'
+                      "
+                    >
+                      <div class="flex items-center gap-2 mb-2">
+                        <i
+                          class="fa-solid fa-robot"
+                          [ngClass]="file.aiResult.isValid ? 'text-green-500' : 'text-orange-500'"
+                        ></i>
+                        <h4
+                          class="text-sm font-bold"
+                          [ngClass]="file.aiResult.isValid ? 'text-green-700' : 'text-orange-700'"
+                        >
+                          {{
+                            file.aiResult.isValid
+                              ? 'ตรงตามเกณฑ์ (ผ่าน)'
+                              : 'พบข้อสังเกต/ยังไม่สมบูรณ์'
+                          }}
+                        </h4>
+                        <span
+                          class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
+                          [ngClass]="
+                            file.aiResult.confidenceScore >= 80
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-orange-100 text-orange-700'
+                          "
+                        >
+                          ความมั่นใจ: {{ file.aiResult.confidenceScore }}%
+                        </span>
+                      </div>
+                      <p class="text-xs text-gray-600 leading-relaxed mb-2">
+                        <strong>วิเคราะห์:</strong> {{ file.aiResult.findings }}
+                      </p>
 
-            <!-- AI Validation Result (Expandable) -->
-            <div
-              *ngIf="file.isValidating || file.aiResult"
-              class="px-5 pb-4 pt-1 bg-gray-50/30 border-t border-dashed border-gray-100"
-            >
-              <div
-                *ngIf="file.isValidating"
-                class="flex items-center gap-2 text-xs text-blue-500 font-semibold py-2"
-              >
-                <i class="fa-solid fa-robot fa-bounce"></i> AI กำลังวิเคราะห์เอกสารเทียบกับเกณฑ์
-                {{ file.category }}...
-              </div>
-
-              <div
-                *ngIf="file.aiResult && !file.isValidating"
-                class="mt-2 p-4 rounded-xl border"
-                [ngClass]="
-                  file.aiResult.isValid
-                    ? 'bg-green-50/50 border-green-100'
-                    : 'bg-orange-50/50 border-orange-100'
-                "
-              >
-                <div class="flex items-center gap-2 mb-2">
-                  <i
-                    class="fa-solid fa-robot"
-                    [ngClass]="file.aiResult.isValid ? 'text-green-500' : 'text-orange-500'"
-                  ></i>
-                  <h4
-                    class="text-sm font-bold"
-                    [ngClass]="file.aiResult.isValid ? 'text-green-700' : 'text-orange-700'"
-                  >
-                    {{ file.aiResult.isValid ? 'ตรงตามเกณฑ์ (ผ่าน)' : 'พบข้อสังเกต/ยังไม่สมบูรณ์' }}
-                  </h4>
-                  <span
-                    class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
-                    [ngClass]="
-                      file.aiResult.confidenceScore >= 80
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-orange-100 text-orange-700'
-                    "
-                  >
-                    ความมั่นใจ: {{ file.aiResult.confidenceScore }}%
-                  </span>
+                      @if (file.aiResult.missingItems?.length > 0) {
+                        <div
+                          class="mt-2 pt-2 border-t"
+                          [ngClass]="
+                            file.aiResult.isValid ? 'border-green-200' : 'border-orange-200'
+                          "
+                        >
+                          <p
+                            class="text-xs font-bold mb-1"
+                            [ngClass]="file.aiResult.isValid ? 'text-green-700' : 'text-orange-700'"
+                          >
+                            คำแนะนำเพิ่มเติม/สิ่งที่ขาดหาย:
+                          </p>
+                          <ul class="list-disc list-inside text-[11px] text-gray-600 space-y-0.5">
+                            @for (item of file.aiResult.missingItems; track item) {
+                              <li>{{ item }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
-                <p class="text-xs text-gray-600 leading-relaxed mb-2">
-                  <strong>วิเคราะห์:</strong> {{ file.aiResult.findings }}
-                </p>
-
-                <div
-                  *ngIf="file.aiResult.missingItems?.length > 0"
-                  class="mt-2 pt-2 border-t"
-                  [ngClass]="file.aiResult.isValid ? 'border-green-200' : 'border-orange-200'"
-                >
-                  <p
-                    class="text-xs font-bold mb-1"
-                    [ngClass]="file.aiResult.isValid ? 'text-green-700' : 'text-orange-700'"
-                  >
-                    คำแนะนำเพิ่มเติม/สิ่งที่ขาดหาย:
-                  </p>
-                  <ul class="list-disc list-inside text-[11px] text-gray-600 space-y-0.5">
-                    <li *ngFor="let item of file.aiResult.missingItems">{{ item }}</li>
-                  </ul>
-                </div>
-              </div>
+              }
+              <!-- End AI Result -->
             </div>
-            <!-- End AI Result -->
-          </div>
+          }
         </div>
       </div>
     </div>
   </div>
 
   <!-- ── Preview Modal ── -->
-  <div
-    *ngIf="selectedPreviewFile"
-    class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center p-4"
-    (click)="closePreview()"
-  >
+  @if (selectedPreviewFile) {
     <div
-      class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
-      (click)="$event.stopPropagation()"
+      class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center p-4"
+      (click)="closePreview()"
     >
-      <!-- Modal header -->
-      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div
-            class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            [ngClass]="{
-              'bg-red-50': selectedPreviewFile.name.includes('.pdf'),
-              'bg-blue-50':
-                selectedPreviewFile.name.includes('.jpg') ||
-                selectedPreviewFile.name.includes('.png'),
-              'bg-indigo-50': selectedPreviewFile.name.includes('.docx'),
-              'bg-gray-50': true,
-            }"
-          >
-            <i
-              class="fa-solid text-base"
+      <div
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Modal header -->
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
               [ngClass]="{
-                'fa-file-pdf text-red-500': selectedPreviewFile.name.includes('.pdf'),
-                'fa-file-image text-blue-500':
+                'bg-red-50': selectedPreviewFile.name.includes('.pdf'),
+                'bg-blue-50':
                   selectedPreviewFile.name.includes('.jpg') ||
                   selectedPreviewFile.name.includes('.png'),
-                'fa-file-word text-indigo-500': selectedPreviewFile.name.includes('.docx'),
-                'fa-file text-gray-400': true,
-              }"
-            ></i>
-          </div>
-          <div class="min-w-0">
-            <p class="text-sm font-bold text-gray-900 truncate">{{ selectedPreviewFile.name }}</p>
-            <p class="text-xs text-gray-400">
-              {{ selectedPreviewFile.size }} · อัปโหลด {{ selectedPreviewFile.uploadDate }}
-            </p>
-          </div>
-        </div>
-        <button
-          class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
-          (click)="closePreview()"
-        >
-          <i class="fa-solid fa-xmark text-gray-500 text-xs"></i>
-        </button>
-      </div>
-
-      <!-- Modal preview area -->
-      <div
-        class="bg-gray-50 flex items-center justify-center min-h-[320px] max-h-[450px] p-4 overflow-auto"
-      >
-        <div
-          *ngIf="
-            selectedPreviewFile.name.toLowerCase().includes('.jpg') ||
-              selectedPreviewFile.name.toLowerCase().includes('.png') ||
-              selectedPreviewFile.name.toLowerCase().includes('.jpeg') ||
-              selectedPreviewFile.name.toLowerCase().includes('.webp');
-            else defaultPreview
-          "
-          class="w-full flex justify-center items-center"
-        >
-          <img
-            [src]="selectedPreviewFile.url"
-            class="max-h-[400px] max-w-full object-contain rounded-lg shadow-sm"
-            alt="Preview"
-          />
-        </div>
-        <ng-template #defaultPreview>
-          <div class="text-center px-6">
-            <div
-              class="w-20 h-20 mx-auto mb-4 rounded-3xl flex items-center justify-center"
-              [ngClass]="{
-                'bg-red-100': selectedPreviewFile.name.includes('.pdf'),
-                'bg-indigo-100': selectedPreviewFile.name.includes('.docx'),
-                'bg-gray-100': true,
+                'bg-indigo-50': selectedPreviewFile.name.includes('.docx'),
+                'bg-gray-50': true,
               }"
             >
               <i
-                class="text-4xl"
+                class="fa-solid text-base"
                 [ngClass]="{
-                  'fa-solid fa-file-pdf text-red-400': selectedPreviewFile.name.includes('.pdf'),
-                  'fa-solid fa-file-word text-indigo-400':
-                    selectedPreviewFile.name.includes('.docx'),
-                  'fa-solid fa-file text-gray-400': true,
+                  'fa-file-pdf text-red-500': selectedPreviewFile.name.includes('.pdf'),
+                  'fa-file-image text-blue-500':
+                    selectedPreviewFile.name.includes('.jpg') ||
+                    selectedPreviewFile.name.includes('.png'),
+                  'fa-file-word text-indigo-500': selectedPreviewFile.name.includes('.docx'),
+                  'fa-file text-gray-400': true,
                 }"
               ></i>
             </div>
-            <p class="font-bold text-gray-600 text-sm mb-1">พื้นที่แสดงตัวอย่างเอกสาร</p>
-            <p class="text-xs text-gray-400">{{ selectedPreviewFile.category }}</p>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-gray-900 truncate">{{ selectedPreviewFile.name }}</p>
+              <p class="text-xs text-gray-400">
+                {{ selectedPreviewFile.size }} · อัปโหลด {{ selectedPreviewFile.uploadDate }}
+              </p>
+            </div>
           </div>
-        </ng-template>
-      </div>
+          <button
+            class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+            (click)="closePreview()"
+          >
+            <i class="fa-solid fa-xmark text-gray-500 text-xs"></i>
+          </button>
+        </div>
 
-      <!-- Modal footer -->
-      <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
-        <button
-          class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-all"
-          (click)="closePreview()"
+        <!-- Modal preview area -->
+        <div
+          class="bg-gray-50 flex items-center justify-center min-h-[320px] max-h-[450px] p-4 overflow-auto"
         >
-          ปิดหน้าต่าง
-        </button>
-        <button
-          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 transition-all shadow-sm"
-          (click)="downloadFile(selectedPreviewFile)"
-        >
-          <i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์
-        </button>
+          @if (
+            selectedPreviewFile.name.toLowerCase().includes('.jpg') ||
+            selectedPreviewFile.name.toLowerCase().includes('.png') ||
+            selectedPreviewFile.name.toLowerCase().includes('.jpeg') ||
+            selectedPreviewFile.name.toLowerCase().includes('.webp')
+          ) {
+            <div class="w-full flex justify-center items-center">
+              <img
+                [src]="selectedPreviewFile.url"
+                class="max-h-[400px] max-w-full object-contain rounded-lg shadow-sm"
+                alt="Preview"
+              />
+            </div>
+          } @else {
+            <div class="text-center px-6">
+              <div
+                class="w-20 h-20 mx-auto mb-4 rounded-3xl flex items-center justify-center"
+                [ngClass]="{
+                  'bg-red-100': selectedPreviewFile.name.includes('.pdf'),
+                  'bg-indigo-100': selectedPreviewFile.name.includes('.docx'),
+                  'bg-gray-100': true,
+                }"
+              >
+                <i
+                  class="text-4xl"
+                  [ngClass]="{
+                    'fa-solid fa-file-pdf text-red-400': selectedPreviewFile.name.includes('.pdf'),
+                    'fa-solid fa-file-word text-indigo-400':
+                      selectedPreviewFile.name.includes('.docx'),
+                    'fa-solid fa-file text-gray-400': true,
+                  }"
+                ></i>
+              </div>
+              <p class="font-bold text-gray-600 text-sm mb-1">พื้นที่แสดงตัวอย่างเอกสาร</p>
+              <p class="text-xs text-gray-400">{{ selectedPreviewFile.category }}</p>
+            </div>
+          }
+        </div>
+
+        <!-- Modal footer -->
+        <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
+          <button
+            class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-all"
+            (click)="closePreview()"
+          >
+            ปิดหน้าต่าง
+          </button>
+          <button
+            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 transition-all shadow-sm"
+            (click)="downloadFile(selectedPreviewFile)"
+          >
+            <i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <app-confirm-dialog
     [open]="showDeleteConfirm"

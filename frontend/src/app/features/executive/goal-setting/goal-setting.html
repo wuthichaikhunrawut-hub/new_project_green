@@ -8,116 +8,128 @@
   </header>
 
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="flex justify-center items-center py-20">
-    <div
-      class="loader ease-linear rounded-full border-4 border-t-4 border-emerald-500 h-12 w-12 border-t-transparent animate-spin"
-    ></div>
-  </div>
-
-  <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    <!-- Goal Setting Form -->
-    <div class="lg:col-span-1 space-y-6">
-      <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5">
-        <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">Update Net Zero Goal</h3>
-        <form class="space-y-4" (submit)="$event.preventDefault(); saveGoal()">
-          <div>
-            <label for="baseline" class="block text-sm font-medium leading-6 text-gray-900"
-              >Reduction Target (%)</label
-            >
-            <div class="mt-2">
-              <input
-                type="number"
-                min="1"
-                max="100"
-                name="baseline"
-                id="baseline"
-                [(ngModel)]="targetPercent"
-                required
-                class="block w-full rounded-xl border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6"
-                placeholder="e.g. 50"
-              />
-            </div>
-          </div>
-          <div>
-            <label for="target-year" class="block text-sm font-medium leading-6 text-gray-900"
-              >Target Year</label
-            >
-            <div class="mt-2">
-              <input
-                type="number"
-                min="2020"
-                max="2100"
-                name="target-year"
-                id="target-year"
-                [(ngModel)]="targetYear"
-                required
-                class="block w-full rounded-xl border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6"
-                placeholder="e.g. 2030"
-              />
-            </div>
-          </div>
-          <div class="pt-4">
-            <button
-              type="submit"
-              [disabled]="isSaving || targetPercent === null || !targetYear"
-              class="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 transition-colors disabled:opacity-50"
-            >
-              <i class="fa-solid fa-spinner animate-spin" *ngIf="isSaving"></i>
-              Save Target
-            </button>
-          </div>
-        </form>
-      </div>
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-20">
+      <div
+        class="loader ease-linear rounded-full border-4 border-t-4 border-emerald-500 h-12 w-12 border-t-transparent animate-spin"
+      ></div>
     </div>
+  }
 
-    <!-- Active Goals List -->
-    <div class="lg:col-span-2">
-      <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 overflow-hidden">
-        <div
-          class="border-b border-gray-200 px-6 py-4 flex items-center justify-between bg-slate-50/50"
-        >
-          <h3 class="text-base font-semibold leading-6 text-gray-900">Active Goals</h3>
-          <span class="text-xs text-gray-500 font-medium">{{ orgName }}</span>
-        </div>
-
-        <div *ngIf="goals.length === 0" class="p-12 text-center text-gray-500">
-          <i class="fa-solid fa-bullseye text-4xl text-slate-300 mb-2 block"></i>
-          ยังไม่มีเป้าหมายคาร์บอนในขณะนี้
-        </div>
-
-        <ul role="list" class="divide-y divide-gray-100" *ngIf="goals.length > 0">
-          <li *ngFor="let goal of goals" class="p-6 hover:bg-slate-50/20 transition-colors">
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <p class="text-sm font-bold text-gray-900">{{ goal.title }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">
-                  Target: {{ goal.targetPercent }}% reduction | Deadline:
-                  {{ goal.targetDate | date: 'MMMM yyyy' }}
-                </p>
-              </div>
-              <span
-                class="inline-flex items-center rounded-xl px-2.5 py-1 text-xs font-bold ring-1 ring-inset"
-                [ngClass]="getGoalStatusClasses(goal.status)"
+  @if (!isLoading) {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Goal Setting Form -->
+      <div class="lg:col-span-1 space-y-6">
+        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5">
+          <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">Update Net Zero Goal</h3>
+          <form class="space-y-4" (submit)="$event.preventDefault(); saveGoal()">
+            <div>
+              <label for="baseline" class="block text-sm font-medium leading-6 text-gray-900"
+                >Reduction Target (%)</label
               >
-                {{ goal.status }}
-              </span>
-            </div>
-            <div class="mt-4">
-              <div class="flex justify-between text-xs font-semibold text-gray-500 mb-1">
-                <span>Progress</span>
-                <span>{{ goal.progress }}%</span>
-              </div>
-              <div class="w-full bg-slate-100 rounded-full h-2 shadow-inner">
-                <div
-                  class="h-2 rounded-full transition-all duration-500"
-                  [ngClass]="getProgressBarClasses(goal.status)"
-                  [style.width.%]="goal.progress"
-                ></div>
+              <div class="mt-2">
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  name="baseline"
+                  id="baseline"
+                  [(ngModel)]="targetPercent"
+                  required
+                  class="block w-full rounded-xl border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6"
+                  placeholder="e.g. 50"
+                />
               </div>
             </div>
-          </li>
-        </ul>
+            <div>
+              <label for="target-year" class="block text-sm font-medium leading-6 text-gray-900"
+                >Target Year</label
+              >
+              <div class="mt-2">
+                <input
+                  type="number"
+                  min="2020"
+                  max="2100"
+                  name="target-year"
+                  id="target-year"
+                  [(ngModel)]="targetYear"
+                  required
+                  class="block w-full rounded-xl border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6"
+                  placeholder="e.g. 2030"
+                />
+              </div>
+            </div>
+            <div class="pt-4">
+              <button
+                type="submit"
+                [disabled]="isSaving || targetPercent === null || !targetYear"
+                class="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 transition-colors disabled:opacity-50"
+              >
+                @if (isSaving) {
+                  <i class="fa-solid fa-spinner animate-spin"></i>
+                }
+                บันทึกเป้าหมาย
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Active Goals List -->
+      <div class="lg:col-span-2">
+        <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 overflow-hidden">
+          <div
+            class="border-b border-gray-200 px-6 py-4 flex items-center justify-between bg-slate-50/50"
+          >
+            <h3 class="text-base font-semibold leading-6 text-gray-900">Active Goals</h3>
+            <span class="text-xs text-gray-500 font-medium">{{ orgName }}</span>
+          </div>
+
+          @if (goals.length === 0) {
+            <div class="p-12 text-center text-gray-500">
+              <i class="fa-solid fa-bullseye text-4xl text-slate-300 mb-2 block"></i>
+              ยังไม่มีเป้าหมายคาร์บอนในขณะนี้
+            </div>
+          }
+
+          @if (goals.length > 0) {
+            <ul role="list" class="divide-y divide-gray-100">
+              @for (goal of goals; track goal) {
+                <li class="p-6 hover:bg-slate-50/20 transition-colors">
+                  <div class="flex items-center justify-between mb-2">
+                    <div>
+                      <p class="text-sm font-bold text-gray-900">{{ goal.title }}</p>
+                      <p class="text-xs text-gray-500 mt-0.5">
+                        Target: {{ goal.targetPercent }}% reduction | Deadline:
+                        {{ goal.targetDate | date: 'MMMM yyyy' }}
+                      </p>
+                    </div>
+                    <span
+                      class="inline-flex items-center rounded-xl px-2.5 py-1 text-xs font-bold ring-1 ring-inset"
+                      [ngClass]="getGoalStatusClasses(goal.status)"
+                    >
+                      {{ goal.status }}
+                    </span>
+                  </div>
+                  <div class="mt-4">
+                    <div class="flex justify-between text-xs font-semibold text-gray-500 mb-1">
+                      <span>Progress</span>
+                      <span>{{ goal.progress }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 shadow-inner">
+                      <div
+                        class="h-2 rounded-full transition-all duration-500"
+                        [ngClass]="getProgressBarClasses(goal.status)"
+                        [style.width.%]="goal.progress"
+                      ></div>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
       </div>
     </div>
-  </div>
+  }
 </div>

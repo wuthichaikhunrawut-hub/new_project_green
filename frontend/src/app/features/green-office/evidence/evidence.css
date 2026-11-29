@@ -1,21 +1,21 @@
 /* Typography & Colors */
 .text-dark {
-  color: #0f172a;
+  color: var(--color-text-main);
 }
 .text-primary {
-  color: #10b981;
+  color: var(--color-primary-bright);
 }
 .bg-primary bg-opacity-10 {
-  background-color: #ecfdf5;
+  background-color: var(--color-primary-soft);
 }
 .text-amber {
-  color: #f59e0b;
+  color: var(--color-warning-bright);
 }
 .bg-amber-subtle {
-  background-color: #fef3c7;
+  background-color: var(--color-warning-bg);
 }
 .bg-light-subtle {
-  background-color: #f8fafc !important;
+  background-color: var(--color-bg-app) !important;
 }
 
 /* Utilities */
@@ -23,27 +23,27 @@
   transition: all 0.2s ease-in-out;
 }
 .hover-text-primary:hover {
-  color: #3b82f6 !important;
+  color: var(--color-info-bright) !important;
 }
 .hover-text-danger:hover {
-  color: #ef4444 !important;
+  color: var(--color-danger-bright) !important;
 }
 
 /* Upload Zone */
 .upload-zone {
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
   cursor: pointer;
-  background-color: #f8fafc;
+  background-color: var(--color-bg-app);
 }
 
 .upload-zone:hover {
-  border-color: #10b981;
-  background-color: #ecfdf5;
+  border-color: var(--color-primary-bright);
+  background-color: var(--color-primary-soft);
 }
 
 .upload-zone.dragging {
-  border-color: #10b981;
-  background-color: #d1fae5;
+  border-color: var(--color-primary-bright);
+  background-color: var(--color-primary-light);
   transform: scale(1.02);
 }
 
@@ -58,11 +58,11 @@
 
 /* Table Enhancements */
 .table > :not(caption) > * > * {
-  border-bottom-color: #f1f5f9;
+  border-bottom-color: var(--color-bg-subtle);
 }
 
 .table-hover tbody tr:hover {
-  background-color: #f8fafc;
+  background-color: var(--color-bg-app);
 }
 
 /* Custom Modal */
@@ -103,11 +103,3 @@
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -11,6 +11,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-di
 @Component({
   selector: 'app-admin-invoices',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, DatePipe, ConfirmDialogComponent],
   templateUrl: './invoices.html',
   styleUrls: ['./invoices.css'],

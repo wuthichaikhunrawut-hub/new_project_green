@@ -61,18 +61,6 @@
   animation: float 3s ease-in-out infinite;
 }
 
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-
 .podium-rank {
   width: 44px;
   height: 44px;
@@ -87,12 +75,12 @@
 }
 
 .gold .podium-rank {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  background: linear-gradient(135deg, var(--color-warning-bg) 0%, #fde68a 100%);
   color: #b45309;
 }
 .silver .podium-rank {
-  background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
-  color: #475569;
+  background: linear-gradient(135deg, var(--color-bg-subtle) 0%, var(--color-border-strong) 100%);
+  color: var(--color-text-body);
 }
 .bronze .podium-rank {
   background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
@@ -102,14 +90,14 @@
 .podium-details h3 {
   font-size: 1.15rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-text-main);
   margin-bottom: 0.5rem;
 }
 
 .podium-details .emission {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0d9488;
+  color: var(--color-teal);
   margin-bottom: 0.75rem;
 }
 
@@ -119,7 +107,7 @@
   padding: 0.3rem 0.75rem;
   background: rgba(15, 23, 42, 0.05);
   border-radius: 9999px;
-  color: #475569;
+  color: var(--color-text-body);
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -136,11 +124,11 @@
   font-weight: 800;
   font-size: 0.85rem;
   background: rgba(15, 23, 42, 0.05);
-  color: #475569;
+  color: var(--color-text-body);
 }
 
 .rank-number.rank-1 {
-  background: #fef3c7;
+  background: var(--color-warning-bg);
   color: #b45309;
   font-size: 0.95rem;
   width: 32px;
@@ -148,8 +136,8 @@
   box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
 }
 .rank-number.rank-2 {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-body);
 }
 .rank-number.rank-3 {
   background: #ffedd5;

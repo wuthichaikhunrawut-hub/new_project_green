@@ -5,7 +5,7 @@
 
     <!-- TOP: Logo (absolute) -->
     <a routerLink="/" class="brand-logo">
-      <img src="assets/image/Green_office_imge.png" alt="GreenSync" class="h-[45px]" />
+      <app-brand-logo [size]="42" [showText]="true" variant="dark"></app-brand-logo>
     </a>
 
     <!-- BOTTOM: Text overlay on image -->
@@ -112,13 +112,17 @@
           </label>
         </div>
 
-        <div *ngIf="errorMessage" class="error-alert">
-          <i class="fa-solid fa-circle-exclamation"></i>
-          {{ errorMessage }}
-        </div>
+        @if (errorMessage) {
+          <div class="error-alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            {{ errorMessage }}
+          </div>
+        }
 
         <button type="submit" class="btn-login-submit" [disabled]="isLoading">
-          <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
           {{ isLoading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ' }}
         </button>
       </form>
@@ -131,66 +135,76 @@
   </div>
 
   <!-- Forgot Password Premium Modal -->
-  <div *ngIf="showForgotModal" class="forgot-modal-overlay" (click)="closeForgotModal()">
-    <div class="forgot-modal-card animate-in" (click)="$event.stopPropagation()">
-      <!-- Success State -->
-      <div *ngIf="forgotSuccess" class="forgot-success-state">
-        <div class="success-icon-wrap">
-          <i class="fa-solid fa-paper-plane"></i>
-        </div>
-        <h3>ส่งลิงก์เรียบร้อยแล้ว!</h3>
-        <p>
-          หากอีเมล <strong>{{ forgotEmail }}</strong> มีอยู่ในระบบ
-          ลิงก์รีเซ็ตรหัสผ่านจะถูกส่งไปยังอีเมลของคุณ
-        </p>
-        <p class="forgot-hint">กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปมของคุณ</p>
-        <button type="button" class="btn-forgot-close" (click)="closeForgotModal()">
-          กลับหน้าเข้าสู่ระบบ
-        </button>
-      </div>
-
-      <!-- Form State -->
-      <div *ngIf="!forgotSuccess">
-        <div class="forgot-modal-header">
-          <div class="forgot-icon-wrap">
-            <i class="fa-solid fa-lock-open"></i>
+  @if (showForgotModal) {
+    <div class="forgot-modal-overlay" (click)="closeForgotModal()">
+      <div class="forgot-modal-card animate-in" (click)="$event.stopPropagation()">
+        <!-- Success State -->
+        @if (forgotSuccess) {
+          <div class="forgot-success-state">
+            <div class="success-icon-wrap">
+              <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <h3>ส่งลิงก์เรียบร้อยแล้ว!</h3>
+            <p>
+              หากอีเมล <strong>{{ forgotEmail }}</strong> มีอยู่ในระบบ
+              ลิงก์รีเซ็ตรหัสผ่านจะถูกส่งไปยังอีเมลของคุณ
+            </p>
+            <p class="forgot-hint">กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปมของคุณ</p>
+            <button type="button" class="btn-forgot-close" (click)="closeForgotModal()">
+              กลับหน้าเข้าสู่ระบบ
+            </button>
           </div>
-          <h3>ลืมรหัสผ่าน?</h3>
-          <p>กรอกอีเมลที่ลงทะเบียนไว้ เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้คุณ</p>
-        </div>
+        }
 
-        <div class="forgot-modal-body">
-          <div class="input-wrapper">
-            <i class="fa-solid fa-envelope"></i>
-            <input
-              type="email"
-              [(ngModel)]="forgotEmail"
-              placeholder="email@organization.com"
-              (keyup.enter)="submitForgotPassword()"
-            />
+        <!-- Form State -->
+        @if (!forgotSuccess) {
+          <div>
+            <div class="forgot-modal-header">
+              <div class="forgot-icon-wrap">
+                <i class="fa-solid fa-lock-open"></i>
+              </div>
+              <h3>ลืมรหัสผ่าน?</h3>
+              <p>กรอกอีเมลที่ลงทะเบียนไว้ เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้คุณ</p>
+            </div>
+
+            <div class="forgot-modal-body">
+              <div class="input-wrapper">
+                <i class="fa-solid fa-envelope"></i>
+                <input
+                  type="email"
+                  [(ngModel)]="forgotEmail"
+                  placeholder="email@organization.com"
+                  (keyup.enter)="submitForgotPassword()"
+                />
+              </div>
+
+              @if (forgotError) {
+                <div class="error-alert" style="margin-top: 12px">
+                  <i class="fa-solid fa-circle-exclamation"></i>
+                  {{ forgotError }}
+                </div>
+              }
+            </div>
+
+            <div class="forgot-modal-footer">
+              <button type="button" class="btn-forgot-cancel" (click)="closeForgotModal()">
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                class="btn-forgot-submit"
+                (click)="submitForgotPassword()"
+                [disabled]="forgotLoading"
+              >
+                @if (forgotLoading) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                {{ forgotLoading ? 'กำลังส่ง...' : 'ส่งลิงก์รีเซ็ต' }}
+              </button>
+            </div>
           </div>
-
-          <div *ngIf="forgotError" class="error-alert" style="margin-top: 12px">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            {{ forgotError }}
-          </div>
-        </div>
-
-        <div class="forgot-modal-footer">
-          <button type="button" class="btn-forgot-cancel" (click)="closeForgotModal()">
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn-forgot-submit"
-            (click)="submitForgotPassword()"
-            [disabled]="forgotLoading"
-          >
-            <span *ngIf="forgotLoading" class="spinner-border spinner-border-sm me-2"></span>
-            {{ forgotLoading ? 'กำลังส่ง...' : 'ส่งลิงก์รีเซ็ต' }}
-          </button>
-        </div>
+        }
       </div>
     </div>
-  </div>
+  }
 </div>

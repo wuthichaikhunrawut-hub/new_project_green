@@ -1,14 +1,16 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, AuthResponse } from '../../../core/services/auth.service';
 import { timeout } from 'rxjs/operators';
+import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink, BrandLogoComponent],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -16,6 +18,7 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   username = '';
   password = '';
@@ -52,7 +55,10 @@ export class LoginComponent {
     }
     this.forgotLoading = true;
     this.forgotError = '';
-    this.authService.forgotPassword(this.forgotEmail).subscribe({
+    this.authService
+      .forgotPassword(this.forgotEmail.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.forgotLoading = false;
         this.forgotSuccess = true;
@@ -67,18 +73,25 @@ export class LoginComponent {
   }
 
   onLogin() {
+    const email = this.username.trim();
+    if (!email || !this.password) {
+      this.errorMessage = 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านให้ครบถ้วน';
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
 
     const credentials = {
-      email: this.username,
+      email,
       password: this.password,
     };
 
     this.authService
       .login(credentials)
-      .pipe(timeout(15000))
+      .pipe(timeout(15000), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: AuthResponse) => {
           this.isLoading = false;

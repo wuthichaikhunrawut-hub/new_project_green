@@ -1,9 +1,10 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser, Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AssessorAssessment, OrgCarbonSummary } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../core/services/toast.service';
+import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
 
 interface CategorySummary {
   categoryId: number;
@@ -15,7 +16,8 @@ interface CategorySummary {
 @Component({
   selector: 'app-assessor-report',
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, BrandLogoComponent],
   templateUrl: './report.html',
   styleUrl: './report.css',
 })
@@ -33,7 +35,7 @@ export class AssessorReportComponent implements OnInit {
   maxScoreSum = 0;
   isLoading = true;
   carbonSummary: OrgCarbonSummary | null = null;
-  currentYear = new Date().getFullYear() + 543; // à¸ž.à¸¨.
+  currentYear = new Date().getFullYear() + 543; // พ.ศ.
 
   ngOnInit() {
     this.assessmentId = Number(this.route.snapshot.paramMap.get('id'));
@@ -49,7 +51,7 @@ export class AssessorReportComponent implements OnInit {
         this.assessment = data;
         this.calculateCategories();
 
-        // à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸„à¸²à¸£à¹Œà¸šà¸­à¸™à¸‚à¸­à¸‡à¸­à¸‡à¸„à¹Œà¸à¸£
+        // โหลดข้อมูลคาร์บอนขององค์กร
         if (data.org_id) {
           this.loadCarbonSummary(data.org_id);
         }
@@ -66,7 +68,7 @@ export class AssessorReportComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.toast.error('à¹‚à¸«à¸¥à¸”à¸£à¸²à¸¢à¸‡à¸²à¸™à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+        this.toast.error('โหลดรายงานไม่สำเร็จ');
         this.cdr.markForCheck();
       },
     });
@@ -79,7 +81,7 @@ export class AssessorReportComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => {
-        // à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸„à¸²à¸£à¹Œà¸šà¸­à¸™à¹€à¸›à¹‡à¸™à¸—à¸²à¸‡à¹€à¸¥à¸·à¸­à¸ à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¹à¸ˆà¹‰à¸‡ error
+        // ข้อมูลคาร์บอนเป็นทางเลือก ไม่ต้องแจ้ง error
         this.carbonSummary = null;
       },
     });
@@ -94,7 +96,7 @@ export class AssessorReportComponent implements OnInit {
     for (const detail of this.assessment.details) {
       if (!detail.criteria) continue;
       const catNum = detail.criteria.category_number ?? detail.criteria.category_id ?? 0;
-      const catName = detail.criteria.category_name ?? 'à¸«à¸¡à¸§à¸”à¸—à¸±à¹ˆà¸§à¹„à¸›';
+      const catName = detail.criteria.category_name ?? 'หมวดทั่วไป';
 
       const existing = catMap.get(catNum);
       if (existing) {
@@ -114,16 +116,16 @@ export class AssessorReportComponent implements OnInit {
     this.maxScoreSum = this.categories.reduce((sum, c) => sum + c.maxScore, 0);
   }
 
-  /** à¸œà¸¥à¸à¸²à¸£à¸£à¸±à¸šà¸£à¸­à¸‡ (à¸ à¸²à¸©à¸²à¹„à¸—à¸¢à¸¥à¹‰à¸§à¸™) */
+  /** ผลการรับรอง (ภาษาไทยล้วน) */
   get certLevelThai(): string {
     if (this.assessment?.certified_level) {
       return this.assessment.certified_level;
     }
     const score = this.assessment?.total_score || 0;
-    if (score >= 90) return 'ðŸ¥‡ à¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œà¸£à¸°à¸”à¸±à¸šà¸—à¸­à¸‡';
-    if (score >= 70) return 'ðŸ¥ˆ à¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œà¸£à¸°à¸”à¸±à¸šà¹€à¸‡à¸´à¸™';
-    if (score >= 50) return 'ðŸ¥‰ à¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œà¸£à¸°à¸”à¸±à¸šà¸—à¸­à¸‡à¹à¸”à¸‡';
-    return 'â€” à¹„à¸¡à¹ˆà¸œà¹ˆà¸²à¸™à¹€à¸à¸“à¸‘à¹Œ';
+    if (score >= 90) return 'ผ่านเกณฑ์ระดับทอง';
+    if (score >= 70) return 'ผ่านเกณฑ์ระดับเงิน';
+    if (score >= 50) return 'ผ่านเกณฑ์ระดับทองแดง';
+    return '— ไม่ผ่านเกณฑ์';
   }
 
   /** backward compatibility */
@@ -131,17 +133,17 @@ export class AssessorReportComponent implements OnInit {
     return this.certLevelThai;
   }
 
-  /** à¸Šà¸·à¹ˆà¸­ Scope à¸ à¸²à¸©à¸²à¹„à¸—à¸¢ */
+  /** ชื่อ Scope ภาษาไทย */
   getScopeThaiLabel(scope: number): string {
     const labels: Record<number, string> = {
-      1: 'à¸—à¸²à¸‡à¸•à¸£à¸‡ (Scope 1)',
-      2: 'à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™ (Scope 2)',
-      3: 'à¸—à¸²à¸‡à¸­à¹‰à¸­à¸¡ (Scope 3)',
+      1: 'ทางตรง (Scope 1)',
+      2: 'พลังงาน (Scope 2)',
+      3: 'ทางอ้อม (Scope 3)',
     };
     return labels[scope] || `Scope ${scope}`;
   }
 
-  /** à¸„à¸³à¸™à¸§à¸“à¹€à¸›à¸­à¸£à¹Œà¹€à¸‹à¹‡à¸™à¸•à¹Œà¹à¸–à¸š scope */
+  /** คำนวณเปอร์เซ็นต์แถบ scope */
   getScopePercent(emission: number): number {
     if (!this.carbonSummary) return 0;
     const max = Math.max(...this.carbonSummary.scopes.map((s) => s.totalEmission), 1);

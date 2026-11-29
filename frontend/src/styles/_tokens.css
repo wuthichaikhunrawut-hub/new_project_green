@@ -1,0 +1,97 @@
+/* ==========================================================================
+   GREENSYNC DESIGN TOKENS (Single Source of Truth)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans:
+    'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  /* Core Brand Colors - Emerald Tech Theme */
+  --color-primary: #059669;
+  --color-primary-hover: #047857;
+  --color-primary-dark: #065f46;
+  --color-primary-bright: #10b981;
+  --color-primary-light: #d1fae5;
+  --color-primary-soft: #ecfdf5;
+  --color-primary-tint: #f0fdf4;
+
+  /* Accent Teal (Assessor / Executive Highlights) */
+  --color-teal: #0d9488;
+  --color-teal-dark: #0f766e;
+  --color-teal-light: #14b8a6;
+  --color-teal-soft: #ccfbf1;
+
+  /* Neutral / Slate Palette */
+  --color-surface: #ffffff;
+  --color-bg-app: #f8fafc;
+  --color-bg-subtle: #f1f5f9;
+  --color-bg-muted: #f3f4f6;
+  --color-bg-card: rgba(255, 255, 255, 0.95);
+
+  --color-text-main: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-body: #475569;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+
+  --color-border: #e2e8f0;
+  --color-border-light: #e5e7eb;
+  --color-border-strong: #cbd5e1;
+
+  --color-secondary: #334155;
+
+  /* Status Colors */
+  --color-success: #059669;
+  --color-success-hover: #047857;
+  --color-success-light: #d1fae5;
+  --color-success-bg: #def7ec;
+  --color-success-text: #03543f;
+  --color-success-border: #31c48d;
+
+  --color-warning: #d97706;
+  --color-warning-bright: #f59e0b;
+  --color-warning-bg: #fef3c7;
+  --color-warning-text: #92400e;
+  --color-warning-border: #fcd34d;
+
+  --color-danger: #dc2626;
+  --color-danger-bright: #ef4444;
+  --color-danger-bg: #fde8e8;
+  --color-danger-text: #9b1c1c;
+  --color-danger-border: #f8b4b4;
+
+  --color-info: #0284c7;
+  --color-info-bright: #3b82f6;
+  --color-info-bg: #e1effe;
+  --color-info-text: #1e429f;
+  --color-info-border: #a4cafe;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(5 150 105 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(5 150 105 / 0.08), 0 2px 4px -2px rgb(5 150 105 / 0.04);
+  --shadow-lg: 0 12px 24px -4px rgb(5 150 105 / 0.12), 0 4px 8px -4px rgb(5 150 105 / 0.08);
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* Legacy / Compatibility Token Aliases (merged from design-tokens.scss) */
+  --brand-green: var(--color-primary);
+  --brand-green-dark: var(--color-primary-hover);
+  --brand-green-soft: var(--color-primary-light);
+  --neutral-bg: var(--color-bg-app);
+  --text-primary: var(--color-text-main);
+  --text-muted: var(--color-text-muted);
+  --card-bg: var(--color-surface);
+  --card-shadow: var(--shadow-md);
+  --card-shadow-hover: var(--shadow-lg);
+  --card-radius: var(--radius-lg);
+  --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f0fdf4 100%);
+}

@@ -2,11 +2,7 @@
 <nav class="main-nav">
   <div class="nav-wrapper max-w-7xl mx-auto px-6 lg:px-12">
     <a routerLink="/" class="logo flex-shrink-0">
-      <img
-        src="assets/image/Green_office_imge.png"
-        alt="GreenSync"
-        class="h-9 lg:h-11 w-auto object-contain"
-      />
+      <app-brand-logo [size]="38" [showText]="true"></app-brand-logo>
     </a>
     <ul class="nav-links hidden lg:flex items-center space-x-6 xl:space-x-8">
       <li><a routerLink="/" fragment="CoreSolutions" class="whitespace-nowrap">โมดูลหลัก</a></li>
@@ -31,50 +27,52 @@
 </nav>
 
 <!-- Mobile Menu Dropdown -->
-<div
-  *ngIf="isMobileMenuOpen"
-  class="fixed inset-0 z-[900] bg-slate-900/40 backdrop-blur-sm lg:hidden"
-  (click)="toggleMobileMenu()"
-></div>
-<div
-  *ngIf="isMobileMenuOpen"
-  class="fixed top-[70px] left-0 w-full bg-white shadow-xl z-[950] border-t border-slate-100 lg:hidden flex flex-col px-6 py-2 animate-in"
->
-  <a
-    routerLink="/"
-    fragment="CoreSolutions"
+@if (isMobileMenuOpen) {
+  <div
+    class="fixed inset-0 z-[900] bg-slate-900/40 backdrop-blur-sm lg:hidden"
     (click)="toggleMobileMenu()"
-    class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
-    >โมดูลหลัก <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
-  ></a>
-  <a
-    routerLink="/"
-    fragment="Explorer"
-    (click)="toggleMobileMenu()"
-    class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
-    >สำรวจแพลตฟอร์ม <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
-  ></a>
-  <a
-    routerLink="/"
-    fragment="Workflow"
-    (click)="toggleMobileMenu()"
-    class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
-    >ขั้นตอนทำงาน <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
-  ></a>
-  <a
-    routerLink="/"
-    fragment="Pricing"
-    (click)="toggleMobileMenu()"
-    class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
-    >แพ็กเกจ <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
-  ></a>
-  <a
-    routerLink="/login"
-    (click)="toggleMobileMenu()"
-    class="py-4 text-emerald-600 font-bold sm:hidden flex justify-between items-center"
-    >เข้าสู่ระบบ <i class="fa-solid fa-arrow-right text-xs"></i
-  ></a>
-</div>
+  ></div>
+}
+@if (isMobileMenuOpen) {
+  <div
+    class="fixed top-[70px] left-0 w-full bg-white shadow-xl z-[950] border-t border-slate-100 lg:hidden flex flex-col px-6 py-2 animate-in"
+  >
+    <a
+      routerLink="/"
+      fragment="CoreSolutions"
+      (click)="toggleMobileMenu()"
+      class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
+      >โมดูลหลัก <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
+    ></a>
+    <a
+      routerLink="/"
+      fragment="Explorer"
+      (click)="toggleMobileMenu()"
+      class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
+      >สำรวจแพลตฟอร์ม <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
+    ></a>
+    <a
+      routerLink="/"
+      fragment="Workflow"
+      (click)="toggleMobileMenu()"
+      class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
+      >ขั้นตอนทำงาน <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
+    ></a>
+    <a
+      routerLink="/"
+      fragment="Pricing"
+      (click)="toggleMobileMenu()"
+      class="py-4 text-slate-800 font-bold border-b border-slate-100 flex justify-between items-center"
+      >แพ็กเกจ <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i
+    ></a>
+    <a
+      routerLink="/login"
+      (click)="toggleMobileMenu()"
+      class="py-4 text-emerald-600 font-bold sm:hidden flex justify-between items-center"
+      >เข้าสู่ระบบ <i class="fa-solid fa-arrow-right text-xs"></i
+    ></a>
+  </div>
+}
 
 <!-- --- BACKGROUND EFFECTS --- -->
 <div class="ambient-background">
@@ -93,63 +91,68 @@
       [style.width.%]="heroSlides.length * 100"
       [style.transform]="'translateX(-' + currentSlideIndex * (100 / heroSlides.length) + '%)'"
     >
-      <div
-        *ngFor="let slide of heroSlides; let i = index"
-        class="carousel-slide h-full flex-shrink-0 relative bg-cover bg-center"
-        [style.width.%]="100 / heroSlides.length"
-        [style.background-image]="'url(' + slide.image + ')'"
-      >
-        <!-- Slide Content for Royal Blessing -->
-        <div *ngIf="slide.isRoyalBlessing" class="w-full h-full">
-          <!-- Full-bleed background is displayed via style.background-image -->
-        </div>
-
-        <!-- Slide Content for regular slides -->
-        <div *ngIf="!slide.isRoyalBlessing" class="h-full w-full relative">
-          <!-- Light Gradient Mesh Overlay (ขาว-เขียว สว่างสดใส) -->
-          <div class="bg-mesh absolute inset-0"></div>
-
-          <!-- Slide Content -->
-          <div
-            class="hero-content max-w-5xl mx-auto text-center px-6 lg:px-12 flex flex-col justify-center h-full relative z-10"
-          >
-            <div class="badge-premium mx-auto mb-6">
-              <span class="badge-dot"></span> {{ slide.badge }}
+      @for (slide of heroSlides; track slide; let i = $index) {
+        <div
+          class="carousel-slide h-full flex-shrink-0 relative bg-cover bg-center"
+          [style.width.%]="100 / heroSlides.length"
+          [style.background-image]="'url(' + slide.image + ')'"
+        >
+          <!-- Slide Content for Royal Blessing -->
+          @if (slide.isRoyalBlessing) {
+            <div class="w-full h-full">
+              <!-- Full-bleed background is displayed via style.background-image -->
             </div>
-            <h1
-              class="hero-title text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-black leading-tight mb-6 text-slate-900"
-            >
-              {{ slide.titleTh }}<br />
-              <span
-                class="text-emerald-700 font-semibold block mt-2 text-xl md:text-2xl lg:text-3xl tracking-tight"
+          }
+
+          <!-- Slide Content for regular slides -->
+          @if (!slide.isRoyalBlessing) {
+            <div class="h-full w-full relative">
+              <!-- Light Gradient Mesh Overlay (ขาว-เขียว สว่างสดใส) -->
+              <div class="bg-mesh absolute inset-0"></div>
+
+              <!-- Slide Content -->
+              <div
+                class="hero-content max-w-5xl mx-auto text-center px-6 lg:px-12 flex flex-col justify-center h-full relative z-10"
               >
-                {{ slide.titleEn }}
-              </span>
-            </h1>
-            <p
-              class="hero-subtitle text-base md:text-lg lg:text-xl text-slate-600 max-w-3xl mx-auto mb-8 leading-relaxed"
-            >
-              {{ slide.subtitleTh }}
-            </p>
-            <div
-              class="hero-actions flex flex-col sm:flex-row items-center justify-center gap-4 lg:gap-6"
-            >
-              <a
-                routerLink="/register"
-                class="btn-premium-solid w-full sm:w-auto text-center justify-center"
-              >
-                {{ slide.primaryCta }} <i class="fa-solid fa-arrow-right ml-2"></i>
-              </a>
-              <a
-                routerLink="/org/profile"
-                class="btn-premium-glass w-full sm:w-auto text-center justify-center"
-              >
-                {{ slide.secondaryCta }}
-              </a>
+                <div class="badge-premium mx-auto mb-6">
+                  <span class="badge-dot"></span> {{ slide.badge }}
+                </div>
+                <h1
+                  class="hero-title text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-black leading-tight mb-6 text-slate-900"
+                >
+                  {{ slide.titleTh }}<br />
+                  <span
+                    class="text-emerald-700 font-semibold block mt-2 text-xl md:text-2xl lg:text-3xl tracking-tight"
+                  >
+                    {{ slide.titleEn }}
+                  </span>
+                </h1>
+                <p
+                  class="hero-subtitle text-base md:text-lg lg:text-xl text-slate-600 max-w-3xl mx-auto mb-8 leading-relaxed"
+                >
+                  {{ slide.subtitleTh }}
+                </p>
+                <div
+                  class="hero-actions flex flex-col sm:flex-row items-center justify-center gap-4 lg:gap-6"
+                >
+                  <a
+                    routerLink="/register"
+                    class="btn-premium-solid w-full sm:w-auto text-center justify-center"
+                  >
+                    {{ slide.primaryCta }} <i class="fa-solid fa-arrow-right ml-2"></i>
+                  </a>
+                  <a
+                    routerLink="/org/profile"
+                    class="btn-premium-glass w-full sm:w-auto text-center justify-center"
+                  >
+                    {{ slide.secondaryCta }}
+                  </a>
+                </div>
+              </div>
             </div>
-          </div>
+          }
         </div>
-      </div>
+      }
     </div>
   </div>
 
@@ -173,13 +176,14 @@
   <div
     class="carousel-dots flex justify-center gap-2 md:gap-3 absolute bottom-6 md:bottom-8 left-0 right-0 z-20"
   >
-    <button
-      *ngFor="let slide of heroSlides; let i = index"
-      (click)="setSlide(i)"
-      [class.active]="i === currentSlideIndex"
-      class="carousel-dot"
-      [attr.aria-label]="'Go to slide ' + (i + 1)"
-    ></button>
+    @for (slide of heroSlides; track slide; let i = $index) {
+      <button
+        (click)="setSlide(i)"
+        [class.active]="i === currentSlideIndex"
+        class="carousel-dot"
+        [attr.aria-label]="'Go to slide ' + (i + 1)"
+      ></button>
+    }
   </div>
 </section>
 
@@ -435,59 +439,64 @@
             class="window-body p-4 bg-slate-50 flex items-center justify-center min-h-[380px] border-none"
           >
             <!-- CFO TAB SCREENSHOT -->
-            <div *ngIf="activeTab === 'cfo'" class="preview-content animate-in text-center">
-              <img
-                src="assets/image/Carbon footprint.png"
-                alt="Carbon Footprint Platform"
-                class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
-                loading="lazy"
-              />
-              <span class="text-xs text-slate-500 mt-3 block"
-                >ภาพจริงหน้าต่างแสดงรายงานผลการปล่อยก๊าซคาร์บอนฟุตพริ้นท์</span
-              >
-            </div>
+            @if (activeTab === 'cfo') {
+              <div class="preview-content animate-in text-center">
+                <img
+                  src="assets/image/Carbon footprint.png"
+                  alt="Carbon Footprint Platform"
+                  class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
+                  loading="lazy"
+                />
+                <span class="text-xs text-slate-500 mt-3 block"
+                  >ภาพจริงหน้าต่างแสดงรายงานผลการปล่อยก๊าซคาร์บอนฟุตพริ้นท์</span
+                >
+              </div>
+            }
 
             <!-- GREEN OFFICE SCREENSHOT -->
-            <div
-              *ngIf="activeTab === 'green-office'"
-              class="preview-content animate-in text-center"
-            >
-              <img
-                src="assets/image/Green Office.png"
-                alt="Green Office Platform"
-                class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
-                loading="lazy"
-              />
-              <span class="text-xs text-slate-500 mt-3 block"
-                >ภาพจริงระบบเช็คลิสต์และตรวจนโยบายประเมินสำนักงานสีเขียว</span
-              >
-            </div>
+            @if (activeTab === 'green-office') {
+              <div class="preview-content animate-in text-center">
+                <img
+                  src="assets/image/Green Office.png"
+                  alt="Green Office Platform"
+                  class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
+                  loading="lazy"
+                />
+                <span class="text-xs text-slate-500 mt-3 block"
+                  >ภาพจริงระบบเช็คลิสต์และตรวจนโยบายประเมินสำนักงานสีเขียว</span
+                >
+              </div>
+            }
 
             <!-- AI OCR SCREENSHOT -->
-            <div *ngIf="activeTab === 'ai-ocr'" class="preview-content animate-in text-center">
-              <img
-                src="assets/image/How it work.png"
-                alt="AI Scan OCR Platform"
-                class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
-                loading="lazy"
-              />
-              <span class="text-xs text-slate-500 mt-3 block"
-                >ภาพจำลองขั้นตอนอัจฉริยะดึงค่าคีย์เวิร์ดจากใบเสร็จพลังงาน</span
-              >
-            </div>
+            @if (activeTab === 'ai-ocr') {
+              <div class="preview-content animate-in text-center">
+                <img
+                  src="assets/image/How it work.png"
+                  alt="AI Scan OCR Platform"
+                  class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
+                  loading="lazy"
+                />
+                <span class="text-xs text-slate-500 mt-3 block"
+                  >ภาพจำลองขั้นตอนอัจฉริยะดึงค่าคีย์เวิร์ดจากใบเสร็จพลังงาน</span
+                >
+              </div>
+            }
 
             <!-- REPORTS SCREENSHOT -->
-            <div *ngIf="activeTab === 'reports'" class="preview-content animate-in text-center">
-              <img
-                src="assets/image/002.png"
-                alt="ESG Analytics Dashboard"
-                class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
-                loading="lazy"
-              />
-              <span class="text-xs text-slate-500 mt-3 block"
-                >ภาพจำลองแดชบอร์ดสถิติวิเคราะห์พลังงานระดับพรีเมียม</span
-              >
-            </div>
+            @if (activeTab === 'reports') {
+              <div class="preview-content animate-in text-center">
+                <img
+                  src="assets/image/002.png"
+                  alt="ESG Analytics Dashboard"
+                  class="w-full h-auto rounded-xl shadow-lg border border-slate-200"
+                  loading="lazy"
+                />
+                <span class="text-xs text-slate-500 mt-3 block"
+                  >ภาพจำลองแดชบอร์ดสถิติวิเคราะห์พลังงานระดับพรีเมียม</span
+                >
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -638,146 +647,171 @@
       </div>
     </div>
 
-    <div *ngIf="plansLoading" class="text-center py-12 text-slate-500">
-      <div class="spinner-border text-success" role="status"></div>
-      <p class="mt-3">กำลังโหลดแพ็กเกจจากระบบ...</p>
-    </div>
-    <div
-      *ngIf="plansLoadError"
-      class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-800"
-    >
-      ไม่สามารถโหลดข้อมูลแพ็กเกจจากฐานข้อมูลได้ในขณะนี้ กรุณาลองใหม่ภายหลัง
-    </div>
-    <div
-      *ngIf="!plansLoading && !plansLoadError && plans.length === 0"
-      class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-slate-600"
-    >
-      ยังไม่มีแพ็กเกจที่เปิดใช้งานในระบบ
-    </div>
+    @if (plansLoading) {
+      <div class="text-center py-12 text-slate-500">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="mt-3">กำลังโหลดแพ็กเกจจากระบบ...</p>
+      </div>
+    }
+    @if (plansLoadError) {
+      <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-800">
+        ไม่สามารถโหลดข้อมูลแพ็กเกจจากฐานข้อมูลได้ในขณะนี้ กรุณาลองใหม่ภายหลัง
+      </div>
+    }
+    @if (!plansLoading && !plansLoadError && plans.length === 0) {
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-slate-600">
+        ยังไม่มีแพ็กเกจที่เปิดใช้งานในระบบ
+      </div>
+    }
 
     <!-- Pricing Cards Grid: source of truth is subscription_plans in PostgreSQL -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-      <div
-        *ngFor="let plan of plans"
-        [class]="
-          plan.badge === 'popular' || plan.badge === 'recommended'
-            ? 'pricing-card featured-pricing-card border-2 border-emerald-500 rounded-3xl p-8 flex flex-col justify-between shadow-xl relative overflow-hidden bg-emerald-950 text-white'
-            : 'pricing-card border border-slate-200 rounded-3xl p-8 flex flex-col justify-between hover:shadow-2xl transition-all duration-300 bg-white'
-        "
-      >
-        <!-- Premium Badge Ribbon -->
+      @for (plan of plans; track plan) {
         <div
-          *ngIf="plan.badge === 'popular' || plan.badge === 'recommended'"
-          class="absolute right-[-32px] top-[16px] bg-emerald-500 text-slate-950 font-black text-[9px] py-1.5 px-10 transform rotate-45 uppercase tracking-widest font-mono"
-        >
-          {{ plan.badge === 'popular' ? 'Popular' : 'Recommend' }}
-        </div>
-
-        <div>
-          <span
-            class="pricing-tier font-extrabold text-xs uppercase tracking-widest block mb-4 font-mono"
-            [class.text-slate-400]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-            [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
-          >
-            {{
-              plan.plan_name === 'Free Plan'
-                ? 'Starter Tier'
-                : plan.plan_name === 'Professional'
-                  ? 'Business Tier'
-                  : 'Enterprise Tier'
-            }}
-          </span>
-          <h3
-            class="pricing-title text-2xl font-black mb-2"
-            [class.text-slate-800]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-            [class.text-white]="plan.badge === 'popular' || plan.badge === 'recommended'"
-          >
-            {{ plan.plan_name }}
-          </h3>
-          <p
-            class="pricing-desc text-xs leading-relaxed mb-6"
-            [class.text-slate-500]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-            [class.text-slate-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
-          >
-            {{ plan.description }}
-          </p>
-
-          <div class="pricing-fee font-mono mb-8">
-            <span
-              class="text-3xl font-black"
-              [class.text-slate-800]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-              [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
-            >
-              <ng-container *ngIf="plan.price_per_month === 0">฿0</ng-container>
-              <ng-container *ngIf="plan.price_per_month > 0">
-                ฿{{
-                  (billingCycle === 'monthly'
-                    ? plan.price_per_month
-                    : (plan.price_per_month * 12 * 0.8) / 12
-                  ) | number: '1.0-0'
-                }}
-              </ng-container>
-            </span>
-            <span class="text-slate-400 text-sm"> / เดือน</span>
-          </div>
-
-          <ul
-            class="pricing-features space-y-3 pt-6 border-t text-xs font-semibold"
-            [class.border-slate-100]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-            [class.text-slate-600]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-            [class.border-emerald-800]="plan.badge === 'popular' || plan.badge === 'recommended'"
-            [class.text-slate-300]="plan.badge === 'popular' || plan.badge === 'recommended'"
-          >
-            <!-- Standard dynamic locs and users specs -->
-            <li *ngIf="plan.max_locations">
-              <i
-                class="fa-solid fa-circle-check mr-2"
-                [class.text-emerald-500]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-                [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
-              ></i>
-              รองรับ
-              {{ plan.max_locations === 999 ? 'ไม่จำกัด' : plan.max_locations }} สาขา/หน่วยงานย่อย
-            </li>
-            <li *ngIf="plan.max_users">
-              <i
-                class="fa-solid fa-circle-check mr-2"
-                [class.text-emerald-500]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-                [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
-              ></i>
-              สูงสุด {{ plan.max_users === 999 ? 'ไม่จำกัด' : plan.max_users }} ผู้ใช้งาน
-            </li>
-
-            <!-- Specific plan features mapping -->
-            <li *ngFor="let feat of plan.features">
-              <i
-                class="fa-solid fa-circle-check mr-2"
-                [class.text-emerald-500]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
-                [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
-              ></i>
-              {{ feat.feature_name }}
-            </li>
-          </ul>
-        </div>
-
-        <!-- Call-to-action button redirection -->
-        <a
-          [routerLink]="plan.price_per_month === 0 ? '/register' : '/login'"
-          class="w-full text-center justify-center text-xs py-3 px-6 mt-8 rounded-full font-bold shadow-lg block hover:scale-[1.02] transition-transform duration-200"
           [class]="
             plan.badge === 'popular' || plan.badge === 'recommended'
-              ? 'btn-premium-solid bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-500 hover:border-emerald-400 font-extrabold'
-              : 'btn-premium-glass text-slate-900 border-slate-900 hover:bg-slate-900 hover:text-white'
+              ? 'pricing-card featured-pricing-card border-2 border-emerald-500 rounded-3xl p-8 flex flex-col justify-between shadow-xl relative overflow-hidden bg-emerald-950 text-white'
+              : 'pricing-card border border-slate-200 rounded-3xl p-8 flex flex-col justify-between hover:shadow-2xl transition-all duration-300 bg-white'
           "
         >
-          {{
-            plan.price_per_month === 0
-              ? 'เริ่มต้นใช้งานฟรี'
-              : plan.price_per_month === 9900
-                ? 'ติดต่อฝ่ายบริการองค์กร'
-                : 'สมัครสมาชิกระดับโปร'
-          }}
-        </a>
-      </div>
+          <!-- Premium Badge Ribbon -->
+          @if (plan.badge === 'popular' || plan.badge === 'recommended') {
+            <div
+              class="absolute right-[-32px] top-[16px] bg-emerald-500 text-slate-950 font-black text-[9px] py-1.5 px-10 transform rotate-45 uppercase tracking-widest font-mono"
+            >
+              {{ plan.badge === 'popular' ? 'Popular' : 'Recommend' }}
+            </div>
+          }
+
+          <div>
+            <span
+              class="pricing-tier font-extrabold text-xs uppercase tracking-widest block mb-4 font-mono"
+              [class.text-slate-400]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
+              [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
+            >
+              {{
+                plan.plan_name === 'Free Plan'
+                  ? 'Starter Tier'
+                  : plan.plan_name === 'Professional'
+                    ? 'Business Tier'
+                    : 'Enterprise Tier'
+              }}
+            </span>
+            <h3
+              class="pricing-title text-2xl font-black mb-2"
+              [class.text-slate-800]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
+              [class.text-white]="plan.badge === 'popular' || plan.badge === 'recommended'"
+            >
+              {{ plan.plan_name }}
+            </h3>
+            <p
+              class="pricing-desc text-xs leading-relaxed mb-6"
+              [class.text-slate-500]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
+              [class.text-slate-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
+            >
+              {{ plan.description }}
+            </p>
+
+            <div class="pricing-fee font-mono mb-8">
+              <span
+                class="text-3xl font-black"
+                [class.text-slate-800]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
+                [class.text-emerald-400]="plan.badge === 'popular' || plan.badge === 'recommended'"
+              >
+                @if (plan.price_per_month === 0) {
+                  ฿0
+                }
+                @if (plan.price_per_month > 0) {
+                  ฿{{
+                    (billingCycle === 'monthly'
+                      ? plan.price_per_month
+                      : (plan.price_per_month * 12 * 0.8) / 12
+                    ) | number: '1.0-0'
+                  }}
+                }
+              </span>
+              <span class="text-slate-400 text-sm"> / เดือน</span>
+            </div>
+
+            <ul
+              class="pricing-features space-y-3 pt-6 border-t text-xs font-semibold"
+              [class.border-slate-100]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
+              [class.text-slate-600]="plan.badge !== 'popular' && plan.badge !== 'recommended'"
+              [class.border-emerald-800]="plan.badge === 'popular' || plan.badge === 'recommended'"
+              [class.text-slate-300]="plan.badge === 'popular' || plan.badge === 'recommended'"
+            >
+              <!-- Standard dynamic locs and users specs -->
+              @if (plan.max_locations) {
+                <li>
+                  <i
+                    class="fa-solid fa-circle-check mr-2"
+                    [class.text-emerald-500]="
+                      plan.badge !== 'popular' && plan.badge !== 'recommended'
+                    "
+                    [class.text-emerald-400]="
+                      plan.badge === 'popular' || plan.badge === 'recommended'
+                    "
+                  ></i>
+                  รองรับ
+                  {{
+                    plan.max_locations === 999 ? 'ไม่จำกัด' : plan.max_locations
+                  }}
+                  สาขา/หน่วยงานย่อย
+                </li>
+              }
+              @if (plan.max_users) {
+                <li>
+                  <i
+                    class="fa-solid fa-circle-check mr-2"
+                    [class.text-emerald-500]="
+                      plan.badge !== 'popular' && plan.badge !== 'recommended'
+                    "
+                    [class.text-emerald-400]="
+                      plan.badge === 'popular' || plan.badge === 'recommended'
+                    "
+                  ></i>
+                  สูงสุด {{ plan.max_users === 999 ? 'ไม่จำกัด' : plan.max_users }} ผู้ใช้งาน
+                </li>
+              }
+
+              <!-- Specific plan features mapping -->
+              @for (feat of plan.features; track feat) {
+                <li>
+                  <i
+                    class="fa-solid fa-circle-check mr-2"
+                    [class.text-emerald-500]="
+                      plan.badge !== 'popular' && plan.badge !== 'recommended'
+                    "
+                    [class.text-emerald-400]="
+                      plan.badge === 'popular' || plan.badge === 'recommended'
+                    "
+                  ></i>
+                  {{ feat.feature_name }}
+                </li>
+              }
+            </ul>
+          </div>
+
+          <!-- Call-to-action button redirection -->
+          <a
+            [routerLink]="plan.price_per_month === 0 ? '/register' : '/login'"
+            class="w-full text-center justify-center text-xs py-3 px-6 mt-8 rounded-full font-bold shadow-lg block hover:scale-[1.02] transition-transform duration-200"
+            [class]="
+              plan.badge === 'popular' || plan.badge === 'recommended'
+                ? 'btn-premium-solid bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-500 hover:border-emerald-400 font-extrabold'
+                : 'btn-premium-glass text-slate-900 border-slate-900 hover:bg-slate-900 hover:text-white'
+            "
+          >
+            {{
+              plan.price_per_month === 0
+                ? 'เริ่มต้นใช้งานฟรี'
+                : plan.price_per_month === 9900
+                  ? 'ติดต่อฝ่ายบริการองค์กร'
+                  : 'สมัครสมาชิกระดับโปร'
+            }}
+          </a>
+        </div>
+      }
     </div>
   </div>
 </section>

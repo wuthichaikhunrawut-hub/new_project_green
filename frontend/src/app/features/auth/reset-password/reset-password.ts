@@ -1,21 +1,23 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink, BrandLogoComponent],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css',
 })
 export class ResetPasswordComponent implements OnInit {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   token = '';
   newPassword = '';
@@ -56,7 +58,10 @@ export class ResetPasswordComponent implements OnInit {
     }
 
     this.isLoading = true;
-    this.authService.resetPassword(this.token, this.newPassword).subscribe({
+    this.authService
+      .resetPassword(this.token, this.newPassword)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.isLoading = false;
         this.isSuccess = true;

@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -9,6 +9,7 @@ import { ToastService } from '../../../core/services/toast.service';
 @Component({
   selector: 'app-assessor-assignments',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './assignments.html',
   styleUrl: './assignments.css',
@@ -62,7 +63,7 @@ export class AssessorAssignmentsComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.toast.error('à¹‚à¸«à¸¥à¸”à¸£à¸²à¸¢à¸à¸²à¸£à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+        this.toast.error('โหลดรายการไม่สำเร็จ');
         this.cdr.markForCheck();
       },
     });
@@ -76,12 +77,12 @@ export class AssessorAssignmentsComponent implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      PENDING: 'à¸£à¸­à¸”à¸³à¹€à¸™à¸´à¸™à¸à¸²à¸£',
-      SUBMITTED: 'à¸ªà¹ˆà¸‡à¹à¸¥à¹‰à¸§',
-      IN_REVIEW: 'à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆ',
-      REVISION_REQUESTED: 'à¸£à¸­à¹à¸à¹‰à¹„à¸‚',
-      APPROVED: 'à¸­à¸™à¸¸à¸¡à¸±à¸•à¸´',
-      REJECTED: 'à¸›à¸à¸´à¹€à¸ªà¸˜',
+      PENDING: 'รอดำเนินการ',
+      SUBMITTED: 'ส่งแล้ว',
+      IN_REVIEW: 'กำลังตรวจ',
+      REVISION_REQUESTED: 'รอแก้ไข',
+      APPROVED: 'อนุมัติ',
+      REJECTED: 'ปฏิเสธ',
     };
     return map[status] ?? status;
   }
@@ -122,9 +123,9 @@ export class AssessorAssignmentsComponent implements OnInit {
   }
 
   getCertLevel(score: number): string {
-    if (score >= 90) return 'ðŸ¥‡ à¸—à¸­à¸‡';
-    if (score >= 70) return 'ðŸ¥ˆ à¹€à¸‡à¸´à¸™';
-    if (score >= 50) return 'ðŸ¥‰ à¸—à¸­à¸‡à¹à¸”à¸‡';
+    if (score >= 90) return 'ระดับทอง';
+    if (score >= 70) return 'ระดับเงิน';
+    if (score >= 50) return 'ระดับทองแดง';
     return '-';
   }
 }

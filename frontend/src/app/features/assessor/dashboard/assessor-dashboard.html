@@ -9,96 +9,106 @@
         <p class="greeting-sub">{{ greeting }},</p>
         <h1 class="greeting-name">{{ currentUser?.username ?? 'ผู้ตรวจประเมิน' }}</h1>
         <p class="greeting-role">
-          <i class="fa-solid fa-shield-check"></i>
+          <app-icon name="user-shield" [size]="15"></app-icon>
           ผู้ตรวจประเมิน Green Office
         </p>
       </div>
     </div>
     <div class="greeting-right">
       <button class="refresh-btn" (click)="loadDashboard()" [disabled]="isLoading">
-        <i class="fa-solid fa-rotate" [class.spin]="isLoading"></i>
+        <app-icon name="refresh" [size]="15" [class.spin]="isLoading"></app-icon>
         รีเฟรช
       </button>
       <a routerLink="/assessor/assignments" class="all-jobs-btn">
-        <i class="fa-solid fa-list-check"></i>
+        <app-icon name="checklist" [size]="16"></app-icon>
         งานทั้งหมด
       </a>
     </div>
   </div>
 
   <!-- ══ LOADING ══ -->
-  <div class="loading-state" *ngIf="isLoading">
-    <div class="spinner-ring"></div>
-    <p>กำลังโหลดข้อมูล...</p>
-  </div>
+  @if (isLoading) {
+    <div class="loading-state">
+      <div class="spinner-ring"></div>
+      <p>กำลังโหลดข้อมูล...</p>
+    </div>
+  }
 
-  <ng-container *ngIf="!isLoading">
+  @if (!isLoading) {
     <!-- ══ STAT CARDS ══ -->
     <div class="stats-grid">
-      <div
-        *ngFor="let card of statCards"
-        class="stat-card"
-        [ngClass]="card.tone"
-        [class.stat-red-alert]="card.deadline && stats.nearDeadline > 0"
-      >
-        <div class="stat-icon">
-          <i class="fa-solid" [ngClass]="card.icon"></i>
-          <span class="alert-pulse" *ngIf="card.deadline && stats.nearDeadline > 0"></span>
-        </div>
-        <div class="stat-body">
-          <p class="stat-label">{{ card.label }}</p>
-          <p class="stat-number">{{ stats[card.key] }}</p>
-        </div>
+      @for (card of statCards; track card) {
         <div
-          class="stat-trend"
-          [class.stat-trend-urgent]="card.deadline && stats.nearDeadline > 0"
-          *ngIf="!card.hideTrendWhenEmpty || stats[card.key] > 0"
+          class="stat-card"
+          [ngClass]="card.tone"
+          [class.stat-red-alert]="card.deadline && stats.nearDeadline > 0"
         >
-          <i
-            class="fa-solid"
-            [ngClass]="card.deadline && stats.nearDeadline === 0 ? 'fa-check' : card.trendIcon"
-          ></i>
-          {{ card.deadline && stats.nearDeadline === 0 ? 'ทุกอย่างปกติ' : card.trendText }}
+          <div class="stat-icon">
+            <app-icon [name]="card.icon" [size]="20"></app-icon>
+            @if (card.deadline && stats.nearDeadline > 0) {
+              <span class="alert-pulse"></span>
+            }
+          </div>
+          <div class="stat-body">
+            <p class="stat-label">{{ card.label }}</p>
+            <p class="stat-number">{{ stats[card.key] }}</p>
+          </div>
+          @if (!card.hideTrendWhenEmpty || stats[card.key] > 0) {
+            <div
+              class="stat-trend"
+              [class.stat-trend-urgent]="card.deadline && stats.nearDeadline > 0"
+            >
+              <app-icon
+                [name]="card.deadline && stats.nearDeadline === 0 ? 'check' : card.trendIcon"
+                [size]="13"
+              ></app-icon>
+              {{ card.deadline && stats.nearDeadline === 0 ? 'ทุกอย่างปกติ' : card.trendText }}
+            </div>
+          }
         </div>
-      </div>
+      }
     </div>
 
     <!-- ══ NEAR DEADLINE ALERT ══ -->
-    <div class="deadline-alert" *ngIf="nearDeadlineItems.length > 0">
-      <div class="deadline-alert-header">
-        <i class="fa-solid fa-fire-flame-curved"></i>
-        <span
-          >รายการที่รอนานเกิน 10 วัน — ต้องดำเนินการด่วน ({{
-            nearDeadlineItems.length
-          }}
-          รายการ)</span
-        >
-      </div>
-      <div class="deadline-list">
-        <div class="deadline-item" *ngFor="let item of nearDeadlineItems">
-          <div class="deadline-item-left">
-            <div class="deadline-org">
-              <i class="fa-solid fa-building"></i>
-              {{ item.orgName }}
+    @if (nearDeadlineItems.length > 0) {
+      <div class="deadline-alert">
+        <div class="deadline-alert-header">
+          <app-icon name="fire" [size]="16"></app-icon>
+          <span
+            >รายการที่รอนานเกิน 10 วัน — ต้องดำเนินการด่วน ({{
+              nearDeadlineItems.length
+            }}
+            รายการ)</span
+          >
+        </div>
+        <div class="deadline-list">
+          @for (item of nearDeadlineItems; track item) {
+            <div class="deadline-item">
+              <div class="deadline-item-left">
+                <div class="deadline-org">
+                  <app-icon name="building" [size]="15"></app-icon>
+                  {{ item.orgName }}
+                </div>
+                <div class="deadline-meta">
+                  ปี {{ item.assessmentYear }}
+                  <span class="dot">·</span>
+                  รอมา <strong class="days-urgent">{{ getDaysWaiting(item) }} วัน</strong>
+                  <span class="dot">·</span>
+                  <span class="badge-sm" [class]="statusClass(item.status)">{{
+                    statusLabel(item.status)
+                  }}</span>
+                </div>
+              </div>
+              <div class="deadline-actions">
+                <a [routerLink]="['/requests/evaluate', item.id]" class="btn-urgent">
+                  <app-icon name="bolt" [size]="14"></app-icon> ตรวจด่วน
+                </a>
+              </div>
             </div>
-            <div class="deadline-meta">
-              ปี {{ item.assessmentYear }}
-              <span class="dot">·</span>
-              รอมา <strong class="days-urgent">{{ getDaysWaiting(item) }} วัน</strong>
-              <span class="dot">·</span>
-              <span class="badge-sm" [class]="statusClass(item.status)">{{
-                statusLabel(item.status)
-              }}</span>
-            </div>
-          </div>
-          <div class="deadline-actions">
-            <a [routerLink]="['/requests/evaluate', item.id]" class="btn-urgent">
-              <i class="fa-solid fa-bolt"></i> ตรวจด่วน
-            </a>
-          </div>
+          }
         </div>
       </div>
-    </div>
+    }
 
     <!-- ══ MAIN CONTENT: 2 COLUMN ══ -->
     <div class="main-grid">
@@ -106,71 +116,83 @@
       <div class="assignments-panel">
         <div class="panel-header">
           <h2 class="panel-title">
-            <i class="fa-solid fa-list-check"></i>
+            <app-icon name="checklist" [size]="17"></app-icon>
             คำขอที่ต้องดำเนินการ
           </h2>
           <a routerLink="/assessor/assignments" class="see-all-link">ดูทั้งหมด →</a>
         </div>
 
-        <div class="empty-state" *ngIf="activeItems.length === 0">
-          <i class="fa-regular fa-circle-check"></i>
-          <p>ไม่มีคำขอค้างในขณะนี้</p>
-          <span>งานของท่านเป็นปัจจุบัน ✓</span>
-        </div>
-
-        <div class="assignment-list" *ngIf="activeItems.length > 0">
-          <div class="assignment-card" *ngFor="let item of activeItems">
-            <div class="assignment-top">
-              <div class="org-info">
-                <div class="org-avatar">{{ item.orgName.charAt(0) }}</div>
-                <div>
-                  <div class="org-name">{{ item.orgName }}</div>
-                  <div class="org-meta">
-                    ปีประเมิน {{ item.assessmentYear }}
-                    <span class="dot">·</span>
-                    <span *ngIf="item.submittedAt"> ส่งมา {{ getDaysWaiting(item) }} วัน </span>
-                  </div>
-                </div>
-              </div>
-              <div class="assignment-badges">
-                <span class="badge-sm" [class]="statusClass(item.status)">{{
-                  statusLabel(item.status)
-                }}</span>
-              </div>
-            </div>
-
-            <!-- Carbon Mini Summary -->
-            <div class="carbon-mini" *ngIf="item.carbonSummary">
-              <div class="carbon-mini-title">
-                <i class="fa-solid fa-leaf"></i>
-                Carbon: {{ item.carbonSummary.totalEmission | number: '1.1-1' }} tCO₂e
-              </div>
-              <div class="scope-bars">
-                <div class="scope-bar-row" *ngFor="let scope of item.carbonSummary.scopes">
-                  <span class="scope-tag">S{{ scope.scope }}</span>
-                  <div class="scope-track">
-                    <div
-                      class="scope-fill"
-                      [style.width]="
-                        scopeBarWidth(scope.totalEmission, item.carbonSummary.totalEmission)
-                      "
-                      [style.min-width]="scope.totalEmission > 0 ? '4px' : '0'"
-                      [style.background]="getScopeColor(scope.scope)"
-                    ></div>
-                  </div>
-                  <span class="scope-val">{{ scope.totalEmission | number: '1.1-1' }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Quick Actions -->
-            <div class="quick-actions">
-              <a [routerLink]="['/requests/evaluate', item.id]" class="qa-primary">
-                <i class="fa-solid fa-clipboard-check"></i> ตรวจประเมิน
-              </a>
-            </div>
+        @if (activeItems.length === 0) {
+          <div class="empty-state">
+            <i class="fa-regular fa-circle-check"></i>
+            <p>ไม่มีคำขอค้างในขณะนี้</p>
+            <span>งานของท่านเป็นปัจจุบัน ✓</span>
           </div>
-        </div>
+        }
+
+        @if (activeItems.length > 0) {
+          <div class="assignment-list">
+            @for (item of activeItems; track item) {
+              <div class="assignment-card">
+                <div class="assignment-top">
+                  <div class="org-info">
+                    <div class="org-avatar">{{ item.orgName.charAt(0) }}</div>
+                    <div>
+                      <div class="org-name">{{ item.orgName }}</div>
+                      <div class="org-meta">
+                        ปีประเมิน {{ item.assessmentYear }}
+                        <span class="dot">·</span>
+                        @if (item.submittedAt) {
+                          <span> ส่งมา {{ getDaysWaiting(item) }} วัน </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <div class="assignment-badges">
+                    <span class="badge-sm" [class]="statusClass(item.status)">{{
+                      statusLabel(item.status)
+                    }}</span>
+                  </div>
+                </div>
+
+                <!-- Carbon Mini Summary -->
+                @if (item.carbonSummary) {
+                  <div class="carbon-mini">
+                    <div class="carbon-mini-title">
+                      <i class="fa-solid fa-leaf"></i>
+                      Carbon: {{ item.carbonSummary.totalEmission | number: '1.1-1' }} tCO₂e
+                    </div>
+                    <div class="scope-bars">
+                      @for (scope of item.carbonSummary.scopes; track scope) {
+                        <div class="scope-bar-row">
+                          <span class="scope-tag">S{{ scope.scope }}</span>
+                          <div class="scope-track">
+                            <div
+                              class="scope-fill"
+                              [style.width]="
+                                scopeBarWidth(scope.totalEmission, item.carbonSummary.totalEmission)
+                              "
+                              [style.min-width]="scope.totalEmission > 0 ? '4px' : '0'"
+                              [style.background]="getScopeColor(scope.scope)"
+                            ></div>
+                          </div>
+                          <span class="scope-val">{{ scope.totalEmission | number: '1.1-1' }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                  <a [routerLink]="['/requests/evaluate', item.id]" class="qa-primary">
+                    <i class="fa-solid fa-clipboard-check"></i> ตรวจประเมิน
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+        }
       </div>
 
       <!-- RIGHT: Stats Summary -->
@@ -287,5 +309,5 @@
         </div>
       </div>
     </div>
-  </ng-container>
+  }
 </div>

@@ -1,5 +1,6 @@
 import { ToastService } from '../../core/services/toast.service';
-import { Component, inject, ChangeDetectorRef, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, ChangeDetectorRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeminiService, BillScanResult } from '../../core/services/gemini.service';
@@ -11,14 +12,19 @@ import {
 @Component({
   selector: 'app-ai-scan',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],
   templateUrl: './ai-scan.html',
   styleUrl: './ai-scan.css',
 })
 export class AiScanComponent implements OnInit {
+  private geminiService = inject(GeminiService);
+  private carbonService = inject(CarbonService);
+
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
   private factorsService = inject(EmissionFactorsService);
+  private destroyRef = inject(DestroyRef);
 
   factors: EmissionFactor[] = [];
   selectedFile: File | null = null;
@@ -35,20 +41,19 @@ export class AiScanComponent implements OnInit {
     date: '',
   };
 
-  constructor(
-    private geminiService: GeminiService,
-    private carbonService: CarbonService,
-  ) {}
-
   ngOnInit() {
-    this.factorsService.getFactors().subscribe({
-      next: (data) => {
-        this.factors = data;
-      },
-      error: (err) => {
-        console.error('Failed to load emission factors:', err);
-      },
-    });
+    this.factorsService
+      .getFactors()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.factors = data;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Failed to load emission factors:', err);
+        },
+      });
   }
 
   onFileChange(event: any) {

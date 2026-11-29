@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -16,9 +16,9 @@ export interface BillScanResult {
   providedIn: 'root',
 })
 export class GeminiService {
-  private apiUrl = `${environment.apiUrl}/gemini`;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = `${environment.apiUrl}/gemini`;
 
   /**
    * Upload a bill image to the backend for AI scanning.

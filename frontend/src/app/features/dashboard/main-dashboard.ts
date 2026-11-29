@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   OnInit,
   AfterViewInit,
@@ -18,11 +19,13 @@ import { InsightsService } from '../../core/services/insights.service';
 import { ScoreIndicatorInput } from '../../core/services/audit-score.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { environment } from '../../../environments/environment';
+import { AppIconComponent } from '../../shared/components/ui/icon/icon';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, AppIconComponent],
   templateUrl: './main-dashboard.html',
   styleUrls: ['./main-dashboard.css'],
 })
