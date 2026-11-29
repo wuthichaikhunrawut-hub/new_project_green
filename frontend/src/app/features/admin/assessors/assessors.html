@@ -132,21 +132,16 @@
 
 <!-- Assessor Details Modal -->
 @if (selectedAssessor) {
-  <div class="modal d-block bg-black/60 backdrop-blur-sm" tabindex="-1" style="z-index: 1055">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <div>
-            <h5 class="modal-title fw-bold mb-0 text-primary">
-              <i class="fa-solid fa-user-shield me-2"></i>รายละเอียดผู้ตรวจประเมิน
-            </h5>
-            <p class="text-muted small mb-0">ตรวจสอบข้อมูลคุณสมบัติก่อนดำเนินการอนุมัติ</p>
-          </div>
-          <button type="button" class="btn-close" (click)="closeModal()"></button>
-        </div>
-
-        <div class="modal-body p-4 bg-light bg-opacity-50">
-          <div class="row g-4">
+  <app-modal
+    [open]="selectedAssessor !== null"
+    title="รายละเอียดผู้ตรวจประเมิน"
+    subtitle="ตรวจสอบข้อมูลคุณสมบัติก่อนดำเนินการอนุมัติ"
+    maxWidth="4xl"
+    (close)="closeModal()"
+  >
+    <i modal-icon class="fa-solid fa-user-shield text-emerald-600"></i>
+    <div class="bg-light bg-opacity-50 p-2 rounded-2xl">
+      <div class="row g-4">
             <!-- Account Info -->
             <div class="col-md-6">
               <div class="card border-0 shadow-sm h-100 rounded-4">
@@ -341,123 +336,83 @@
           </div>
         </div>
 
-        <div class="modal-footer border-top-0 p-4">
-          <button type="button" class="btn btn-light px-4 border" (click)="closeModal()">
-            ปิดหน้าต่าง
-          </button>
-          <div class="d-flex gap-2">
-            @if (!selectedAssessor.assessor_verified) {
-              <button
-                type="button"
-                class="btn btn-danger px-4 shadow-sm"
-                (click)="verifyFromModal(false)"
-              >
-                <i class="fa-solid fa-xmark me-2"></i>ปฏิเสธการอนุมัติ
-              </button>
-            }
-            @if (!selectedAssessor.assessor_verified) {
-              <button
-                type="button"
-                class="btn btn-success px-5 shadow-sm fw-bold"
-                (click)="verifyFromModal(true)"
-              >
-                <i class="fa-solid fa-check me-2"></i>อนุมัติผู้ตรวจ
-              </button>
-            }
-            @if (selectedAssessor.assessor_verified) {
-              <button
-                type="button"
-                class="btn btn-warning px-5 shadow-sm fw-bold"
-                (click)="verifyFromModal(false)"
-              >
-                <i class="fa-solid fa-ban me-2"></i>ระงับสิทธิ์ผู้ตรวจ
-              </button>
-            }
-          </div>
+      <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
+        <button type="button" class="btn btn-light px-4 border rounded-pill" (click)="closeModal()">
+          ปิดหน้าต่าง
+        </button>
+        <div class="d-flex gap-2">
+          @if (!selectedAssessor.assessor_verified) {
+            <button
+              type="button"
+              class="btn btn-danger px-4 shadow-sm rounded-pill"
+              (click)="verifyFromModal(false)"
+            >
+              <i class="fa-solid fa-xmark me-2"></i>ปฏิเสธการอนุมัติ
+            </button>
+          }
+          @if (!selectedAssessor.assessor_verified) {
+            <button
+              type="button"
+              class="btn btn-success px-5 shadow-sm fw-bold rounded-pill"
+              (click)="verifyFromModal(true)"
+            >
+              <i class="fa-solid fa-check me-2"></i>อนุมัติผู้ตรวจ
+            </button>
+          }
+          @if (selectedAssessor.assessor_verified) {
+            <button
+              type="button"
+              class="btn btn-warning px-5 shadow-sm fw-bold rounded-pill"
+              (click)="verifyFromModal(false)"
+            >
+              <i class="fa-solid fa-ban me-2"></i>ระงับสิทธิ์ผู้ตรวจ
+            </button>
+          }
         </div>
       </div>
-    </div>
-  </div>
-}
+    </app-modal>
+  }
 
 <!-- Verify Confirm Modal -->
-@if (assessorToVerify) {
-  <div class="modal d-block bg-black/60 backdrop-blur-sm" tabindex="-1" style="z-index: 1055">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-dark">ยืนยันการดำเนินการ</h5>
-          <button type="button" class="btn-close" (click)="assessorToVerify = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-circle-exclamation text-warning mb-3" style="font-size: 3rem"></i>
-          <p class="mb-0">
-            คุณต้องการ<strong>{{
-              verifyActionTargetState ? 'อนุมัติ' : 'เพิกถอนหรือปฏิเสธ'
-            }}</strong
-            >สถานะผู้ตรวจประเมินของบุคคลนี้ใช่หรือไม่?
-          </p>
-          <p class="text-muted small mt-2">
-            {{ assessorToVerify.username }} ({{ assessorToVerify.email }})
-          </p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="assessorToVerify = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-warning rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmVerify()"
-          >
-            <i class="fa-solid fa-check me-2"></i> ยืนยัน
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="assessorToVerify !== null"
+  title="ยืนยันการดำเนินการ"
+  [message]="
+    assessorToVerify
+      ? 'คุณต้องการ' +
+        (verifyActionTargetState ? 'อนุมัติ' : 'เพิกถอนหรือปฏิเสธ') +
+        'สถานะผู้ตรวจประเมินของ ' +
+        assessorToVerify.username +
+        ' (' +
+        assessorToVerify.email +
+        ') ใช่หรือไม่?'
+      : ''
+  "
+  [variant]="verifyActionTargetState ? 'primary' : 'danger'"
+  confirmLabel="ยืนยัน"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmVerify()"
+  (cancel)="assessorToVerify = null"
+/>
 
 <!-- Suspend Confirm Modal -->
-@if (assessorToSuspend) {
-  <div class="modal d-block bg-black/60 backdrop-blur-sm" tabindex="-1" style="z-index: 1055">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-dark">ยืนยันการระงับบัญชี</h5>
-          <button type="button" class="btn-close" (click)="assessorToSuspend = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-circle-exclamation text-warning mb-3" style="font-size: 3rem"></i>
-          <p class="mb-0">
-            คุณต้องการ<strong>{{ assessorToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน' }}</strong
-            >บัญชีผู้ใช้งานนี้ใช่หรือไม่?
-          </p>
-          <p class="text-muted small mt-2">
-            {{ assessorToSuspend.username }} ({{ assessorToSuspend.email }})
-          </p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="assessorToSuspend = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-warning rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmSuspend()"
-          >
-            <i class="fa-solid fa-check me-2"></i> ยืนยัน
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="assessorToSuspend !== null"
+  title="ยืนยันการระงับบัญชี"
+  [message]="
+    assessorToSuspend
+      ? 'คุณต้องการ' +
+        (assessorToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน') +
+        'บัญชีผู้ใช้งาน ' +
+        assessorToSuspend.username +
+        ' (' +
+        assessorToSuspend.email +
+        ') ใช่หรือไม่?'
+      : ''
+  "
+  [variant]="assessorToSuspend?.is_active ? 'danger' : 'primary'"
+  confirmLabel="ยืนยัน"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmSuspend()"
+  (cancel)="assessorToSuspend = null"
+/>

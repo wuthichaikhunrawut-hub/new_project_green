@@ -166,10 +166,11 @@
 
 <!-- Add/Edit Branch Modal -->
 @if (showModal) {
-  <div
-    class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-fade-in"
-  >
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up">
+  <div class="app-modal-backdrop animate-fade-in" (click)="closeModal()">
+    <div
+      class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up"
+      (click)="$event.stopPropagation()"
+    >
       <div
         class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50"
       >

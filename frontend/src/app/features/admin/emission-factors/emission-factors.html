@@ -180,168 +180,107 @@
 </div>
 
 <!-- Edit Modal -->
-<div
-  id="emission-factor-modal"
-  #modalRef
-  class="modal bg-black/50 backdrop-blur-sm"
-  tabindex="-1"
-  [class.d-block]="selectedFactor"
-  [class.d-none]="!selectedFactor"
-  style="
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 99999 !important;
-  "
->
-  @if (selectedFactor) {
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header border-bottom-0 pb-0">
-          <h5 class="modal-title fw-bold">
-            {{
-              isSystemAdmin
-                ? selectedFactor.id
-                  ? 'แก้ไขค่าสัมประสิทธิ์'
-                  : 'เพิ่มตัวคูณใหม่'
-                : 'ยื่นข้อเสนอคำร้องแก้ไขค่าสัมประสิทธิ์'
-            }}
-          </h5>
-          <button type="button" class="btn-close" (click)="closeModal()"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="mb-3">
-            <label class="form-label text-muted small fw-bold">สโคป</label>
-            <select class="form-select" [(ngModel)]="selectedFactor.scope">
-              @for (s of scopes; track s) {
-                <option [value]="s">สโคป {{ s }}</option>
-              }
-            </select>
-          </div>
+@if (selectedFactor) {
+  <app-modal
+    [open]="selectedFactor !== null"
+    [title]="
+      isSystemAdmin
+        ? selectedFactor.id
+          ? 'แก้ไขค่าสัมประสิทธิ์'
+          : 'เพิ่มตัวคูณใหม่'
+        : 'ยื่นข้อเสนอคำร้องแก้ไขค่าสัมประสิทธิ์'
+    "
+    maxWidth="2xl"
+    (close)="closeModal()"
+  >
+    <div class="mb-3">
+      <label class="form-label text-muted small fw-bold">สโคป</label>
+      <select class="form-select" [(ngModel)]="selectedFactor.scope">
+        @for (s of scopes; track s) {
+          <option [value]="s">สโคป {{ s }}</option>
+        }
+      </select>
+    </div>
 
-          <div class="mb-3">
-            <label class="form-label text-muted small fw-bold"
-              >ชื่อประเภท (เช่น ไฟฟ้า กฟน., ดีเซล B7)</label
-            >
-            <input type="text" class="form-control" [(ngModel)]="selectedFactor.name" />
-          </div>
+    <div class="mb-3">
+      <label class="form-label text-muted small fw-bold"
+        >ชื่อประเภท (เช่น ไฟฟ้า กฟน., ดีเซล B7)</label
+      >
+      <input type="text" class="form-control" [(ngModel)]="selectedFactor.name" />
+    </div>
 
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label text-muted small fw-bold">ปริมาณตัวคูณ (kgCO2e)</label>
-              <input
-                type="number"
-                step="0.0001"
-                class="form-control"
-                [(ngModel)]="selectedFactor.factor_value"
-              />
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label text-muted small fw-bold">อ้างอิงการใช้งานต่อ 1 หน่วย</label>
-              <input
-                type="text"
-                class="form-control"
-                placeholder="เช่น kWh, ลิตร, กก."
-                [(ngModel)]="selectedFactor.unit"
-              />
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label text-muted small fw-bold">แหล่งอ้างอิง</label>
-              <input
-                type="text"
-                class="form-control"
-                placeholder="เช่น TGO, IPCC AR6"
-                [(ngModel)]="selectedFactor.source"
-              />
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label text-muted small fw-bold">ปีที่เผยแพร่</label>
-              <input
-                type="number"
-                class="form-control"
-                placeholder="เช่น 2569"
-                [(ngModel)]="selectedFactor.year"
-              />
-            </div>
-          </div>
-
-          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-            <button class="btn btn-light me-md-2" (click)="closeModal()" [disabled]="isSaving">
-              ยกเลิก
-            </button>
-            <button
-              class="btn btn-primary shadow-sm fw-bold px-4"
-              (click)="saveFactor()"
-              [disabled]="isSaving"
-            >
-              <i class="fa-solid fa-floppy-disk me-2"></i>
-              {{
-                isSystemAdmin
-                  ? selectedFactor.id
-                    ? 'บันทึกการเปลี่ยนแปลง'
-                    : 'ยืนยันการเพิ่มข้อมูล'
-                  : 'ยื่นเสนอคำขออนุมัติ'
-              }}
-            </button>
-          </div>
-        </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label text-muted small fw-bold">ปริมาณตัวคูณ (kgCO2e)</label>
+        <input
+          type="number"
+          step="0.0001"
+          class="form-control"
+          [(ngModel)]="selectedFactor.factor_value"
+        />
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label text-muted small fw-bold">อ้างอิงการใช้งานต่อ 1 หน่วย</label>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="เช่น kWh, ลิตร, กก."
+          [(ngModel)]="selectedFactor.unit"
+        />
       </div>
     </div>
-  }
-</div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label text-muted small fw-bold">แหล่งอ้างอิง</label>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="เช่น TGO, IPCC AR6"
+          [(ngModel)]="selectedFactor.source"
+        />
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label text-muted small fw-bold">ปีที่เผยแพร่</label>
+        <input
+          type="number"
+          class="form-control"
+          placeholder="เช่น 2569"
+          [(ngModel)]="selectedFactor.year"
+        />
+      </div>
+    </div>
+
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button class="btn btn-light rounded-pill px-4" (click)="closeModal()" [disabled]="isSaving">
+        ยกเลิก
+      </button>
+      <button
+        class="btn btn-primary shadow-sm fw-bold px-4"
+        (click)="saveFactor()"
+        [disabled]="isSaving"
+      >
+        <i class="fa-solid fa-floppy-disk me-2"></i>
+        {{
+          isSystemAdmin
+            ? selectedFactor.id
+              ? 'บันทึกการเปลี่ยนแปลง'
+              : 'ยืนยันการเพิ่มข้อมูล'
+            : 'ยื่นเสนอคำขออนุมัติ'
+        }}
+      </button>
+    </div>
+  </app-modal>
+}
 
 <!-- Delete Confirm Modal -->
-<div
-  #deleteModalRef
-  class="modal bg-black/60 backdrop-blur-sm"
-  tabindex="-1"
-  [class.d-block]="factorToDelete !== null"
-  [class.d-none]="factorToDelete === null"
-  style="
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 99999 !important;
-  "
->
-  @if (factorToDelete !== null) {
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-danger">ยืนยันการลบข้อมูล</h5>
-          <button type="button" class="btn-close" (click)="factorToDelete = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-triangle-exclamation text-danger mb-3" style="font-size: 3rem"></i>
-          <p class="mb-0">คุณแน่ใจหรือไม่ที่จะลบรายการนี้?</p>
-          <p class="text-danger small mt-2">
-            ถ้ายังใช้งานอยู่ให้ปรับสถานะเป็น "ระงับ" แทนการลบเพื่อป้องกันข้อมูลเก่าผิดพลาด
-          </p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="factorToDelete = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmDelete()"
-          >
-            <i class="fa-solid fa-trash-can me-2"></i> ยืนยันการลบ
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-</div>
+<app-confirm-dialog
+  [open]="factorToDelete !== null"
+  title="ยืนยันการลบข้อมูล"
+  message="คุณแน่ใจหรือไม่ที่จะลบรายการนี้? ถ้ายังใช้งานอยู่ให้ปรับสถานะเป็น 'ระงับ' แทนการลบเพื่อป้องกันข้อมูลเก่าผิดพลาด"
+  variant="danger"
+  confirmLabel="ยืนยันการลบ"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmDelete()"
+  (cancel)="factorToDelete = null"
+/>

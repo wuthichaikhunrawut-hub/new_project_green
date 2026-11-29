@@ -6,6 +6,7 @@ import { AssessorService } from '../../../core/services/assessor.service';
 import { ScoreReviewItem } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 import { AuthService } from '../../../core/services/auth.service';
 
 type PendingAction = 'approve' | 'revision' | null;
@@ -14,7 +15,7 @@ type PendingAction = 'approve' | 'revision' | null;
   selector: 'app-assessor-certification-decision',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './certification-decision.html',
 })
 export class AssessorCertificationDecisionComponent implements OnInit {

@@ -286,35 +286,19 @@
 
 <!-- Edit User Modal -->
 @if (selectedUser) {
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    style="
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-    "
+  <app-modal
+    [open]="selectedUser !== null"
+    [title]="selectedUser.id ? 'แก้ไขข้อมูลผู้ใช้งาน' : 'เพิ่มผู้ใช้งานใหม่'"
+    subtitle="จัดการข้อมูลพื้นฐานและสิทธิ์การเข้าถึงระบบ"
+    maxWidth="4xl"
+    (close)="closeEditModal()"
   >
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <div>
-            <h5 class="modal-title fw-bold mb-0 text-primary">
-              <i
-                class="fa-solid me-2"
-                [ngClass]="selectedUser.id ? 'fa-user-pen' : 'fa-user-plus'"
-              ></i>
-              {{ selectedUser.id ? 'แก้ไขข้อมูลผู้ใช้งาน' : 'เพิ่มผู้ใช้งานใหม่' }}
-            </h5>
-            <p class="text-muted small mb-0">จัดการข้อมูลพื้นฐานและสิทธิ์การเข้าถึงระบบ</p>
-          </div>
-          <button type="button" class="btn-close" (click)="closeEditModal()"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="row g-3 mb-4">
+    <i
+      modal-icon
+      class="fa-solid text-emerald-600"
+      [ngClass]="selectedUser.id ? 'fa-user-pen' : 'fa-user-plus'"
+    ></i>
+    <div class="row g-3 mb-4">
             <div class="col-md-6">
               <label class="form-label text-muted small fw-bold">ชื่อ</label>
               <input
@@ -422,190 +406,107 @@
             </div>
           }
 
-          <div class="d-flex gap-2 justify-content-end mt-2">
-            <button
-              class="btn btn-light px-4 rounded-pill fw-bold"
-              (click)="closeEditModal()"
-              [disabled]="isSaving"
-            >
-              ยกเลิก
-            </button>
-            <button
-              class="btn btn-primary px-5 rounded-pill shadow-sm fw-bold"
-              (click)="saveUser()"
-              [disabled]="
-                isSaving ||
-                !selectedUser.email ||
-                (!selectedUser.id && !isOrgAdmin && !selectedUser.password)
-              "
-            >
-              <i class="fa-solid fa-floppy-disk me-2"></i>
-              {{ selectedUser.id ? 'บันทึกข้อมูล' : 'สร้างบัญชี' }}
-            </button>
-          </div>
-        </div>
-      </div>
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button
+        class="btn btn-light px-4 rounded-pill fw-bold"
+        (click)="closeEditModal()"
+        [disabled]="isSaving"
+      >
+        ยกเลิก
+      </button>
+      <button
+        class="btn btn-primary px-5 rounded-pill shadow-sm fw-bold"
+        (click)="saveUser()"
+        [disabled]="
+          isSaving ||
+          !selectedUser.email ||
+          (!selectedUser.id && !isOrgAdmin && !selectedUser.password)
+        "
+      >
+        <i class="fa-solid fa-floppy-disk me-2"></i>
+        {{ selectedUser.id ? 'บันทึกข้อมูล' : 'สร้างบัญชี' }}
+      </button>
     </div>
-  </div>
+  </app-modal>
 }
 
 <!-- Suspend Confirm Modal -->
-@if (userToSuspend) {
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    style="
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-    "
-  >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-dark">ยืนยันการดำเนินการ</h5>
-          <button type="button" class="btn-close" (click)="userToSuspend = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-circle-exclamation text-warning mb-3" style="font-size: 3rem"></i>
-          <p class="mb-0">
-            คุณต้องการ<strong>{{ userToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน' }}</strong
-            >บัญชีผู้ใช้นี้ใช่หรือไม่?
-          </p>
-          <p class="text-muted small mt-2">{{ userToSuspend.email }}</p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="userToSuspend = null"
-            [disabled]="isSaving"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-warning rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmSuspend()"
-            [disabled]="isSaving"
-          >
-            <i class="fa-solid fa-check me-2"></i> ยืนยัน
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="userToSuspend !== null"
+  title="ยืนยันการดำเนินการ"
+  [message]="
+    userToSuspend
+      ? 'คุณต้องการ' +
+        (userToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน') +
+        'บัญชีผู้ใช้ ' +
+        userToSuspend.email +
+        ' ใช่หรือไม่?'
+      : ''
+  "
+  [variant]="userToSuspend?.is_active ? 'danger' : 'primary'"
+  confirmLabel="ยืนยัน"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmSuspend()"
+  (cancel)="userToSuspend = null"
+/>
 
 <!-- Delete Confirm Modal -->
-@if (userToDelete) {
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    style="
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-    "
-  >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-danger">ยืนยันการลบข้อมูล</h5>
-          <button type="button" class="btn-close" (click)="userToDelete = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-triangle-exclamation text-danger mb-3" style="font-size: 3rem"></i>
-          <p class="mb-0">
-            คุณแน่ใจหรือไม่ที่จะลบบัญชีผู้ใช้ <strong>{{ userToDelete.email }}</strong
-            >?
-          </p>
-          <p class="text-danger small mt-2">การกระทำนี้ไม่สามารถย้อนกลับได้</p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="userToDelete = null"
-            [disabled]="isSaving"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmDelete()"
-            [disabled]="isSaving"
-          >
-            <i class="fa-solid fa-trash-can me-2"></i> ยืนยันการลบ
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="userToDelete !== null"
+  title="ยืนยันการลบข้อมูล"
+  [message]="
+    userToDelete
+      ? 'คุณแน่ใจหรือไม่ที่จะลบบัญชีผู้ใช้ ' +
+        userToDelete.email +
+        '? การกระทำนี้ไม่สามารถย้อนกลับได้'
+      : ''
+  "
+  variant="danger"
+  confirmLabel="ยืนยันการลบ"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmDelete()"
+  (cancel)="userToDelete = null"
+/>
 
 <!-- Reset Password Modal -->
 @if (userToResetPass) {
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    style="
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-    "
+  <app-modal
+    [open]="userToResetPass !== null"
+    title="รีเซ็ตรหัสผ่าน"
+    maxWidth="md"
+    (close)="userToResetPass = null"
   >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-primary">
-            <i class="fa-solid fa-key me-2"></i> รีเซ็ตรหัสผ่าน
-          </h5>
-          <button type="button" class="btn-close" (click)="userToResetPass = null"></button>
-        </div>
-        <div class="modal-body p-4">
-          <p class="text-muted small mb-3">
-            กรุณากำหนดรหัสผ่านใหม่สำหรับ <strong>{{ userToResetPass.email }}</strong>
-          </p>
-          <div class="mb-3">
-            <label class="form-label text-dark small fw-bold">รหัสผ่านใหม่</label>
-            <input
-              type="password"
-              class="form-control rounded-3"
-              [(ngModel)]="newPasswordInput"
-              placeholder="กรอกรหัสผ่านอย่างน้อย 6 ตัวอักษร"
-            />
-          </div>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="userToResetPass = null"
-            [disabled]="isSaving"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmResetPassword()"
-            [disabled]="isSaving || !newPasswordInput.trim()"
-          >
-            <i class="fa-solid fa-floppy-disk me-2"></i> บันทึกรหัสผ่านใหม่
-          </button>
-        </div>
-      </div>
+    <i modal-icon class="fa-solid fa-key text-emerald-600"></i>
+    <p class="text-muted small mb-3">
+      กรุณากำหนดรหัสผ่านใหม่สำหรับ <strong>{{ userToResetPass.email }}</strong>
+    </p>
+    <div class="mb-3">
+      <label class="form-label text-dark small fw-bold">รหัสผ่านใหม่</label>
+      <input
+        type="password"
+        class="form-control rounded-3"
+        [(ngModel)]="newPasswordInput"
+        placeholder="กรอกรหัสผ่านอย่างน้อย 6 ตัวอักษร"
+      />
     </div>
-  </div>
+
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button
+        type="button"
+        class="btn btn-light rounded-pill px-4 fw-bold"
+        (click)="userToResetPass = null"
+        [disabled]="isSaving"
+      >
+        ยกเลิก
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary rounded-pill px-4 fw-bold"
+        (click)="confirmResetPassword()"
+        [disabled]="isSaving || !newPasswordInput.trim()"
+      >
+        <i class="fa-solid fa-floppy-disk me-2"></i> บันทึกรหัสผ่านใหม่
+      </button>
+    </div>
+  </app-modal>
 }

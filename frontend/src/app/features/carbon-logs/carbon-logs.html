@@ -462,11 +462,11 @@
 
 <!-- Manual Entry Modal -->
 @if (showManualModal) {
-  <div
-    class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-fade-in"
-    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh"
-  >
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up">
+  <div class="app-modal-backdrop animate-fade-in" (click)="closeManualModal()">
+    <div
+      class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up"
+      (click)="$event.stopPropagation()"
+    >
       <div
         class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50"
       >
@@ -663,11 +663,7 @@
 
 <!-- Detail Modal -->
 @if (selectedLogForDetail) {
-  <div
-    class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
-    style="z-index: 1050"
-    (click)="closeLogDetails()"
-  >
+  <div class="app-modal-backdrop" (click)="closeLogDetails()">
     <div
       class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 animate-in"
       (click)="$event.stopPropagation()"

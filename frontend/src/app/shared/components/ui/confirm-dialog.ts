@@ -131,24 +131,38 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
         padding: 9.5px 24px;
         border-radius: 10px;
         border: 1px solid transparent;
-        background-color: #dc2626 !important;
+        background-color: var(--color-primary, #059669);
         color: #ffffff !important;
         font-size: 0.88rem;
         font-weight: 600;
         cursor: pointer;
-        box-shadow: 0 3px 12px rgba(220, 38, 38, 0.28) !important;
+        box-shadow: 0 3px 12px rgba(5, 150, 105, 0.28);
         transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .btn-dialog-confirm:hover {
-        background-color: #b91c1c !important;
-        box-shadow: 0 5px 16px rgba(220, 38, 38, 0.38) !important;
+        filter: brightness(0.92);
+        box-shadow: 0 5px 16px rgba(5, 150, 105, 0.36);
         transform: translateY(-1px);
       }
 
       .btn-dialog-confirm:focus-visible {
-        outline: 2px solid #dc2626 !important;
+        outline: 2px solid var(--color-primary, #059669);
         outline-offset: 2px;
+      }
+
+      .btn-dialog-confirm.danger {
+        background-color: #dc2626 !important;
+        box-shadow: 0 3px 12px rgba(220, 38, 38, 0.28) !important;
+      }
+
+      .btn-dialog-confirm.danger:hover {
+        background-color: #b91c1c !important;
+        box-shadow: 0 5px 16px rgba(220, 38, 38, 0.38) !important;
+      }
+
+      .btn-dialog-confirm.danger:focus-visible {
+        outline: 2px solid #dc2626 !important;
       }
 
       @keyframes dialog-fade-in {

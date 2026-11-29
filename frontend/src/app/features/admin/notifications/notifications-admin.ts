@@ -7,6 +7,8 @@ import { OrgService } from '../../../core/services/org.service';
 import { UsersService } from '../../../core/services/users.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { HttpClient } from '@angular/common/http';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 type TargetType = 'ALL_SYSTEM' | 'ALL_ORG' | 'SPECIFIC_USER';
 
@@ -14,7 +16,7 @@ type TargetType = 'ALL_SYSTEM' | 'ALL_ORG' | 'SPECIFIC_USER';
   selector: 'app-notifications-admin',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './notifications-admin.html',
   styleUrls: ['./notifications-admin.css'],
 })

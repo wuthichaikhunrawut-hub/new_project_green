@@ -5,11 +5,6 @@ import { ChangeDetectionStrategy,
   OnInit,
   inject,
   ChangeDetectorRef,
-  Renderer2,
-  ViewChild,
-  ElementRef,
-  AfterViewInit,
-  OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -19,26 +14,24 @@ import {
   EmissionFactorsService,
   EmissionFactor,
 } from '../../../core/services/emission-factors.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-admin-emission-factors',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './emission-factors.html',
   styleUrls: ['./emission-factors.css'],
 })
-export class AdminEmissionFactorsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class AdminEmissionFactorsComponent implements OnInit {
   private toast = inject(ToastService);
 
   private factorsService = inject(EmissionFactorsService);
   private cdr = inject(ChangeDetectorRef);
-  private renderer = inject(Renderer2);
   private authService = inject(AuthService);
   private http = inject(HttpClient);
-
-  @ViewChild('modalRef') modalRef!: ElementRef;
-  @ViewChild('deleteModalRef') deleteModalRef!: ElementRef;
 
   factors: EmissionFactor[] = [];
   isLoading = true;
@@ -64,29 +57,6 @@ export class AdminEmissionFactorsComponent implements OnInit, AfterViewInit, OnD
     const user = this.authService.getUser();
     this.userRole = user?.role || '';
     this.loadFactors();
-  }
-
-  ngAfterViewInit() {
-    // ย้าย Modal ออกไปนอกสุดที่ระดับ body
-    if (this.modalRef) {
-      this.renderer.appendChild(document.body, this.modalRef.nativeElement);
-    }
-    if (this.deleteModalRef) {
-      this.renderer.appendChild(document.body, this.deleteModalRef.nativeElement);
-    }
-  }
-
-  ngOnDestroy() {
-    if (this.modalRef) {
-      try {
-        this.renderer.removeChild(document.body, this.modalRef.nativeElement);
-      } catch (e) {}
-    }
-    if (this.deleteModalRef) {
-      try {
-        this.renderer.removeChild(document.body, this.deleteModalRef.nativeElement);
-      } catch (e) {}
-    }
   }
 
   loadFactors() {

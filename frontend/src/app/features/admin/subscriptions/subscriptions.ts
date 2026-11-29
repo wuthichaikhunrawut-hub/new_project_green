@@ -9,12 +9,14 @@ import {
   Feature,
 } from '../../../core/services/subscriptions-admin.service';
 import { SettingsService } from '../../../core/services/settings.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-admin-subscriptions',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './subscriptions.html',
   styleUrls: ['./subscriptions.css'],
 })

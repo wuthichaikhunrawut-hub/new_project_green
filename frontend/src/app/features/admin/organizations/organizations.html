@@ -269,35 +269,19 @@
 
 <!-- Edit Org Modal -->
 @if (selectedOrg) {
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    style="
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-    "
+  <app-modal
+    [open]="selectedOrg !== null"
+    [title]="selectedOrg.id ? 'แก้ไขข้อมูลองค์กร' : 'เพิ่มองค์กรใหม่'"
+    subtitle="ระบุข้อมูลพื้นฐานตามเกณฑ์สำนักงานสีเขียว"
+    maxWidth="4xl"
+    (close)="closeEditModal()"
   >
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <div>
-            <h5 class="modal-title fw-bold mb-0 text-primary">
-              <i
-                class="fa-solid me-2"
-                [ngClass]="selectedOrg.id ? 'fa-pen-to-square' : 'fa-plus-circle'"
-              ></i>
-              {{ selectedOrg.id ? 'แก้ไขข้อมูลองค์กร' : 'เพิ่มองค์กรใหม่' }}
-            </h5>
-            <p class="text-muted small mb-0">ระบุข้อมูลพื้นฐานตามเกณฑ์สำนักงานสีเขียว</p>
-          </div>
-          <button type="button" class="btn-close" (click)="closeEditModal()"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="row g-3">
+    <i
+      modal-icon
+      class="fa-solid text-emerald-600"
+      [ngClass]="selectedOrg.id ? 'fa-pen-to-square' : 'fa-plus-circle'"
+    ></i>
+    <div class="row g-3">
             <div class="col-md-8">
               <label class="form-label text-dark small fw-bold"
                 >ชื่อองค์กร <span class="text-danger">*</span></label
@@ -403,75 +387,41 @@
             </div>
           </div>
 
-          <div class="mt-5 d-flex gap-2">
-            <button
-              class="btn btn-primary shadow-sm fw-bold px-5 py-2 flex-grow-1"
-              (click)="saveOrganization()"
-              [disabled]="isSaving || !selectedOrg.name"
-            >
-              <i class="fa-solid fa-floppy-disk me-2"></i> บันทึกข้อมูล
-            </button>
-            <button
-              class="btn btn-light px-4 border"
-              (click)="closeEditModal()"
-              [disabled]="isSaving"
-            >
-              ยกเลิก
-            </button>
-          </div>
-        </div>
-      </div>
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button
+        class="btn btn-light px-4 border rounded-pill"
+        (click)="closeEditModal()"
+        [disabled]="isSaving"
+      >
+        ยกเลิก
+      </button>
+      <button
+        class="btn btn-primary shadow-sm fw-bold px-5 py-2 rounded-pill"
+        (click)="saveOrganization()"
+        [disabled]="isSaving || !selectedOrg.name"
+      >
+        <i class="fa-solid fa-floppy-disk me-2"></i> บันทึกข้อมูล
+      </button>
     </div>
-  </div>
+  </app-modal>
 }
 
 <!-- Suspend Confirm Modal -->
-@if (orgToSuspend) {
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    style="
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-    "
-  >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-dark">ยืนยันการดำเนินการ</h5>
-          <button type="button" class="btn-close" (click)="orgToSuspend = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-circle-exclamation text-warning mb-3" style="font-size: 3rem"></i>
-          <p class="mb-0">
-            คุณต้องการ<strong>{{ orgToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน' }}</strong
-            >องค์กรนี้ใช่หรือไม่?
-          </p>
-          <p class="text-muted small mt-2">{{ orgToSuspend.name }}</p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="orgToSuspend = null"
-            [disabled]="isSaving"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-warning rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmSuspend()"
-            [disabled]="isSaving"
-          >
-            <i class="fa-solid fa-check me-2"></i> ยืนยัน
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="orgToSuspend !== null"
+  title="ยืนยันการดำเนินการ"
+  [message]="
+    orgToSuspend
+      ? 'คุณต้องการ' +
+        (orgToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน') +
+        'องค์กร ' +
+        orgToSuspend.name +
+        ' ใช่หรือไม่?'
+      : ''
+  "
+  [variant]="orgToSuspend?.is_active ? 'danger' : 'primary'"
+  confirmLabel="ยืนยัน"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmSuspend()"
+  (cancel)="orgToSuspend = null"
+/>

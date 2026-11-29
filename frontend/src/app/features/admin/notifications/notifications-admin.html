@@ -962,114 +962,72 @@
 </div>
 
 <!-- Modal: Delete Announcement Confirmation -->
-@if (notificationToDelete !== null) {
-  <div class="modal d-block bg-black/50 backdrop-blur-sm" tabindex="-1" style="z-index: 99999">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
-          <h5 class="modal-title fw-bold text-dark d-flex align-items-center">
-            <i class="fa-solid fa-triangle-exclamation text-danger me-2 fs-4"></i>
-            ยืนยันลบประวัติการประกาศ
-          </h5>
-          <button
-            type="button"
-            class="btn-close shadow-none"
-            (click)="notificationToDelete = null"
-          ></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <p class="mb-3 text-muted text-sm">
-            คุณต้องการลบประวัติการส่งการแจ้งเตือนหัวข้อนี้ออกอย่างถาวรใช่หรือไม่?
-          </p>
-          <div class="bg-light p-3 rounded-3 mb-2 border text-start">
-            <div class="small fw-bold text-dark mb-1">{{ notificationToDelete.title }}</div>
-            <div class="text-muted text-xs line-clamp-3">{{ notificationToDelete.message }}</div>
-          </div>
-          <p class="text-danger text-xs mb-0">
-            <i class="fa-solid fa-circle-exclamation me-1"></i
-            >การลบนี้จะนำแจ้งเตือนออกจากการแจ้งเตือนของผู้รับทุกคนโดยไม่สามารถกู้คืนได้
-          </p>
-        </div>
-        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex gap-2 justify-content-end">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 fw-bold"
-            (click)="notificationToDelete = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm"
-            (click)="confirmDeleteNotification()"
-          >
-            <i class="fa-solid fa-trash-can me-1.5"></i>ยืนยันการลบ
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="notificationToDelete !== null"
+  title="ยืนยันลบประวัติการประกาศ"
+  [message]="
+    notificationToDelete
+      ? 'คุณต้องการลบประวัติการส่งการแจ้งเตือนหัวข้อ &quot;' +
+        notificationToDelete.title +
+        '&quot; ออกอย่างถาวรใช่หรือไม่? การลบนี้จะนำแจ้งเตือนออกจากผู้รับทุกคนโดยไม่สามารถกู้คืนได้'
+      : ''
+  "
+  variant="danger"
+  confirmLabel="ยืนยันการลบ"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmDeleteNotification()"
+  (cancel)="notificationToDelete = null"
+/>
 
 <!-- Modal: Reject Proposal Reason -->
 @if (rejectingItem !== null) {
-  <div class="modal d-block bg-black/50 backdrop-blur-sm" tabindex="-1" style="z-index: 99999">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
-          <h5 class="modal-title fw-bold text-dark d-flex align-items-center">
-            <i class="fa-solid fa-circle-xmark text-danger me-2 fs-4"></i>
-            เหตุผลในการปฏิเสธข้อเสนอ
-          </h5>
-          <button
-            type="button"
-            class="btn-close shadow-none"
-            (click)="rejectingItem = null"
-          ></button>
-        </div>
-        <div class="modal-body px-4 py-3">
-          <div class="bg-light p-3 rounded-3 mb-3 border">
-            <div class="text-xs text-muted fw-bold">ข้อเสนอที่จะปฏิเสธ:</div>
-            <div class="fw-bold text-dark text-sm mt-1 mb-1">
-              {{ parseRequestProposal(rejectingItem)?.name }}
-            </div>
-            <div class="small text-secondary">
-              เสนอเปลี่ยนเป็น:
-              <span class="text-success fw-bold">{{
-                parseRequestProposal(rejectingItem)?.newValue
-              }}</span>
-            </div>
-          </div>
-          <div class="mb-3 text-start">
-            <label class="form-label text-secondary small fw-bold"
-              >กรุณากรอกเหตุผลเชิงวิชาการ</label
-            >
-            <textarea
-              class="form-control border shadow-sm p-3"
-              rows="4"
-              [(ngModel)]="rejectReason"
-              style="border-radius: 12px"
-              placeholder="ตัวอย่าง: ค่าตัวคูณคาร์บอนฟุตพริ้นท์นี้ขัดต่อข้อกำหนดปีล่าสุดของ TGO..."
-            ></textarea>
-          </div>
-        </div>
-        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex gap-2 justify-content-end">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 fw-bold"
-            (click)="rejectingItem = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm"
-            (click)="confirmRejectProposal()"
-          >
-            <i class="fa-solid fa-circle-xmark me-1.5"></i>ยืนยันปฏิเสธข้อเสนอ
-          </button>
-        </div>
+  <app-modal
+    [open]="rejectingItem !== null"
+    title="เหตุผลในการปฏิเสธข้อเสนอ"
+    maxWidth="md"
+    (close)="rejectingItem = null"
+  >
+    <i modal-icon class="fa-solid fa-circle-xmark text-danger"></i>
+    <div class="bg-light p-3 rounded-3 mb-3 border">
+      <div class="text-xs text-muted fw-bold">ข้อเสนอที่จะปฏิเสธ:</div>
+      <div class="fw-bold text-dark text-sm mt-1 mb-1">
+        {{ parseRequestProposal(rejectingItem)?.name }}
+      </div>
+      <div class="small text-secondary">
+        เสนอเปลี่ยนเป็น:
+        <span class="text-success fw-bold">{{
+          parseRequestProposal(rejectingItem)?.newValue
+        }}</span>
       </div>
     </div>
-  </div>
+    <div class="mb-3 text-start">
+      <label class="form-label text-secondary small fw-bold"
+        >กรุณากรอกเหตุผลเชิงวิชาการ</label
+      >
+      <textarea
+        class="form-control border shadow-sm p-3"
+        rows="4"
+        [(ngModel)]="rejectReason"
+        style="border-radius: 12px"
+        placeholder="ตัวอย่าง: ค่าตัวคูณคาร์บอนฟุตพริ้นท์นี้ขัดต่อข้อกำหนดปีล่าสุดของ TGO..."
+      ></textarea>
+    </div>
+
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button
+        type="button"
+        class="btn btn-light rounded-pill px-4 fw-bold"
+        (click)="rejectingItem = null"
+      >
+        ยกเลิก
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm"
+        (click)="confirmRejectProposal()"
+      >
+        <i class="fa-solid fa-circle-xmark me-1.5"></i>ยืนยันปฏิเสธข้อเสนอ
+      </button>
+    </div>
+  </app-modal>
 }

@@ -271,37 +271,28 @@
 
 <!-- Modal: Package Configuration (Green Sync Edition) -->
 @if (selectedPlan) {
-  <div class="modal d-block premium-modal animate-in bg-black/60 backdrop-blur-sm z-[1055]" tabindex="-1" >
-    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
-      <div class="modal-content">
-        <!-- Minimal Header -->
-        <div class="modal-header-minimal d-flex justify-content-between align-items-center">
-          <div class="title-group">
-            <h4 class="text-emerald-600">
-              {{ selectedPlan.id ? 'แก้ไขแพ็กเกจสมาชิก' : 'สร้างแพ็กเกจใหม่' }}
-            </h4>
-            <p>กำหนดค่าเชิงพาณิชย์และฟีเจอร์สำหรับองค์กร</p>
-          </div>
-          <div class="d-flex align-items-center gap-4">
-            <div class="status-indicator d-flex align-items-center">
-              <span
-                class="small fw-bold me-2"
-                [style.color]="selectedPlan.is_active ? 'var(--brand-green)' : '#94a3b8'"
-              >
-                {{ selectedPlan.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน' }}
-              </span>
-              <div class="form-check form-switch p-0 m-0">
-                <input class="form-check-input m-0 w-[2.2em] h-[1.1em]" type="checkbox" [(ngModel)]="selectedPlan.is_active" />
-              </div>
-            </div>
-            <button type="button" class="btn-close shadow-none text-xs" (click)="closeModal()" ></button>
-          </div>
-        </div>
+  <app-modal
+    [open]="selectedPlan !== null"
+    [title]="selectedPlan.id ? 'แก้ไขแพ็กเกจสมาชิก' : 'สร้างแพ็กเกจใหม่'"
+    subtitle="กำหนดค่าเชิงพาณิชย์และฟีเจอร์สำหรับองค์กร"
+    maxWidth="5xl"
+    (close)="closeModal()"
+  >
+    <div modal-header-extra class="status-indicator d-flex align-items-center mt-1">
+      <span
+        class="small fw-bold me-2"
+        [style.color]="selectedPlan.is_active ? 'var(--brand-green)' : '#94a3b8'"
+      >
+        {{ selectedPlan.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน' }}
+      </span>
+      <div class="form-check form-switch p-0 m-0">
+        <input class="form-check-input m-0 w-[2.2em] h-[1.1em]" type="checkbox" [(ngModel)]="selectedPlan.is_active" />
+      </div>
+    </div>
 
-        <div class="modal-body p-0">
-          <div class="row g-0">
-            <!-- Sidebar (40%) -->
-            <div class="col-md-4 config-sidebar p-4 border-end border-subtle">
+    <div class="row g-0">
+      <!-- Sidebar (40%) -->
+      <div class="col-md-4 config-sidebar p-4 border-end border-subtle">
               <section class="mb-5">
                 <span class="section-label">ข้อมูลเชิงพาณิชย์</span>
                 <div class="mb-3">
@@ -436,136 +427,85 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="modal-footer-clean p-4 border-top">
-          <button type="button" class="btn btn-light px-4 border-0" (click)="closeModal()">
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-premium-green px-5"
-            (click)="save()"
-            [disabled]="isSaving"
-          >
-            บันทึกข้อมูล
-          </button>
-        </div>
-      </div>
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button type="button" class="btn btn-light px-4 border rounded-pill" (click)="closeModal()">
+        ยกเลิก
+      </button>
+      <button
+        type="button"
+        class="btn btn-premium-green px-5 rounded-pill"
+        (click)="save()"
+        [disabled]="isSaving"
+      >
+        บันทึกข้อมูล
+      </button>
     </div>
-  </div>
+  </app-modal>
 }
 
 <!-- Modal: Feature Inventory -->
 @if (selectedFeature) {
-  <div class="modal d-block premium-modal animate-in bg-black/60 backdrop-blur-sm z-[1055]" tabindex="-1" >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header-minimal border-0">
-          <h5 class="fw-bold mb-0">จัดการคลังฟีเจอร์</h5>
-          <button type="button" class="btn-close" (click)="closeFeatureModal()"></button>
-        </div>
-        <div class="modal-body p-4 bg-slate-50">
-          <div class="mb-3">
-            <label class="input-label">Feature Code</label>
-            <input
-              type="text"
-              class="premium-input fw-bold"
-              [(ngModel)]="selectedFeature.feature_code"
-              placeholder="เช่น AI_SCAN"
-              [disabled]="!!selectedFeature.id"
-            />
-          </div>
-          <div class="mb-3">
-            <label class="input-label">ชื่อฟีเจอร์</label>
-            <input type="text" class="premium-input" [(ngModel)]="selectedFeature.feature_name" />
-          </div>
-          <div class="mb-0">
-            <label class="input-label">รายละเอียด</label>
-            <textarea
-              class="premium-input"
-              rows="4"
-              [(ngModel)]="selectedFeature.description"
-            ></textarea>
-          </div>
-        </div>
-        <div class="modal-footer-clean">
-          <button type="button" class="btn btn-light" (click)="closeFeatureModal()">ยกเลิก</button>
-          <button type="button" class="btn btn-premium-green" (click)="saveFeature()">
-            บันทึกข้อมูล
-          </button>
-        </div>
-      </div>
+  <app-modal
+    [open]="selectedFeature !== null"
+    title="จัดการคลังฟีเจอร์"
+    maxWidth="md"
+    (close)="closeFeatureModal()"
+  >
+    <div class="mb-3">
+      <label class="input-label">Feature Code</label>
+      <input
+        type="text"
+        class="premium-input fw-bold"
+        [(ngModel)]="selectedFeature.feature_code"
+        placeholder="เช่น AI_SCAN"
+        [disabled]="!!selectedFeature.id"
+      />
     </div>
-  </div>
+    <div class="mb-3">
+      <label class="input-label">ชื่อฟีเจอร์</label>
+      <input type="text" class="premium-input" [(ngModel)]="selectedFeature.feature_name" />
+    </div>
+    <div class="mb-0">
+      <label class="input-label">รายละเอียด</label>
+      <textarea
+        class="premium-input"
+        rows="4"
+        [(ngModel)]="selectedFeature.description"
+      ></textarea>
+    </div>
+
+    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+      <button type="button" class="btn btn-light rounded-pill px-4" (click)="closeFeatureModal()">
+        ยกเลิก
+      </button>
+      <button type="button" class="btn btn-premium-green rounded-pill px-4" (click)="saveFeature()">
+        บันทึกข้อมูล
+      </button>
+    </div>
+  </app-modal>
 }
 
 <!-- Delete Plan Confirm Modal -->
-@if (planToDelete !== null) {
-  <div class="modal d-block bg-black/60 backdrop-blur-sm z-[1055]" tabindex="-1" >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-danger">ยืนยันการลบแพ็กเกจ</h5>
-          <button type="button" class="btn-close" (click)="planToDelete = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-triangle-exclamation text-danger mb-3 text-5xl" ></i>
-          <p class="mb-0">คุณแน่ใจหรือไม่ที่จะลบแพ็กเกจนี้?</p>
-          <p class="text-danger small mt-2">การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="planToDelete = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmDeletePlan()"
-          >
-            <i class="fa-solid fa-trash-can me-2"></i> ยืนยันการลบ
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="planToDelete !== null"
+  title="ยืนยันการลบแพ็กเกจ"
+  message="คุณแน่ใจหรือไม่ที่จะลบแพ็กเกจนี้? การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+  variant="danger"
+  confirmLabel="ยืนยันการลบ"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmDeletePlan()"
+  (cancel)="planToDelete = null"
+/>
 
 <!-- Delete Feature Confirm Modal -->
-@if (featureToDelete !== null) {
-  <div class="modal d-block bg-black/60 backdrop-blur-sm z-[1055]" tabindex="-1" >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-bottom p-4">
-          <h5 class="modal-title fw-bold mb-0 text-danger">ยืนยันการลบฟีเจอร์</h5>
-          <button type="button" class="btn-close" (click)="featureToDelete = null"></button>
-        </div>
-        <div class="modal-body p-4 text-center">
-          <i class="fa-solid fa-triangle-exclamation text-danger mb-3 text-5xl" ></i>
-          <p class="mb-0">คุณแน่ใจหรือไม่ที่จะลบฟีเจอร์นี้?</p>
-          <p class="text-danger small mt-2">การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
-        </div>
-        <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="featureToDelete = null"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="confirmDeleteFeature()"
-          >
-            <i class="fa-solid fa-trash-can me-2"></i> ยืนยันการลบ
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-}
+<app-confirm-dialog
+  [open]="featureToDelete !== null"
+  title="ยืนยันการลบฟีเจอร์"
+  message="คุณแน่ใจหรือไม่ที่จะลบฟีเจอร์นี้? การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+  variant="danger"
+  confirmLabel="ยืนยันการลบ"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmDeleteFeature()"
+  (cancel)="featureToDelete = null"
+/>

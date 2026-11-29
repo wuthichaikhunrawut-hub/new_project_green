@@ -9,12 +9,13 @@ import { AssessorsAdminService } from '../../core/services/assessors-admin.servi
 import { ToastService } from '../../core/services/toast.service';
 import { Assessment, AssessmentStatus } from '../../core/models/assessment.model';
 import { ThaiDatePipe } from '../../shared/pipes/thai-date-pipe';
+import { ModalComponent } from '../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-requests',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, RouterModule, ThaiDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, ThaiDatePipe, ModalComponent],
   templateUrl: './requests.html',
   styleUrl: './requests.css',
 })

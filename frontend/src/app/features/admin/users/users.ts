@@ -8,12 +8,14 @@ import { OrgService } from '../../../core/services/org.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { OrgBranchesService, OrgBranch } from '../../../core/services/org-branches.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './users.html',
   styleUrls: ['./users.css'],
 })

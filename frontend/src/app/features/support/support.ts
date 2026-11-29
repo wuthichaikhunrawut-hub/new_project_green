@@ -5,12 +5,13 @@ import { AuthService } from '../../core/services/auth.service';
 import { NotificationService, NotificationType } from '../../core/services/notification.service';
 import { ToastService } from '../../core/services/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModalComponent } from '../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-support',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalComponent],
   templateUrl: './support.html',
 })
 export class SupportComponent implements OnInit {

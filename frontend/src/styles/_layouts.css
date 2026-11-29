@@ -49,15 +49,12 @@
   gap: 0.75rem;
 }
 
-/* Global Fix for Layout Stacking & Modals */
+/* Global Fix for Layout Stacking & Modals
+   Z-index scale: header (1000) < ai-chat (1011) < sidebar (1050) < modals (10000) < toast (99999) */
 .sidebar,
 app-sidebar .sidebar,
 app-sidebar {
   z-index: 1050 !important;
-}
-
-.main-wrapper {
-  z-index: 1 !important;
 }
 
 .app-layout,
@@ -79,7 +76,22 @@ router-outlet {
   left: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  z-index: 99999 !important;
+  z-index: 10000 !important;
+}
+
+/* Centralized Modal Backdrop (Tailwind/Custom modals) */
+.app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  overflow-y: auto;
 }
 
 /* Modern Scrollbar */

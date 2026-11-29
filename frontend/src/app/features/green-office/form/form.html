@@ -280,11 +280,10 @@
 
     <!-- AI Analysis Modal -->
     @if (showAIModal) {
-      <div
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-      >
+      <div class="app-modal-backdrop" (click)="showAIModal = false">
         <div
           class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200"
+          (click)="$event.stopPropagation()"
         >
           <!-- Modal Header -->
           <div

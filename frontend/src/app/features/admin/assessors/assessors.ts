@@ -6,12 +6,14 @@ import {
   AssessorsAdminService,
   AssessorUser,
 } from '../../../core/services/assessors-admin.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-admin-assessors',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './assessors.html',
   styleUrls: ['./assessors.css'],
 })
