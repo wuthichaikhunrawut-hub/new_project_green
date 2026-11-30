@@ -344,8 +344,7 @@
             <label class="form-label text-muted small fw-bold">สิทธิ์การใช้งาน (Role)</label>
             <select class="form-select rounded-3" [(ngModel)]="selectedUser.role">
               <option value="" disabled>-- เลือกสิทธิ์การใช้งาน --</option>
-              <option value="USER">USER (ผู้ใช้งานทั่วไป)</option>
-              <option value="EMPLOYEE">EMPLOYEE (พนักงานประจำสาขา)</option>
+              <option value="EMPLOYEE">EMPLOYEE (พนักงานในองค์กร)</option>
               <option value="EXECUTIVE">EXECUTIVE (ผู้บริหาร)</option>
               <option value="ORG_ADMIN">ORG_ADMIN (แอดมินองค์กร)</option>
               <option *ngIf="isSystemAdmin" value="SYSTEM_ADMIN">
