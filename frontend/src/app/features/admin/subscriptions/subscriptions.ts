@@ -30,8 +30,10 @@ export class AdminSubscriptionsComponent implements OnInit {
   isLoading = true;
   isSaving = false;
 
-  // Permissions state
-  roles = ['System Admin', 'Organization Admin', 'Executive', 'User', 'Assessor'];
+  // Permissions state — USER retired in favor of EMPLOYEE (same permissions now, see backend's
+  // UsersResource.ORG_ADMIN_ASSIGNABLE_ROLES); this list previously never included EMPLOYEE at
+  // all, so that role's feature access was never configurable here to begin with.
+  roles = ['System Admin', 'Organization Admin', 'Executive', 'Employee', 'Assessor'];
 
   permissionSettings: Record<string, string> = {};
 
