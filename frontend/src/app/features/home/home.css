@@ -1,22 +1,22 @@
 /* --- MODERN PREMIUM WEB APP DESIGN SYSTEM --- */
 :root {
-  --color-primary: #059669; /* System primary green */
-  --color-primary-dark: #047857; /* System primary hover green */
+  --color-primary: var(--color-primary); /* System primary green */
+  --color-primary-dark: var(--color-primary-hover); /* System primary hover green */
   --color-emerald-400: #34d399;
-  --color-emerald-500: #059669;
-  --color-emerald-600: #047857;
+  --color-emerald-500: var(--color-primary);
+  --color-emerald-600: var(--color-primary-hover);
   --color-blue-400: #60a5fa;
-  --color-blue-500: #3b82f6;
+  --color-blue-500: var(--color-info-bright);
   --color-blue-600: #2563eb;
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
+  --color-slate-50: var(--color-bg-app);
+  --color-slate-100: var(--color-bg-subtle);
+  --color-slate-200: var(--color-border);
+  --color-slate-300: var(--color-border-strong);
+  --color-slate-400: var(--color-text-subtle);
+  --color-slate-500: var(--color-text-muted);
+  --color-slate-600: var(--color-text-body);
   --color-slate-800: #1e293b;
-  --color-slate-900: #0f172a;
+  --color-slate-900: var(--color-text-main);
 
   --radius-2xl: 40px;
   --radius-xl: 32px;
@@ -38,9 +38,9 @@ html {
 }
 
 body {
-  font-family: 'Inter', 'Prompt', sans-serif;
+  font-family: var(--font-sans);
   color: var(--color-slate-900);
-  background-color: #ffffff;
+  background-color: var(--color-surface);
   overflow-x: hidden;
   position: relative;
 }
@@ -55,7 +55,7 @@ body {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: #ffffff;
+  background: var(--color-surface);
 }
 
 .grid-overlay {
@@ -91,7 +91,7 @@ body {
 .blob-2 {
   width: 600px;
   height: 600px;
-  background: #d1fae5;
+  background: var(--color-primary-light);
   bottom: -200px;
   left: -100px;
   animation-delay: -5s;
@@ -99,23 +99,11 @@ body {
 .blob-3 {
   width: 500px;
   height: 500px;
-  background: #ecfdf5;
+  background: var(--color-primary-soft);
   top: 35%;
   left: 25%;
   animation-delay: -10s;
   opacity: 0.1;
-}
-
-@keyframes float {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(60px, 80px) scale(1.15);
-  }
-  100% {
-    transform: translate(-40px, -30px) scale(0.9);
-  }
 }
 
 /* Base Utility Classes */
@@ -308,7 +296,7 @@ body {
 .hero-carousel-section {
   position: relative;
   width: 100%;
-  background: #ffffff;
+  background: var(--color-surface);
   margin-top: 88px; /* Pushes entire section below fixed nav on desktop, matching larger logo */
 }
 
@@ -585,10 +573,10 @@ body {
 }
 
 .bg-emerald-light {
-  background: #ecfdf5;
+  background: var(--color-primary-soft);
 }
 .text-emerald-600 {
-  color: #059669;
+  color: var(--color-primary);
 }
 .bg-blue-light {
   background: #eff6ff;
@@ -718,7 +706,7 @@ body {
 }
 
 .step-number {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.35rem;
   font-weight: 900;
   color: var(--color-emerald-500);
@@ -784,7 +772,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-slate-200);
   display: flex;
   align-items: center;
@@ -814,17 +802,6 @@ body {
 /* ==================== */
 /* --- ANIMATIONS --- */
 /* ==================== */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .animate-fade-up {
   opacity: 0;
   animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -841,21 +818,6 @@ body {
 }
 .delay-400 {
   animation-delay: 400ms;
-}
-
-.animate-in {
-  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* ========================= */

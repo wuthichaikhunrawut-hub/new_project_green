@@ -25,58 +25,68 @@
     </div>
   </header>
 
-  <div *ngIf="isLoading" class="panel flex justify-center items-center py-12">
-    <div class="text-center text-teal-600 font-bold">
-      <i class="fa-solid fa-spinner fa-spin text-4xl mb-3"></i>
-      <p>กำลังวิเคราะห์ผลคะแนนของแต่ละหน่วยงาน...</p>
+  @if (isLoading) {
+    <div class="panel flex justify-center items-center py-12">
+      <div class="text-center text-teal-600 font-bold">
+        <i class="fa-solid fa-spinner fa-spin text-4xl mb-3"></i>
+        <p>กำลังวิเคราะห์ผลคะแนนของแต่ละหน่วยงาน...</p>
+      </div>
     </div>
-  </div>
+  }
 
-  <div *ngIf="!isLoading && auditData.length === 0" class="panel text-center py-12 text-gray-500">
-    ไม่พบข้อมูลประเมินในระบบ
-  </div>
+  @if (!isLoading && auditData.length === 0) {
+    <div class="panel text-center py-12 text-gray-500">ไม่พบข้อมูลประเมินในระบบ</div>
+  }
 
   <!-- Main Audit Grid when Loaded -->
-  <div class="audit-grid fade-in-up" *ngIf="!isLoading && auditData.length > 0">
-    <!-- Loop through each branch/unit -->
-    <div class="panel branch-audit-card" *ngFor="let branch of auditData">
-      <div class="branch-card-header">
-        <div>
-          <h2>{{ branch.unitName }}</h2>
-          <span class="status-indicator-badge" [ngClass]="branch.statusClass">
-            {{ branch.overallStatus }}
-          </span>
-        </div>
-        <div class="overall-progress-circle">
-          <div class="progress-percent">{{ branch.overallProgress }}%</div>
-          <div class="progress-label">คะแนนเฉลี่ย</div>
-        </div>
-      </div>
-
-      <!-- Overall Progress Bar -->
-      <div class="overall-progress-bar-container">
-        <div
-          class="overall-progress-bar"
-          [style.width.%]="branch.overallProgress"
-          [ngClass]="branch.statusClass"
-        ></div>
-      </div>
-
-      <!-- Detailed Categories Grid inside each Branch Card -->
-      <div class="categories-list">
-        <div class="category-item" *ngFor="let cat of branch.categories">
-          <div class="category-info">
-            <span class="cat-name">{{ cat.name }}</span>
-            <span class="cat-score font-bold text-teal-700">{{ cat.score }}%</span>
+  @if (!isLoading && auditData.length > 0) {
+    <div class="audit-grid fade-in-up">
+      <!-- Loop through each branch/unit -->
+      @for (branch of auditData; track branch) {
+        <div class="panel branch-audit-card">
+          <div class="branch-card-header">
+            <div>
+              <h2>{{ branch.unitName }}</h2>
+              <span class="status-indicator-badge" [ngClass]="branch.statusClass">
+                {{ branch.overallStatus }}
+              </span>
+            </div>
+            <div class="overall-progress-circle">
+              <div class="progress-percent">{{ branch.overallProgress }}%</div>
+              <div class="progress-label">คะแนนเฉลี่ย</div>
+            </div>
           </div>
-          <div class="cat-bar-container">
-            <div class="cat-bar" [style.width.%]="cat.score"></div>
+
+          <!-- Overall Progress Bar -->
+          <div class="overall-progress-bar-container">
+            <div
+              class="overall-progress-bar"
+              [style.width.%]="branch.overallProgress"
+              [ngClass]="branch.statusClass"
+            ></div>
+          </div>
+
+          <!-- Detailed Categories Grid inside each Branch Card -->
+          <div class="categories-list">
+            @for (cat of branch.categories; track cat) {
+              <div class="category-item">
+                <div class="category-info">
+                  <span class="cat-name">{{ cat.name }}</span>
+                  <span class="cat-score font-bold text-teal-700">{{ cat.score }}%</span>
+                </div>
+                <div class="cat-bar-container">
+                  <div class="cat-bar" [style.width.%]="cat.score"></div>
+                </div>
+              </div>
+            }
+            @if (branch.categories.length === 0) {
+              <p class="text-sm text-slate-500">
+                API ปัจจุบันยังไม่มีคะแนนแยกรายหมวด จึงแสดงเฉพาะคะแนนรวมที่บันทึกจริง
+              </p>
+            }
           </div>
         </div>
-        <p *ngIf="branch.categories.length === 0" class="text-sm text-slate-500">
-          API ปัจจุบันยังไม่มีคะแนนแยกรายหมวด จึงแสดงเฉพาะคะแนนรวมที่บันทึกจริง
-        </p>
-      </div>
+      }
     </div>
-  </div>
+  }
 </div>

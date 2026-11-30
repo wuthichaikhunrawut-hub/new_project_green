@@ -1,14 +1,15 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AssessorAssignmentItem } from '../../../core/models/assessor.model';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-assessor-assignments',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './assignments.html',
   styleUrl: './assignments.css',
@@ -122,9 +123,9 @@ export class AssessorAssignmentsComponent implements OnInit {
   }
 
   getCertLevel(score: number): string {
-    if (score >= 90) return '🥇 ทอง';
-    if (score >= 70) return '🥈 เงิน';
-    if (score >= 50) return '🥉 ทองแดง';
+    if (score >= 90) return 'ระดับทอง';
+    if (score >= 70) return 'ระดับเงิน';
+    if (score >= 50) return 'ระดับทองแดง';
     return '-';
   }
 }

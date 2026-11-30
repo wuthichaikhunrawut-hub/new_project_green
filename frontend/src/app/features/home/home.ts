@@ -1,12 +1,24 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
+import { BrandLogoComponent } from '../../shared/components/ui/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, RouterLink, BrandLogoComponent],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -14,6 +26,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private userSubService = inject(UserSubscriptionsService);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   heroSlides = [
     {
@@ -55,7 +68,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   loadPlans() {
-    this.userSubService.getPlans().subscribe({
+    this.userSubService
+      .getPlans()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (res) => {
         this.plansLoading = false;
         if (res && res.length > 0) {
@@ -87,6 +103,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   startSlideShow() {
+    this.stopSlideShow();
     this.slideInterval = setInterval(() => {
       this.nextSlide();
       this.cdr.markForCheck();

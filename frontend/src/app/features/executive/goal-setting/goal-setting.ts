@@ -1,4 +1,12 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ExecutiveService } from '../services/executive.service';
@@ -15,6 +23,7 @@ interface GoalItem {
 @Component({
   selector: 'app-goal-setting',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],
   templateUrl: './goal-setting.html',
   styleUrl: './goal-setting.css',
@@ -23,6 +32,7 @@ export class GoalSetting implements OnInit {
   private executiveService = inject(ExecutiveService);
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   targetPercent: number | null = null;
   targetYear: number = 2030;
@@ -40,7 +50,10 @@ export class GoalSetting implements OnInit {
 
   loadData() {
     this.isLoading = true;
-    this.executiveService.getDashboard().subscribe({
+    this.executiveService
+      .getDashboard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (dashboard) => {
         this.orgName = dashboard.orgName;
         this.targetReductionPercent = dashboard.targetReductionPercent;
@@ -62,7 +75,7 @@ export class GoalSetting implements OnInit {
 
   initializeGoals() {
     const primaryGoal: GoalItem = {
-      title: 'Net Zero Target (Organization-wide)',
+      title: 'เป้าหมาย Net Zero ระดับองค์กร',
       targetDate: `${this.targetYear}-12-31`,
       targetPercent: this.targetReductionPercent || 50,
       progress: this.netZeroProgressPercent || 0,

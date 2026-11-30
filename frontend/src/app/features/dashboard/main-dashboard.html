@@ -1,281 +1,341 @@
 <!-- Skeleton Loader -->
-<div *ngIf="isLoading" class="p-6 md:p-8 animate-pulse">
-  <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
-    <div class="h-8 bg-gray-200 rounded w-48"></div>
-    <div class="flex gap-2">
-      <div class="h-8 w-8 bg-gray-200 rounded-full"></div>
-      <div class="h-8 w-8 bg-gray-200 rounded-full"></div>
+@if (isLoading) {
+  <div class="p-6 md:p-8 animate-pulse">
+    <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
+      <div class="h-8 bg-gray-200 rounded w-48"></div>
+      <div class="flex gap-2">
+        <div class="h-8 w-8 bg-gray-200 rounded-full"></div>
+        <div class="h-8 w-8 bg-gray-200 rounded-full"></div>
+      </div>
     </div>
-  </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-    <div *ngFor="let i of [1, 2, 3, 4]" class="bg-white rounded-xl h-24 border border-gray-100 p-4">
-      <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-      <div class="h-6 bg-gray-200 rounded w-16 mb-2"></div>
-      <div class="h-3 bg-gray-200 rounded w-32"></div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="bg-white rounded-xl h-24 border border-gray-100 p-4">
+          <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+          <div class="h-6 bg-gray-200 rounded w-16 mb-2"></div>
+          <div class="h-3 bg-gray-200 rounded w-32"></div>
+        </div>
+      }
     </div>
-  </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-    <div class="col-span-1 md:col-span-2 bg-white rounded-xl h-80 border border-gray-100 p-4"></div>
-    <div class="col-span-1 bg-white rounded-xl h-80 border border-gray-100 p-4"></div>
-  </div>
-</div>
-
-<div *ngIf="!isLoading" id="dashboard-wrapper" class="p-6 md:p-8 animate-in fade-in-up">
-  <!-- Header Match Reference -->
-  <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
-    <div class="dash-header-title flex items-center gap-2">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
       <div
-        class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-sm"
-      >
-        <i class="fa-solid fa-leaf"></i>
-      </div>
-      Green Sync <span class="dash-header-dot"></span>
-      <span class="dash-header-subtitle">Green Office Platform</span>
-    </div>
-
-    <div class="flex items-center gap-3">
-      <button
-        class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-all"
-        (click)="exportPDF()"
-        [disabled]="isDownloadingPdf"
-      >
-        <i class="fa-solid fa-file-pdf mr-2 text-emerald-600"></i>
-        {{ isDownloadingPdf ? 'กำลังสร้าง...' : 'ส่งออกรายงาน PDF' }}
-      </button>
-      <img
-        [src]="
-          'https://ui-avatars.com/api/?name=' +
-          (orgData?.org_name || 'Admin') +
-          '&background=10B981&color=fff'
-        "
-        alt="User"
-        class="profile-avatar"
-      />
+        class="col-span-1 md:col-span-2 bg-white rounded-xl h-80 border border-gray-100 p-4"
+      ></div>
+      <div class="col-span-1 bg-white rounded-xl h-80 border border-gray-100 p-4"></div>
     </div>
   </div>
+}
 
-  <!-- Subscription Quota Warning Alerts -->
-  <div *ngIf="quotaWarnings.length > 0" class="mb-6 animate-in fade-in-up">
-    <div
-      class="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 rounded-2xl flex flex-col gap-3 shadow-sm"
-    >
-      <div
-        *ngFor="let warning of quotaWarnings"
-        class="flex items-center gap-3 text-amber-800 text-sm font-semibold"
-      >
-        <i
-          class="fa-solid fa-triangle-exclamation text-amber-500 animate-pulse text-base shrink-0"
-        ></i>
-        <span>{{ warning }}</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- TGO Certificate Banners -->
-  <div class="mb-6 fade-in-up">
-    <!-- DESIGN SHOWCASE (โหมดรีวิวหน้าจอการออกแบบระดับเหรียญรางวัล) -->
-    <div
-      *ngIf="showShowcase"
-      class="mb-8 p-6 bg-slate-50/80 border border-dashed border-slate-300 rounded-2xl animate-in fade-in-up"
-    >
-      <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-200">
-        <div class="flex items-center gap-2.5">
-          <div
-            class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shadow-sm"
-          >
-            <i class="fa-solid fa-palette"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-slate-800 text-base leading-snug">
-              โหมดรีวิวการออกแบบระบบเหรียญรางวัล (Green Office Medal Showcase)
-            </h3>
-            <p class="text-xs text-slate-500">
-              จำลองการแสดงผลแบนเนอร์ของรางวัลระดับต่าง ๆ (รวมระดับพิเศษเพิ่มเติม G Platinum, G Plus)
-              และสถานะไม่ผ่านการประเมินเพื่อการตรวจสอบความสวยงาม
-            </p>
-          </div>
-        </div>
-        <span
-          class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider"
-        >
-          Demo Mode
-        </span>
-      </div>
-
-      <div class="flex flex-col gap-5">
-        <!-- 1. G Platinum Review Banner -->
-        <div class="celebration-banner celebration-banner-platinum border border-slate-300">
-          <div class="medal-container">
-            <div class="medal-shield p-0">
-              <img
-                src="assets/image/green_g_platinum.png?v=2"
-                alt="Platinum G"
-                class="w-full h-full object-cover rounded-full"
-              />
-            </div>
-          </div>
-          <div class="flex-1">
-            <div
-              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-slate-100 text-slate-800 border border-slate-200 mb-2.5"
-            >
-              <i class="fa-solid fa-medal text-slate-500 mr-1 animate-bounce"></i>
-              รางวัลระดับพิเศษสูงสุด (G Platinum) - องค์กรต้นแบบดีเด่นสูงสุด (95 คะแนนขึ้นไป)
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-              ยินดีด้วยอย่างยิ่ง! สำนักงานของเราบรรลุระดับสูงสุดขององค์กรต้นแบบ
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-              สุดยอดความสำเร็จอันเป็นที่สุดแห่งความภาคภูมิใจ! ด้วยความเพียรพยายาม ความใส่ใจ
-              และมาตรฐานการดำเนินงานที่เป็นมิตรต่อสิ่งแวดล้อมขั้นสูงสุด
-              ทำให้สำนักงานของเราได้รับความรับรองระดับองค์กรต้นแบบแห่งชาติ
-              มาร่วมรักษามาตรฐานอันยอดเยี่ยมที่สุดนี้ไปด้วยกันครับ! 🌱💎
-            </p>
-          </div>
-        </div>
-
-        <!-- 2. G Plus Review Banner -->
-        <div class="celebration-banner celebration-banner-plus border border-amber-400">
-          <div class="medal-container">
-            <div class="medal-shield p-0">
-              <img
-                src="assets/image/green_g_plus.png?v=2"
-                alt="Plus G"
-                class="w-full h-full object-cover rounded-full"
-              />
-            </div>
-          </div>
-          <div class="flex-1">
-            <div
-              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-200 mb-2.5"
-            >
-              <i class="fa-solid fa-star text-amber-500 mr-1 animate-pulse"></i>
-              รางวัลระดับพัฒนาต่อเนื่อง (G Plus) - สำหรับผู้รักษาและยกระดับมาตรฐานดีเด่น
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-              ยินดีด้วยอย่างยิ่ง! สำนักงานของเรายกระดับต่อเนื่องระดับ G Plus
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-              ความสำเร็จและมาตรฐานที่มีการพัฒนาอย่างยั่งยืนและไม่หยุดยั้ง!
-              ทุกการรักษาระเบียบการใช้พลังงาน การลดปริมาณคาร์บอนอย่างโดดเด่น
-              ได้ทำให้องค์กรของเรายกระดับขึ้นสู่มาตรฐานพิเศษนี้
-              ขอแสดงความยินดีกับทุกคนในสำนักงานครับ! 🌱⭐📈
-            </p>
-          </div>
-        </div>
-
-        <!-- 3. G Gold Review Banner -->
-        <div class="celebration-banner celebration-banner-gold border border-amber-300">
-          <div class="medal-container">
-            <div class="medal-shield p-0">
-              <img
-                src="assets/image/green_g_gold.png"
-                alt="Gold G"
-                class="w-full h-full object-cover rounded-full"
-              />
-            </div>
-          </div>
-          <div class="flex-1">
-            <div
-              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-200 mb-2.5"
-            >
-              <i class="fa-solid fa-medal animate-bounce mr-1"></i> รางวัลระดับทอง (G Gold) -
-              ระดับดีเยี่ยม (90 คะแนนขึ้นไป)
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-              ยินดีด้วย! สำนักงานของเราผ่านการรับรองสำนักงานสีเขียวระดับทอง
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-              ความสำเร็จอันยิ่งใหญ่นี้เกิดขึ้นจากความร่วมมือร่วมใจของพวกเราทุกคนในสำนักงาน
-              ที่ร่วมกันประหยัดพลังงาน คัดแยกขยะ และลดปริมาณคาร์บอนอย่างยั่งยืน
-              มาร่วมรักษามาตรฐานอันยอดเยี่ยมนี้ไปด้วยกันนะครับ! 🌱💚
-            </p>
-          </div>
-        </div>
-
-        <!-- 4. G Silver Review Banner -->
-        <div class="celebration-banner celebration-banner-silver border border-slate-300">
-          <div class="medal-container">
-            <div class="medal-shield p-0">
-              <img
-                src="assets/image/green_g_silver.png"
-                alt="Silver G"
-                class="w-full h-full object-cover rounded-full"
-              />
-            </div>
-          </div>
-          <div class="flex-1">
-            <div
-              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-slate-100 text-slate-800 border border-slate-200 mb-2.5"
-            >
-              <i class="fa-solid fa-medal animate-bounce mr-1"></i> รางวัลระดับเงิน (G Silver) -
-              ระดับดีมาก (80 - 89 คะแนน)
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-              ยินดีด้วย! สำนักงานของเราผ่านการรับรองสำนักงานสีเขียวระดับเงิน
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-              ความสำเร็จและแรงขับเคลื่อนที่ดีเยี่ยมนี้เกิดจากการที่พวกเราทุกคนร่วมใจกันเปลี่ยนแปลงและรักษาสิ่งแวดล้อมของสำนักงานอย่างตั้งใจ
-              ร่วมมือก้าวต่อไปสู่เป้าหมายระดับทองด้วยกันนะครับ! 🌱🥈
-            </p>
-          </div>
-        </div>
-
-        <!-- 5. G Bronze Review Banner -->
-        <div class="celebration-banner celebration-banner-bronze border border-orange-200">
-          <div class="medal-container">
-            <div class="medal-shield p-0">
-              <img
-                src="assets/image/green_g_bronze.png"
-                alt="Bronze G"
-                class="w-full h-full object-cover rounded-full"
-              />
-            </div>
-          </div>
-          <div class="flex-1">
-            <div
-              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-orange-100 text-orange-800 border border-orange-200 mb-2.5"
-            >
-              <i class="fa-solid fa-medal animate-bounce mr-1"></i> รางวัลระดับทองแดง (G Bronze) -
-              ระดับดี (60 - 79 คะแนน)
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-              ยินดีด้วย! สำนักงานของเราผ่านการรับรองสำนักงานสีเขียวระดับทองแดง
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-              ความสำเร็จและจุดเริ่มต้นที่งดงามในการก้าวสู่วิถีชีวิตที่เป็นมิตรต่อสิ่งแวดล้อม
-              มาร่วมรักษามาตรฐานที่ดีเยี่ยมนี้และมุ่งมั่นยกระดับผลงานการประเมินให้ดียิ่งขึ้นไปอีกในรอบหน้านะครับ!
-              🌱🥉
-            </p>
-          </div>
-        </div>
-
-        <!-- 6. In Progress Review Banner -->
+@if (!isLoading) {
+  <div id="dashboard-wrapper" class="p-6 md:p-8 animate-in fade-in-up">
+    <!-- Header Match Reference -->
+    <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
+      <div class="dash-header-title flex items-center gap-2">
         <div
-          class="celebration-banner celebration-banner-in-progress flex flex-col sm:flex-row items-center justify-between gap-6 border border-emerald-300"
+          class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm"
+        >
+          <app-icon name="leaf" [size]="18"></app-icon>
+        </div>
+        Green Sync <span class="dash-header-dot"></span>
+        <span class="dash-header-subtitle">Green Office Platform</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-all"
+          (click)="exportPDF()"
+          [disabled]="isDownloadingPdf"
+        >
+          <i class="fa-solid fa-file-pdf mr-2 text-emerald-600"></i>
+          {{ isDownloadingPdf ? 'กำลังสร้าง...' : 'ส่งออกรายงาน PDF' }}
+        </button>
+        <img
+          [src]="displayAvatarUrl"
+          [alt]="orgData?.name || orgData?.org_name || 'User'"
+          class="profile-avatar object-cover shadow-sm border border-slate-200"
+          (error)="onAvatarError($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Subscription Quota Warning Alerts -->
+    @if (quotaWarnings.length > 0) {
+      <div class="mb-6 animate-in fade-in-up">
+        <div
+          class="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 rounded-2xl flex flex-col gap-3 shadow-sm"
+        >
+          @for (warning of quotaWarnings; track warning) {
+            <div class="flex items-center gap-3 text-amber-800 text-sm font-semibold">
+              <app-icon
+                name="alert"
+                [size]="16"
+                class="text-amber-500 animate-pulse shrink-0"
+              ></app-icon>
+              <span>{{ warning }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- TGO Certificate Banners -->
+    <div class="mb-6 fade-in-up">
+      <!-- Certificate Banner (If has certificate) - Admin/Executive Mode -->
+      @if (isOrgAdminOrExecutive && certificate && !waitingForCertificate) {
+        <div
+          class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
+        >
+          <div class="absolute -right-12 -top-12 text-emerald-100 opacity-50 rotate-12">
+            <i class="fa-solid fa-certificate" class="text-[15rem]"></i>
+          </div>
+
+          <div class="relative z-10 flex items-center gap-5">
+            <!-- Premium Medal -->
+            <div class="medal-container hidden sm:flex">
+              <div class="medal-shield p-0">
+                @if (certifiedLevel === 'PLATINUM') {
+                  <img
+                    src="assets/image/green_g_platinum.png?v=2"
+                    alt="Platinum G"
+                    class="w-full h-full object-cover rounded-full"
+                  />
+                }
+                @if (certifiedLevel === 'PLUS') {
+                  <img
+                    src="assets/image/green_g_plus.png?v=2"
+                    alt="Plus G"
+                    class="w-full h-full object-cover rounded-full"
+                  />
+                }
+                @if (certifiedLevel === 'GOLD') {
+                  <img
+                    src="assets/image/green_g_gold.png"
+                    alt="Gold G"
+                    class="w-full h-full object-cover rounded-full"
+                  />
+                }
+                @if (certifiedLevel === 'SILVER') {
+                  <img
+                    src="assets/image/green_g_silver.png"
+                    alt="Silver G"
+                    class="w-full h-full object-cover rounded-full"
+                  />
+                }
+                @if (certifiedLevel === 'BRONZE') {
+                  <img
+                    src="assets/image/green_g_bronze.png"
+                    alt="Bronze G"
+                    class="w-full h-full object-cover rounded-full"
+                  />
+                }
+              </div>
+            </div>
+
+            <div>
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3"
+              >
+                <i class="fa-solid fa-award"></i> TGO Certified -
+                {{
+                  certifiedLevel === 'PLATINUM'
+                    ? 'ระดับดีเด่นสูงสุด (G Platinum)'
+                    : certifiedLevel === 'PLUS'
+                      ? 'ระดับพัฒนาต่อเนื่อง (G Plus)'
+                      : certifiedLevel === 'GOLD'
+                        ? 'ระดับดีเยี่ยม (G Gold)'
+                        : certifiedLevel === 'SILVER'
+                          ? 'ระดับดีมาก (G Silver)'
+                          : 'ระดับดี (G Bronze)'
+                }}
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+                ผ่านการรับรองสำนักงานสีเขียว
+              </h2>
+              <p class="text-slate-600">
+                เลขที่ใบรับรอง:
+                <strong class="text-slate-900">{{ certificate?.certificate_no || '-' }}</strong>
+                (หมดอายุ {{ certificate?.expired_at | date: 'd MMM yyyy' }})
+              </p>
+            </div>
+          </div>
+
+          <div class="relative z-10 shrink-0">
+            <a
+              [href]="certificate?.certificate_url"
+              target="_blank"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
+            >
+              <i class="fa-solid fa-download"></i>
+              ดาวน์โหลดใบรับรองจาก อบก.
+            </a>
+          </div>
+        </div>
+      }
+
+      <!-- Celebration Banner for Standard Users (User/Employee Mode) -->
+      @if (isStandardUser && certificate && !waitingForCertificate) {
+        <div
+          class="celebration-banner animate-in fade-in-up"
+          [class.celebration-banner-platinum]="certifiedLevel === 'PLATINUM'"
+          [class.celebration-banner-plus]="certifiedLevel === 'PLUS'"
+          [class.celebration-banner-gold]="certifiedLevel === 'GOLD'"
+          [class.celebration-banner-silver]="certifiedLevel === 'SILVER'"
+          [class.celebration-banner-bronze]="certifiedLevel === 'BRONZE'"
+        >
+          <!-- Premium Medal Graphic -->
+          <div class="medal-container">
+            <div class="medal-shield p-0">
+              @if (certifiedLevel === 'PLATINUM') {
+                <img
+                  src="assets/image/green_g_platinum.png?v=2"
+                  alt="Platinum G"
+                  class="w-full h-full object-cover rounded-full"
+                />
+              }
+              @if (certifiedLevel === 'PLUS') {
+                <img
+                  src="assets/image/green_g_plus.png?v=2"
+                  alt="Plus G"
+                  class="w-full h-full object-cover rounded-full"
+                />
+              }
+              @if (certifiedLevel === 'GOLD') {
+                <img
+                  src="assets/image/green_g_gold.png"
+                  alt="Gold G"
+                  class="w-full h-full object-cover rounded-full"
+                />
+              }
+              @if (certifiedLevel === 'SILVER') {
+                <img
+                  src="assets/image/green_g_silver.png"
+                  alt="Silver G"
+                  class="w-full h-full object-cover rounded-full"
+                />
+              }
+              @if (certifiedLevel === 'BRONZE') {
+                <img
+                  src="assets/image/green_g_bronze.png"
+                  alt="Bronze G"
+                  class="w-full h-full object-cover rounded-full"
+                />
+              }
+            </div>
+          </div>
+
+          <!-- Celebration Text -->
+          <div class="flex-1">
+            <div
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider mb-2.5"
+              [ngClass]="{
+                'bg-slate-100 text-slate-800 border border-slate-200':
+                  certifiedLevel === 'PLATINUM' || certifiedLevel === 'SILVER',
+                'bg-amber-100 text-amber-800 border border-amber-200':
+                  certifiedLevel === 'PLUS' || certifiedLevel === 'GOLD',
+                'bg-orange-100 text-orange-800 border border-orange-200':
+                  certifiedLevel === 'BRONZE',
+              }"
+            >
+              <i class="fa-solid fa-medal animate-bounce mr-1"></i>
+              {{
+                certifiedLevel === 'PLATINUM'
+                  ? 'รางวัลระดับพิเศษสูงสุด (G Platinum)'
+                  : certifiedLevel === 'PLUS'
+                    ? 'รางวัลระดับพัฒนาต่อเนื่อง (G Plus)'
+                    : certifiedLevel === 'GOLD'
+                      ? 'รางวัลระดับทอง (G Gold)'
+                      : certifiedLevel === 'SILVER'
+                        ? 'รางวัลระดับเงิน (G Silver)'
+                        : 'รางวัลระดับทองแดง (G Bronze)'
+              }}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
+              {{
+                certifiedLevel === 'PLATINUM'
+                  ? 'ยินดีด้วยอย่างยิ่ง! สำนักงานของเราบรรลุระดับสูงสุดขององค์กรต้นแบบ'
+                  : certifiedLevel === 'PLUS'
+                    ? 'ยินดีด้วยอย่างยิ่ง! สำนักงานของเรายกระดับต่อเนื่องระดับ G Plus'
+                    : 'ยินดีด้วย! สำนักงานของเราผ่านการรับรองสำนักงานสีเขียว'
+              }}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+              {{
+                certifiedLevel === 'PLATINUM'
+                  ? 'สุดยอดความสำเร็จอันน่าภาคภูมิใจ ด้วยความใส่ใจและมาตรฐานการดำเนินงานที่เป็นมิตรต่อสิ่งแวดล้อมขั้นสูงสุด ทำให้สำนักงานของเราได้รับการรับรองระดับองค์กรต้นแบบแห่งชาติ มาร่วมรักษามาตรฐานอันยอดเยี่ยมนี้ไปด้วยกัน'
+                  : certifiedLevel === 'PLUS'
+                    ? 'ความสำเร็จและมาตรฐานที่มีการพัฒนาอย่างยั่งยืน การรักษาระเบียบการใช้พลังงานและการลดคาร์บอนอย่างโดดเด่นทำให้องค์กรยกระดับสู่มาตรฐานพิเศษนี้ ขอแสดงความยินดีกับทุกคนในสำนักงาน'
+                    : 'ความสำเร็จนี้เกิดขึ้นจากความร่วมมือของทุกคนในสำนักงาน ที่ร่วมกันประหยัดพลังงาน คัดแยกขยะ และลดการปล่อยคาร์บอนอย่างยั่งยืน มาร่วมรักษามาตรฐานนี้ไปด้วยกัน'
+              }}
+            </p>
+          </div>
+        </div>
+      }
+
+      <!-- Failed / Re-assessment Required Banner (Real state default if assessment failed) -->
+      @if (!certificate && !waitingForCertificate && assessmentFailed) {
+        <div
+          class="celebration-banner celebration-banner-failed flex flex-col sm:flex-row items-center justify-between gap-6 border border-rose-300 animate-in fade-in-up"
         >
           <div class="flex flex-col sm:flex-row items-center gap-5 flex-1">
             <div class="medal-container">
-              <div class="medal-shield medal-in-progress p-0 flex items-center justify-center">
-                <span class="text-4xl animate-pulse">🌱</span>
+              <div class="medal-shield medal-failed p-0 flex items-center justify-center">
+                <i class="fa-solid fa-triangle-exclamation text-3xl text-rose-600" aria-hidden="true"></i>
               </div>
             </div>
             <div class="text-center sm:text-left flex-1">
               <div
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2.5"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 mb-2.5"
               >
-                <i class="fa-solid fa-hourglass-start animate-spin mr-1"></i>
-                อยู่ระหว่างจัดเตรียมหลักฐานการประเมิน (Assessment In Progress)
+                <i class="fa-solid fa-circle-exclamation text-rose-600" aria-hidden="true"></i>
+                ผลการประเมินยังไม่ผ่านเกณฑ์การรับรอง
               </div>
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-                ร่วมใจกันเตรียมความพร้อม ก้าวสู่การรับรองสำนักงานสีเขียว!
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5 leading-tight">
+                ผลการประเมินรอบล่าสุดยังไม่ผ่านเกณฑ์การรับรอง
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+                ข้อเสนอแนะในการปรับปรุง:
+                <strong class="text-slate-900">"{{ rejectionComment }}"</strong><br />
+                กรุณาศึกษาข้อเสนอแนะจากผู้ตรวจประเมิน ปรับปรุงไฟล์หลักฐานในหมวดที่เกี่ยวข้อง
+                และยื่นขอรับการประเมินใหม่อีกครั้ง
+              </p>
+            </div>
+          </div>
+          <div class="shrink-0 relative z-10 w-full sm:w-auto text-center">
+            <a
+              href="/assessment"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rose-600 text-white font-medium hover:bg-rose-700 transition-all shadow-sm w-full sm:w-auto"
+            >
+              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> แก้ไขแบบประเมินตนเอง
+            </a>
+          </div>
+        </div>
+      }
+
+      <!-- In Progress / Not Certified Banner (Real state default if no certificate and not failed) -->
+      @if (!certificate && !waitingForCertificate && !assessmentFailed) {
+        <div
+          class="celebration-banner celebration-banner-in-progress flex flex-col sm:flex-row items-center justify-between gap-6 border border-emerald-300 animate-in fade-in-up"
+        >
+          <div class="flex flex-col sm:flex-row items-center gap-5 flex-1">
+            <div class="medal-container">
+              <div class="medal-shield medal-in-progress p-0 flex items-center justify-center">
+                <i class="fa-solid fa-seedling text-3xl text-emerald-600" aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="text-center sm:text-left flex-1">
+              <div
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2.5"
+              >
+                <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> กำลังดำเนินการประเมิน
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5 leading-tight">
+                เตรียมความพร้อมเพื่อก้าวสู่การรับรองสำนักงานสีเขียว
               </h2>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
                 สำนักงานของเรากำลังอยู่ในขั้นตอนการประเมินตนเองเพื่อยื่นรับรอง Green Office จาก อบก.
-                มาร่วมกันกรอกแบบประเมิน บันทึกข้อมูลการใช้พลังงาน และลดการปล่อยคาร์บอน
-                เพื่อช่วยยกระดับองค์กรของเราไปสู่วิถีชีวิตสีเขียวและก้าวสู่ระดับรางวัลเหรียญทองร่วมกันนะครับ!
-                📈💚
+                กรอกแบบประเมิน บันทึกข้อมูลการใช้พลังงาน และติดตามการลดคาร์บอนให้ครบถ้วน
               </p>
             </div>
           </div>
@@ -288,540 +348,280 @@
             </a>
           </div>
         </div>
+      }
 
-        <!-- 7. Failed / Re-assessment Required Review Banner -->
+      <!-- Waiting for Certificate Banner -->
+      @if (waitingForCertificate) {
         <div
-          class="celebration-banner celebration-banner-failed flex flex-col sm:flex-row items-center justify-between gap-6 border border-rose-300"
+          class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
         >
-          <div class="flex flex-col sm:flex-row items-center gap-5 flex-1">
-            <div class="medal-container">
-              <div class="medal-shield medal-failed p-0 flex items-center justify-center">
-                <span class="text-4xl animate-pulse">⚠️</span>
-              </div>
-            </div>
-            <div class="text-center sm:text-left flex-1">
-              <div
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-200 mb-2.5"
-              >
-                <i class="fa-solid fa-circle-exclamation text-rose-600 mr-1 animate-pulse"></i>
-                ผลการประเมินรอบล่าสุดยังไม่ผ่านเกณฑ์การรับรอง (Re-assessment Required)
-              </div>
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-                ผลการประเมินรอบล่าสุดยังไม่ผ่านเกณฑ์การรับรอง
-              </h2>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-                อย่าเพิ่งท้อถอยนะครับ!
-                คะแนนและข้อเสนอแนะในการปรับปรุงคือโอกาสที่ดีเยี่ยมในการยกระดับองค์กรของเรา
-                มาร่วมกันศึกษาข้อเสนอแนะจากผู้ตรวจประเมิน ปรับปรุงไฟล์หลักฐานในหมวดต่าง ๆ
-                และยื่นขอรับการประเมินใหม่อีกครั้งเพื่อมุ่งสู่ความสำเร็จร่วมกันครับ! 🌱💪
-              </p>
-            </div>
+          <div class="absolute -right-12 -top-12 text-amber-100 opacity-50 rotate-12">
+            <i class="fa-solid fa-hourglass-half" class="text-[15rem]"></i>
           </div>
-          <div class="shrink-0 relative z-10 w-full sm:w-auto text-center">
-            <a
-              href="/assessment"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rose-600 text-white font-medium hover:bg-rose-700 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 w-full sm:w-auto"
+
+          <div class="relative z-10">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3"
             >
-              <i class="fa-solid fa-arrows-rotate animate-spin mr-1"></i> แก้ไขแบบประเมินตนเอง
-            </a>
+              <i class="fa-solid fa-clock-rotate-left"></i> Approval Passed
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+              ผ่านการประเมินสำนักงานสีเขียว
+            </h2>
+            <p class="text-amber-800">
+              อยู่ระหว่างรวบรวมข้อมูลส่ง อบก. และรอรับใบรับรองอย่างเป็นทางการ
+            </p>
           </div>
         </div>
-      </div>
+      }
     </div>
 
-    <!-- Certificate Banner (If has certificate) - Admin/Executive Mode -->
-    <div
-      class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
-      *ngIf="isOrgAdminOrExecutive && certificate && !waitingForCertificate"
-    >
-      <div class="absolute -right-12 -top-12 text-emerald-100 opacity-50 rotate-12">
-        <i class="fa-solid fa-certificate" class="text-[15rem]"></i>
-      </div>
-
-      <div class="relative z-10 flex items-center gap-5">
-        <!-- Premium Medal -->
-        <div class="medal-container hidden sm:flex">
-          <div class="medal-shield p-0">
-            <img
-              *ngIf="certifiedLevel === 'PLATINUM'"
-              src="assets/image/green_g_platinum.png?v=2"
-              alt="Platinum G"
-              class="w-full h-full object-cover rounded-full"
-            />
-            <img
-              *ngIf="certifiedLevel === 'PLUS'"
-              src="assets/image/green_g_plus.png?v=2"
-              alt="Plus G"
-              class="w-full h-full object-cover rounded-full"
-            />
-            <img
-              *ngIf="certifiedLevel === 'GOLD'"
-              src="assets/image/green_g_gold.png"
-              alt="Gold G"
-              class="w-full h-full object-cover rounded-full"
-            />
-            <img
-              *ngIf="certifiedLevel === 'SILVER'"
-              src="assets/image/green_g_silver.png"
-              alt="Silver G"
-              class="w-full h-full object-cover rounded-full"
-            />
-            <img
-              *ngIf="certifiedLevel === 'BRONZE'"
-              src="assets/image/green_g_bronze.png"
-              alt="Bronze G"
-              class="w-full h-full object-cover rounded-full"
-            />
-          </div>
-        </div>
-
-        <div>
-          <div
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3"
-          >
-            <i class="fa-solid fa-award"></i> TGO Certified -
-            {{
-              certifiedLevel === 'PLATINUM'
-                ? 'ระดับดีเด่นสูงสุด (G Platinum)'
-                : certifiedLevel === 'PLUS'
-                  ? 'ระดับพัฒนาต่อเนื่อง (G Plus)'
-                  : certifiedLevel === 'GOLD'
-                    ? 'ระดับดีเยี่ยม (G Gold)'
-                    : certifiedLevel === 'SILVER'
-                      ? 'ระดับดีมาก (G Silver)'
-                      : 'ระดับดี (G Bronze)'
-            }}
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
-            ผ่านการรับรองสำนักงานสีเขียว
-          </h2>
-          <p class="text-slate-600">
-            เลขที่ใบรับรอง:
-            <strong class="text-slate-900">{{ certificate?.certificate_no || '-' }}</strong>
-            (หมดอายุ {{ certificate?.expired_at | date: 'd MMM yyyy' }})
-          </p>
-        </div>
-      </div>
-
-      <div class="relative z-10 shrink-0">
-        <a
-          [href]="certificate?.certificate_url"
-          target="_blank"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
-        >
-          <i class="fa-solid fa-download"></i>
-          ดาวน์โหลดใบรับรองจาก อบก.
-        </a>
-      </div>
-    </div>
-
-    <!-- Celebration Banner for Standard Users (User/Employee Mode) -->
-    <div
-      class="celebration-banner animate-in fade-in-up"
-      [class.celebration-banner-platinum]="certifiedLevel === 'PLATINUM'"
-      [class.celebration-banner-plus]="certifiedLevel === 'PLUS'"
-      [class.celebration-banner-gold]="certifiedLevel === 'GOLD'"
-      [class.celebration-banner-silver]="certifiedLevel === 'SILVER'"
-      [class.celebration-banner-bronze]="certifiedLevel === 'BRONZE'"
-      *ngIf="isStandardUser && certificate && !waitingForCertificate"
-    >
-      <!-- Premium Medal Graphic -->
-      <div class="medal-container">
-        <div class="medal-shield p-0">
-          <img
-            *ngIf="certifiedLevel === 'PLATINUM'"
-            src="assets/image/green_g_platinum.png?v=2"
-            alt="Platinum G"
-            class="w-full h-full object-cover rounded-full"
-          />
-          <img
-            *ngIf="certifiedLevel === 'PLUS'"
-            src="assets/image/green_g_plus.png?v=2"
-            alt="Plus G"
-            class="w-full h-full object-cover rounded-full"
-          />
-          <img
-            *ngIf="certifiedLevel === 'GOLD'"
-            src="assets/image/green_g_gold.png"
-            alt="Gold G"
-            class="w-full h-full object-cover rounded-full"
-          />
-          <img
-            *ngIf="certifiedLevel === 'SILVER'"
-            src="assets/image/green_g_silver.png"
-            alt="Silver G"
-            class="w-full h-full object-cover rounded-full"
-          />
-          <img
-            *ngIf="certifiedLevel === 'BRONZE'"
-            src="assets/image/green_g_bronze.png"
-            alt="Bronze G"
-            class="w-full h-full object-cover rounded-full"
-          />
-        </div>
-      </div>
-
-      <!-- Celebration Text -->
-      <div class="flex-1">
-        <div
-          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider mb-2.5"
-          [ngClass]="{
-            'bg-slate-100 text-slate-800 border border-slate-200':
-              certifiedLevel === 'PLATINUM' || certifiedLevel === 'SILVER',
-            'bg-amber-100 text-amber-800 border border-amber-200':
-              certifiedLevel === 'PLUS' || certifiedLevel === 'GOLD',
-            'bg-orange-100 text-orange-800 border border-orange-200': certifiedLevel === 'BRONZE',
-          }"
-        >
-          <i class="fa-solid fa-medal animate-bounce mr-1"></i>
-          {{
-            certifiedLevel === 'PLATINUM'
-              ? 'รางวัลระดับพิเศษสูงสุด (G Platinum)'
-              : certifiedLevel === 'PLUS'
-                ? 'รางวัลระดับพัฒนาต่อเนื่อง (G Plus)'
-                : certifiedLevel === 'GOLD'
-                  ? 'รางวัลระดับทอง (G Gold)'
-                  : certifiedLevel === 'SILVER'
-                    ? 'รางวัลระดับเงิน (G Silver)'
-                    : 'รางวัลระดับทองแดง (G Bronze)'
-          }}
-        </div>
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-          {{
-            certifiedLevel === 'PLATINUM'
-              ? 'ยินดีด้วยอย่างยิ่ง! สำนักงานของเราบรรลุระดับสูงสุดขององค์กรต้นแบบ'
-              : certifiedLevel === 'PLUS'
-                ? 'ยินดีด้วยอย่างยิ่ง! สำนักงานของเรายกระดับต่อเนื่องระดับ G Plus'
-                : 'ยินดีด้วย! สำนักงานของเราผ่านการรับรองสำนักงานสีเขียว'
-          }}
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-          {{
-            certifiedLevel === 'PLATINUM'
-              ? 'สุดยอดความสำเร็จอันเป็นที่สุดแห่งความภาคภูมิใจ! ด้วยความเพียรพยายาม ความใส่ใจ และมาตรฐานการดำเนินงานที่เป็นมิตรต่อสิ่งแวดล้อมขั้นสูงสุด ทำให้สำนักงานของเราได้รับความรับรองระดับองค์กรต้นแบบแห่งชาติ มาร่วมรักษามาตรฐานอันยอดเยี่ยมที่สุดนี้ไปด้วยกันครับ! 🌱💎'
-              : certifiedLevel === 'PLUS'
-                ? 'ความสำเร็จและมาตรฐานที่มีการพัฒนาอย่างยั่งยืนและไม่หยุดยั้ง! ทุกการรักษาระเบียบการใช้พลังงาน การลดปริมาณคาร์บอนอย่างโดดเด่น ได้ทำให้องค์กรของเรายกระดับขึ้นสู่มาตรฐานพิเศษนี้ ขอแสดงความยินดีกับทุกคนในสำนักงานครับ! 🌱⭐📈'
-                : 'ความสำเร็จอันยิ่งใหญันี้เกิดขึ้นจากความร่วมมือร่วมใจของพวกเราทุกคนในสำนักงาน ที่ร่วมกันประหยัดพลังงาน คัดแยกขยะ และลดปริมาณคาร์บอนอย่างยั่งยืน มาร่วมรักษามาตรฐานอันยอดเยี่ยมนี้ไปด้วยกันนะครับ! 🌱💚'
-          }}
-        </p>
-      </div>
-    </div>
-
-    <!-- Failed / Re-assessment Required Banner (Real state default if assessment failed) -->
-    <div
-      class="celebration-banner celebration-banner-failed flex flex-col sm:flex-row items-center justify-between gap-6 border border-rose-300 animate-in fade-in-up"
-      *ngIf="!certificate && !waitingForCertificate && assessmentFailed"
-    >
-      <div class="flex flex-col sm:flex-row items-center gap-5 flex-1">
-        <div class="medal-container">
-          <div class="medal-shield medal-failed p-0 flex items-center justify-center">
-            <span class="text-4xl animate-pulse">⚠️</span>
-          </div>
-        </div>
-        <div class="text-center sm:text-left flex-1">
-          <div
-            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-200 mb-2.5"
-          >
-            <i class="fa-solid fa-circle-exclamation text-rose-600 mr-1 animate-pulse"></i>
-            ผลการประเมินยังไม่ผ่านเกณฑ์การรับรอง (Re-assessment Required)
-          </div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-            ผลการประเมินรอบล่าสุดยังไม่ผ่านเกณฑ์การรับรอง
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-            ข้อเสนอแนะในการปรับปรุง: <strong class="text-slate-900">"{{ rejectionComment }}"</strong
-            ><br />
-            อย่าเพิ่งท้อถอยนะครับ!
-            คะแนนและข้อเสนอแนะในการปรับปรุงคือโอกาสที่ดีเยี่ยมในการยกระดับองค์กรของเรา
-            มาร่วมกันศึกษาข้อเสนอแนะจากผู้ตรวจประเมิน ปรับปรุงไฟล์หลักฐานในหมวดต่าง ๆ
-            และยื่นขอรับการประเมินใหม่อีกครั้งเพื่อมุ่งสู่ความสำเร็จร่วมกันครับ! 🌱💪
-          </p>
-        </div>
-      </div>
-      <div class="shrink-0 relative z-10 w-full sm:w-auto text-center">
-        <a
-          href="/assessment"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rose-600 text-white font-medium hover:bg-rose-700 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 w-full sm:w-auto"
-        >
-          <i class="fa-solid fa-arrows-rotate animate-spin mr-1"></i> แก้ไขแบบประเมินตนเอง
-        </a>
-      </div>
-    </div>
-
-    <!-- In Progress / Not Certified Banner (Real state default if no certificate and not failed) -->
-    <div
-      class="celebration-banner celebration-banner-in-progress flex flex-col sm:flex-row items-center justify-between gap-6 border border-emerald-300 animate-in fade-in-up"
-      *ngIf="!certificate && !waitingForCertificate && !assessmentFailed"
-    >
-      <div class="flex flex-col sm:flex-row items-center gap-5 flex-1">
-        <div class="medal-container">
-          <div class="medal-shield medal-in-progress p-0 flex items-center justify-center">
-            <span class="text-4xl animate-pulse">🌱</span>
-          </div>
-        </div>
-        <div class="text-center sm:text-left flex-1">
-          <div
-            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2.5"
-          >
-            <i class="fa-solid fa-hourglass-start animate-spin mr-1"></i> กำลังดำเนินการประเมิน
-            (Assessment In Progress)
-          </div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 leading-tight">
-            ร่วมใจกันเตรียมความพร้อม ก้าวสู่การรับรองสำนักงานสีเขียว!
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-            สำนักงานของเรากำลังอยู่ในขั้นตอนการประเมินตนเองเพื่อยื่นรับรอง Green Office จาก อบก.
-            มาร่วมกันกรอกแบบประเมิน บันทึกข้อมูลการใช้พลังงาน และลดการปล่อยคาร์บอน
-            เพื่อช่วยยกระดับองค์กรของเราไปสู่วิถีชีวิตสีเขียวและก้าวสู่ระดับรางวัลเหรียญทองร่วมกันนะครับ!
-            📈💚
-          </p>
-        </div>
-      </div>
-      <div class="shrink-0 relative z-10 w-full sm:w-auto text-center">
-        <a
-          href="/assessment"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 w-full sm:w-auto"
-        >
-          <i class="fa-solid fa-list-check"></i> ทำแบบประเมินตนเอง
-        </a>
-      </div>
-    </div>
-
-    <!-- Waiting for Certificate Banner -->
-    <div
-      class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
-      *ngIf="waitingForCertificate"
-    >
-      <div class="absolute -right-12 -top-12 text-amber-100 opacity-50 rotate-12">
-        <i class="fa-solid fa-hourglass-half" class="text-[15rem]"></i>
-      </div>
-
-      <div class="relative z-10">
-        <div
-          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3"
-        >
-          <i class="fa-solid fa-clock-rotate-left"></i> Approval Passed
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
-          ผ่านการประเมินสำนักงานสีเขียว
-        </h2>
-        <p class="text-amber-800">
-          อยู่ระหว่างรวบรวมข้อมูลส่ง อบก. และรอรับใบรับรองอย่างเป็นทางการ
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Row 1: 4 KPI Cards (Stripe Style) -->
-  <div class="grid-4-cols mb-6 fade-in-up">
-    <!-- Card 1 -->
-    <div class="dashboard-card relative">
-      <div class="kpi-title">ปริมาณคาร์บอนรวม <span class="kpi-unit">(tCO₂e)</span></div>
-      <div class="kpi-value">{{ carbonTotal | number: '1.0-0' }}</div>
-      <div class="kpi-subtext">
-        <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
-      </div>
-    </div>
-
-    <!-- Card 2 -->
-    <div class="dashboard-card relative">
-      <div class="kpi-title">การใช้พลังงาน <span class="kpi-unit">(kWh)</span></div>
-      <div class="kpi-value">{{ energyUsage | number: '1.0-0' }}</div>
-      <div class="kpi-subtext">
-        <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
-      </div>
-    </div>
-
-    <!-- Card 3 -->
-    <div class="dashboard-card relative">
-      <div class="kpi-title">การใช้น้ำ <span class="kpi-unit">(m³)</span></div>
-      <div class="kpi-value">{{ waterUsage | number: '1.0-0' }}</div>
-      <div class="kpi-subtext">
-        <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
-      </div>
-    </div>
-
-    <!-- Card 4 -->
-    <div class="dashboard-card relative">
-      <div class="kpi-title">อัตราการรีไซเคิล <span class="kpi-unit">(%)</span></div>
-      <div class="kpi-value">{{ wasteRecycled | number: '1.0-0' }}%</div>
-      <div class="kpi-subtext">
-        <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Row 2: Main Line Chart & Radials -->
-  <div class="grid-main-charts mb-6 fade-in-up">
-    <!-- Main Line Chart -->
-    <div class="dashboard-card">
-      <div class="chart-header">
-        <div>
-          <div class="chart-title">แนวโน้มการปล่อยคาร์บอน</div>
-          <div class="chart-subtitle">เปรียบเทียบ Scope 1 และ Scope 3 (tCO₂e)</div>
-        </div>
-        <div class="chart-filters">
-          <button
-            class="filter-btn"
-            [class.active]="mainChartType === 'area'"
-            (click)="setMainChartType('area')"
-            title="กราฟเส้น"
-          >
-            <i class="fa-solid fa-chart-area"></i>
-          </button>
-          <button
-            class="filter-btn"
-            [class.active]="mainChartType === 'bar'"
-            (click)="setMainChartType('bar')"
-            title="กราฟแท่ง"
-          >
-            <i class="fa-solid fa-chart-column"></i>
-          </button>
-          <button
-            class="filter-btn"
-            [class.active]="mainChartType === 'donut'"
-            (click)="setMainChartType('donut')"
-            title="กราฟวงกลม"
-          >
-            <i class="fa-solid fa-chart-pie"></i>
-          </button>
-        </div>
-      </div>
-      <div class="w-full h-[350px]">
-        <div id="apexMainChart"></div>
-      </div>
-    </div>
-
-    <!-- Right Side Radials -->
-    <div class="stacked-cards">
-      <!-- Sustainability Score Full Gauge -->
+    <!-- Row 1: 4 KPI Cards (Stripe Style) -->
+    <div class="grid-4-cols mb-6 fade-in-up">
+      <!-- Card 1 -->
       <div class="dashboard-card relative">
-        <div class="chart-header absolute top-4 left-5 right-5 z-10">
-          <div class="chart-title w-full flex justify-between">
-            คะแนนความยั่งยืน
-            <div class="text-xs text-gray-500 font-normal">เป้าหมาย: 100</div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="kpi-title">ปริมาณคาร์บอนรวม <span class="kpi-unit">(tCO₂e)</span></div>
+          <span
+            class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"
+          >
+            <app-icon name="co2-cloud" [size]="18"></app-icon>
+          </span>
+        </div>
+        <div class="kpi-value">{{ carbonTotal | number: '1.0-0' }}</div>
+        <div class="kpi-subtext">
+          <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="dashboard-card relative">
+        <div class="flex items-start justify-between gap-2">
+          <div class="kpi-title">การใช้พลังงาน <span class="kpi-unit">(kWh)</span></div>
+          <span
+            class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"
+          >
+            <app-icon name="bolt" [size]="18"></app-icon>
+          </span>
+        </div>
+        <div class="kpi-value">{{ energyUsage | number: '1.0-0' }}</div>
+        <div class="kpi-subtext">
+          <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="dashboard-card relative">
+        <div class="flex items-start justify-between gap-2">
+          <div class="kpi-title">การใช้น้ำ <span class="kpi-unit">(m³)</span></div>
+          <span
+            class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"
+          >
+            <app-icon name="water-drop" [size]="18"></app-icon>
+          </span>
+        </div>
+        <div class="kpi-value">{{ waterUsage | number: '1.0-0' }}</div>
+        <div class="kpi-subtext">
+          <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="dashboard-card relative">
+        <div class="flex items-start justify-between gap-2">
+          <div class="kpi-title">อัตราการรีไซเคิล <span class="kpi-unit">(%)</span></div>
+          <span
+            class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0"
+          >
+            <app-icon name="recycle" [size]="18"></app-icon>
+          </span>
+        </div>
+        <div class="kpi-value">{{ wasteRecycled | number: '1.0-0' }}%</div>
+        <div class="kpi-subtext">
+          <span class="text-xs text-gray-400">เปรียบเทียบกับเดือนที่ผ่านมา</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Main Line Chart & Radials -->
+    <div class="grid-main-charts mb-6 fade-in-up">
+      <!-- Main Line Chart -->
+      <div class="dashboard-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">แนวโน้มการปล่อยคาร์บอน</div>
+            <div class="chart-subtitle">เปรียบเทียบ Scope 1 และ Scope 3 (tCO₂e)</div>
+          </div>
+          <div class="chart-filters">
+            <button
+              class="filter-btn"
+              [class.active]="mainChartType === 'area'"
+              (click)="setMainChartType('area')"
+              title="กราฟเส้น"
+            >
+              <app-icon name="chart-line" [size]="16"></app-icon>
+            </button>
+            <button
+              class="filter-btn"
+              [class.active]="mainChartType === 'bar'"
+              (click)="setMainChartType('bar')"
+              title="กราฟแท่ง"
+            >
+              <app-icon name="chart-bar" [size]="16"></app-icon>
+            </button>
+            <button
+              class="filter-btn"
+              [class.active]="mainChartType === 'donut'"
+              (click)="setMainChartType('donut')"
+              title="กราฟวงกลม"
+            >
+              <app-icon name="chart-pie" [size]="16"></app-icon>
+            </button>
           </div>
         </div>
-        <div class="w-full h-[200px] mt-6 flex justify-center items-center">
-          <div id="apexSustainabilityGauge"></div>
+        <div class="w-full h-[350px]">
+          <div id="apexMainChart"></div>
         </div>
       </div>
 
-      <!-- Green Energy Semi Gauge -->
-      <div class="dashboard-card relative">
-        <div class="chart-header absolute top-4 left-5 right-5 z-10 w-full">
-          <div class="chart-title w-full flex justify-between pr-8">สัดส่วนพลังงานสีเขียว</div>
+      <!-- Right Side Radials -->
+      <div class="stacked-cards">
+        <!-- Sustainability Score Full Gauge -->
+        <div class="dashboard-card relative">
+          <div class="chart-header absolute top-4 left-5 right-5 z-10">
+            <div class="chart-title w-full flex justify-between">
+              คะแนนความยั่งยืน
+              <div class="text-xs text-gray-500 font-normal">เป้าหมาย: 100</div>
+            </div>
+          </div>
+          <div class="w-full h-[200px] mt-6 flex justify-center items-center">
+            <div id="apexSustainabilityGauge"></div>
+          </div>
         </div>
-        <div class="w-full h-[200px] mt-8 flex justify-center items-end pb-4">
-          <div id="apexGreenEnergyGauge"></div>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Row 3: Donut, Bar -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 fade-in-up">
-    <!-- Donut Chart -->
-    <div class="dashboard-card h-full">
-      <div class="chart-title mb-1">แหล่งปล่อยคาร์บอน</div>
-      <div class="chart-subtitle mb-4">สัดส่วนการปล่อยตามขอบเขต (Scope)</div>
-      <div class="w-full h-[260px] flex items-center justify-center relative">
-        <div id="apexCarbonDonut"></div>
-      </div>
-    </div>
-
-    <!-- Bar Chart -->
-    <div class="dashboard-card h-full">
-      <div class="chart-title mb-1">การใช้พลังงานย้อนหลัง</div>
-      <div class="chart-subtitle mb-4">พลังงานหมุนเวียน vs ไฟฟ้าจากสายส่ง (kWh)</div>
-      <div class="w-full h-[260px]">
-        <div id="apexEnergyBar"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Row 4: AI Insights Row -->
-  <div class="mt-6 dashboard-card fade-in-up bg-gradient-to-br from-white to-emerald-50/30">
-    <div
-      class="ai-insights-header flex justify-between items-center mb-5 pb-3 border-b border-emerald-100"
-    >
-      <div class="flex items-center gap-3">
-        <div
-          class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"
-        >
-          <i class="fa-solid fa-sparkles text-lg"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-slate-800 text-lg">ข้อเสนอแนะอัจฉริยะจาก AI</h3>
-          <p class="text-xs text-slate-500">
-            วิเคราะห์ข้อมูลเพื่อหาแนวทางลดคาร์บอนที่มีประสิทธิภาพที่สุด
-          </p>
+        <!-- Green Energy Semi Gauge -->
+        <div class="dashboard-card relative">
+          <div class="chart-header absolute top-4 left-5 right-5 z-10 w-full">
+            <div class="chart-title w-full flex justify-between pr-8">สัดส่วนพลังงานสีเขียว</div>
+          </div>
+          <div class="w-full h-[200px] mt-8 flex justify-center items-end pb-4">
+            <div id="apexGreenEnergyGauge"></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div *ngIf="isGeneratingAI" class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
+    <!-- Row 3: Donut, Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 fade-in-up">
+      <!-- Donut Chart -->
+      <div class="dashboard-card h-full">
+        <div class="chart-title mb-1">แหล่งปล่อยคาร์บอน</div>
+        <div class="chart-subtitle mb-4">สัดส่วนการปล่อยตามขอบเขต (Scope)</div>
+        <div class="w-full h-[260px] flex items-center justify-center relative">
+          <div id="apexCarbonDonut"></div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="dashboard-card h-full">
+        <div class="chart-title mb-1">การใช้พลังงานย้อนหลัง</div>
+        <div class="chart-subtitle mb-4">พลังงานหมุนเวียน vs ไฟฟ้าจากสายส่ง (kWh)</div>
+        <div class="w-full h-[260px]">
+          <div id="apexEnergyBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: AI Insights Row -->
+    <div class="mt-6 dashboard-card fade-in-up bg-white">
       <div
-        *ngFor="let i of [1, 2, 3]"
-        class="h-32 bg-white rounded-xl border border-slate-100 shadow-sm"
-      ></div>
-    </div>
-
-    <div *ngIf="!isGeneratingAI" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div
-        *ngFor="let rec of aiRecommendations"
-        class="p-4 rounded-xl bg-white border border-emerald-100 shadow-sm flex flex-col justify-between transition-transform hover:-translate-y-1 hover:shadow-md relative overflow-hidden group"
+        class="ai-insights-header flex justify-between items-center mb-5 pb-3 border-b border-emerald-100"
       >
-        <!-- Decoration -->
-        <div
-          class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-50 rounded-full group-hover:bg-emerald-100 transition-colors z-0"
-        ></div>
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"
+          >
+            <app-icon name="ai-spark" [size]="20"></app-icon>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-800 text-lg">ข้อเสนอแนะอัจฉริยะจาก AI</h3>
+            <p class="text-xs text-slate-500">
+              วิเคราะห์ข้อมูลเพื่อหาแนวทางลดคาร์บอนที่มีประสิทธิภาพที่สุด
+            </p>
+          </div>
+        </div>
+      </div>
 
-        <div class="relative z-10">
-          <div class="flex items-start gap-3 mb-3">
-            <div class="flex-shrink-0 mt-0.5">
+      @if (isGeneratingAI) {
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="h-32 bg-white rounded-xl border border-slate-100 shadow-sm"></div>
+          }
+        </div>
+      }
+
+      @if (!isGeneratingAI) {
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          @for (rec of aiRecommendations; track rec) {
+            <div
+              class="p-4 rounded-xl bg-white border border-emerald-100 shadow-sm flex flex-col justify-between transition-transform hover:-translate-y-1 hover:shadow-md relative overflow-hidden group"
+            >
+              <!-- Decoration -->
               <div
-                class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm"
+                class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-50 rounded-full group-hover:bg-emerald-100 transition-colors z-0"
+              ></div>
+
+              <div class="relative z-10">
+                <div class="flex items-start gap-3 mb-3">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div
+                      class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm"
+                    >
+                      <i class="fa-solid fa-lightbulb text-sm"></i>
+                    </div>
+                  </div>
+                  <h4 class="font-bold text-[15px] text-slate-800 leading-tight">
+                    {{ rec.title }}
+                  </h4>
+                </div>
+                <p class="text-[13px] text-slate-600 mb-4 leading-relaxed">{{ rec.action }}</p>
+              </div>
+
+              <div
+                class="relative z-10 mt-auto pt-3 border-t border-slate-50 flex items-center justify-between"
               >
-                <i class="fa-solid fa-lightbulb text-sm"></i>
+                <span class="text-xs font-semibold text-slate-500">ผลกระทบต่อเป้าหมาย:</span>
+                <div
+                  class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md"
+                  [ngClass]="{
+                    'bg-emerald-100 text-emerald-700':
+                      rec.expectedImpact === 'สูง' || rec.expectedImpact === 'High',
+                    'bg-amber-100 text-amber-700':
+                      rec.expectedImpact === 'ปานกลาง' || rec.expectedImpact === 'Medium',
+                    'bg-slate-100 text-slate-700':
+                      rec.expectedImpact === 'ต่ำ' || rec.expectedImpact === 'Low',
+                  }"
+                >
+                  {{ rec.expectedImpact }}
+                </div>
               </div>
             </div>
-            <h4 class="font-bold text-[15px] text-slate-800 leading-tight">{{ rec.title }}</h4>
-          </div>
-          <p class="text-[13px] text-slate-600 mb-4 leading-relaxed">{{ rec.action }}</p>
-        </div>
+          }
 
-        <div
-          class="relative z-10 mt-auto pt-3 border-t border-slate-50 flex items-center justify-between"
-        >
-          <span class="text-xs font-semibold text-slate-500">ผลกระทบต่อเป้าหมาย:</span>
-          <div
-            class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md"
-            [ngClass]="{
-              'bg-emerald-100 text-emerald-700':
-                rec.expectedImpact === 'สูง' || rec.expectedImpact === 'High',
-              'bg-amber-100 text-amber-700':
-                rec.expectedImpact === 'ปานกลาง' || rec.expectedImpact === 'Medium',
-              'bg-slate-100 text-slate-700':
-                rec.expectedImpact === 'ต่ำ' || rec.expectedImpact === 'Low',
-            }"
-          >
-            {{ rec.expectedImpact }}
-          </div>
+          @if (aiRecommendations.length === 0) {
+            <div
+              class="col-span-1 md:col-span-3 text-center py-8 text-slate-500 text-sm bg-white rounded-xl border border-dashed border-slate-200"
+            >
+              <div
+                class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-3 text-slate-300"
+              >
+                <i class="fa-solid fa-robot text-xl"></i>
+              </div>
+              ไม่พบข้อเสนอแนะในขณะนี้
+            </div>
+          }
         </div>
-      </div>
-
-      <div
-        *ngIf="aiRecommendations.length === 0"
-        class="col-span-1 md:col-span-3 text-center py-8 text-slate-500 text-sm bg-white rounded-xl border border-dashed border-slate-200"
-      >
-        <div
-          class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-3 text-slate-300"
-        >
-          <i class="fa-solid fa-robot text-xl"></i>
-        </div>
-        ไม่พบข้อเสนอแนะในขณะนี้
-      </div>
+      }
     </div>
   </div>
-</div>
+}

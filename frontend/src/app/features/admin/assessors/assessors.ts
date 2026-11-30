@@ -1,16 +1,19 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   AssessorsAdminService,
   AssessorUser,
 } from '../../../core/services/assessors-admin.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-admin-assessors',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './assessors.html',
   styleUrls: ['./assessors.css'],
 })

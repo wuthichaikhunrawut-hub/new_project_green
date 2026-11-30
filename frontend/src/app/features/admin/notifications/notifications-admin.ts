@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,13 +7,16 @@ import { OrgService } from '../../../core/services/org.service';
 import { UsersService } from '../../../core/services/users.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { HttpClient } from '@angular/common/http';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 type TargetType = 'ALL_SYSTEM' | 'ALL_ORG' | 'SPECIFIC_USER';
 
 @Component({
   selector: 'app-notifications-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './notifications-admin.html',
   styleUrls: ['./notifications-admin.css'],
 })

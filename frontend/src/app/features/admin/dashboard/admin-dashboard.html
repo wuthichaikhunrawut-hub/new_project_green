@@ -3,7 +3,7 @@
   <div class="page-header mb-4">
     <div class="page-header-left">
       <div class="page-header-logo-section">
-        <img src="/assets/images/greenbot.png" alt="GreenBot Logo" class="page-header-logo" />
+        <img src="/assets/images/greenbot.svg" alt="GreenBot Logo" class="page-header-logo" />
         <div>
           <h2 class="page-title">แดชบอร์ดผู้ดูแลระบบ</h2>
           <p class="page-subtitle mb-0">ภาพรวมการจัดการระบบและการดำเนินงาน</p>
@@ -73,10 +73,12 @@
           <div class="h3 fw-bold mb-1">
             {{ stats.verifiedAssessors }} <span class="text-muted h6">ยืนยันแล้ว</span>
           </div>
-          <div class="text-warning small" *ngIf="stats.pendingAssessors > 0">
-            <i class="fa-solid fa-clock me-1"></i>
-            <span>{{ stats.pendingAssessors }} รอการยืนยัน</span>
-          </div>
+          @if (stats.pendingAssessors > 0) {
+            <div class="text-warning small">
+              <i class="fa-solid fa-clock me-1"></i>
+              <span>{{ stats.pendingAssessors }} รอการยืนยัน</span>
+            </div>
+          }
         </div>
       </div>
     </div>
@@ -87,7 +89,7 @@
         <div class="card-body p-4">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="text-muted small fw-bold text-uppercase tracking-wider"
-              >พื้นที่จัดเก็บข้อมูล (Storage)</span
+              >พื้นที่จัดเก็บข้อมูล</span
             >
             <i class="fa-solid fa-database text-info fs-5"></i>
           </div>
@@ -121,24 +123,22 @@
           <div class="flex-grow-1">
             <h5 class="fw-bold text-primary mb-2 d-flex justify-content-between align-items-center">
               บทวิเคราะห์ระบบโดย AI
-              <button
-                *ngIf="!isLoadingAi"
-                (click)="retryAi()"
-                class="btn btn-sm btn-outline-primary rounded-pill"
-              >
-                <i class="fa-solid fa-rotate-right me-1"></i> โหลดใหม่
-              </button>
+              @if (!isLoadingAi) {
+                <button (click)="retryAi()" class="btn btn-sm btn-outline-primary rounded-pill">
+                  <i class="fa-solid fa-rotate-right me-1"></i> โหลดใหม่
+                </button>
+              }
             </h5>
 
-            <ng-container *ngIf="isLoadingAi">
+            @if (isLoadingAi) {
               <div class="skeleton skel-text mb-2 w-[90%]"></div>
               <div class="skeleton skel-text mb-2 w-[95%]"></div>
               <div class="skeleton skel-text mb-2 w-[80%]"></div>
-            </ng-container>
+            }
 
-            <ng-container *ngIf="!isLoadingAi">
+            @if (!isLoadingAi) {
               <div class="text-dark opacity-75 lh-base">{{ adminAiSummary }}</div>
-            </ng-container>
+            }
 
             <!-- AI Checklist section -->
             <div class="mt-4 border-top pt-3 border-primary border-opacity-25">
@@ -147,41 +147,42 @@
                 (Actionable Insights)
               </h6>
 
-              <div
-                *ngIf="isGeneratingRecommendations"
-                class="d-flex flex-column gap-2 animate-pulse"
-              >
-                <div class="skeleton skel-text w-[100%]"></div>
-                <div class="skeleton skel-text w-[100%]"></div>
-              </div>
+              @if (isGeneratingRecommendations) {
+                <div class="d-flex flex-column gap-2 animate-pulse">
+                  <div class="skeleton skel-text w-[100%]"></div>
+                  <div class="skeleton skel-text w-[100%]"></div>
+                </div>
+              }
 
-              <div *ngIf="!isGeneratingRecommendations" class="d-flex flex-column gap-2">
-                <div
-                  *ngFor="let rec of aiRecommendations"
-                  class="p-3 rounded bg-white border border-primary border-opacity-10 d-flex align-items-start gap-3"
-                >
-                  <div class="mt-1">
+              @if (!isGeneratingRecommendations) {
+                <div class="d-flex flex-column gap-2">
+                  @for (rec of aiRecommendations; track rec) {
                     <div
-                      class="rounded-circle bg-emerald-100 text-emerald-600 d-flex align-items-center justify-content-center flex-shrink-0 w-[32px] h-[32px]"
+                      class="p-3 rounded bg-white border border-primary border-opacity-10 d-flex align-items-start gap-3"
                     >
-                      <i class="fa-solid fa-lightbulb"></i>
+                      <div class="mt-1">
+                        <div
+                          class="rounded-circle bg-emerald-100 text-emerald-600 d-flex align-items-center justify-content-center flex-shrink-0 w-[32px] h-[32px]"
+                        >
+                          <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-1 text-dark">{{ rec.title }}</h6>
+                        <p class="small text-muted mb-1">{{ rec.action }}</p>
+                        <span
+                          class="badge bg-success text-white uppercase tracking-wider text-[10px]"
+                        >
+                          ผลกระทบ: {{ rec.expectedImpact }}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <h6 class="fw-bold mb-1 text-dark">{{ rec.title }}</h6>
-                    <p class="small text-muted mb-1">{{ rec.action }}</p>
-                    <span class="badge bg-success text-white uppercase tracking-wider text-[10px]">
-                      ผลกระทบ: {{ rec.expectedImpact }}
-                    </span>
-                  </div>
+                  }
+                  @if (aiRecommendations.length === 0) {
+                    <div class="text-center py-2 text-muted small">ไม่พบข้อเสนอแนะเพิ่มเติม</div>
+                  }
                 </div>
-                <div
-                  *ngIf="aiRecommendations.length === 0"
-                  class="text-center py-2 text-muted small"
-                >
-                  ไม่พบข้อเสนอแนะเพิ่มเติม
-                </div>
-              </div>
+              }
             </div>
           </div>
         </div>
@@ -263,28 +264,30 @@
           </button>
         </div>
         <div class="card-body p-4">
-          <div class="mb-4" *ngFor="let plan of stats.planDistribution">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="fw-semibold">{{ plan.name }}</span>
-              <span class="text-muted">{{ plan.count }} องค์กร</span>
+          @for (plan of stats.planDistribution; track plan) {
+            <div class="mb-4">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="fw-semibold">{{ plan.name }}</span>
+                <span class="text-muted">{{ plan.count }} องค์กร</span>
+              </div>
+              <div class="progress h-[12px]">
+                <div
+                  class="progress-bar"
+                  [ngClass]="{
+                    'bg-primary': plan.name === 'Enterprise',
+                    'bg-success': plan.name === 'Pro',
+                    'bg-secondary': plan.name === 'Free',
+                  }"
+                  [style.width.%]="
+                    stats.totalOrganizations > 0 ? (plan.count / stats.totalOrganizations) * 100 : 0
+                  "
+                ></div>
+              </div>
             </div>
-            <div class="progress h-[12px]">
-              <div
-                class="progress-bar"
-                [ngClass]="{
-                  'bg-primary': plan.name === 'Enterprise',
-                  'bg-success': plan.name === 'Pro',
-                  'bg-secondary': plan.name === 'Free',
-                }"
-                [style.width.%]="
-                  stats.totalOrganizations > 0 ? (plan.count / stats.totalOrganizations) * 100 : 0
-                "
-              ></div>
-            </div>
-          </div>
-          <div *ngIf="stats.planDistribution.length === 0" class="text-center py-4 text-muted">
-            ไม่มีข้อมูลแพ็กเกจ
-          </div>
+          }
+          @if (stats.planDistribution.length === 0) {
+            <div class="text-center py-4 text-muted">ไม่มีข้อมูลแพ็กเกจ</div>
+          }
         </div>
       </div>
     </div>
@@ -299,10 +302,12 @@
               class="btn btn-outline-primary text-start p-3 rounded-3 d-flex justify-content-between align-items-center"
             >
               <span>ยืนยันผู้ตรวจประเมิน</span>
-              <span class="badge bg-primary" *ngIf="stats.pendingAssessors > 0">{{
-                stats.pendingAssessors
-              }}</span>
-              <i class="fa-solid fa-chevron-right small" *ngIf="stats.pendingAssessors === 0"></i>
+              @if (stats.pendingAssessors > 0) {
+                <span class="badge bg-primary">{{ stats.pendingAssessors }}</span>
+              }
+              @if (stats.pendingAssessors === 0) {
+                <i class="fa-solid fa-chevron-right small"></i>
+              }
             </button>
             <button
               routerLink="/admin/criteria"

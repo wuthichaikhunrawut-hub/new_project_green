@@ -1,14 +1,15 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { EvidenceReviewItem, OrgCarbonSummary } from '../../../core/models/assessor.model';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-assessor-evidence-review',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './evidence-review.html',
 })

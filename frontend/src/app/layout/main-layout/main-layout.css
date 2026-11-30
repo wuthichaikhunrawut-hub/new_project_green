@@ -1,31 +1,30 @@
-:root {
-  --sidebar-width: 260px;
-  --sidebar-collapsed: 80px;
-  --primary-green: #10b981;
-  --dark-navy: #0f172a;
-}
-
 .app-layout {
   display: flex;
-  height: 100vh; /* Fixed height for the entire app */
+  height: 100vh;
   width: 100%;
-  overflow: hidden; /* Prevent body scroll */
+  overflow: hidden;
 }
 
-/* --- MAIN WRAPPER --- */
+app-sidebar {
+  display: block;
+  position: relative;
+  z-index: 1050;
+  flex-shrink: 0;
+}
+
 .main-wrapper {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #f8fafc;
-  height: 100vh; /* Match layout height */
-  overflow: hidden; /* Hide overflow so content-view scrolls internally */
+  background: var(--color-bg-app);
+  height: 100vh;
+  min-width: 0;
+  overflow: hidden;
   position: relative;
-  z-index: 50;
 }
 
 .content-view {
   flex: 1;
-  overflow-y: auto; /* Independent scrolling for main content */
+  overflow-y: auto;
   overflow-x: hidden;
 }

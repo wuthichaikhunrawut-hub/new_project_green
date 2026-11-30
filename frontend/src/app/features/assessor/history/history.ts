@@ -1,9 +1,9 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { AssessorAssignmentItem } from '../../../core/models/assessor.model';
 import { openPdfBlob } from '../../../core/utils/pdf-download';
@@ -11,6 +11,7 @@ import { openPdfBlob } from '../../../core/utils/pdf-download';
 @Component({
   selector: 'app-assessor-history',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './history.html',
   styleUrl: './history.css',
@@ -151,7 +152,7 @@ export class AssessorHistoryComponent implements OnInit {
         'สถานะ',
         'คะแนนรวม',
         'ระดับการรับรอง',
-        'Carbon รวม (tCO₂e)',
+        'Carbon รวม (tCOâ‚‚e)',
       ],
       ...this.filteredHistory.map((h, i) => [
         String(i + 1),

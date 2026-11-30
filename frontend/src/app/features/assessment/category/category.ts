@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GreenCriteriaService, GreenCriteria } from '../../../core/services/green-criteria.service';
@@ -8,6 +8,7 @@ import { RequestsService } from '../../../core/services/requests.service';
 import { Assessment, AssessmentDetail } from '../../../core/models/assessment.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { UploadService } from '../../../core/services/upload.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { forkJoin } from 'rxjs';
 
 interface CategoryData {
@@ -41,7 +42,8 @@ interface UploadedFile {
 @Component({
   selector: 'app-assessment-category',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterModule, FormsModule, ConfirmDialogComponent],
   templateUrl: './category.html',
   styleUrls: ['./category.css'],
 })
@@ -58,6 +60,7 @@ export class CategoryPageComponent implements OnInit {
   categoryData: CategoryData | null = null;
   activeAssessment: Assessment | null = null;
   allCriteria: GreenCriteria[] = [];
+  pendingDeleteFile: { questionId: string; fileIndex: number } | null = null;
 
   // Metadata for categories 1-7
   private categoryTitles = [
@@ -284,31 +287,45 @@ export class CategoryPageComponent implements OnInit {
 
   deleteFile(questionId: string, fileIndex: number) {
     const question = this.categoryData?.questions.find((q) => q.id === questionId);
-    if (question && question.files[fileIndex]) {
-      const fileToDelete = question.files[fileIndex];
-
-      if (fileToDelete.id && confirm('คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์นี้ถาวร?')) {
-        this.isUploading = true;
-        this.uploadService.deleteFile(fileToDelete.id).subscribe({
-          next: () => {
-            question.files.splice(fileIndex, 1);
-            if (question.files.length === 0) {
-              question.status = 'pending';
-            }
-            this.isUploading = false;
-            this.recalculateProgress();
-            this.toast.success('ลบไฟล์เรียบร้อยแล้วครับ!');
-            this.cdr.markForCheck();
-          },
-          error: (err) => {
-            console.error('Delete error:', err);
-            this.isUploading = false;
-            this.toast.error('เกิดข้อผิดพลาดในการลบไฟล์');
-            this.cdr.markForCheck();
-          },
-        });
-      }
+    if (question && question.files[fileIndex]?.id) {
+      this.pendingDeleteFile = { questionId, fileIndex };
+      this.cdr.markForCheck();
     }
+  }
+
+  confirmDeleteFile() {
+    if (!this.pendingDeleteFile) return;
+    const { questionId, fileIndex } = this.pendingDeleteFile;
+    this.pendingDeleteFile = null;
+
+    const question = this.categoryData?.questions.find((q) => q.id === questionId);
+    const fileToDelete = question?.files[fileIndex];
+    if (!question || !fileToDelete?.id) return;
+
+    this.isUploading = true;
+    this.uploadService.deleteFile(fileToDelete.id).subscribe({
+      next: () => {
+        question.files.splice(fileIndex, 1);
+        if (question.files.length === 0) {
+          question.status = 'pending';
+        }
+        this.isUploading = false;
+        this.recalculateProgress();
+        this.toast.success('ลบไฟล์เรียบร้อยแล้วครับ!');
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Delete error:', err);
+        this.isUploading = false;
+        this.toast.error('เกิดข้อผิดพลาดในการลบไฟล์');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  cancelDeleteFile() {
+    this.pendingDeleteFile = null;
+    this.cdr.markForCheck();
   }
 
   private recalculateProgress() {

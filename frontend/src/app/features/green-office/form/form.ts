@@ -1,6 +1,6 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { AssessmentCardComponent } from '../../../shared/components/assessment/assessment-card/assessment-card';
 import { timeout } from 'rxjs';
 import { AssessmentDataService } from '../services/assessment-data.service';
@@ -33,11 +33,14 @@ interface Question {
 @Component({
   selector: 'app-green-office-form',
   standalone: true,
-  imports: [CommonModule, AssessmentCardComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AssessmentCardComponent],
   templateUrl: './form.html',
   styleUrl: './form.css',
 })
 export class GreenOfficeFormComponent implements OnInit {
+  private assessmentData = inject(AssessmentDataService);
+
   private toast = inject(ToastService);
   private platformId = inject(PLATFORM_ID);
 
@@ -80,8 +83,6 @@ export class GreenOfficeFormComponent implements OnInit {
 
   private cdr = inject(ChangeDetectorRef);
 
-  constructor(private assessmentData: AssessmentDataService) {}
-
   ngOnInit(): void {
     this.loadCriteria();
   }
@@ -96,7 +97,7 @@ export class GreenOfficeFormComponent implements OnInit {
         next: (data: any) => {
           try {
             if (!data || !data.details || data.details.length === 0) {
-              this.errorMsg = 'ไม่พบข้อมูลแบบร่างประเมินในระบบ (Data is empty)';
+              this.errorMsg = 'ไม่พบข้อมูลแบบร่างประเมินในระบบ';
               this.isLoading = false;
               return;
             }
@@ -115,7 +116,7 @@ export class GreenOfficeFormComponent implements OnInit {
           console.error('Failed to load assessment draft', err);
           if (err.name === 'TimeoutError') {
             this.errorMsg =
-              'การเชื่อมต่อล่าช้าเกินไป (Connection Timeout) กรุณาตรวจสอบอินเทอร์เน็ตหรือติดต่อผู้ดูแลระบบ';
+              'การเชื่อมต่อล่าช้าเกินไป กรุณาตรวจสอบอินเทอร์เน็ตหรือติดต่อผู้ดูแลระบบ';
           } else {
             this.errorMsg =
               'ไม่สามารถโหลดข้อมูลแบบร่างได้ (' +
@@ -251,9 +252,9 @@ export class GreenOfficeFormComponent implements OnInit {
 
   get assessmentLevel(): string {
     const score = this.totalScore;
-    if (score >= 90) return 'ดีเยี่ยม (G Gold)';
-    if (score >= 80) return 'ดีมาก (G Silver)';
-    if (score >= 60) return 'ดี (G Bronze)';
+    if (score >= 90) return 'ดีเยี่ยม';
+    if (score >= 80) return 'ดีมาก';
+    if (score >= 60) return 'ดี';
     return 'ควรปรับปรุง';
   }
 

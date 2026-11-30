@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -9,11 +9,13 @@ import { AssessorsAdminService } from '../../core/services/assessors-admin.servi
 import { ToastService } from '../../core/services/toast.service';
 import { Assessment, AssessmentStatus } from '../../core/models/assessment.model';
 import { ThaiDatePipe } from '../../shared/pipes/thai-date-pipe';
+import { ModalComponent } from '../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-requests',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ThaiDatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, RouterModule, ThaiDatePipe, ModalComponent],
   templateUrl: './requests.html',
   styleUrl: './requests.css',
 })

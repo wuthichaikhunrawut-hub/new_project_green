@@ -1,14 +1,18 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { OrgService } from '../../../core/services/org.service';
 import { Organization, OrgType } from '../../../core/models/organization.model';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-admin-organizations',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './organizations.html',
 })
 export class AdminOrganizationsComponent implements OnInit {
@@ -23,13 +27,13 @@ export class AdminOrganizationsComponent implements OnInit {
   activeTab: 'ALL' | OrgType | 'OTHERS' = 'ALL';
 
   industryTypes = [
-    { value: 'GOVERNMENT', label: 'หน่วยงานภาครัฐ (Government)' },
-    { value: 'STATE_ENTERPRISE', label: 'รัฐวิสาหกิจ (State Enterprise)' },
-    { value: 'PRIVATE', label: 'ภาคเอกชน (Private Sector)' },
-    { value: 'EDUCATION', label: 'สถาบันการศึกษา (Education)' },
-    { value: 'INDUSTRIAL_OFFICE', label: 'สำนักงานในโรงงาน (Industrial Office)' },
-    { value: 'LOCAL_ADMIN', label: 'องค์กรปกครองส่วนท้องถิ่น (Local Admin)' },
-    { value: 'OTHERS', label: 'อื่นๆ (Others)' },
+    { value: 'GOVERNMENT', label: 'หน่วยงานภาครัฐ' },
+    { value: 'STATE_ENTERPRISE', label: 'รัฐวิสาหกิจ' },
+    { value: 'PRIVATE', label: 'ภาคเอกชน' },
+    { value: 'EDUCATION', label: 'สถาบันการศึกษา' },
+    { value: 'INDUSTRIAL_OFFICE', label: 'สำนักงานในโรงงาน' },
+    { value: 'LOCAL_ADMIN', label: 'องค์กรปกครองส่วนท้องถิ่น' },
+    { value: 'OTHERS', label: 'อื่นๆ' },
   ];
 
   selectedOrg: Partial<Organization> | null = null;

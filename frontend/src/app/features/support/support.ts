@@ -1,15 +1,17 @@
-import { Component, DestroyRef, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService, NotificationType } from '../../core/services/notification.service';
 import { ToastService } from '../../core/services/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModalComponent } from '../../shared/components/ui/modal';
 
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, ModalComponent],
   templateUrl: './support.html',
 })
 export class SupportComponent implements OnInit {
@@ -154,10 +156,10 @@ export class SupportComponent implements OnInit {
 
     // Map subject value to clean text
     const subjectMap: Record<string, string> = {
-      technical: 'ปัญหาการใช้งานระบบ (Technical Issue)',
-      billing: 'ปัญหาการชำระเงิน (Billing/Invoice)',
-      feature: 'เสนอแนะฟีเจอร์ใหม่ (Feature Request)',
-      other: 'อื่นๆ (Other)',
+      technical: 'ปัญหาการใช้งานระบบ',
+      billing: 'ปัญหาการชำระเงิน',
+      feature: 'เสนอแนะฟีเจอร์ใหม่',
+      other: 'อื่นๆ',
     };
     const cleanSubject = subjectMap[this.ticket.subject] || this.ticket.subject;
 

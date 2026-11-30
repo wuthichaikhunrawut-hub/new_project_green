@@ -1,14 +1,15 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { UploadService } from '../../../core/services/upload.service';
+import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-assessor-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [FormsModule, RouterModule, BrandLogoComponent],
   templateUrl: './assessor-register.html',
   styleUrls: ['./assessor-register.css'],
 })
@@ -23,6 +24,8 @@ export class AssessorRegisterComponent {
   isUploading = false;
   errorMessage = '';
   successMessage = '';
+  showPassword = false;
+  showConfirmPassword = false;
 
   userData = {
     email: '',

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrgAdminService } from '../services/org-admin.service';
@@ -13,6 +13,7 @@ type ActionType = 'sendToUser' | 'resubmit' | null;
 @Component({
   selector: 'app-org-admin-revision-center',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, ConfirmDialogComponent],
   templateUrl: './revision-center.html',
 })

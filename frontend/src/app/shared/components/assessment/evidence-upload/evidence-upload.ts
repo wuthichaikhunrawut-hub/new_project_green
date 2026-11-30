@@ -1,10 +1,12 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   selector: 'app-evidence-upload',
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
   template: `
     <div class="flex flex-col gap-2">
       <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
@@ -27,23 +29,24 @@ import { CommonModule } from '@angular/common';
           </span>
         </label>
 
-        <div
-          *ngIf="fileCount > 0"
-          class="flex items-center gap-2 px-3 py-1.5 bg-green-50 border border-green-100 rounded-lg"
-        >
-          <i class="fa-solid fa-file-circle-check text-green-600 text-sm"></i>
-          <span class="text-sm font-bold text-green-700">{{ fileCount }} ไฟล์ที่แนบแล้ว</span>
-          <button
-            (click)="clearFiles()"
-            class="ml-1 text-slate-400 hover:text-red-500 transition-colors"
+        @if (fileCount() > 0) {
+          <div
+            class="flex items-center gap-2 px-3 py-1.5 bg-green-50 border border-green-100 rounded-lg"
           >
-            <i class="fa-solid fa-circle-xmark"></i>
-          </button>
-        </div>
+            <i class="fa-solid fa-file-circle-check text-green-600 text-sm"></i>
+            <span class="text-sm font-bold text-green-700">{{ fileCount() }} ไฟล์ที่แนบแล้ว</span>
+            <button
+              (click)="clearFiles()"
+              class="ml-1 text-slate-400 hover:text-red-500 transition-colors"
+            >
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+          </div>
+        }
 
-        <span *ngIf="fileCount === 0" class="text-sm text-slate-400 italic"
-          >ยังไม่มีการแนบไฟล์</span
-        >
+        @if (fileCount() === 0) {
+          <span class="text-sm text-slate-400 italic">ยังไม่มีการแนบไฟล์</span>
+        }
       </div>
     </div>
   `,
@@ -56,9 +59,11 @@ import { CommonModule } from '@angular/common';
   ],
 })
 export class EvidenceUploadComponent {
-  @Input() fileCount: number = 0;
-  @Output() filesSelected = new EventEmitter<FileList>();
-  @Output() filesCleared = new EventEmitter<void>();
+  private toast = inject(ToastService);
+
+  readonly fileCount = input<number>(0);
+  readonly filesSelected = output<FileList>();
+  readonly filesCleared = output<void>();
 
   onFileSelected(event: any) {
     const files: FileList = event.target.files;
@@ -70,7 +75,7 @@ export class EvidenceUploadComponent {
       });
 
       if (invalidFiles.length > 0) {
-        alert('ระบบรองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้นครับ');
+        this.toast.error('ระบบรองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้นครับ');
         event.target.value = ''; // Reset file input
         return;
       }

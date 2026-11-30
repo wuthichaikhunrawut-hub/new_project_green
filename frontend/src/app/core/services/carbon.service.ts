@@ -20,14 +20,12 @@ export interface CarbonLog {
 
 @Injectable({ providedIn: 'root' })
 export class CarbonService {
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
+
   private apiUrl = `${environment.apiUrl}/carbon-logs`;
   private geminiUrl = `${environment.apiUrl}/gemini/ocr`;
   private platformId = inject(PLATFORM_ID);
-
-  constructor(
-    private http: HttpClient,
-    private authService: AuthService,
-  ) {}
 
   private getHeaders(): HttpHeaders {
     let headers = new HttpHeaders();

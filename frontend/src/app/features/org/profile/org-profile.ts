@@ -1,7 +1,7 @@
 import { UploadService } from '../../../core/services/upload.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { OrgService } from '../../../core/services/org.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,7 +13,8 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-org-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule],
   templateUrl: './org-profile.html',
   styleUrl: './org-profile.css',
 })
@@ -221,23 +222,32 @@ export class OrgProfileComponent implements OnInit {
       this.isLoading = true;
       this.cdr.markForCheck();
 
-      this.uploadService.uploadFile(file, 'logos', { userId: this.userId || undefined }).subscribe({
-        next: (res) => {
-          this.orgLogoUrl = res.file_url;
-          if (this.orgId) {
-            localStorage.setItem('org_logo_' + this.orgId, res.file_url);
-          }
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.toast.success('อัปโหลดโลโก้องค์กรสำเร็จ!');
-        },
-        error: (err) => {
-          console.error('Logo upload error:', err);
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดโลโก้');
-        },
-      });
+      this.uploadService
+        .uploadFile(file, 'avatars', { userId: this.userId || undefined })
+        .subscribe({
+          next: (res) => {
+            this.orgLogoUrl = res.file_url;
+            if (this.orgId) {
+              localStorage.setItem('org_logo_' + this.orgId, res.file_url);
+            }
+            if (this.userId) {
+              this.usersService
+                .updateUser(this.userId, {
+                  user_profile: { profile_image: res.file_url },
+                } as any)
+                .subscribe({ error: () => {} });
+            }
+            this.isLoading = false;
+            this.cdr.markForCheck();
+            this.toast.success('อัปโหลดโลโก้องค์กรสำเร็จ!');
+          },
+          error: (err) => {
+            console.error('Logo upload error:', err);
+            this.isLoading = false;
+            this.cdr.markForCheck();
+            this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดโลโก้');
+          },
+        });
     }
   }
 }

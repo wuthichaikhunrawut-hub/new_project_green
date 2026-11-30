@@ -1,15 +1,18 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { UploadService } from '../../../core/services/upload.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-assessor-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent],
   templateUrl: './assessor-profile.html',
   styleUrls: ['./assessor-profile.css'],
 })
@@ -18,10 +21,13 @@ export class AssessorProfileComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
   private toast = inject(ToastService);
+  private uploadService = inject(UploadService);
 
   user: any = null;
   isLoading = true;
   isSaving = false;
+  isUploadingDoc = false;
+  showRemoveDocConfirm = false;
   errorMessage = '';
 
   formData = {
@@ -100,20 +106,81 @@ export class AssessorProfileComponent implements OnInit {
     const currentUser = this.authService.currentUserValue;
     if (!currentUser?.id) return;
 
+    const payload = {
+      ...this.formData,
+      bio: this.formData.assessor_profile.education_background || this.formData.bio,
+      bank_account: {
+        bank_name: this.formData.assessor_profile.bank_name,
+        account_no: this.formData.assessor_profile.bank_account_no,
+        account_name: this.user?.username || currentUser.username || '',
+      },
+    };
+
     this.http
-      .patch<any>(`${environment.apiUrl}/users/profile/me`, this.formData, {
+      .patch<any>(`${environment.apiUrl}/users/profile/me`, payload, {
         headers: { 'x-user-id': currentUser.id.toString() },
       })
       .subscribe({
         next: () => {
           this.toast.success('อัปเดตข้อมูลสำเร็จ');
           this.isSaving = false;
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Failed to update profile', err);
           this.toast.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
           this.isSaving = false;
+          this.cdr.markForCheck();
         },
       });
+  }
+
+  triggerQualificationUpload() {
+    document.getElementById('qualificationFileInput')?.click();
+  }
+
+  onQualificationFileSelected(event: any) {
+    const file: File | undefined = event.target.files?.[0];
+    if (!file) return;
+
+    const allowed = ['pdf', 'jpg', 'jpeg', 'png'];
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!allowed.includes(ext)) {
+      this.toast.error('รองรับเฉพาะไฟล์ PDF, JPG และ PNG เท่านั้น');
+      event.target.value = '';
+      return;
+    }
+
+    this.isUploadingDoc = true;
+    this.cdr.markForCheck();
+    const userId = this.authService.currentUserValue?.id;
+
+    this.uploadService.uploadFile(file, 'certificates', { userId }).subscribe({
+      next: (res) => {
+        if (!this.user.assessor_profile) {
+          this.user.assessor_profile = {};
+        }
+        this.user.assessor_profile.qualification_file_url = res.file_url;
+        this.user.assessor_profile.updated_at = new Date().toISOString();
+        this.isUploadingDoc = false;
+        this.toast.success('อัปโหลดเอกสารรับรองคุณสมบัติสำเร็จ');
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to upload qualification document', err);
+        this.isUploadingDoc = false;
+        this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดเอกสาร');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  confirmRemoveQualificationDoc() {
+    this.showRemoveDocConfirm = false;
+    if (this.user?.assessor_profile) {
+      this.user.assessor_profile.qualification_file_url = null;
+      this.toast.success('นำเอกสารออกแล้ว (กดบันทึกข้อมูลเพื่อยืนยัน)');
+      this.cdr.markForCheck();
+    }
   }
 }

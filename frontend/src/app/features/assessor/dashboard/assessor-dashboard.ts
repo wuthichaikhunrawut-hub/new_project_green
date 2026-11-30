@@ -1,5 +1,13 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+﻿import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,7 +15,9 @@ import {
   AssessorAssignmentItem,
   AssessorDashboardStats,
 } from '../../../core/models/assessor.model';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { AppIconComponent } from '../../../shared/components/ui/icon/icon';
+import { IconName } from '../../../shared/components/ui/icon/icon-registry';
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
   PENDING: 'รอตรวจ',
@@ -36,7 +46,8 @@ const SCOPE_COLORS: Readonly<Record<number, string>> = {
 @Component({
   selector: 'app-assessor-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, RouterModule, AppIconComponent],
   templateUrl: './assessor-dashboard.html',
   styleUrl: './assessor-dashboard.css',
 })
@@ -45,6 +56,7 @@ export class AssessorDashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   isLoading = true;
   stats: AssessorDashboardStats = {
@@ -59,9 +71,9 @@ export class AssessorDashboardComponent implements OnInit {
   readonly statCards: ReadonlyArray<{
     key: 'pending' | 'inReview' | 'revisionRequested' | 'nearDeadline';
     tone: string;
-    icon: string;
+    icon: IconName;
     label: string;
-    trendIcon: string;
+    trendIcon: IconName;
     trendText: string;
     hideTrendWhenEmpty?: boolean;
     deadline?: boolean;
@@ -69,34 +81,34 @@ export class AssessorDashboardComponent implements OnInit {
     {
       key: 'pending',
       tone: 'stat-amber',
-      icon: 'fa-clock',
+      icon: 'clock',
       label: 'รอตรวจประเมิน',
-      trendIcon: 'fa-arrow-up',
+      trendIcon: 'arrow-right',
       trendText: 'ต้องดำเนินการ',
       hideTrendWhenEmpty: true,
     },
     {
       key: 'inReview',
       tone: 'stat-blue',
-      icon: 'fa-magnifying-glass',
+      icon: 'search',
       label: 'กำลังตรวจสอบ',
-      trendIcon: 'fa-circle-dot',
-      trendText: 'In Progress',
+      trendIcon: 'clock',
+      trendText: 'กำลังดำเนินการ',
     },
     {
       key: 'revisionRequested',
       tone: 'stat-violet',
-      icon: 'fa-rotate-left',
+      icon: 'revision',
       label: 'ส่งกลับแก้ไข',
-      trendIcon: 'fa-pen',
+      trendIcon: 'edit',
       trendText: 'รอองค์กรแก้ไข',
     },
     {
       key: 'nearDeadline',
       tone: 'stat-red',
-      icon: 'fa-triangle-exclamation',
+      icon: 'alert',
       label: 'ใกล้ครบกำหนด',
-      trendIcon: 'fa-fire',
+      trendIcon: 'fire',
       trendText: 'ต้องรีบดำเนินการ!',
       deadline: true,
     },
@@ -105,6 +117,7 @@ export class AssessorDashboardComponent implements OnInit {
   get currentUser() {
     return this.authService.getUser();
   }
+
   get greeting(): string {
     const h = new Date().getHours();
     if (h < 12) return 'อรุณสวัสดิ์';
@@ -130,19 +143,23 @@ export class AssessorDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.isLoading = true;
-    this.assessorService.getDashboard().subscribe({
-      next: (data) => {
-        this.stats = data.stats;
-        this.assignments = data.assignments;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoading = false;
-        this.toast.error('โหลดแดชบอร์ดไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง');
-        this.cdr.markForCheck();
-      },
-    });
+    this.cdr.markForCheck();
+    this.assessorService
+      .getDashboard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.stats = data.stats;
+          this.assignments = data.assignments;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isLoading = false;
+          this.toast.error('โหลดแดชบอร์ดไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   statusLabel(status: string): string {
@@ -169,9 +186,9 @@ export class AssessorDashboardComponent implements OnInit {
   }
 
   getCertLevelFromScore(score: number): string {
-    if (score >= 90) return '🥇 ทอง';
-    if (score >= 70) return '🥈 เงิน';
-    if (score >= 50) return '🥉 ทองแดง';
+    if (score >= 90) return 'ระดับทอง';
+    if (score >= 70) return 'ระดับเงิน';
+    if (score >= 50) return 'ระดับทองแดง';
     return '-';
   }
 }

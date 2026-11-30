@@ -116,65 +116,63 @@
   />
 
   <!-- Double-Check Password Confirm Modal for Assessor Admin -->
-  <div
-    class="modal d-block bg-black/60 backdrop-blur-sm"
-    tabindex="-1"
-    *ngIf="passwordConfirmOpen"
-    style="z-index: 1055; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh"
-  >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg bg-white p-4">
-        <div class="modal-header border-bottom-0 pb-2">
-          <h5 class="modal-title fw-bold mb-0 text-dark d-flex align-items-center">
-            <i class="fa-solid fa-shield-halved text-emerald-600 me-2"></i>ระบบลงนามดิจิทัล
-          </h5>
-          <button type="button" class="btn-close" (click)="passwordConfirmOpen = false"></button>
-        </div>
-        <div class="modal-body p-0 py-3 text-start">
-          <div class="alert alert-success border-0 rounded-4 d-flex align-items-center mb-3">
-            <i class="fa-solid fa-circle-info fs-4 me-3 text-emerald-600"></i>
-            <div class="small text-slate-800">
-              คุณกำลังจะดำเนินการ
-              <b>อนุมัติรับรองผลสำนักงานสีเขียว</b>
-              กรุณากรอกรหัสผ่านบัญชีปัจจุบันเพื่อความมั่นคงปลอดภัยสูงสุดและลงนามดิจิทัลยืนยัน
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label text-slate-600 small fw-bold">รหัสผ่านยืนยันตัวตน</label>
-            <input
-              type="password"
-              class="form-control rounded-3 shadow-none border-slate-200"
-              [(ngModel)]="passwordConfirmText"
-              placeholder="ป้อนรหัสผ่าน..."
-              (keyup.enter)="verifyPasswordAndApprove()"
-            />
-            <div *ngIf="passwordError" class="text-danger small mt-2 fw-bold">
-              <i class="fa-solid fa-circle-exclamation me-1"></i>รหัสผ่านไม่ถูกต้อง
-              กรุณาลองใหม่อีกครั้ง
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer border-0 p-0 d-flex gap-2">
-          <button
-            type="button"
-            class="btn btn-light rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="passwordConfirmOpen = false"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            class="btn btn-success rounded-pill px-4 flex-grow-1 fw-bold"
-            (click)="verifyPasswordAndApprove()"
-            [disabled]="isVerifyingPassword || !passwordConfirmText"
-          >
-            <span *ngIf="isVerifyingPassword" class="spinner-border spinner-border-sm me-2"></span>
-            <i class="fa-solid fa-signature me-2" *ngIf="!isVerifyingPassword"></i>
-            ยืนยันรหัสผ่านและลงนามอนุมัติ
-          </button>
+  @if (passwordConfirmOpen) {
+    <app-modal
+      [open]="passwordConfirmOpen"
+      title="ระบบลงนามดิจิทัล"
+      maxWidth="md"
+      (close)="passwordConfirmOpen = false"
+    >
+      <i modal-icon class="fa-solid fa-shield-halved text-emerald-600"></i>
+      <div class="alert alert-success border-0 rounded-4 d-flex align-items-center mb-3">
+        <i class="fa-solid fa-circle-info fs-4 me-3 text-emerald-600"></i>
+        <div class="small text-slate-800">
+          คุณกำลังจะดำเนินการ
+          <b>อนุมัติรับรองผลสำนักงานสีเขียว</b>
+          กรุณากรอกรหัสผ่านบัญชีปัจจุบันเพื่อความมั่นคงปลอดภัยสูงสุดและลงนามดิจิทัลยืนยัน
         </div>
       </div>
-    </div>
-  </div>
+
+      <div class="mb-3">
+        <label class="form-label text-slate-600 small fw-bold">รหัสผ่านยืนยันตัวตน</label>
+        <input
+          type="password"
+          class="form-control rounded-3 shadow-none border-slate-200"
+          [(ngModel)]="passwordConfirmText"
+          placeholder="ป้อนรหัสผ่าน..."
+          (keyup.enter)="verifyPasswordAndApprove()"
+        />
+        @if (passwordError) {
+          <div class="text-danger small mt-2 fw-bold">
+            <i class="fa-solid fa-circle-exclamation me-1"></i>รหัสผ่านไม่ถูกต้อง
+            กรุณาลองใหม่อีกครั้ง
+          </div>
+        }
+      </div>
+
+      <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn btn-light rounded-pill px-4 fw-bold"
+          (click)="passwordConfirmOpen = false"
+        >
+          ยกเลิก
+        </button>
+        <button
+          type="button"
+          class="btn btn-success rounded-pill px-4 fw-bold"
+          (click)="verifyPasswordAndApprove()"
+          [disabled]="isVerifyingPassword || !passwordConfirmText"
+        >
+          @if (isVerifyingPassword) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          @if (!isVerifyingPassword) {
+            <i class="fa-solid fa-signature me-2"></i>
+          }
+          ยืนยันรหัสผ่านและลงนามอนุมัติ
+        </button>
+      </div>
+    </app-modal>
+  }
 </div>

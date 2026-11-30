@@ -1,11 +1,14 @@
 import {
-  Component,
-  OnInit,
-  AfterViewInit,
-  inject,
-  PLATFORM_ID,
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ExecutiveService } from '../services/executive.service';
 import { InsightsService } from '../../../core/services/insights.service';
@@ -14,15 +17,17 @@ import { ExecutiveDashboardResponse } from '../models/executive.model';
 @Component({
   selector: 'app-executive-dashboard',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './executive-dashboard.html',
   styleUrls: ['./executive-dashboard.css'],
 })
-export class ExecutiveDashboardComponent implements OnInit, AfterViewInit {
+export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
   private executiveService = inject(ExecutiveService);
   private insightsService = inject(InsightsService);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   dashboardData: ExecutiveDashboardResponse | null = null;
   isLoading = true;
@@ -52,14 +57,21 @@ export class ExecutiveDashboardComponent implements OnInit, AfterViewInit {
     this.loadDashboardData();
   }
 
-  ngAfterViewInit() {
-    // Initial empty rendering or handled after data load
+  ngOnDestroy() {
+    this.unitChart?.destroy();
+    this.scopeChart?.destroy();
+    this.spark1?.destroy();
+    this.spark2?.destroy();
+    this.spark3?.destroy();
   }
 
   private loadDashboardData() {
     if (!isPlatformBrowser(this.platformId)) return;
     this.isLoading = true;
-    this.executiveService.getDashboard().subscribe({
+    this.executiveService
+      .getDashboard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (data) => {
         this.dashboardData = data;
         this.greenScore = Math.round(data.avgApprovedScore || 0);

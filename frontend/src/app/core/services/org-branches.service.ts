@@ -18,10 +18,10 @@ export interface OrgBranch {
   providedIn: 'root',
 })
 export class OrgBranchesService {
+  private http = inject(HttpClient);
+
   private apiUrl = `${environment.apiUrl}/organizations`;
   private platformId = inject(PLATFORM_ID);
-
-  constructor(private http: HttpClient) {}
 
   private getHeaders(): HttpHeaders {
     let headers = new HttpHeaders({ 'Content-Type': 'application/json' });

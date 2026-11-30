@@ -1,14 +1,16 @@
 import {
   Component,
-  Input,
-  Output,
-  EventEmitter,
+  ChangeDetectionStrategy,
   inject,
   ChangeDetectorRef,
+  input,
+  model,
+  output
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ScoreSelectorComponent } from '../score-selector/score-selector';
 import { EvidenceUploadComponent } from '../evidence-upload/evidence-upload';
+import { ConfirmDialogComponent } from '../../ui/confirm-dialog';
 import { UploadService } from '../../../../core/services/upload.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -16,7 +18,8 @@ import { ToastService } from '../../../../core/services/toast.service';
 @Component({
   selector: 'app-assessment-card',
   standalone: true,
-  imports: [CommonModule, ScoreSelectorComponent, EvidenceUploadComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ScoreSelectorComponent, EvidenceUploadComponent, ConfirmDialogComponent],
   template: `
     <div
       class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all hover:shadow-md"
@@ -29,11 +32,11 @@ import { ToastService } from '../../../../core/services/toast.service';
           <div
             class="shrink-0 w-10 h-10 rounded-lg bg-green-600 flex items-center justify-center shadow-sm"
           >
-            <span class="text-sm font-black text-white">{{ questionId }}</span>
+            <span class="text-sm font-black text-white">{{ questionId() }}</span>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900 leading-tight mb-1">{{ title }}</h3>
-            <p class="text-sm text-slate-500 leading-relaxed">{{ description }}</p>
+            <h3 class="text-base font-bold text-slate-900 leading-tight mb-1">{{ title() }}</h3>
+            <p class="text-sm text-slate-500 leading-relaxed">{{ description() }}</p>
           </div>
         </div>
         <div class="flex flex-col items-end gap-1.5">
@@ -44,7 +47,7 @@ import { ToastService } from '../../../../core/services/toast.service';
             {{ statusLabel }}
           </span>
           <div class="text-sm font-bold text-slate-400">
-            คะแนนที่ได้: <span class="text-green-600 text-lg">{{ score || 0 }}</span>
+            คะแนนที่ได้: <span class="text-green-600 text-lg">{{ score() || 0 }}</span>
           </div>
         </div>
       </div>
@@ -57,27 +60,28 @@ import { ToastService } from '../../../../core/services/toast.service';
             >สถานะการดำเนินการ</label
           >
           <div class="flex flex-wrap gap-2">
-            <button
-              *ngFor="let state of implementationStates"
-              (click)="onStateChange(state.value)"
-              class="px-4 py-2 rounded-lg border-2 text-sm font-semibold transition-all flex items-center gap-2"
-              [class.border-green-600]="implementationStatus === state.value"
-              [class.bg-green-50]="implementationStatus === state.value"
-              [class.text-green-700]="implementationStatus === state.value"
-              [class.border-slate-200]="implementationStatus !== state.value"
-              [class.bg-white]="implementationStatus !== state.value"
-              [class.text-slate-500]="implementationStatus !== state.value"
-              [class.hover:border-green-200]="implementationStatus !== state.value"
-            >
-              <i [class]="state.icon"></i>
-              {{ state.label }}
-            </button>
+            @for (state of implementationStates; track state) {
+              <button
+                (click)="onStateChange(state.value)"
+                class="px-4 py-2 rounded-lg border-2 text-sm font-semibold transition-all flex items-center gap-2"
+                [class.border-green-600]="implementationStatus() === state.value"
+                [class.bg-green-50]="implementationStatus() === state.value"
+                [class.text-green-700]="implementationStatus() === state.value"
+                [class.border-slate-200]="implementationStatus() !== state.value"
+                [class.bg-white]="implementationStatus() !== state.value"
+                [class.text-slate-500]="implementationStatus() !== state.value"
+                [class.hover:border-green-200]="implementationStatus() !== state.value"
+              >
+                <i [class]="state.icon"></i>
+                {{ state.label }}
+              </button>
+            }
           </div>
         </div>
 
         <!-- Score Selector -->
         <app-score-selector
-          [score]="score"
+          [score]="score()"
           (scoreChange)="onScoreChange($event)"
         ></app-score-selector>
 
@@ -88,7 +92,7 @@ import { ToastService } from '../../../../core/services/toast.service';
           >
           <textarea
             (input)="onDetailsChange($event)"
-            [value]="details || ''"
+            [value]="details() || ''"
             rows="3"
             placeholder="โปรดระบุรายละเอียดการดำเนินการที่สอดคล้องกับหัวข้อนี้..."
             class="w-full rounded-lg border border-slate-200 p-3 text-sm focus:border-green-500 focus:ring-4 focus:ring-green-500/10 outline-none transition-all"
@@ -98,34 +102,45 @@ import { ToastService } from '../../../../core/services/toast.service';
         <!-- Evidence Upload with loading spinner overlay -->
         <div class="relative">
           <app-evidence-upload
-            [fileCount]="fileCount"
+            [fileCount]="fileCount()"
             (filesSelected)="onFilesSelected($event)"
             (filesCleared)="onFilesCleared()"
           ></app-evidence-upload>
 
           <!-- Glassmorphic loading spinner overlay -->
-          <div
-            *ngIf="isUploading"
-            class="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center gap-3 px-4 rounded-xl border border-slate-100 animate-in fade-in duration-200"
-          >
+          @if (isUploading) {
             <div
-              class="w-5 h-5 rounded-full border-2 border-green-200 border-t-green-600 animate-spin shrink-0"
-            ></div>
-            <span class="text-xs font-bold text-slate-600">กำลังประมวลผลไฟล์หลักฐาน...</span>
-          </div>
+              class="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center gap-3 px-4 rounded-xl border border-slate-100 animate-in fade-in duration-200"
+            >
+              <div
+                class="w-5 h-5 rounded-full border-2 border-green-200 border-t-green-600 animate-spin shrink-0"
+              ></div>
+              <span class="text-xs font-bold text-slate-600">กำลังประมวลผลไฟล์หลักฐาน...</span>
+            </div>
+          }
         </div>
       </div>
 
       <!-- Footer Info -->
-      <div
-        *ngIf="score === 5 && fileCount === 0"
-        class="px-5 py-3 bg-amber-50 border-t border-amber-100 flex items-center gap-2"
-      >
-        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
-        <span class="text-xs font-semibold text-amber-700"
-          >คำเตือน: ต้องแนบหลักฐานอย่างน้อย 1 ไฟล์ สำหรับระดับคะแนนเต็ม (5)</span
-        >
-      </div>
+      @if (score() === 5 && fileCount() === 0) {
+        <div class="px-5 py-3 bg-amber-50 border-t border-amber-100 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+          <span class="text-xs font-semibold text-amber-700"
+            >คำเตือน: ต้องแนบหลักฐานอย่างน้อย 1 ไฟล์ สำหรับระดับคะแนนเต็ม (5)</span
+          >
+        </div>
+      }
+
+      <app-confirm-dialog
+        [open]="showClearFilesConfirm"
+        title="ยืนยันการลบไฟล์หลักฐาน"
+        message="คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานทั้งหมดในข้อนี้?"
+        variant="danger"
+        confirmLabel="ลบทั้งหมด"
+        cancelLabel="ยกเลิก"
+        (confirm)="confirmClearFiles()"
+        (cancel)="showClearFilesConfirm = false"
+      ></app-confirm-dialog>
     </div>
   `,
   styles: [
@@ -142,18 +157,19 @@ export class AssessmentCardComponent {
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
 
-  @Input() questionId: string = '';
-  @Input() detailId: number | null = null;
-  @Input() title: string = '';
-  @Input() description: string = '';
-  @Input() implementationStatus: string = 'none';
-  @Input() score: number | null = null;
-  @Input() details: string = '';
-  @Input() fileCount: number = 0;
+  readonly questionId = input<string>('');
+  readonly detailId = input<number | null>(null);
+  readonly title = input<string>('');
+  readonly description = input<string>('');
+  readonly implementationStatus = model<string>('none');
+  readonly score = model<number | null>(null);
+  readonly details = model<string>('');
+  readonly fileCount = model<number>(0);
 
-  @Output() changed = new EventEmitter<any>();
+  readonly changed = output<any>();
 
   isUploading = false;
+  showClearFilesConfirm = false;
 
   implementationStates = [
     {
@@ -177,8 +193,9 @@ export class AssessmentCardComponent {
   ];
 
   get statusLabel(): string {
-    if (this.score !== null && this.implementationStatus !== 'none') return 'เสร็จสมบูรณ์';
-    if (this.implementationStatus !== 'none' || this.details) return 'กำลังดำเนินการ';
+    const implementationStatus = this.implementationStatus();
+    if (this.score() !== null && implementationStatus !== 'none') return 'เสร็จสมบูรณ์';
+    if (implementationStatus !== 'none' || this.details()) return 'กำลังดำเนินการ';
     return 'ยังไม่เริ่ม';
   }
 
@@ -190,22 +207,22 @@ export class AssessmentCardComponent {
   }
 
   onStateChange(value: string) {
-    this.implementationStatus = value;
+    this.implementationStatus.set(value);
     this.emitChange();
   }
 
   onScoreChange(value: number) {
-    this.score = value;
+    this.score.set(value);
     this.emitChange();
   }
 
   onDetailsChange(event: any) {
-    this.details = event.target.value;
+    this.details.set(event.target.value);
     this.emitChange();
   }
 
   onFilesSelected(files: FileList) {
-    if (!this.detailId) {
+    if (!this.detailId()) {
       this.toast.error('ไม่พบ ID สำหรับแนบหลักฐาน กรุณาลองบันทึกฉบับร่างก่อนครับ');
       return;
     }
@@ -228,12 +245,12 @@ export class AssessmentCardComponent {
     const file = files[index];
     this.uploadService
       .uploadFile(file, 'evidence', {
-        assessmentDetailId: this.detailId!,
+        assessmentDetailId: this.detailId()!,
         userId,
       })
       .subscribe({
         next: () => {
-          this.fileCount++;
+          this.fileCount.update((c) => c + 1);
           this.uploadSequential(files, index + 1, userId);
           this.cdr.markForCheck();
         },
@@ -247,41 +264,46 @@ export class AssessmentCardComponent {
   }
 
   onFilesCleared() {
-    if (!this.detailId) return;
+    if (!this.detailId()) return;
+    this.showClearFilesConfirm = true;
+    this.cdr.markForCheck();
+  }
 
-    if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานทั้งหมดในข้อนี้?')) {
-      this.isUploading = true;
-      this.uploadService.getFiles().subscribe({
-        next: (allFiles) => {
-          const filesToDelete = allFiles.filter(
-            (f) =>
-              f.assessment_detail_id === this.detailId || f.assessmentDetailId === this.detailId,
-          );
+  confirmClearFiles() {
+    this.showClearFilesConfirm = false;
+    if (!this.detailId()) return;
 
-          if (filesToDelete.length === 0) {
-            this.fileCount = 0;
-            this.isUploading = false;
-            this.emitChange();
-            this.toast.success('ลบหลักฐานเรียบร้อยครับ');
-            this.cdr.markForCheck();
-            return;
-          }
+    this.isUploading = true;
+    this.uploadService.getFiles().subscribe({
+      next: (allFiles) => {
+        const filesToDelete = allFiles.filter((f) => {
+          const detailId = this.detailId();
+          return f.assessment_detail_id === detailId || f.assessmentDetailId === detailId;
+        });
 
-          this.deleteSequential(filesToDelete, 0);
-        },
-        error: (err) => {
-          console.error('❌ Failed to fetch files for deletion', err);
+        if (filesToDelete.length === 0) {
+          this.fileCount.set(0);
           this.isUploading = false;
-          this.toast.error('ไม่สามารถดึงข้อมูลไฟล์หลักฐานเพื่อลบได้');
+          this.emitChange();
+          this.toast.success('ลบหลักฐานเรียบร้อยครับ');
           this.cdr.markForCheck();
-        },
-      });
-    }
+          return;
+        }
+
+        this.deleteSequential(filesToDelete, 0);
+      },
+      error: (err) => {
+        console.error('❌ Failed to fetch files for deletion', err);
+        this.isUploading = false;
+        this.toast.error('ไม่สามารถดึงข้อมูลไฟล์หลักฐานเพื่อลบได้');
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   private deleteSequential(files: any[], index: number) {
     if (index >= files.length) {
-      this.fileCount = 0;
+      this.fileCount.set(0);
       this.isUploading = false;
       this.emitChange();
       this.toast.success('ลบไฟล์หลักฐานทั้งหมดเรียบร้อยแล้วครับ! 🗑️');
@@ -306,10 +328,10 @@ export class AssessmentCardComponent {
 
   private emitChange() {
     this.changed.emit({
-      implementationStatus: this.implementationStatus,
-      score: this.score,
-      details: this.details,
-      fileCount: this.fileCount,
+      implementationStatus: this.implementationStatus(),
+      score: this.score(),
+      details: this.details(),
+      fileCount: this.fileCount(),
       status: this.statusLabel,
     });
   }

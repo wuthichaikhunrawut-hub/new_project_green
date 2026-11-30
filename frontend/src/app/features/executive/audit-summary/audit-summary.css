@@ -29,7 +29,7 @@
 .branch-card-header h2 {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-text-main);
   margin-bottom: 0.5rem;
 }
 
@@ -41,7 +41,7 @@
   display: inline-block;
 }
 .status-indicator-badge.success {
-  color: #047857;
+  color: var(--color-primary-hover);
   background: rgba(16, 185, 129, 0.1);
 }
 .status-indicator-badge.warning {
@@ -49,7 +49,7 @@
   background: rgba(245, 158, 11, 0.1);
 }
 .status-indicator-badge.danger {
-  color: #dc2626;
+  color: var(--color-danger);
   background: rgba(239, 68, 68, 0.1);
 }
 
@@ -64,14 +64,14 @@
 .progress-percent {
   font-size: 1.5rem;
   font-weight: 900;
-  color: #0d9488;
+  color: var(--color-teal);
   line-height: 1.1;
 }
 
 .progress-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-top: 0.25rem;
 }
 
@@ -90,13 +90,13 @@
   transition: width 1s ease-in-out;
 }
 .overall-progress-bar.success {
-  background: linear-gradient(90deg, #10b981, #059669);
+  background: linear-gradient(90deg, var(--color-primary-bright), var(--color-primary));
 }
 .overall-progress-bar.warning {
-  background: linear-gradient(90deg, #f59e0b, #d97706);
+  background: linear-gradient(90deg, var(--color-warning-bright), var(--color-warning));
 }
 .overall-progress-bar.danger {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+  background: linear-gradient(90deg, var(--color-danger-bright), var(--color-danger));
 }
 
 /* Detailed categories inside each branch card */
@@ -117,7 +117,7 @@
   justify-content: space-between;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-body);
 }
 
 .cat-bar-container {
@@ -130,7 +130,7 @@
 
 .cat-bar {
   height: 100%;
-  background: #0d9488;
+  background: var(--color-teal);
   border-radius: 999px;
   transition: width 1s ease-in-out;
 }

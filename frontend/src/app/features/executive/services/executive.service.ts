@@ -16,6 +16,7 @@ export class ExecutiveService {
     if (isPlatformBrowser(this.platformId)) {
       const token = localStorage.getItem('access_token');
       if (token) {
+        headers = headers.set('Authorization', `Bearer ${token}`);
       }
     }
     return headers;

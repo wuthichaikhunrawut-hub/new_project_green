@@ -27,30 +27,28 @@
 
             <div class="p-4 bg-light rounded-4 mb-4 border border-light shadow-sm">
               <!-- Badge Ribbon -->
-              <span
-                *ngIf="selectedPlan?.badge"
-                class="badge bg-primary text-white rounded-pill px-3 py-1 mb-3 shadow-sm d-inline-flex align-items-center text-xs"
-              >
-                <i
-                  class="fa-solid fa-star text-warning me-1"
-                  *ngIf="selectedPlan?.badge === 'popular'"
-                ></i>
-                <i
-                  class="fa-solid fa-fire text-warning me-1"
-                  *ngIf="selectedPlan?.badge === 'recommended'"
-                ></i>
-                <i
-                  class="fa-solid fa-building me-1"
-                  *ngIf="selectedPlan?.badge === 'enterprise'"
-                ></i>
-                {{
-                  selectedPlan?.badge === 'recommended'
-                    ? 'แพ็กเกจแนะนำ'
-                    : selectedPlan?.badge === 'popular'
-                      ? 'แพ็กเกจยอดนิยม'
-                      : 'สำหรับองค์กร'
-                }}
-              </span>
+              @if (selectedPlan?.badge) {
+                <span
+                  class="badge bg-primary text-white rounded-pill px-3 py-1 mb-3 shadow-sm d-inline-flex align-items-center text-xs"
+                >
+                  @if (selectedPlan?.badge === 'popular') {
+                    <i class="fa-solid fa-star text-warning me-1"></i>
+                  }
+                  @if (selectedPlan?.badge === 'recommended') {
+                    <i class="fa-solid fa-fire text-warning me-1"></i>
+                  }
+                  @if (selectedPlan?.badge === 'enterprise') {
+                    <i class="fa-solid fa-building me-1"></i>
+                  }
+                  {{
+                    selectedPlan?.badge === 'recommended'
+                      ? 'แพ็กเกจแนะนำ'
+                      : selectedPlan?.badge === 'popular'
+                        ? 'แพ็กเกจยอดนิยม'
+                        : 'สำหรับองค์กร'
+                  }}
+                </span>
+              }
 
               <h4 class="fw-bold m-0 text-dark">{{ selectedPlan?.plan_name || 'ไม่ระบุ' }}</h4>
               <div class="mt-3">
@@ -70,39 +68,36 @@
 
             <div class="mb-3 text-dark fw-bold small">แพ็กเกจนี้ประกอบด้วย:</div>
             <ul class="list-unstyled mb-0 flex-grow-1">
-              <li
-                class="d-flex align-items-center mb-3 small fw-medium text-secondary"
-                *ngIf="selectedPlan?.max_users"
-              >
-                <div
-                  class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 w-[24px]"
-                >
-                  <i class="fa-solid fa-check text-[0.65rem]"></i>
-                </div>
-                ผู้ใช้งานสูงสุด {{ selectedPlan?.max_users }} บัญชี
-              </li>
-              <li
-                class="d-flex align-items-center mb-3 small fw-medium text-secondary"
-                *ngIf="selectedPlan?.max_locations"
-              >
-                <div
-                  class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 w-[24px]"
-                >
-                  <i class="fa-solid fa-check text-[0.65rem]"></i>
-                </div>
-                สาขาสูงสุด {{ selectedPlan?.max_locations }} สาขา
-              </li>
-              <li
-                class="d-flex align-items-center mb-3 small fw-medium text-secondary"
-                *ngFor="let f of selectedPlan?.features"
-              >
-                <div
-                  class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0 w-[24px]"
-                >
-                  <i class="fa-solid fa-check text-[0.65rem]"></i>
-                </div>
-                {{ f.feature_name }}
-              </li>
+              @if (selectedPlan?.max_users) {
+                <li class="d-flex align-items-center mb-3 small fw-medium text-secondary">
+                  <div
+                    class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 w-[24px]"
+                  >
+                    <i class="fa-solid fa-check text-[0.65rem]"></i>
+                  </div>
+                  ผู้ใช้งานสูงสุด {{ selectedPlan?.max_users }} บัญชี
+                </li>
+              }
+              @if (selectedPlan?.max_locations) {
+                <li class="d-flex align-items-center mb-3 small fw-medium text-secondary">
+                  <div
+                    class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 w-[24px]"
+                  >
+                    <i class="fa-solid fa-check text-[0.65rem]"></i>
+                  </div>
+                  สาขาสูงสุด {{ selectedPlan?.max_locations }} สาขา
+                </li>
+              }
+              @for (f of selectedPlan?.features; track f) {
+                <li class="d-flex align-items-center mb-3 small fw-medium text-secondary">
+                  <div
+                    class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0 w-[24px]"
+                  >
+                    <i class="fa-solid fa-check text-[0.65rem]"></i>
+                  </div>
+                  {{ f.feature_name }}
+                </li>
+              }
             </ul>
 
             <div class="mt-auto pt-4 border-top">
@@ -124,272 +119,507 @@
           <!-- Card Header -->
           <div class="card-header bg-white border-bottom pt-4 px-4 px-lg-5 pb-3">
             <div class="d-flex align-items-center">
-              <div
-                class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
-                style="width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex-shrink: 0"
-              >
-                <i
-                  class="fa-solid fa-circle-check text-primary fs-4"
-                  *ngIf="selectedPlan && selectedPlan.price_per_month <= 0"
-                ></i>
-                <i
-                  class="fa-solid fa-credit-card text-primary fs-4"
-                  *ngIf="!selectedPlan || selectedPlan.price_per_month > 0"
-                ></i>
+              <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm w-12 h-12 min-w-12 min-h-12 shrink-0" >
+                @if (selectedPlan && selectedPlan.price_per_month <= 0) {
+                  <i class="fa-solid fa-circle-check text-primary fs-4"></i>
+                }
+                @if (!selectedPlan || selectedPlan.price_per_month > 0) {
+                  <i class="fa-solid fa-credit-card text-primary fs-4"></i>
+                }
               </div>
               <div>
                 <h5 class="fw-bold m-0 text-dark">
                   {{
                     selectedPlan && selectedPlan.price_per_month <= 0
                       ? 'เปิดใช้งานแพ็กเกจทันที'
-                      : 'ข้อมูลบัตรเครดิต/เดบิต'
+                      : paymentTab === 'bank_transfer'
+                        ? 'โอนชำระผ่านธนาคาร / ขอใบแจ้งหนี้'
+                        : 'ข้อมูลบัตรเครดิต/เดบิต'
                   }}
                 </h5>
                 <p class="text-muted small m-0">
                   {{
                     selectedPlan && selectedPlan.price_per_month <= 0
                       ? 'ยืนยันเพื่อเปิดใช้งานแพ็กเกจฟรี'
-                      : 'ระบบรองรับบัตรทุกประเภท ปลอดภัย 100%'
+                      : paymentTab === 'bank_transfer'
+                        ? 'ออกเอกสารใบแจ้งหนี้เพื่อโอนชำระเงินหรือเบิกจ่ายภายในองค์กร'
+                        : 'ระบบรองรับบัตรทุกประเภท ปลอดภัย 100%'
                   }}
                 </p>
               </div>
             </div>
+
+            <!-- Payment Method Tabs (Only for paid plans) -->
+            @if (selectedPlan && selectedPlan.price_per_month > 0 && !showInvoiceSuccess) {
+              <div class="mt-3 pt-2 d-flex gap-2">
+                <button
+                  type="button"
+                  (click)="switchTab('card')"
+                  class="btn btn-sm rounded-pill px-3 py-2 fw-semibold transition-all d-flex align-items-center"
+                  [class.btn-primary]="paymentTab === 'card'"
+                  [class.btn-light]="paymentTab !== 'card'"
+                >
+                  <i class="fa-solid fa-credit-card me-2"></i> บัตรเครดิต/เดบิต
+                </button>
+                <button
+                  type="button"
+                  (click)="switchTab('bank_transfer')"
+                  class="btn btn-sm rounded-pill px-3 py-2 fw-semibold transition-all d-flex align-items-center"
+                  [class.btn-primary]="paymentTab === 'bank_transfer'"
+                  [class.btn-light]="paymentTab !== 'bank_transfer'"
+                >
+                  <i class="fa-solid fa-building-columns me-2"></i> โอนผ่านธนาคาร / ขอใบแจ้งหนี้
+                </button>
+              </div>
+            }
           </div>
 
           <div class="card-body p-4 p-lg-5 position-relative">
-            <!-- Loading Overlay -->
-            <div
-              *ngIf="isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)"
-              class="text-center py-5"
-            >
-              <div class="spinner-border text-primary mb-3" role="status"></div>
-              <p class="text-muted small fw-bold">กำลังเชื่อมต่อระบบรักษาความปลอดภัย Stripe...</p>
-            </div>
-
-            <!-- Error Alert -->
-            <div
-              *ngIf="errorMessage"
-              class="alert alert-danger border-0 rounded-3 shadow-sm mb-4 d-flex align-items-center"
-            >
-              <i class="fa-solid fa-circle-exclamation fs-4 me-3"></i>
-              <div class="flex-grow-1">
-                <div class="fw-bold">เกิดข้อผิดพลาด</div>
-                <div class="small">{{ errorMessage }}</div>
-              </div>
-              <button
-                (click)="initStripe()"
-                class="btn btn-sm btn-outline-danger ms-3 rounded-pill px-3"
-                *ngIf="!selectedPlan || selectedPlan.price_per_month > 0"
-              >
-                ลองอีกครั้ง
-              </button>
-            </div>
-
-            <!-- Stripe Payment Wrapper -->
-            <div
-              [style.opacity]="
-                isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0) ? 0.01 : 1
-              "
-              [style.height]="
-                isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)
-                  ? '1px'
-                  : 'auto'
-              "
-              [style.overflow]="
-                isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)
-                  ? 'hidden'
-                  : 'visible'
-              "
-              class="stripe-payment-wrapper transition-all"
-            >
-              <!-- Dynamic Badged Alerts -->
-              <ng-container *ngIf="selectedPlan && selectedPlan.price_per_month > 0">
-                <!-- Popular Alert -->
-                <div
-                  *ngIf="selectedPlan.badge === 'popular'"
-                  class="alert alert-primary bg-primary bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
-                >
-                  <div
-                    class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                    style="
-                      width: 40px;
-                      height: 40px;
-                      min-width: 40px;
-                      min-height: 40px;
-                      flex-shrink: 0;
-                    "
-                  >
-                    <i class="fa-solid fa-star"></i>
-                  </div>
-                  <div>
-                    <div class="fw-bold text-primary" style="font-size: 0.95rem">
-                      ตัวเลือกยอดฮิต! ตัดสินใจได้เยี่ยมมาก
-                    </div>
-                    <div class="small text-primary opacity-75">
-                      องค์กรส่วนใหญ่เลือกใช้แพ็กเกจนี้เพื่อปลดล็อกศักยภาพสูงสุดของทีมเวิร์ค
-                    </div>
-                  </div>
+            <!-- Success View for Bank Transfer / Invoice Request -->
+            @if (showInvoiceSuccess) {
+              <div class="text-center py-4 animate-in">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm w-[72px] h-[72px]" >
+                  <i class="fa-solid fa-file-invoice-dollar fs-1"></i>
                 </div>
-
-                <!-- Recommended Alert -->
-                <div
-                  *ngIf="selectedPlan.badge === 'recommended'"
-                  class="alert alert-info bg-info bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
-                >
-                  <div
-                    class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                    style="
-                      width: 40px;
-                      height: 40px;
-                      min-width: 40px;
-                      min-height: 40px;
-                      flex-shrink: 0;
-                    "
-                  >
-                    <i class="fa-solid fa-fire"></i>
-                  </div>
-                  <div>
-                    <div class="fw-bold text-info" style="font-size: 0.95rem">
-                      แพ็กเกจสุดคุ้มค่า (คุ้มที่สุด)
-                    </div>
-                    <div class="small text-info opacity-75">
-                      ขอแสดงความยินดี คุณเลือกแพ็กเกจที่ผู้เชี่ยวชาญของเราแนะนำว่าคุ้มค่าเงินที่สุด
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Enterprise Alert -->
-                <div
-                  *ngIf="selectedPlan.badge === 'enterprise'"
-                  class="alert alert-dark bg-dark bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
-                >
-                  <div
-                    class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                    style="
-                      width: 40px;
-                      height: 40px;
-                      min-width: 40px;
-                      min-height: 40px;
-                      flex-shrink: 0;
-                    "
-                  >
-                    <i class="fa-solid fa-building"></i>
-                  </div>
-                  <div>
-                    <div class="fw-bold text-dark" style="font-size: 0.95rem">
-                      ยกระดับองค์กรสู่มาตรฐานสากล
-                    </div>
-                    <div class="small text-dark opacity-75">
-                      โซลูชันระดับ Enterprise พร้อมระบบรักษาความปลอดภัยและบริการระดับ VIP
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Default Paid Alert (If no badge) -->
-                <div
-                  *ngIf="!selectedPlan.badge"
-                  class="alert alert-info bg-info bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
-                >
-                  <div
-                    class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                    style="
-                      width: 40px;
-                      height: 40px;
-                      min-width: 40px;
-                      min-height: 40px;
-                      flex-shrink: 0;
-                    "
-                  >
-                    <i class="fa-solid fa-rocket"></i>
-                  </div>
-                  <div>
-                    <div class="fw-bold text-info" style="font-size: 0.95rem">
-                      อัปเกรดเป็นแพ็กเกจพรีเมียม
-                    </div>
-                    <div class="small text-info opacity-75">
-                      ปลดล็อกฟีเจอร์ทั้งหมดแบบไร้ขีดจำกัด เพื่อประสิทธิภาพสูงสุดขององค์กรคุณ
-                    </div>
-                  </div>
-                </div>
-              </ng-container>
-
-              <!-- Free Plan Alert (<= 0 Baht) -->
-              <div
-                *ngIf="selectedPlan && selectedPlan.price_per_month <= 0"
-                class="alert alert-success bg-success bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
-              >
-                <div
-                  class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                  style="
-                    width: 40px;
-                    height: 40px;
-                    min-width: 40px;
-                    min-height: 40px;
-                    flex-shrink: 0;
-                  "
-                >
-                  <i class="fa-solid fa-gift"></i>
-                </div>
-                <div>
-                  <div class="fw-bold text-success" style="font-size: 0.95rem">
-                    แพ็กเกจฟรี 100%!
-                  </div>
-                  <div class="small text-success opacity-75">
-                    คุณสามารถใช้งานฟีเจอร์ที่กำหนดได้ทันที โดยไม่ต้องผูกบัตรเครดิต
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stripe Element Mount Point (Only for paid plans) -->
-              <div
-                #paymentElement
-                id="payment-element"
-                class="p-3 border rounded-3 bg-light mb-4 shadow-sm min-h-[250px] h-auto"
-                *ngIf="!selectedPlan || selectedPlan.price_per_month > 0"
-              >
-                <!-- Stripe.js injects the Payment Element here -->
-              </div>
-
-              <!-- Friendly Free Notice (Only for free plans) -->
-              <div
-                class="p-4 border border-dashed rounded-4 bg-light text-center mb-4"
-                *ngIf="selectedPlan && selectedPlan.price_per_month <= 0"
-              >
-                <i class="fa-solid fa-shield-heart text-primary fs-1 mb-3"></i>
-                <h6 class="fw-bold text-dark mb-2">ปลอดภัยและไม่มีค่าใช้จ่าย</h6>
-                <p class="text-muted small mb-0 px-3">
-                  Green Sync สนับสนุนแนวทางความยั่งยืน คุณสามารถเริ่มต้นทดลองใช้งานระบบบิลสแกน AI
-                  และตัวช่วยวิเคราะห์ได้ทันทีอย่างสมบูรณ์แบบโดยไม่ต้องระบุช่องทางชำระเงินใดๆ
+                <h4 class="fw-bold text-dark mb-1">บันทึกคำสั่งซื้อสำเร็จ!</h4>
+                <p class="text-muted small mb-4">
+                  หมายเลขอ้างอิงคำสั่งซื้อ:
+                  <strong class="text-dark">{{ createdOrderNumber }}</strong>
                 </p>
-              </div>
 
-              <button
-                [disabled]="
-                  isSaving ||
-                  (isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0))
-                "
-                (click)="handleSubmit()"
-                class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm mt-3 text-white transition-all tracking-wide"
-              >
-                <i
-                  class="fa-solid fa-lock me-2"
-                  *ngIf="!isSaving && (!selectedPlan || selectedPlan.price_per_month > 0)"
-                ></i>
-                <i
-                  class="fa-solid fa-circle-play me-2"
-                  *ngIf="!isSaving && selectedPlan && selectedPlan.price_per_month <= 0"
-                ></i>
-                <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
-                <span *ngIf="!isSaving">
-                  {{
-                    selectedPlan && selectedPlan.price_per_month <= 0
-                      ? 'เปิดใช้งานแพ็กเกจฟรี'
-                      : 'ยืนยันและชำระเงินอย่างปลอดภัย'
-                  }}
-                </span>
-              </button>
-            </div>
-            <!-- End stripe-payment-wrapper -->
+                <div class="p-4 bg-light rounded-4 text-start mb-4 border">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+                  >
+                    <span class="text-muted small">ชื่อองค์กร / บริษัท:</span>
+                    <strong class="text-dark">{{ invoiceOrgName }}</strong>
+                  </div>
+                  @if (invoiceTaxId) {
+                    <div
+                      class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+                    >
+                      <span class="text-muted small">เลขประจำตัวผู้เสียภาษี:</span>
+                      <strong class="text-dark">{{ invoiceTaxId }}</strong>
+                    </div>
+                  }
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+                  >
+                    <span class="text-muted small">แพ็กเกจที่เลือก:</span>
+                    <span class="badge bg-success">{{ selectedPlan?.plan_name }}</span>
+                  </div>
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+                  >
+                    <span class="text-muted small">ยอดชำระสุทธิ:</span>
+                    <span class="h5 fw-bold text-primary mb-0"
+                      >฿{{
+                        (billingCycle === 'monthly'
+                          ? (selectedPlan?.price_per_month ?? 0)
+                          : (selectedPlan?.price_per_month ?? 0) * 12 * 0.8
+                        ) | number: '1.0-0'
+                      }}</span
+                    >
+                  </div>
+                  <div class="alert alert-info border-0 rounded-3 mb-0 mt-3 small">
+                    <div class="fw-bold mb-1">
+                      <i class="fa-solid fa-circle-info me-1"></i> ขั้นตอนการชำระเงิน:
+                    </div>
+                    1. โอนเงินเข้าบัญชี <strong>ธนาคารกสิกรไทย 123-4-56789-0</strong> (บจก.
+                    กรีนซิงค์ เทคโนโลยี)<br />
+                    2. แนบสลิปหรือหลักฐานการโอนส่งมาที่อีเมล
+                    <strong>billing@greensync.com</strong> พร้อมระบุหมายเลขอ้างอิง<br />
+                    3. เจ้าหน้าที่จะเปิดใช้งานสิทธิ์พรีเมียมให้องค์กรของท่านทันทีภายใน 1 ชม.
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-center">
+                  <button
+                    (click)="printInvoiceSummary()"
+                    class="btn btn-outline-secondary rounded-pill px-4 py-2"
+                  >
+                    <i class="fa-solid fa-print me-2"></i> พิมพ์เอกสาร
+                  </button>
+                  <button
+                    routerLink="/subscription"
+                    class="btn btn-primary rounded-pill px-4 py-2 text-white"
+                  >
+                    <i class="fa-solid fa-check me-2"></i> กลับหน้ารายการแพ็กเกจ
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Bank Transfer & Invoice Request Form View -->
+            @if (paymentTab === 'bank_transfer' && !showInvoiceSuccess) {
+              <div class="animate-in">
+                <div class="card border border-light bg-light rounded-4 p-4 mb-4">
+                  <h6 class="fw-bold text-dark mb-3 d-flex align-items-center">
+                    <i class="fa-solid fa-building-columns text-primary me-2"></i>
+                    ข้อมูลบัญชีธนาคารสำหรับโอนชำระ
+                  </h6>
+                  <div class="row g-3 small">
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">ธนาคาร</span>
+                      <strong class="text-dark fs-6">ธนาคารกสิกรไทย (KBANK)</strong>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">ชื่อบัญชี</span>
+                      <strong class="text-dark">บจก. กรีนซิงค์ เทคโนโลยี (ประเทศไทย)</strong>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">เลขที่บัญชี</span>
+                      <div class="d-flex align-items-center gap-2 mt-1">
+                        <span class="font-monospace fs-5 fw-bold text-primary">123-4-56789-0</span>
+                        <button
+                          type="button"
+                          (click)="copyBankAccount()"
+                          class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1"
+                          title="คัดลอกเลขบัญชี"
+                        >
+                          <i
+                            class="fa-solid"
+                            [class.fa-copy]="!copiedBank"
+                            [class.fa-check]="copiedBank"
+                          ></i>
+                          {{ copiedBank ? 'คัดลอกแล้ว' : 'คัดลอก' }}
+                        </button>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">ยอดเงินที่ต้องโอน</span>
+                      <span class="h5 fw-bold text-success mb-0"
+                        >฿{{
+                          (billingCycle === 'monthly'
+                            ? (selectedPlan?.price_per_month ?? 0)
+                            : (selectedPlan?.price_per_month ?? 0) * 12 * 0.8
+                          ) | number: '1.0-0'
+                        }}</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Invoice Details Form -->
+                <h6 class="fw-bold text-dark mb-3">ข้อมูลสำหรับการออกใบแจ้งหนี้ / ใบกำกับภาษี</h6>
+                <div class="row g-3 mb-4">
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold"
+                      >ชื่อบริษัท / องค์กร <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control rounded-3"
+                      [(ngModel)]="invoiceOrgName"
+                      placeholder="เช่น บริษัท กรีน นวัตกรรม จำกัด"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold"
+                      >เลขประจำตัวผู้เสียภาษี</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control rounded-3"
+                      [(ngModel)]="invoiceTaxId"
+                      placeholder="เลข 13 หลัก"
+                      maxlength="13"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold"
+                      >หมายเหตุ / ความต้องการเพิ่มเติม</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control rounded-3"
+                      [(ngModel)]="invoiceNotes"
+                      placeholder="เช่น สาขาสำนักงานใหญ่ หรือเบิกจ่ายล่วงหน้า"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  [disabled]="isSaving"
+                  (click)="requestInvoice()"
+                  class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm text-white"
+                >
+                  @if (isSaving) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  @if (!isSaving) {
+                    <i class="fa-solid fa-paper-plane me-2"></i>
+                  }
+                  ขอใบแจ้งหนี้และยืนยันคำสั่งซื้อ
+                </button>
+              </div>
+            }
+
+            <!-- Card Payment Form View -->
+            @if (paymentTab === 'card' && !showInvoiceSuccess) {
+              <div>
+                <!-- Loading Overlay -->
+                @if (isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)) {
+                  <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <p class="text-muted small fw-bold">
+                      กำลังเชื่อมต่อระบบรักษาความปลอดภัย Stripe...
+                    </p>
+                  </div>
+                }
+
+                <!-- Error Alert -->
+                @if (errorMessage) {
+                  <div
+                    class="alert alert-danger border-0 rounded-3 shadow-sm mb-4 d-flex align-items-center flex-wrap gap-2"
+                  >
+                    <i class="fa-solid fa-circle-exclamation fs-4 me-2"></i>
+                    <div class="flex-grow-1">
+                      <div class="fw-bold">ระบบบัตรเครดิตยังไม่พร้อมให้บริการ</div>
+                      <div class="small">{{ errorMessage }}</div>
+                    </div>
+                    <div class="d-flex gap-2 mt-2 mt-sm-0">
+                      @if (!selectedPlan || selectedPlan.price_per_month > 0) {
+                        <button
+                          (click)="switchTab('bank_transfer')"
+                          class="btn btn-sm btn-primary rounded-pill px-3 text-white"
+                        >
+                          <i class="fa-solid fa-building-columns me-1"></i> โอนผ่านธนาคารแทน
+                        </button>
+                      }
+                      @if (!selectedPlan || selectedPlan.price_per_month > 0) {
+                        <button
+                          (click)="initStripe()"
+                          class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                        >
+                          ลองใหม่
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+
+                <!-- Stripe Payment Wrapper -->
+                <div
+                  [style.opacity]="
+                    isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)
+                      ? 0.01
+                      : 1
+                  "
+                  [style.height]="
+                    isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)
+                      ? '1px'
+                      : 'auto'
+                  "
+                  [style.overflow]="
+                    isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0)
+                      ? 'hidden'
+                      : 'visible'
+                  "
+                  class="stripe-payment-wrapper transition-all"
+                >
+                  <!-- Dynamic Badged Alerts -->
+                  @if (selectedPlan && selectedPlan.price_per_month > 0) {
+                    <!-- Popular Alert -->
+                    @if (selectedPlan.badge === 'popular') {
+                      <div
+                        class="alert alert-primary bg-primary bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
+                      >
+                        <div
+                          class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                          style="
+                            width: 40px;
+                            height: 40px;
+                            min-width: 40px;
+                            min-height: 40px;
+                            flex-shrink: 0;
+                          "
+                        >
+                          <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-primary text-[0.95rem]" >
+                            ตัวเลือกยอดฮิต! ตัดสินใจได้เยี่ยมมาก
+                          </div>
+                          <div class="small text-primary opacity-75">
+                            องค์กรส่วนใหญ่เลือกใช้แพ็กเกจนี้เพื่อปลดล็อกศักยภาพสูงสุดของทีมเวิร์ค
+                          </div>
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Recommended Alert -->
+                    @if (selectedPlan.badge === 'recommended') {
+                      <div
+                        class="alert alert-info bg-info bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
+                      >
+                        <div
+                          class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                          style="
+                            width: 40px;
+                            height: 40px;
+                            min-width: 40px;
+                            min-height: 40px;
+                            flex-shrink: 0;
+                          "
+                        >
+                          <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-info text-[0.95rem]" >
+                            แพ็กเกจสุดคุ้มค่า (คุ้มที่สุด)
+                          </div>
+                          <div class="small text-info opacity-75">
+                            ขอแสดงความยินดี
+                            คุณเลือกแพ็กเกจที่ผู้เชี่ยวชาญของเราแนะนำว่าคุ้มค่าเงินที่สุด
+                          </div>
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Enterprise Alert -->
+                    @if (selectedPlan.badge === 'enterprise') {
+                      <div
+                        class="alert alert-dark bg-dark bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
+                      >
+                        <div
+                          class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                          style="
+                            width: 40px;
+                            height: 40px;
+                            min-width: 40px;
+                            min-height: 40px;
+                            flex-shrink: 0;
+                          "
+                        >
+                          <i class="fa-solid fa-building"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark text-[0.95rem]" >
+                            ยกระดับองค์กรสู่มาตรฐานสากล
+                          </div>
+                          <div class="small text-dark opacity-75">
+                            โซลูชันระดับ Enterprise พร้อมระบบรักษาความปลอดภัยและบริการระดับ VIP
+                          </div>
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Default Paid Alert (If no badge) -->
+                    @if (!selectedPlan.badge) {
+                      <div
+                        class="alert alert-info bg-info bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
+                      >
+                        <div
+                          class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                          style="
+                            width: 40px;
+                            height: 40px;
+                            min-width: 40px;
+                            min-height: 40px;
+                            flex-shrink: 0;
+                          "
+                        >
+                          <i class="fa-solid fa-rocket"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-info text-[0.95rem]" >
+                            อัปเกรดเป็นแพ็กเกจพรีเมียม
+                          </div>
+                          <div class="small text-info opacity-75">
+                            ปลดล็อกฟีเจอร์ทั้งหมดแบบไร้ขีดจำกัด เพื่อประสิทธิภาพสูงสุดขององค์กรคุณ
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  }
+
+                  <!-- Free Plan Alert (<= 0 Baht) -->
+                  @if (selectedPlan && selectedPlan.price_per_month <= 0) {
+                    <div
+                      class="alert alert-success bg-success bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center"
+                    >
+                      <div
+                        class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                        style="
+                          width: 40px;
+                          height: 40px;
+                          min-width: 40px;
+                          min-height: 40px;
+                          flex-shrink: 0;
+                        "
+                      >
+                        <i class="fa-solid fa-gift"></i>
+                      </div>
+                      <div>
+                        <div class="fw-bold text-success text-[0.95rem]" >
+                          แพ็กเกจฟรี 100%!
+                        </div>
+                        <div class="small text-success opacity-75">
+                          คุณสามารถใช้งานฟีเจอร์ที่กำหนดได้ทันที โดยไม่ต้องผูกบัตรเครดิต
+                        </div>
+                      </div>
+                    </div>
+                  }
+
+                  <!-- Stripe Element Mount Point (Only for paid plans) -->
+                  @if (!selectedPlan || selectedPlan.price_per_month > 0) {
+                    <div
+                      #paymentElement
+                      id="payment-element"
+                      class="p-3 border rounded-3 bg-light mb-4 shadow-sm min-h-[250px] h-auto"
+                    >
+                      <!-- Stripe.js injects the Payment Element here -->
+                    </div>
+                  }
+
+                  <!-- Friendly Free Notice (Only for free plans) -->
+                  @if (selectedPlan && selectedPlan.price_per_month <= 0) {
+                    <div class="p-4 border border-dashed rounded-4 bg-light text-center mb-4">
+                      <i class="fa-solid fa-shield-heart text-primary fs-1 mb-3"></i>
+                      <h6 class="fw-bold text-dark mb-2">ปลอดภัยและไม่มีค่าใช้จ่าย</h6>
+                      <p class="text-muted small mb-0 px-3">
+                        Green Sync สนับสนุนแนวทางความยั่งยืน คุณสามารถเริ่มต้นทดลองใช้งานระบบบิลสแกน
+                        AI
+                        และตัวช่วยวิเคราะห์ได้ทันทีอย่างสมบูรณ์แบบโดยไม่ต้องระบุช่องทางชำระเงินใดๆ
+                      </p>
+                    </div>
+                  }
+
+                  <button
+                    [disabled]="
+                      isSaving ||
+                      (isStripeLoading && !(selectedPlan && selectedPlan.price_per_month <= 0))
+                    "
+                    (click)="handleSubmit()"
+                    class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm mt-3 text-white transition-all tracking-wide"
+                  >
+                    @if (!isSaving && (!selectedPlan || selectedPlan.price_per_month > 0)) {
+                      <i class="fa-solid fa-lock me-2"></i>
+                    }
+                    @if (!isSaving && selectedPlan && selectedPlan.price_per_month <= 0) {
+                      <i class="fa-solid fa-circle-play me-2"></i>
+                    }
+                    @if (isSaving) {
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                    }
+                    @if (!isSaving) {
+                      <span>
+                        {{
+                          selectedPlan && selectedPlan.price_per_month <= 0
+                            ? 'เปิดใช้งานแพ็กเกจฟรี'
+                            : 'ยืนยันและชำระเงินอย่างปลอดภัย'
+                        }}
+                      </span>
+                    }
+                  </button>
+                </div>
+                <!-- End stripe-payment-wrapper -->
+              </div>
+            }
+            <!-- End card-payment-tab-wrapper -->
           </div>
           <!-- End card-body -->
         </div>

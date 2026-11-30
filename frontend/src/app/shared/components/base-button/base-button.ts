@@ -1,44 +1,46 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-base-button',
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
   templateUrl: './base-button.html',
   styleUrls: ['./base-button.css'],
 })
 export class BaseButtonComponent {
-  @Input() type: 'button' | 'submit' = 'button';
-  @Input() color: 'primary' | 'success' | 'danger' | 'secondary' | 'outline' = 'primary';
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() disabled = false;
-  @Input() isLoading = false;
-  @Input() iconClass?: string;
-  @Input() isFullWidth = false;
+  readonly type = input<'button' | 'submit'>('button');
+  readonly color = input<'primary' | 'success' | 'danger' | 'secondary' | 'outline'>('primary');
+  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly disabled = input(false);
+  readonly isLoading = input(false);
+  readonly iconClass = input<string>();
+  readonly isFullWidth = input(false);
 
-  @Output() onClick = new EventEmitter<Event>();
+  readonly onClick = output<Event>();
 
   get buttonClasses(): string {
     const classes = ['btn-base'];
 
     // Size classes
-    if (this.size === 'sm') classes.push('btn-sm');
-    if (this.size === 'md') classes.push('btn-md');
-    if (this.size === 'lg') classes.push('btn-lg');
+    const size = this.size();
+    if (size === 'sm') classes.push('btn-sm');
+    if (size === 'md') classes.push('btn-md');
+    if (size === 'lg') classes.push('btn-lg');
 
     // Color classes (Tailwind inspired)
-    if (this.color === 'primary') classes.push('btn-primary');
-    if (this.color === 'success') classes.push('btn-success');
-    if (this.color === 'danger') classes.push('btn-danger');
-    if (this.color === 'secondary') classes.push('btn-secondary');
-    if (this.color === 'outline') classes.push('btn-outline');
+    const color = this.color();
+    if (color === 'primary') classes.push('btn-primary');
+    if (color === 'success') classes.push('btn-success');
+    if (color === 'danger') classes.push('btn-danger');
+    if (color === 'secondary') classes.push('btn-secondary');
+    if (color === 'outline') classes.push('btn-outline');
 
     // Full width
-    if (this.isFullWidth) classes.push('w-100');
+    if (this.isFullWidth()) classes.push('w-100');
 
     // Loading state
-    if (this.isLoading) classes.push('is-loading');
+    if (this.isLoading()) classes.push('is-loading');
 
     return classes.join(' ');
   }

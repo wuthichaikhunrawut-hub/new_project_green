@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
 import { CarbonEquivalencyService } from '../../../core/services/carbon-equivalency.service';
 
 @Component({
@@ -10,13 +10,13 @@ import { CarbonEquivalencyService } from '../../../core/services/carbon-equivale
   styleUrls: ['./impact-equivalency-card.css'],
 })
 export class ImpactEquivalencyCardComponent {
-  @Input({ required: true }) reducedTco2e = 0;
-  @Input() title = 'Impact Equivalency';
-  @Input() subtitle = 'เชื่อมโยงเป้าหมาย Carbon Neutrality (1.6.1)';
+  private carbonEq = inject(CarbonEquivalencyService);
 
-  constructor(private carbonEq: CarbonEquivalencyService) {}
+  readonly reducedTco2e = input.required<number>();
+  readonly title = input('Impact Equivalency');
+  readonly subtitle = input('เชื่อมโยงเป้าหมาย Carbon Neutrality (1.6.1)');
 
   get eq() {
-    return this.carbonEq.toEquivalency(this.reducedTco2e);
+    return this.carbonEq.toEquivalency(this.reducedTco2e());
   }
 }

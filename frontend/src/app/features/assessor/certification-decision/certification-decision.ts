@@ -1,11 +1,12 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { ScoreReviewItem } from '../../../core/models/assessor.model';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ModalComponent } from '../../../shared/components/ui/modal';
 import { AuthService } from '../../../core/services/auth.service';
 import { weightedCategoryTotal } from '../../../core/utils/category-scoring';
 
@@ -14,7 +15,8 @@ type PendingAction = 'approve' | 'revision' | null;
 @Component({
   selector: 'app-assessor-certification-decision',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent, ModalComponent],
   templateUrl: './certification-decision.html',
 })
 export class AssessorCertificationDecisionComponent implements OnInit {
@@ -104,9 +106,9 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     /*
     if (this.scorePercent >= 95) return 'ระดับ แพลทินัม (G Platinum)';
     */
-    if (this.scorePercent >= 90) return 'ระดับ ทอง (Gold)';
-    if (this.scorePercent >= 80) return 'ระดับ เงิน (Silver)';
-    if (this.scorePercent >= 60) return 'ระดับ ทองแดง (Bronze)';
+    if (this.scorePercent >= 90) return 'ระดับทอง';
+    if (this.scorePercent >= 80) return 'ระดับเงิน';
+    if (this.scorePercent >= 60) return 'ระดับทองแดง';
     return 'ไม่ผ่านการรับรอง';
   }
 

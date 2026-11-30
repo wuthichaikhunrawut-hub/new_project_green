@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export interface MonthlyGhgDatum {
   monthLabel: string;
@@ -24,18 +24,20 @@ export interface AiInsightCardResult {
   styleUrls: ['./ai-insight-card.css'],
 })
 export class AiInsightCardComponent {
-  @Input({ required: true }) data: MonthlyGhgDatum[] = [];
-  @Input() title = 'AI Insight';
-  @Input() criteriaRef = 'Green Office 2569: 1.5.2, 1.5.3 / 1.6.1';
+  readonly data = input.required<MonthlyGhgDatum[]>();
+  readonly title = input('AI Insight');
+  readonly criteriaRef = input('Green Office 2569: 1.5.2, 1.5.3 / 1.6.1');
 
   get latest(): MonthlyGhgDatum | null {
-    if (!this.data || this.data.length === 0) return null;
-    return this.data[this.data.length - 1];
+    const data = this.data();
+    if (!data || data.length === 0) return null;
+    return data[data.length - 1];
   }
 
   get previous(): MonthlyGhgDatum | null {
-    if (!this.data || this.data.length < 2) return null;
-    return this.data[this.data.length - 2];
+    const data = this.data();
+    if (!data || data.length < 2) return null;
+    return data[data.length - 2];
   }
 
   get insight(): AiInsightCardResult | null {

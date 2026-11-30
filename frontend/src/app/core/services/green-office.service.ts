@@ -7,10 +7,10 @@ import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class GreenOfficeService {
+  private http = inject(HttpClient);
+
   private apiUrl = `${environment.apiUrl}/green-office`;
   private platformId = inject(PLATFORM_ID);
-
-  constructor(private http: HttpClient) {}
 
   private getHeaders(): { [header: string]: string } {
     const headers: { [header: string]: string } = {};

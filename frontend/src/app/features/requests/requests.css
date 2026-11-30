@@ -3,27 +3,12 @@
 :host {
   display: block;
   min-height: 100vh;
-  background-color: #f8fafc;
+  background-color: var(--color-bg-app);
   background-image:
     radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.04) 0px, transparent 50%),
     radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.04) 0px, transparent 50%);
-  font-family: 'Prompt', 'Inter', sans-serif;
+  font-family: var(--font-sans);
   padding-bottom: 3rem;
-}
-
-.animate-in {
-  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .page-header {
@@ -40,7 +25,7 @@
 
 .page-subtitle {
   font-size: 0.95rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 
@@ -76,19 +61,19 @@
 
 .table th {
   background-color: rgba(248, 250, 252, 0.9) !important;
-  color: #475569;
+  color: var(--color-text-body);
   font-weight: 700;
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 1.25rem 1.5rem !important;
-  border-bottom: 2px solid #e2e8f0 !important;
+  border-bottom: 2px solid var(--color-border) !important;
 }
 
 .table td {
   padding: 1.25rem 1.5rem !important;
-  border-bottom: 1px solid #f1f5f9 !important;
-  color: #334155;
+  border-bottom: 1px solid var(--color-bg-subtle) !important;
+  color: var(--color-text-secondary);
   font-weight: 500;
   font-size: 0.92rem;
 }
@@ -116,25 +101,25 @@ tbody tr:hover {
 
 .status-approved {
   background: rgba(16, 185, 129, 0.12) !important;
-  color: #047857 !important;
+  color: var(--color-primary-hover) !important;
   border: 1px solid rgba(16, 185, 129, 0.2) !important;
 }
 
 .status-pending {
   background: rgba(245, 158, 11, 0.12) !important;
-  color: #d97706 !important;
+  color: var(--color-warning) !important;
   border: 1px solid rgba(245, 158, 11, 0.2) !important;
 }
 
 .status-submitted {
   background: rgba(14, 165, 233, 0.12) !important;
-  color: #0284c7 !important;
+  color: var(--color-info) !important;
   border: 1px solid rgba(14, 165, 233, 0.2) !important;
 }
 
 .status-revision {
   background: rgba(239, 68, 68, 0.1) !important;
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
   border: 1px solid rgba(239, 68, 68, 0.2) !important;
 }
 
@@ -146,7 +131,7 @@ tbody tr:hover {
 
 .status-draft {
   background: rgba(148, 163, 184, 0.12) !important;
-  color: #475569 !important;
+  color: var(--color-text-body) !important;
   border: 1px solid rgba(148, 163, 184, 0.2) !important;
 }
 
@@ -158,9 +143,9 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e2e8f0 !important;
-  background: #ffffff !important;
-  color: #0f766e !important;
+  border: 1px solid var(--color-border) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-teal-dark) !important;
   transition: all 0.2s ease;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
@@ -174,7 +159,7 @@ tbody tr:hover {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+  background: linear-gradient(135deg, var(--color-teal) 0%, var(--color-teal-dark) 100%) !important;
   border: none !important;
   border-radius: 10px !important;
   font-weight: 700 !important;
@@ -190,9 +175,9 @@ tbody tr:hover {
 
 /* Medal styles */
 .badge.bg-light {
-  background: #ffffff !important;
-  color: #334155 !important;
-  border: 1px solid #e2e8f0 !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text-secondary) !important;
+  border: 1px solid var(--color-border) !important;
   font-weight: 700 !important;
   border-radius: 8px !important;
 }
@@ -201,23 +186,23 @@ tbody tr:hover {
 .form-select,
 .form-control {
   border-radius: 10px !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--color-border) !important;
   padding: 0.55rem 1rem !important;
   font-weight: 500 !important;
-  color: #334155 !important;
+  color: var(--color-text-secondary) !important;
   transition: all 0.2s ease;
 }
 
 .form-select:focus,
 .form-control:focus {
-  border-color: #0d9488 !important;
+  border-color: var(--color-teal) !important;
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
   outline: none;
 }
 
 .input-group-text {
   border-radius: 10px 0 0 10px !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--color-border) !important;
   border-right: none !important;
 }
 

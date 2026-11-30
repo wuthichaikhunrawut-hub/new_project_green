@@ -25,68 +25,72 @@
   </header>
 
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="flex justify-center items-center py-20">
-    <div
-      class="loader ease-linear rounded-full border-4 border-t-4 border-emerald-500 h-12 w-12 border-t-transparent animate-spin"
-    ></div>
-  </div>
-
-  <div
-    *ngIf="!isLoading"
-    class="rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 overflow-hidden"
-  >
-    <!-- Calendar Grid Header -->
-    <div
-      class="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold leading-6 text-gray-700"
-    >
-      <div class="py-2">Mon</div>
-      <div class="py-2">Tue</div>
-      <div class="py-2">Wed</div>
-      <div class="py-2">Thu</div>
-      <div class="py-2">Fri</div>
-      <div class="py-2">Sat</div>
-      <div class="py-2">Sun</div>
-    </div>
-
-    <!-- Calendar Days -->
-    <div class="grid grid-cols-7 gap-px bg-gray-250">
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-20">
       <div
-        *ngFor="let day of calendarDays"
-        class="min-h-[120px] bg-white p-2 text-sm flex flex-col justify-between transition-colors hover:bg-slate-50/30"
-        [class.bg-slate-50/50]="!day.isCurrentMonth"
-        [class.text-gray-400]="!day.isCurrentMonth"
-      >
-        <div class="flex justify-between items-center mb-1">
-          <span [class.font-semibold]="day.isToday" [class.text-emerald-600]="day.isToday">
-            {{ day.date.getDate() }}
-          </span>
-          <span
-            *ngIf="day.isToday"
-            class="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-bold"
-            >Today</span
-          >
-        </div>
+        class="loader ease-linear rounded-full border-4 border-t-4 border-emerald-500 h-12 w-12 border-t-transparent animate-spin"
+      ></div>
+    </div>
+  }
 
-        <!-- Events list for this day -->
-        <div class="space-y-1 flex-grow overflow-y-auto max-h-[85px] mt-1 pr-0.5">
+  @if (!isLoading) {
+    <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 overflow-hidden">
+      <!-- Calendar Grid Header -->
+      <div
+        class="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold leading-6 text-gray-700"
+      >
+        <div class="py-2">Mon</div>
+        <div class="py-2">Tue</div>
+        <div class="py-2">Wed</div>
+        <div class="py-2">Thu</div>
+        <div class="py-2">Fri</div>
+        <div class="py-2">Sat</div>
+        <div class="py-2">Sun</div>
+      </div>
+
+      <!-- Calendar Days -->
+      <div class="grid grid-cols-7 gap-px bg-gray-250">
+        @for (day of calendarDays; track day) {
           <div
-            *ngFor="let ev of day.events"
-            (click)="viewAssessment(ev.id)"
-            class="rounded px-2 py-1 text-xs font-medium shadow-sm cursor-pointer transition-all duration-150 text-left border-l-4"
-            [ngClass]="getEventStyles(ev)"
+            class="min-h-[120px] bg-white p-2 text-sm flex flex-col justify-between transition-colors hover:bg-slate-50/30"
+            [class.bg-slate-50/50]="!day.isCurrentMonth"
+            [class.text-gray-400]="!day.isCurrentMonth"
           >
-            <div class="truncate font-semibold">{{ ev.title }}</div>
-            <div class="text-[9px] opacity-80 mt-0.5 flex items-center justify-between gap-1">
-              <span>{{ ev.status }}</span>
-              <span
-                *ngIf="!ev.isAssigned"
-                class="text-[8px] px-1 bg-slate-200 rounded text-slate-600"
-                >Unassigned</span
-              >
+            <div class="flex justify-between items-center mb-1">
+              <span [class.font-semibold]="day.isToday" [class.text-emerald-600]="day.isToday">
+                {{ day.date.getDate() }}
+              </span>
+              @if (day.isToday) {
+                <span
+                  class="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-bold"
+                  >Today</span
+                >
+              }
+            </div>
+
+            <!-- Events list for this day -->
+            <div class="space-y-1 flex-grow overflow-y-auto max-h-[85px] mt-1 pr-0.5">
+              @for (ev of day.events; track ev) {
+                <div
+                  (click)="viewAssessment(ev.id)"
+                  class="rounded px-2 py-1 text-xs font-medium shadow-sm cursor-pointer transition-all duration-150 text-left border-l-4"
+                  [ngClass]="getEventStyles(ev)"
+                >
+                  <div class="truncate font-semibold">{{ ev.title }}</div>
+                  <div class="text-[9px] opacity-80 mt-0.5 flex items-center justify-between gap-1">
+                    <span>{{ ev.status }}</span>
+                    @if (!ev.isAssigned) {
+                      <span class="text-[8px] px-1 bg-slate-200 rounded text-slate-600"
+                        >Unassigned</span
+                      >
+                    }
+                  </div>
+                </div>
+              }
             </div>
           </div>
-        </div>
+        }
       </div>
     </div>
-  </div>
+  }
 </div>

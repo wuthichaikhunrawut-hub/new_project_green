@@ -1,23 +1,36 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import {
   SubscriptionsAdminService,
   Invoice,
 } from '../../../core/services/subscriptions-admin.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 
 @Component({
   selector: 'app-admin-invoices',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, FormsModule, DatePipe, ConfirmDialogComponent],
   templateUrl: './invoices.html',
   styleUrls: ['./invoices.css'],
 })
 export class AdminInvoicesComponent implements OnInit {
   private svc = inject(SubscriptionsAdminService);
+  private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
 
   invoices: Invoice[] = [];
   isLoading = true;
+  searchQuery = '';
+  statusFilter = 'ALL';
+
+  confirmDialogOpen = false;
+  confirmDialogTitle = '';
+  confirmDialogMessage = '';
+  confirmDialogVariant: 'primary' | 'danger' = 'primary';
+  pendingInvoiceAction: { id: number; status: 'PAID' | 'CANCELLED' } | null = null;
 
   statusLabels: Record<string, string> = {
     PENDING: 'รอชำระ',
@@ -60,12 +73,99 @@ export class AdminInvoicesComponent implements OnInit {
 
   // Update status to PAID
   markAsPaid(id: number) {
-    if (!confirm('ยืนยันการตั้งค่าสถานะเป็น "ชำระแล้ว"?')) return;
-    this.svc.updateInvoiceStatus(id, 'PAID').subscribe({ next: () => this.loadInvoices() });
+    this.pendingInvoiceAction = { id, status: 'PAID' };
+    this.confirmDialogTitle = 'ยืนยันการชำระเงิน';
+    this.confirmDialogMessage = 'ยืนยันการตั้งค่าสถานะใบแจ้งหนี้นี้เป็น "ชำระแล้ว"?';
+    this.confirmDialogVariant = 'primary';
+    this.confirmDialogOpen = true;
+    this.cdr.markForCheck();
   }
 
   cancel(id: number) {
-    if (!confirm('ยืนยันการยกเลิกรายการนี้?')) return;
-    this.svc.updateInvoiceStatus(id, 'CANCELLED').subscribe({ next: () => this.loadInvoices() });
+    this.pendingInvoiceAction = { id, status: 'CANCELLED' };
+    this.confirmDialogTitle = 'ยืนยันการยกเลิกบิล';
+    this.confirmDialogMessage = 'คุณแน่ใจหรือไม่ว่าต้องการยกเลิกรายการใบแจ้งหนี้นี้?';
+    this.confirmDialogVariant = 'danger';
+    this.confirmDialogOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  onConfirmInvoiceAction() {
+    if (!this.pendingInvoiceAction) return;
+    const { id, status } = this.pendingInvoiceAction;
+    this.confirmDialogOpen = false;
+    this.pendingInvoiceAction = null;
+    this.svc.updateInvoiceStatus(id, status).subscribe({
+      next: () => {
+        this.toast.success(
+          status === 'PAID' ? 'บันทึกสถานะชำระเงินเรียบร้อยแล้ว' : 'ยกเลิกใบแจ้งหนี้เรียบร้อยแล้ว',
+        );
+        this.loadInvoices();
+      },
+      error: () => {
+        this.toast.error('ไม่สามารถอัปเดตสถานะใบแจ้งหนี้ได้');
+      },
+    });
+  }
+
+  onCancelInvoiceAction() {
+    this.confirmDialogOpen = false;
+    this.pendingInvoiceAction = null;
+    this.cdr.markForCheck();
+  }
+
+  get filteredInvoices(): Invoice[] {
+    const q = this.searchQuery.trim().toLowerCase();
+    return (this.invoices || []).filter((inv) => {
+      if (this.statusFilter !== 'ALL' && inv.status !== this.statusFilter) return false;
+      if (!q) return true;
+      const ref = (inv.reference_number || '').toLowerCase();
+      const orgName = (inv.organization?.name || '').toLowerCase();
+      const planName = (inv.plan?.plan_name || '').toLowerCase();
+      return ref.includes(q) || orgName.includes(q) || planName.includes(q);
+    });
+  }
+
+  exportToCsv() {
+    if (!this.filteredInvoices || this.filteredInvoices.length === 0) {
+      this.toast.error('ไม่พบรายการข้อมูลสำหรับส่งออก');
+      return;
+    }
+    const headers = [
+      'ลำดับ',
+      'เลขที่อ้างอิง',
+      'วันที่ออกบิล',
+      'องค์กร',
+      'แพ็กเกจ',
+      'ยอดชำระ (บาท)',
+      'สถานะ',
+    ];
+    const rows = this.filteredInvoices.map((inv, index) => [
+      index + 1,
+      inv.reference_number || '',
+      inv.created_at ? new Date(inv.created_at).toLocaleString('th-TH') : '',
+      inv.organization?.name || '',
+      inv.plan?.plan_name || '',
+      inv.amount ?? 0,
+      this.statusLabels[inv.status] || inv.status,
+    ]);
+
+    const csvContent =
+      '\uFEFF' +
+      [
+        headers.map((h) => `"${h.toString().replace(/"/g, '""')}"`).join(','),
+        ...rows.map((r) => r.map((c) => `"${(c ?? '').toString().replace(/"/g, '""')}"`).join(',')),
+      ].join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `invoices-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    this.toast.success(`ส่งออก ${this.filteredInvoices.length} รายการเป็นไฟล์ CSV เรียบร้อยแล้ว`);
   }
 }

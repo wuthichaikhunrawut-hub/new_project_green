@@ -1,4 +1,4 @@
-import {
+import { ChangeDetectionStrategy,
   Component,
   OnInit,
   AfterViewInit,
@@ -14,6 +14,7 @@ import { InsightsService } from '../../../core/services/insights.service';
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule],
   templateUrl: './admin-dashboard.html',
   styleUrls: ['./admin-dashboard.css'],

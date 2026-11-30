@@ -87,7 +87,7 @@ export const routes: Routes = [
           import('./features/admin/criteria/criteria').then((m) => m.AdminCriteriaComponent),
         title: 'เกณฑ์ประเมิน Green Office - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ASSESSOR'] },
       },
       {
         path: 'admin/organizations',
@@ -107,7 +107,7 @@ export const routes: Routes = [
           ),
         title: 'ค่าสัมประสิทธิ์คาร์บอน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ASSESSOR'] },
       },
       {
         path: 'admin/assessors',
@@ -441,6 +441,17 @@ export const routes: Routes = [
     ],
   },
 
-  // 4. กรณีพิมพ์ URL มั่ว (Wildcard Route)
-  { path: '**', redirectTo: 'login' },
+  // 4. หน้า 404 Not Found & กรณีพิมพ์ URL มั่ว (Wildcard Route)
+  {
+    path: '404',
+    loadComponent: () =>
+      import('./features/not-found/not-found').then((m) => m.NotFoundComponent),
+    title: '404 ไม่พบหน้า - Green Sync',
+  },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./features/not-found/not-found').then((m) => m.NotFoundComponent),
+    title: '404 ไม่พบหน้า - Green Sync',
+  },
 ];

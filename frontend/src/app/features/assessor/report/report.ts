@@ -1,9 +1,10 @@
-import { Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser, Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AssessorAssessment, OrgCarbonSummary } from '../../../core/models/assessor.model';
-import { ToastService } from '../../../shared/services/toast.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
 import { weightedCategoryBreakdown, CategoryScoreRow } from '../../../core/utils/category-scoring';
 import { openPdfBlob } from '../../../core/utils/pdf-download';
 
@@ -17,7 +18,8 @@ interface CategorySummary {
 @Component({
   selector: 'app-assessor-report',
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, BrandLogoComponent],
   templateUrl: './report.html',
   styleUrl: './report.css',
 })

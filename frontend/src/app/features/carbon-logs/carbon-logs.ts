@@ -1,5 +1,5 @@
 import { ToastService } from '../../core/services/toast.service';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -19,6 +19,7 @@ import { ConfirmDialogComponent } from '../../shared/components/ui/confirm-dialo
 @Component({
   selector: 'app-carbon-logs',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterLink, ThaiDatePipe, ConfirmDialogComponent],
   templateUrl: './carbon-logs.html',
   styleUrl: './carbon-logs.css',
@@ -72,6 +73,7 @@ export class CarbonLogsComponent implements OnInit {
   };
 
   showManualModal = false;
+  selectedLogForDetail: CarbonLog | null = null;
   isScanning = false;
   isUploading = false;
   isDownloadingExcel = false;
@@ -100,6 +102,16 @@ export class CarbonLogsComponent implements OnInit {
 
   closeManualModal() {
     this.showManualModal = false;
+    this.cdr.markForCheck();
+  }
+
+  viewLogDetails(log: CarbonLog) {
+    this.selectedLogForDetail = log;
+    this.cdr.markForCheck();
+  }
+
+  closeLogDetails() {
+    this.selectedLogForDetail = null;
     this.cdr.markForCheck();
   }
 
@@ -275,6 +287,57 @@ export class CarbonLogsComponent implements OnInit {
 
   onFilterChanged() {
     this.page = 1;
+  }
+
+  getBranchName(branchId?: number | null): string {
+    if (!branchId) return 'สำนักงานใหญ่';
+    const found = (this.branches || []).find((b) => b.id === branchId);
+    return found ? found.unit_name : `สาขา #${branchId}`;
+  }
+
+  exportToCsv() {
+    if (!this.filteredLogs || this.filteredLogs.length === 0) {
+      this.toast.error('ไม่พบรายการข้อมูลสำหรับส่งออก');
+      return;
+    }
+    const headers = [
+      'ลำดับ',
+      'วันที่',
+      'ประเภทกิจกรรม',
+      'ปริมาณการใช้',
+      'หน่วย',
+      'การปล่อยก๊าซ (kgCO2e)',
+      'แหล่งข้อมูล',
+      'สาขา/หน่วยงาน',
+    ];
+    const rows = this.filteredLogs.map((log, index) => [
+      index + 1,
+      log.date || '',
+      log.type || '',
+      log.amount || 0,
+      log.unit || '',
+      log.emission || 0,
+      log.source === 'AI_OCR' ? 'AI สแกน' : 'กรอกด้วยตนเอง',
+      this.getBranchName(log.org_unit_id),
+    ]);
+
+    const csvContent =
+      '\uFEFF' +
+      [
+        headers.map((h) => `"${h.toString().replace(/"/g, '""')}"`).join(','),
+        ...rows.map((r) => r.map((c) => `"${(c ?? '').toString().replace(/"/g, '""')}"`).join(',')),
+      ].join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `carbon-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    this.toast.success(`ส่งออก ${this.filteredLogs.length} รายการเป็นไฟล์ CSV เรียบร้อยแล้ว`);
   }
 
   get electricityTrendPercent(): number | null {
