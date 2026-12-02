@@ -30,16 +30,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   heroSlides = [
     {
-      image: 'assets/image/royal_blessing.jpg',
-      isRoyalBlessing: true,
-      badge: '',
-      titleTh: '',
-      titleEn: '',
-      subtitleTh: '',
-      primaryCta: '',
-      secondaryCta: '',
-    },
-    {
       image: 'assets/image/002.png',
       isRoyalBlessing: false,
       badge: 'AI-Powered Enterprise Platform',
@@ -152,7 +142,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   billingCycle = 'monthly'; // 'monthly' | 'yearly'
 
   // Interactive Workflow Step
-  activeStep = 1; // 1 | 2 | 3
+  activeStep = 1; // 1 | 2 | 3 | 4
 
   // Carbon Calculation Getters
   get electricityEmission(): number {

@@ -1111,20 +1111,27 @@ body {
   }
 }
 
-/* Extra Large Devices (> 1200px) */
-@media (min-width: 1201px) {
+/* Bento grid explicit placement so the two right-hand cards (Carbon Footprint,
+   ESG Reporting) stack in the same column band next to the tall left card,
+   instead of CSS Grid's default auto-placement dropping the second row item
+   back to column 1 (span-only values never set a start column). */
+@media (min-width: 1024px) {
   .bento-feature-large {
-    grid-column: span 5;
+    grid-column: 1 / span 5;
+    grid-row: span 2;
   }
 
   .bento-feature-wide {
-    grid-column: span 7;
+    grid-column: 6 / span 7;
   }
 
   .color-card-dark {
-    grid-column: span 7;
+    grid-column: 6 / span 7;
   }
+}
 
+/* Extra Large Devices (> 1200px) */
+@media (min-width: 1201px) {
   .footer-grid {
     grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 4rem;
