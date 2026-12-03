@@ -451,8 +451,11 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
    * history yet (e.g. a brand-new org) — never a fabricated trend. */
   private sparklineSeries(byYear: Map<number, number>, fallback: number): number[] {
     if (byYear.size === 0) return [fallback, fallback];
-    return Array.from(byYear.entries())
+    const values = Array.from(byYear.entries())
       .sort((a, b) => a[0] - b[0])
       .map(([, value]) => value);
+    // ApexCharts' sparkline area type needs at least 2 points to draw a line — a single year of
+    // history would otherwise render as a single dot (or nothing) instead of a flat line.
+    return values.length === 1 ? [values[0], values[0]] : values;
   }
 }
