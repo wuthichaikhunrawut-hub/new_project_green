@@ -38,7 +38,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       subtitleTh:
         'แพลตฟอร์ม ESG และ Carbon Footprint ระดับ Enterprise สำหรับองค์กรยุคใหม่ ครบถ้วนตามมาตรฐาน สวยงาม และใช้งานง่ายที่สุด',
       primaryCta: 'เริ่มต้นใช้งานฟรี',
-      secondaryCta: 'ข้อมูลองค์กร',
     },
   ];
 
