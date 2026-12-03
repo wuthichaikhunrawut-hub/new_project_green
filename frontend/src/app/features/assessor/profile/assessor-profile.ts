@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { UploadService } from '../../../core/services/upload.service';
+import { AssessorService } from '../../../core/services/assessor.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { environment } from '../../../../environments/environment';
 
@@ -22,6 +23,7 @@ export class AssessorProfileComponent implements OnInit {
   private authService = inject(AuthService);
   private toast = inject(ToastService);
   private uploadService = inject(UploadService);
+  private assessorService = inject(AssessorService);
 
   user: any = null;
   isLoading = true;
@@ -157,14 +159,24 @@ export class AssessorProfileComponent implements OnInit {
 
     this.uploadService.uploadFile(file, 'certificates', { userId }).subscribe({
       next: (res) => {
-        if (!this.user.assessor_profile) {
-          this.user.assessor_profile = {};
-        }
-        this.user.assessor_profile.qualification_file_url = res.file_url;
-        this.user.assessor_profile.updated_at = new Date().toISOString();
-        this.isUploadingDoc = false;
-        this.toast.success('อัปโหลดเอกสารรับรองคุณสมบัติสำเร็จ');
-        this.cdr.markForCheck();
+        this.assessorService.updateQualificationFile(res.file_url).subscribe({
+          next: () => {
+            if (!this.user.assessor_profile) {
+              this.user.assessor_profile = {};
+            }
+            this.user.assessor_profile.qualification_file_url = res.file_url;
+            this.user.assessor_profile.updated_at = new Date().toISOString();
+            this.isUploadingDoc = false;
+            this.toast.success('อัปโหลดเอกสารรับรองคุณสมบัติสำเร็จ');
+            this.cdr.markForCheck();
+          },
+          error: (err) => {
+            console.error('Failed to link uploaded qualification document', err);
+            this.isUploadingDoc = false;
+            this.toast.error('อัปโหลดไฟล์สำเร็จ แต่บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่');
+            this.cdr.markForCheck();
+          },
+        });
       },
       error: (err) => {
         console.error('Failed to upload qualification document', err);
@@ -177,10 +189,19 @@ export class AssessorProfileComponent implements OnInit {
 
   confirmRemoveQualificationDoc() {
     this.showRemoveDocConfirm = false;
-    if (this.user?.assessor_profile) {
-      this.user.assessor_profile.qualification_file_url = null;
-      this.toast.success('นำเอกสารออกแล้ว (กดบันทึกข้อมูลเพื่อยืนยัน)');
-      this.cdr.markForCheck();
-    }
+    if (!this.user?.assessor_profile) return;
+
+    this.assessorService.updateQualificationFile('').subscribe({
+      next: () => {
+        this.user.assessor_profile.qualification_file_url = null;
+        this.toast.success('นำเอกสารออกแล้ว');
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to remove qualification document', err);
+        this.toast.error('นำเอกสารออกไม่สำเร็จ กรุณาลองใหม่');
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

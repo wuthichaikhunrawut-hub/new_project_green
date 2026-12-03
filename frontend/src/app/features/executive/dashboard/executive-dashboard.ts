@@ -12,7 +12,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ExecutiveService } from '../services/executive.service';
 import { InsightsService } from '../../../core/services/insights.service';
-import { ExecutiveDashboardResponse } from '../models/executive.model';
+import {
+  CarbonScopePoint,
+  ExecutiveApprovedAssessment,
+  ExecutiveDashboardResponse,
+} from '../models/executive.model';
 
 @Component({
   selector: 'app-executive-dashboard',
@@ -375,10 +379,14 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       },
     };
 
+    const carbonByYear = this.yearlyCarbonTotals(this.dashboardData?.carbonByScope ?? []);
+    const scoreByYear = this.yearlyAvgScore(this.dashboardData?.approvedAssessments ?? []);
+    const netZeroByYear = this.yearlyNetZeroProgress(carbonByYear);
+
     if (this.spark1) this.spark1.destroy();
     this.spark1 = new ApexCharts(document.querySelector('#apexSpark1'), {
       ...commonOptions,
-      series: [{ data: [65, 68, 70, 72, 75, 78, this.greenScore > 0 ? this.greenScore : 78] }],
+      series: [{ data: this.sparklineSeries(scoreByYear, this.greenScore) }],
       colors: ['#0d9488'],
     });
     this.spark1.render();
@@ -386,7 +394,7 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     if (this.spark2) this.spark2.destroy();
     this.spark2 = new ApexCharts(document.querySelector('#apexSpark2'), {
       ...commonOptions,
-      series: [{ data: [100, 95, 88, 85, 82, 80, 78] }],
+      series: [{ data: this.sparklineSeries(carbonByYear, this.carbonTotal) }],
       colors: ['#2563eb'],
     });
     this.spark2.render();
@@ -394,21 +402,57 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     if (this.spark3) this.spark3.destroy();
     this.spark3 = new ApexCharts(document.querySelector('#apexSpark3'), {
       ...commonOptions,
-      series: [
-        {
-          data: [
-            0,
-            10,
-            25,
-            45,
-            60,
-            80,
-            this.netZeroProgressPercent > 0 ? this.netZeroProgressPercent : 85,
-          ],
-        },
-      ],
+      series: [{ data: this.sparklineSeries(netZeroByYear, this.netZeroProgressPercent) }],
       colors: ['#7c3aed'],
     });
     this.spark3.render();
+  }
+
+  private yearlyCarbonTotals(points: CarbonScopePoint[]): Map<number, number> {
+    const byYear = new Map<number, number>();
+    for (const p of points) {
+      byYear.set(p.year, (byYear.get(p.year) || 0) + Number(p.totalEmission || 0));
+    }
+    return byYear;
+  }
+
+  private yearlyAvgScore(assessments: ExecutiveApprovedAssessment[]): Map<number, number> {
+    const sums = new Map<number, { total: number; count: number }>();
+    for (const a of assessments) {
+      if (a.assessmentYear == null) continue;
+      const entry = sums.get(a.assessmentYear) || { total: 0, count: 0 };
+      entry.total += Number(a.totalScore || 0);
+      entry.count += 1;
+      sums.set(a.assessmentYear, entry);
+    }
+    const byYear = new Map<number, number>();
+    sums.forEach((v, year) => byYear.set(year, Math.round((v.total / v.count) * 100) / 100));
+    return byYear;
+  }
+
+  /** Mirrors the backend's calculateNetZeroProgressPercent formula (baseline vs a given year's
+   * total, scaled by the org's target reduction %), evaluated per year instead of just the
+   * latest, so the sparkline shows real progress over time instead of a fake trend. */
+  private yearlyNetZeroProgress(carbonByYear: Map<number, number>): Map<number, number> {
+    const byYear = new Map<number, number>();
+    const baseYear = this.dashboardData?.baseYear;
+    const target = this.orgTarget;
+    const baseline = baseYear != null ? carbonByYear.get(baseYear) : undefined;
+    if (baseline == null || baseline <= 0 || !target) return byYear;
+    carbonByYear.forEach((total, year) => {
+      const reductionPercent = ((baseline - total) / baseline) * 100;
+      const progress = Math.max(0, Math.min(100, (reductionPercent / target) * 100));
+      byYear.set(year, Math.round(progress * 100) / 100);
+    });
+    return byYear;
+  }
+
+  /** Real year-series sorted ascending, or a flat two-point line at `fallback` when there's no
+   * history yet (e.g. a brand-new org) — never a fabricated trend. */
+  private sparklineSeries(byYear: Map<number, number>, fallback: number): number[] {
+    if (byYear.size === 0) return [fallback, fallback];
+    return Array.from(byYear.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([, value]) => value);
   }
 }
