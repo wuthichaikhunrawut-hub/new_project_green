@@ -285,29 +285,28 @@
               accept=".pdf,.jpg,.jpeg,.png"
             />
             <label for="evidenceFile" class="file-upload-label">
-              @if (!isUploading && !profileData.qualification_file_url) {
+              @if (!profileData.qualification_file_url) {
                 <div class="upload-content">
                   <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
                   <span>เลือกไฟล์หลักฐาน (PDF, Image)</span>
                 </div>
               }
-              @if (isUploading) {
-                <div class="upload-content">
-                  <span class="spinner-border spinner-border-sm me-2"></span>
-                  <span>กำลังอัปโหลด...</span>
-                </div>
-              }
-              @if (profileData.qualification_file_url && !isUploading) {
+              @if (profileData.qualification_file_url) {
                 <div class="upload-content success">
                   <i class="fa-solid fa-circle-check me-2"></i>
-                  <span>อัปโหลดสำเร็จแล้ว</span>
+                  <span>เลือกไฟล์แล้ว: {{ profileData.qualification_file_url }}</span>
                 </div>
               }
             </label>
           </div>
           @if (profileData.qualification_file_url) {
             <small class="form-help text-primary">
-              <i class="fa-solid fa-link me-1"></i> เชื่อมโยงไฟล์เรียบร้อยแล้ว
+              <i class="fa-solid fa-link me-1"></i> จะอัปโหลดไฟล์นี้ตอนยืนยันการลงทะเบียน
+            </small>
+          }
+          @if (isUploading) {
+            <small class="form-help text-primary">
+              <span class="spinner-border spinner-border-sm me-2"></span> กำลังอัปโหลดไฟล์หลักฐาน...
             </small>
           }
         </div>

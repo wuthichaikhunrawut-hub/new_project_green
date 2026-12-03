@@ -33,6 +33,17 @@ export class AssessorService {
     return headers;
   }
 
+  /** Called right after registerAssessor() returns a token, since the qualification file can't be
+   * uploaded (and so can't be included in the register request) before the account — and a JWT
+   * for POST /uploads — exists. */
+  updateQualificationFile(qualificationFileUrl: string): Observable<any> {
+    return this.http.patch<any>(
+      `${this.apiUrl}/profile/qualification-file`,
+      { qualification_file_url: qualificationFileUrl },
+      { headers: this.getHeaders() },
+    );
+  }
+
   getDashboard(): Observable<AssessorDashboardResponse> {
     return this.http.get<AssessorDashboardResponse>(`${this.apiUrl}/dashboard`, {
       headers: this.getHeaders(),
