@@ -31,6 +31,11 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
 
   dashboardData: ExecutiveDashboardResponse | null = null;
   isLoading = true;
+  filterErrorMessage = '';
+
+  yearOptions: number[] = [];
+  selectedStartYear: number | null = null;
+  selectedEndYear: number | null = null;
 
   greenScore = 0;
   carbonTotal = 0;
@@ -54,6 +59,26 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
   private spark3: any | null = null;
 
   ngOnInit() {
+    const currentYear = new Date().getFullYear();
+    this.yearOptions = Array.from({ length: 7 }, (_, i) => currentYear - i);
+    this.loadDashboardData();
+  }
+
+  onStartYearChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedStartYear = value ? Number(value) : null;
+    this.loadDashboardData();
+  }
+
+  onEndYearChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedEndYear = value ? Number(value) : null;
+    this.loadDashboardData();
+  }
+
+  resetYearFilter() {
+    this.selectedStartYear = null;
+    this.selectedEndYear = null;
     this.loadDashboardData();
   }
 
@@ -67,9 +92,18 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
 
   private loadDashboardData() {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (
+      this.selectedStartYear != null &&
+      this.selectedEndYear != null &&
+      this.selectedStartYear > this.selectedEndYear
+    ) {
+      this.filterErrorMessage = 'ปีเริ่มต้นต้องไม่มากกว่าปีสิ้นสุด';
+      return;
+    }
+    this.filterErrorMessage = '';
     this.isLoading = true;
     this.executiveService
-      .getDashboard()
+      .getDashboard(this.selectedStartYear ?? undefined, this.selectedEndYear ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
       next: (data) => {
@@ -95,6 +129,7 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Failed to load executive dashboard data', err);
+        this.filterErrorMessage = err?.error?.message || 'ไม่สามารถโหลดข้อมูลแดชบอร์ดได้';
         this.isLoading = false;
         this.cdr.markForCheck();
       },

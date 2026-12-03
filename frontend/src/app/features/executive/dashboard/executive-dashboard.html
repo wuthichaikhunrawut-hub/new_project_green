@@ -59,6 +59,50 @@
     </div>
   </div>
 
+  <!-- Year Range Filter -->
+  <div class="kpi-card fade-in-up flex flex-wrap items-end gap-4 mb-6">
+    <div class="flex flex-col gap-1">
+      <label for="startYearSelect" class="text-sm text-gray-500 font-medium">ปีเริ่มต้น</label>
+      <select
+        id="startYearSelect"
+        class="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+        (change)="onStartYearChange($event)"
+      >
+        <option value="" [selected]="selectedStartYear === null">ทุกปี</option>
+        @for (y of yearOptions; track y) {
+          <option [value]="y" [selected]="selectedStartYear === y">{{ y }}</option>
+        }
+      </select>
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="endYearSelect" class="text-sm text-gray-500 font-medium">ปีสิ้นสุด</label>
+      <select
+        id="endYearSelect"
+        class="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+        (change)="onEndYearChange($event)"
+      >
+        <option value="" [selected]="selectedEndYear === null">ทุกปี</option>
+        @for (y of yearOptions; track y) {
+          <option [value]="y" [selected]="selectedEndYear === y">{{ y }}</option>
+        }
+      </select>
+    </div>
+    @if (selectedStartYear !== null || selectedEndYear !== null) {
+      <button
+        type="button"
+        class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
+        (click)="resetYearFilter()"
+      >
+        <i class="fa-solid fa-xmark mr-1"></i> ล้างตัวกรอง
+      </button>
+    }
+    @if (filterErrorMessage) {
+      <div class="text-sm text-red-600 font-medium">
+        <i class="fa-solid fa-circle-exclamation mr-1"></i>{{ filterErrorMessage }}
+      </div>
+    }
+  </div>
+
   <!-- KPI Grid -->
   <div class="kpi-grid fade-in-up">
     <!-- Green Office Score -->
