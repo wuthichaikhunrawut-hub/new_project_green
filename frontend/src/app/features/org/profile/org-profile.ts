@@ -76,8 +76,16 @@ export class OrgProfileComponent implements OnInit {
 
   initForms() {
     this.orgForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(5)]],
-      tax_id: ['', [Validators.required, Validators.pattern('^[0-9]{13}$')]],
+      name: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(255)]],
+      tax_id: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]{13}$'),
+          Validators.minLength(13),
+          Validators.maxLength(13),
+        ],
+      ],
       industry_type: ['', Validators.required],
       number_of_employees: [0, [Validators.required, Validators.min(0)]],
       total_floor_area: [0, [Validators.required, Validators.min(0)]],
@@ -88,8 +96,8 @@ export class OrgProfileComponent implements OnInit {
     });
 
     this.userForm = this.fb.group({
-      first_name: ['', Validators.required],
-      last_name: ['', Validators.required],
+      first_name: ['', [Validators.required, Validators.maxLength(100)]],
+      last_name: ['', [Validators.required, Validators.maxLength(100)]],
       email: [{ value: '', disabled: true }],
       org_unit_id: [null],
     });
