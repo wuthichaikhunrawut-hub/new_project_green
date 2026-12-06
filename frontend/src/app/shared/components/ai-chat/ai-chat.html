@@ -1,3 +1,4 @@
+@if (!isOnAiPage) {
 <!-- Floating Toggle Button -->
 <button
   type="button"
@@ -25,39 +26,37 @@
   } @else {
     <svg
       class="chat-fab-icon chat-fab-ai-svg"
-      width="28"
-      height="28"
-      viewBox="0 0 24 24"
+      width="34"
+      height="34"
+      viewBox="0 0 36 36"
       fill="none"
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient
+          id="greenbot-visor-grad"
+          x1="11.5"
+          y1="13.5"
+          x2="24.5"
+          y2="20.5"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#2563EB" />
+          <stop offset="100%" stop-color="#06B6D4" />
+        </linearGradient>
+      </defs>
       <path
-        class="ai-orbit"
-        d="M4.5 15.5C3.5 12.2 5.2 8.2 8.8 6.4C12.4 4.6 16.7 5.5 18.8 8.3"
-        stroke="currentColor"
-        stroke-width="1.35"
-        stroke-linecap="round"
-        stroke-opacity="0.55"
+        d="M18 7.5C11.9 7.5 7 11.7 7 17C7 19.5 8.1 21.8 9.9 23.5L8.4 27.5C8.1 28.3 8.9 29 9.7 28.6L14.2 26.4C15.4 26.7 16.7 26.9 18 26.9C24.1 26.9 29 22.7 29 17.4C29 12.1 24.1 7.5 18 7.5Z"
+        fill="#FFFFFF"
       />
-      <path
-        class="ai-orbit"
-        d="M19.5 10.5C20.2 13.8 18.3 17.5 14.8 19.1C11.5 20.6 7.8 19.7 5.8 17.3"
-        stroke="currentColor"
-        stroke-width="1.35"
-        stroke-linecap="round"
-        stroke-opacity="0.4"
-      />
-      <path
-        class="ai-star-main"
-        d="M12 4.5C12.6 8.3 14.2 10.4 18 11.5C14.2 12.6 12.6 14.7 12 18.5C11.4 14.7 9.8 12.6 6 11.5C9.8 10.4 11.4 8.3 12 4.5Z"
-        fill="currentColor"
-      />
+      <rect x="11.5" y="13.6" width="13" height="6.8" rx="3.4" fill="url(#greenbot-visor-grad)" />
+      <rect x="14.2" y="15.3" width="2.4" height="3.4" rx="1.2" fill="#67E8F9" />
+      <rect x="19.4" y="15.3" width="2.4" height="3.4" rx="1.2" fill="#67E8F9" />
       <path
         class="ai-star-spark"
-        d="M18.2 3.5L18.8 5.2L20.5 5.8L18.8 6.4L18.2 8.1L17.6 6.4L15.9 5.8L17.6 5.2L18.2 3.5Z"
-        fill="currentColor"
+        d="M27.5 4.5C27.9 6.6 29.4 8.1 31.5 8.5C29.4 8.9 27.9 10.4 27.5 12.5C27.1 10.4 25.6 8.9 23.5 8.5C25.6 8.1 27.1 6.6 27.5 4.5Z"
+        fill="#6EE7B7"
       />
-      <circle cx="5.5" cy="18.2" r="1.15" fill="currentColor" fill-opacity="0.9" />
     </svg>
   }
   @if (!isOpen) {
@@ -83,21 +82,43 @@
       <button class="chat-history-toggle" (click)="toggleHistory()" title="ประวัติการสนทนา">
         <i class="fa-solid fa-bars"></i>
       </button>
-      <div class="chat-avatar bg-white p-[2px]">
-        <img
-          src="/assets/images/greenbot.svg"
-          alt="GreenBot"
-          class="w-100 h-100 rounded-circle object-fit-cover"
-        />
+      <div class="chat-avatar bg-white p-[2px]" style="display: flex; align-items: center; justify-content: center;">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="greenbot-avatar-grad" x1="7" y1="7" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F46E5" />
+              <stop offset="60%" stop-color="#0EA5E9" />
+              <stop offset="100%" stop-color="#06B6D4" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M18 7.5C11.9 7.5 7 11.7 7 17C7 19.5 8.1 21.8 9.9 23.5L8.4 27.5C8.1 28.3 8.9 29 9.7 28.6L14.2 26.4C15.4 26.7 16.7 26.9 18 26.9C24.1 26.9 29 22.7 29 17.4C29 12.1 24.1 7.5 18 7.5Z"
+            fill="url(#greenbot-avatar-grad)"
+          />
+          <rect x="11.5" y="13.6" width="13" height="6.8" rx="3.4" fill="#FFFFFF" />
+          <rect x="14.2" y="15.3" width="2.4" height="3.4" rx="1.2" fill="#0EA5E9" />
+          <rect x="19.4" y="15.3" width="2.4" height="3.4" rx="1.2" fill="#0EA5E9" />
+          <path
+            d="M27.5 4.5C27.9 6.6 29.4 8.1 31.5 8.5C29.4 8.9 27.9 10.4 27.5 12.5C27.1 10.4 25.6 8.9 23.5 8.5C25.6 8.1 27.1 6.6 27.5 4.5Z"
+            fill="#10B981"
+          />
+        </svg>
       </div>
       <div>
         <p class="chat-title">GreenBot</p>
-        <p class="chat-subtitle">AI ผู้ช่วยด้านสิ่งแวดล้อม</p>
+        <p class="chat-subtitle">
+          {{ isSystemAdmin ? 'AI ผู้ช่วยผู้ดูแลระบบ (System Admin)' : 'AI ผู้ช่วยด้านสิ่งแวดล้อม' }}
+        </p>
       </div>
     </div>
-    <button class="chat-clear-btn" (click)="startNewChat()" title="เริ่มบทสนทนาใหม่">
-      <i class="fa-solid fa-plus"></i>
-    </button>
+    <div class="d-flex align-items-center gap-1">
+      <button class="chat-clear-btn" (click)="openFullPage()" title="เปิดแบบเต็มหน้าจอ">
+        <i class="fa-solid fa-up-right-and-down-left-from-center" style="font-size: 0.78rem;"></i>
+      </button>
+      <button class="chat-clear-btn" (click)="startNewChat()" title="เริ่มบทสนทนาใหม่">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
   </div>
 
   <!-- History Drawer -->
@@ -115,7 +136,7 @@
       @if (sessions.length === 0) {
         <div class="text-center text-slate-400 text-xs py-4">ไม่มีประวัติการสนทนา</div>
       }
-      @for (s of sessions; track s) {
+      @for (s of sessions; track s.id) {
         <div
           class="history-item d-flex align-items-center justify-content-between"
           [class.active]="s.id === activeSessionId"
@@ -139,11 +160,27 @@
 
   <!-- Messages -->
   <div class="chat-messages">
-    @for (msg of messages; track msg) {
+    @for (msg of messages; track $index) {
       <div class="chat-message-wrapper" [ngClass]="msg.role">
         <div class="chat-bubble" [ngClass]="msg.role">
           <p>{{ msg.text }}</p>
         </div>
+      </div>
+    }
+
+    <!-- Quick prompts for SYSTEM_ADMIN on new chat -->
+    @if (isSystemAdmin && messages.length <= 1 && !isLoading) {
+      <div class="d-flex flex-wrap gap-1 px-1 pt-1">
+        @for (q of adminQuickPrompts; track q) {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-success rounded-pill text-start"
+            style="font-size: 0.72rem; padding: 0.25rem 0.65rem;"
+            (click)="sendQuickPrompt(q)"
+          >
+            {{ q }}
+          </button>
+        }
       </div>
     }
 
@@ -166,7 +203,11 @@
       rows="1"
       [(ngModel)]="inputMessage"
       (keydown)="onKeyEnter($event)"
-      placeholder="ถามเกี่ยวกับ Green Office หรือ Carbon..."
+      [placeholder]="
+        isSystemAdmin
+          ? 'ถามสถิติระบบ, คิวรออนุมัติ, Audit Log...'
+          : 'ถามเกี่ยวกับ Green Office หรือ Carbon...'
+      "
       [disabled]="isLoading"
     ></textarea>
     <button
@@ -215,4 +256,5 @@
       </div>
     </div>
   </div>
+}
 }

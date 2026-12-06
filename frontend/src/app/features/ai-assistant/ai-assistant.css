@@ -1,0 +1,218 @@
+.ai-studio-shell {
+  height: calc(100vh - 96px);
+  min-height: 560px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.ai-topbar {
+  border-bottom: 1px solid #f1f5f9;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+}
+
+.ai-mode-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.ai-hero-container {
+  width: 100%;
+  max-width: 720px;
+}
+
+.ai-hero-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dcfce7, #e0f2fe);
+  color: #0f766e;
+}
+
+.ai-hero-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ai-hero-subtitle {
+  font-size: 0.92rem;
+  color: #64748b;
+}
+
+.ai-thread-container {
+  width: 100%;
+  max-width: 820px;
+}
+
+@property --ai-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ai-border-spin {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+
+.ai-prompt-card {
+  position: relative;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    conic-gradient(
+      from var(--ai-angle),
+      #10b981,
+      #06b6d4,
+      #3b82f6,
+      #8b5cf6,
+      #ec4899,
+      #10b981
+    ) border-box;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  padding: 1rem 1.15rem 0.85rem;
+  animation: ai-border-spin 6s linear infinite;
+  box-shadow:
+    0 10px 30px -10px rgba(16, 185, 129, 0.24),
+    0 10px 30px -10px rgba(59, 130, 246, 0.2),
+    0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.ai-prompt-card:focus-within {
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 36px -8px rgba(16, 185, 129, 0.3),
+    0 14px 36px -8px rgba(59, 130, 246, 0.26),
+    0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.ai-send-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.ai-send-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38);
+}
+
+.ai-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ai-prompt-textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.ai-chip-btn {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+
+.ai-chip-btn:hover {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.ai-msg-bubble {
+  max-width: 78%;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.ai-msg-user {
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  color: #ffffff;
+}
+
+.ai-msg-bot {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+/* Right Slide-over History Drawer */
+.ai-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.25);
+  z-index: 1040;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ai-history-drawer {
+  width: 320px;
+  max-width: 88vw;
+  height: 100%;
+  background: #ffffff;
+  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+}
+
+.ai-session-item {
+  cursor: pointer;
+  color: #334155;
+  transition: background-color 0.15s ease;
+}
+
+.ai-session-item:hover {
+  background: #f1f5f9;
+}
+
+.ai-session-item.active {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 600;
+}
+
+.ai-delete-btn:hover {
+  color: #dc2626 !important;
+}
+
+.ai-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1060;
+}
+
+.ai-modal-card {
+  width: 100%;
+  max-width: 380px;
+}
