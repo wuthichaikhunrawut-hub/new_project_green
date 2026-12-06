@@ -3,7 +3,12 @@
  * features/green-office/form/form.ts (categoryWeights / recalculateAllCategoriesProgress).
  * Any other screen that shows or submits a "total score" out of 100 must use this helper
  * instead of re-deriving its own formula — a raw (unweighted) sum was found independently
- * duplicated in several places and disagreed with this weighted score. */
+ * duplicated in several places and disagreed with this weighted score.
+ *
+ * Category 7 (renewal/upgrade applicants only) is deliberately absent from CATEGORY_WEIGHTS:
+ * per the official ปี 2569 criteria document it is a separate 100-point score (7.1=40 + 7.2=60)
+ * deciding the "Green Office plus"/"platinum" upgrade tier, not part of the 1-6 core total that
+ * decides Gold/Silver/Bronze. It is excluded from weightedCategoryBreakdown below. */
 
 export const CATEGORY_WEIGHTS: Record<number, number> = {
   1: 25,
@@ -12,7 +17,6 @@ export const CATEGORY_WEIGHTS: Record<number, number> = {
   4: 15,
   5: 15,
   6: 15,
-  7: 10,
 };
 
 // Backend never sends a criteria.category_name field (GreenCriteriaMaster only has
@@ -56,10 +60,11 @@ export function weightedCategoryBreakdown(items: ScoredItem[]): CategoryScoreRow
   }
 
   return Array.from(sums.keys())
+    .filter((cat) => CATEGORY_WEIGHTS[cat] !== undefined)
     .sort((a, b) => a - b)
     .map((cat) => {
       const acc = sums.get(cat)!;
-      const weight = CATEGORY_WEIGHTS[cat] ?? 10;
+      const weight = CATEGORY_WEIGHTS[cat];
       const score = acc.max > 0 ? Number(((acc.score / acc.max) * weight).toFixed(2)) : 0;
       return {
         categoryNumber: cat,
