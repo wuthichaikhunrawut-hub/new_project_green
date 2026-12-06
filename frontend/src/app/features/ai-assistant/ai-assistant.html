@@ -1,0 +1,239 @@
+<div class="ai-studio-shell d-flex flex-column position-relative">
+  <!-- Slim Top Bar (No second left sidebar) -->
+  <div class="ai-topbar d-flex align-items-center justify-content-between px-4 py-2">
+    <div class="d-flex align-items-center gap-2">
+      <img
+        src="/assets/images/greenbot.svg"
+        alt="GreenBot"
+        width="26"
+        height="26"
+        class="rounded-circle border bg-white p-1"
+      />
+      <span class="fw-bold text-slate-800" style="font-size: 0.95rem;">GreenBot</span>
+      <span class="ai-mode-pill">
+        {{ isSystemAdmin ? 'System Admin' : 'Green Office AI' }}
+      </span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <button
+        type="button"
+        class="btn btn-sm btn-light border rounded-pill px-3 d-flex align-items-center gap-2"
+        (click)="showHistoryDrawer = true"
+      >
+        <i class="fa-solid fa-clock-rotate-left text-muted"></i>
+        <span>ประวัติแชต</span>
+        @if (chatService.sessions().length > 0) {
+          <span class="badge rounded-pill bg-success-subtle text-success-emphasis">
+            {{ chatService.sessions().length }}
+          </span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-success rounded-pill px-3 d-flex align-items-center gap-1"
+        (click)="startNewChat()"
+      >
+        <i class="fa-solid fa-plus"></i>
+        <span>แชตใหม่</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero Empty State (Google AI Studio Style) -->
+  @if (isEmptyNewChat) {
+    <div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center px-3 pb-5">
+      <div class="ai-hero-container text-center">
+        <div class="ai-hero-badge mb-3">
+          <i class="fa-solid fa-sparkles me-1"></i>
+          {{ isSystemAdmin ? 'GREENBOT • SYSTEM ADMIN' : 'GREENBOT • ESG ASSISTANT' }}
+        </div>
+
+        <h2 class="ai-hero-title mb-2">
+          {{ isSystemAdmin ? 'ถามข้อมูลระบบ Green Sync ได้เลย' : 'ผู้ช่วยด้าน Green Office & Carbon' }}
+        </h2>
+        <p class="ai-hero-subtitle mb-4">
+          {{
+            isSystemAdmin
+              ? 'สรุปภาพรวมแพลตฟอร์ม คิวผู้ประเมินรออนุมัติ แบบประเมิน รายได้ และ Audit Log แบบเรียลไทม์'
+              : 'วิเคราะห์ข้อมูลองค์กร คำนวณ Carbon Footprint และแนะนำเกณฑ์สำนักงานสีเขียว'
+          }}
+        </p>
+
+        <!-- Centered Prompt Box -->
+        <div class="ai-prompt-card text-start mb-3">
+          <textarea
+            class="ai-prompt-textarea"
+            rows="2"
+            [(ngModel)]="inputMessage"
+            (keydown)="onKeyEnter($event)"
+            [placeholder]="
+              isSystemAdmin
+                ? 'พิมพ์คำถาม เช่น สรุปภาพรวมระบบวันนี้, มีใครรออนุมัติบ้าง, ดู Audit Log ล่าสุด...'
+                : 'พิมพ์คำถามเกี่ยวกับ Green Office หรือ Carbon Footprint...'
+            "
+            [disabled]="chatService.isLoading()"
+          ></textarea>
+          <div class="d-flex align-items-center justify-content-between pt-2">
+            <span class="text-muted" style="font-size: 0.75rem;">
+              <i class="fa-solid fa-link me-1"></i>ซิงค์กับแชตลอยอัตโนมัติ
+            </span>
+            <button
+              type="button"
+              class="ai-send-btn d-flex align-items-center gap-2"
+              (click)="sendMessage()"
+              [disabled]="chatService.isLoading() || !inputMessage.trim()"
+            >
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>ส่งคำถาม</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          @for (q of quickPrompts; track q) {
+            <button
+              type="button"
+              class="ai-chip-btn"
+              (click)="sendQuickPrompt(q)"
+            >
+              <i class="fa-solid fa-wand-magic-sparkles text-success me-1"></i>
+              {{ q }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- Active Conversation View (Centered column, no left sidebar) -->
+    <div #messagesContainer class="flex-grow-1 overflow-auto px-3 py-4">
+      <div class="ai-thread-container mx-auto">
+        @for (msg of chatService.messages(); track $index) {
+          <div class="d-flex mb-3" [class.justify-content-end]="msg.role === 'user'">
+            <div
+              class="ai-msg-bubble px-3 py-2 rounded-4"
+              [class.ai-msg-user]="msg.role === 'user'"
+              [class.ai-msg-bot]="msg.role === 'bot'"
+            >
+              <div style="white-space: pre-wrap;">{{ msg.text }}</div>
+            </div>
+          </div>
+        }
+
+        @if (chatService.isLoading()) {
+          <div class="d-flex mb-3">
+            <div class="ai-msg-bubble ai-msg-bot px-3 py-2 rounded-4 text-muted small">
+              กำลังวิเคราะห์ข้อมูล...
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Bottom Centered Prompt Box -->
+    <div class="px-3 pb-3 pt-2 bg-transparent">
+      <div class="ai-thread-container mx-auto">
+        <div class="ai-prompt-card">
+          <div class="d-flex align-items-end gap-2">
+            <textarea
+              class="ai-prompt-textarea flex-grow-1"
+              rows="2"
+              [(ngModel)]="inputMessage"
+              (keydown)="onKeyEnter($event)"
+              [placeholder]="
+                isSystemAdmin
+                  ? 'ถามต่อเกี่ยวกับระบบ, คิวรออนุมัติ, รายได้, Audit Log...'
+                  : 'ถามต่อเกี่ยวกับ Green Office หรือ Carbon...'
+              "
+              [disabled]="chatService.isLoading()"
+            ></textarea>
+            <button
+              type="button"
+              class="ai-send-btn d-flex align-items-center gap-1 flex-shrink-0"
+              (click)="sendMessage()"
+              [disabled]="chatService.isLoading() || !inputMessage.trim()"
+            >
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>ส่ง</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Right Slide-over History Drawer (Never conflicts with left app Sidebar) -->
+  @if (showHistoryDrawer) {
+    <div class="ai-drawer-backdrop" (click)="showHistoryDrawer = false">
+      <div class="ai-history-drawer d-flex flex-column" (click)="$event.stopPropagation()">
+        <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+          <div class="fw-bold text-slate-800">ประวัติการสนทนา</div>
+          <button
+            type="button"
+            class="btn btn-sm btn-light rounded-circle"
+            (click)="showHistoryDrawer = false"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="flex-grow-1 overflow-auto p-2">
+          @if (chatService.sessions().length === 0) {
+            <div class="text-center text-muted small py-5">ยังไม่มีประวัติการสนทนา</div>
+          }
+          @for (s of chatService.sessions(); track s.id) {
+            <div
+              class="ai-session-item d-flex align-items-center justify-content-between px-3 py-2 rounded-3 mb-1"
+              [class.active]="s.id === chatService.activeSessionId()"
+              (click)="selectSession(s)"
+            >
+              <div class="d-flex align-items-center text-truncate pe-2">
+                <i class="fa-regular fa-message me-2 flex-shrink-0"></i>
+                <span class="text-truncate small">{{ s.title }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-link btn-sm text-muted p-0 ai-delete-btn"
+                (click)="deleteSession(s, $event)"
+                title="ลบการสนทนานี้"
+              >
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (chatService.sessions().length > 0) {
+          <div class="p-3 border-top">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger w-100 rounded-pill"
+              (click)="showClearModal = true"
+            >
+              <i class="fa-regular fa-trash-can me-1"></i>ล้างประวัติทั้งหมด
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@if (showClearModal) {
+  <div class="ai-modal-backdrop" (click)="showClearModal = false">
+    <div class="ai-modal-card p-4 bg-white rounded-4 shadow" (click)="$event.stopPropagation()">
+      <h6 class="fw-bold mb-2">ยืนยันการลบประวัติทั้งหมด</h6>
+      <p class="text-muted small mb-3">การลบจะไม่สามารถกู้คืนข้อมูลได้ คุณต้องการดำเนินการต่อหรือไม่?</p>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" (click)="showClearModal = false">
+          ยกเลิก
+        </button>
+        <button type="button" class="btn btn-sm btn-danger rounded-pill px-3" (click)="confirmClearAll()">
+          ยืนยันการลบ
+        </button>
+      </div>
+    </div>
+  </div>
+}

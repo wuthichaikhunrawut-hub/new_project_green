@@ -187,15 +187,30 @@ export class SidebarComponent implements OnInit {
       return [
         {
           label: 'ภาพรวม',
-          items: [{ label: 'ศูนย์ควบคุมหลัก', link: '/admin/dashboard', icon: 'dashboard' }],
+          items: [
+            { label: 'ศูนย์ควบคุมหลัก', link: '/admin/dashboard', icon: 'dashboard' },
+            {
+              label: 'ผู้ช่วย AI (GreenBot)',
+              link: '/ai-assistant',
+              icon: 'robot',
+              badgeText: 'AI',
+              badgeVariant: 'ai',
+            },
+          ],
         },
         {
           label: 'ปฏิบัติการหลัก',
           items: [
-            { label: 'ยืนยันผู้ตรวจประเมิน', link: '/admin/assessors', icon: 'user-check' },
-            { label: 'มอบหมายงาน & ผู้ตรวจ', link: '/assessor-admin/dashboard', icon: 'user-gear' },
+            { label: 'จัดการผู้ตรวจประเมิน', link: '/admin/assessors', icon: 'user-check' },
             { label: 'จัดการองค์กร', link: '/admin/organizations', icon: 'building' },
             { label: 'จัดการผู้ใช้งาน', link: '/admin/users', icon: 'users' },
+          ],
+        },
+        {
+          label: 'เกณฑ์และข้อมูลอ้างอิง',
+          items: [
+            { label: 'เกณฑ์ประเมิน Green Office', link: '/admin/criteria', icon: 'checklist' },
+            { label: 'ค่าสัมประสิทธิ์คาร์บอน', link: '/admin/emission-factors', icon: 'leaf' },
           ],
         },
         {
@@ -210,22 +225,11 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
-          label: 'เกณฑ์และข้อมูลอ้างอิง',
-          collapsible: true,
-          defaultOpen: false,
-          categoryIcon: 'checklist',
-          items: [
-            { label: 'เกณฑ์ประเมิน Green Office', link: '/admin/criteria', icon: 'checklist' },
-            { label: 'ค่าสัมประสิทธิ์คาร์บอน', link: '/admin/emission-factors', icon: 'leaf' },
-          ],
-        },
-        {
           label: 'การสื่อสารและระบบ',
           collapsible: true,
           defaultOpen: false,
           categoryIcon: 'settings',
           items: [
-            { label: 'ตั๋วความช่วยเหลือ', link: '/support', icon: 'headset' },
             { label: 'ส่งการแจ้งเตือน', link: '/admin/notifications', icon: 'send' },
             { label: 'ประวัติการใช้งานระบบ', link: '/admin/audit-logs', icon: 'history' },
             { label: 'ตั้งค่าระบบ', link: '/admin/settings', icon: 'settings' },

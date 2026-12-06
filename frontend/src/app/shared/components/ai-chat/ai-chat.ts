@@ -6,18 +6,13 @@ import {
   OnInit,
   OnDestroy,
   ChangeDetectorRef,
+  effect,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { UserSubscriptionsService } from '../../../core/services/user-subscriptions.service';
-import { environment } from '../../../../environments/environment';
-
-interface ChatMessage {
-  role: 'user' | 'bot';
-  text: string;
-  time: Date;
-}
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
+import { AiChatService, AiChatSession } from '../../../core/services/ai-chat.service';
 
 @Component({
   selector: 'app-ai-chat',
@@ -28,23 +23,20 @@ interface ChatMessage {
   styleUrls: ['./ai-chat.css'],
 })
 export class AiChatComponent implements OnInit, OnDestroy {
-  private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
-  private subscriptionService = inject(UserSubscriptionsService);
+  private router = inject(Router);
+  readonly chatService = inject(AiChatService);
 
-  isOpen = false;
-  isLoading = false;
   showHistory = false;
   inputMessage = '';
-  messages: ChatMessage[] = [];
-  sessions: { id: number; title: string; messages: ChatMessage[]; logIds: number[] }[] = [];
-  activeSessionId: number | null = null;
+  isOnAiPage = false;
+  private routerSub?: Subscription;
 
   // Custom Modal States
   showDeleteConfirmModal = false;
   showDeleteAllConfirmModal = false;
-  sessionToDelete: any = null;
+  sessionToDelete: AiChatSession | null = null;
 
   // Resizing states
   chatWidth = 360;
@@ -57,6 +49,57 @@ export class AiChatComponent implements OnInit, OnDestroy {
   startHeight = 0;
   private readonly mouseMoveHandler = (event: MouseEvent) => this.onMouseMove(event);
   private readonly mouseUpHandler = () => this.stopResizing();
+
+  constructor() {
+    effect(() => {
+      // Trigger scroll & CD when shared messages or loading state update
+      this.chatService.messages();
+      this.chatService.isLoading();
+      this.cdr.markForCheck();
+      if (this.chatService.isFloatingOpen()) {
+        this.scrollToBottom();
+      }
+    });
+  }
+
+  get isOpen(): boolean {
+    return this.chatService.isFloatingOpen();
+  }
+
+  get isSystemAdmin(): boolean {
+    return this.chatService.isSystemAdmin();
+  }
+
+  get adminQuickPrompts(): string[] {
+    return this.chatService.adminQuickPrompts;
+  }
+
+  get messages() {
+    return this.chatService.messages();
+  }
+
+  get sessions() {
+    return this.chatService.sessions();
+  }
+
+  get activeSessionId() {
+    return this.chatService.activeSessionId();
+  }
+
+  get isLoading() {
+    return this.chatService.isLoading();
+  }
+
+  ngOnInit() {
+    this.chatService.ensureInitialized();
+    this.isOnAiPage = this.router.url.startsWith('/ai-assistant');
+    this.routerSub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        this.isOnAiPage = e.urlAfterRedirects.startsWith('/ai-assistant');
+        this.cdr.markForCheck();
+      });
+  }
 
   onResizeStart(event: MouseEvent, direction: string) {
     event.preventDefault();
@@ -82,6 +125,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopResizing();
+    this.routerSub?.unsubscribe();
   }
 
   onMouseMove(event: MouseEvent) {
@@ -100,194 +144,48 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  ngOnInit() {
-    this.setDefaultMessage();
-    this.loadHistory();
-  }
-
-  private getHeaders(): HttpHeaders {
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('access_token');
-      if (token) {
-      }
-    }
-    return headers;
-  }
-
-  loadHistory() {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const token = localStorage.getItem('access_token');
-    if (!token) return;
-
-    this.http
-      .get<any[]>(`${environment.apiUrl}/gemini/history`, {
-        headers: this.getHeaders(),
-      })
-      .subscribe({
-        next: (logs) => {
-          if (logs && logs.length > 0) {
-            this.sessions = this.groupMessagesIntoSessions(logs);
-            if (this.sessions.length > 0) {
-              // Load the latest session by default
-              this.selectSession(this.sessions[0]);
-            }
-          }
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.error('Failed to load chat history:', err);
-          this.cdr.markForCheck();
-        },
-      });
-  }
-
-  loadHistoryAfterMessage() {
-    this.http
-      .get<any[]>(`${environment.apiUrl}/gemini/history`, {
-        headers: this.getHeaders(),
-      })
-      .subscribe({
-        next: (logs) => {
-          if (logs && logs.length > 0) {
-            const oldActiveId = this.activeSessionId;
-            this.sessions = this.groupMessagesIntoSessions(logs);
-            if (oldActiveId !== null) {
-              const found = this.sessions.find((s) => s.id === oldActiveId);
-              if (found) {
-                this.activeSessionId = found.id;
-                this.cdr.markForCheck();
-                return;
-              }
-            }
-            if (this.sessions.length > 0) {
-              this.activeSessionId = this.sessions[0].id;
-            }
-          }
-          this.cdr.markForCheck();
-        },
-      });
-  }
-
-  setDefaultMessage() {
-    this.messages = [
-      {
-        role: 'bot',
-        text: 'สวัสดีครับ! ผม GreenBot ผู้ช่วย AI ด้านสำนักงานสีเขียวและ Carbon Footprint 🌿 ถามอะไรก็ได้เลยครับ',
-        time: new Date(),
-      },
-    ];
-    this.activeSessionId = null;
-  }
-
-  groupMessagesIntoSessions(
-    logs: any[],
-  ): { id: number; title: string; messages: ChatMessage[]; logIds: number[] }[] {
-    const sessionsList: { id: number; title: string; messages: ChatMessage[]; logIds: number[] }[] =
-      [];
-    let currentSession: {
-      id: number;
-      title: string;
-      messages: ChatMessage[];
-      logIds: number[];
-    } | null = null;
-    let lastTime = 0;
-
-    logs.forEach((log, index) => {
-      const logTime = new Date(log.created_at).getTime();
-      const isNewSession = !currentSession || logTime - lastTime > 30 * 60 * 1000; // 30 minutes gap
-
-      const userMsg: ChatMessage = {
-        role: 'user',
-        text: log.question,
-        time: new Date(log.created_at),
-      };
-
-      const botMsg: ChatMessage = {
-        role: 'bot',
-        text: log.answer,
-        time: new Date(log.created_at),
-      };
-
-      if (isNewSession) {
-        currentSession = {
-          id: log.id || log.chat_log_id,
-          title: log.question.substring(0, 24) + (log.question.length > 24 ? '...' : ''),
-          messages: [userMsg, botMsg],
-          logIds: [log.id || log.chat_log_id],
-        };
-        sessionsList.push(currentSession);
-      } else if (currentSession) {
-        currentSession.messages.push(userMsg, botMsg);
-        currentSession.logIds.push(log.id || log.chat_log_id);
-      }
-      lastTime = logTime;
-    });
-
-    return sessionsList.reverse(); // Newest sessions first
-  }
-
-  selectSession(session: any) {
-    this.messages = [...session.messages];
-    this.activeSessionId = session.id;
+  selectSession(session: AiChatSession) {
+    this.chatService.selectSession(session.id);
     this.showHistory = false;
     this.scrollToBottom();
   }
 
   startNewChat() {
-    this.setDefaultMessage();
+    this.chatService.startNewChat();
     this.showHistory = false;
     this.scrollToBottom();
   }
 
   toggleChat() {
-    this.isOpen = !this.isOpen;
-    if (this.isOpen) {
-      this.loadHistory();
+    const next = !this.isOpen;
+    this.chatService.isFloatingOpen.set(next);
+    if (next) {
+      this.chatService.loadSessions(false);
       this.scrollToBottom();
     }
+  }
+
+  openFullPage() {
+    this.chatService.isFloatingOpen.set(false);
+    this.showHistory = false;
+    this.router.navigate(['/ai-assistant']);
   }
 
   toggleHistory() {
     this.showHistory = !this.showHistory;
   }
 
+  sendQuickPrompt(prompt: string) {
+    if (this.isLoading) return;
+    this.chatService.sendMessage(prompt);
+    this.scrollToBottom();
+  }
+
   sendMessage() {
     const text = this.inputMessage.trim();
     if (!text || this.isLoading) return;
-
-    this.messages.push({ role: 'user', text, time: new Date() });
     this.inputMessage = '';
-    this.isLoading = true;
-    this.cdr.markForCheck();
-
-    this.http
-      .post<{ reply: string }>(
-        `${environment.apiUrl}/gemini/chat`,
-        { message: text },
-        { headers: this.getHeaders() },
-      )
-      .subscribe({
-        next: (res) => {
-          this.messages.push({ role: 'bot', text: res.reply, time: new Date() });
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.scrollToBottom();
-          this.loadHistoryAfterMessage();
-          this.subscriptionService.quotaUpdated$.next();
-        },
-        error: (err) => {
-          const isApiKeyError = err?.error?.message?.includes('GEMINI_API_KEY');
-          const errorText = isApiKeyError
-            ? '⚠️ ยังไม่ได้ตั้งค่า GEMINI_API_KEY ในระบบ กรุณาแจ้งผู้ดูแลระบบ'
-            : '❌ ไม่สามารถเชื่อมต่อ AI ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง';
-          this.messages.push({ role: 'bot', text: errorText, time: new Date() });
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.scrollToBottom();
-        },
-      });
-
+    this.chatService.sendMessage(text);
     this.scrollToBottom();
   }
 
@@ -298,7 +196,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  openDeleteSessionModal(session: any, event: MouseEvent) {
+  openDeleteSessionModal(session: AiChatSession, event: MouseEvent) {
     event.stopPropagation();
     this.sessionToDelete = session;
     this.showDeleteConfirmModal = true;
@@ -321,41 +219,12 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) return;
 
     if (this.showDeleteConfirmModal && this.sessionToDelete) {
-      const idsStr = this.sessionToDelete.logIds.join(',');
-      this.http
-        .delete(`${environment.apiUrl}/gemini/history/${idsStr}`, {
-          headers: this.getHeaders(),
-        })
-        .subscribe({
-          next: () => {
-            this.loadHistory();
-            if (this.activeSessionId === this.sessionToDelete.id) {
-              this.setDefaultMessage();
-            }
-            this.cancelDelete();
-          },
-          error: (err) => {
-            console.error('Failed to delete session:', err);
-            this.cancelDelete();
-          },
-        });
+      this.chatService.deleteSession(this.sessionToDelete.id);
+      this.cancelDelete();
     } else if (this.showDeleteAllConfirmModal) {
-      this.http
-        .delete(`${environment.apiUrl}/gemini/history`, {
-          headers: this.getHeaders(),
-        })
-        .subscribe({
-          next: () => {
-            this.sessions = [];
-            this.setDefaultMessage();
-            this.showHistory = false;
-            this.cancelDelete();
-          },
-          error: (err) => {
-            console.error('Failed to clear chat history:', err);
-            this.cancelDelete();
-          },
-        });
+      this.chatService.clearAllSessions();
+      this.showHistory = false;
+      this.cancelDelete();
     }
   }
 

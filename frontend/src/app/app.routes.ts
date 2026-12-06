@@ -64,6 +64,14 @@ export const routes: Routes = [
         data: { roles: ['USER', 'EXECUTIVE', 'EMPLOYEE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
+        path: 'ai-assistant',
+        loadComponent: () =>
+          import('./features/ai-assistant/ai-assistant').then((m) => m.AiAssistantComponent),
+        title: 'GreenBot AI Assistant - Green Sync',
+        canActivate: [RoleGuard],
+        data: { roles: ['USER', 'EXECUTIVE', 'EMPLOYEE', 'SYSTEM_ADMIN', 'ORG_ADMIN', 'ASSESSOR'] },
+      },
+      {
         path: 'admin/dashboard',
         loadComponent: () =>
           import('./features/admin/dashboard/admin-dashboard').then(
@@ -162,16 +170,11 @@ export const routes: Routes = [
         data: { roles: ['SYSTEM_ADMIN'] },
       },
 
-      // GROUP: ASSESSOR ADMIN PAGES
+      // GROUP: ASSESSOR ADMIN PAGES (Merged into /admin/assessors?tab=assignments)
       {
         path: 'assessor-admin/dashboard',
-        loadComponent: () =>
-          import('./features/assessor-admin/dashboard/assessor-admin-dashboard').then(
-            (m) => m.AssessorAdminDashboardComponent,
-          ),
-        title: 'Assessor Admin Dashboard - Green Sync',
-        canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN'] },
+        redirectTo: '/admin/assessors?tab=assignments',
+        pathMatch: 'full',
       },
       // GROUP: ASSESSOR PAGES
       {
@@ -436,7 +439,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/support/support').then((m) => m.SupportComponent),
         title: 'ศูนย์ช่วยเหลือ - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE', 'ASSESSOR'] },
+        data: { roles: ['ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE', 'ASSESSOR'] },
       },
     ],
   },
