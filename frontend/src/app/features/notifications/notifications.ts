@@ -101,9 +101,13 @@ export class NotificationsComponent implements OnInit {
       case 'DEADLINE':
         return 'fa-clock';
       case 'ASSESSMENT':
-        return 'fa-file-circle-check';
+        return 'fa-clipboard-check';
       case 'ACCOUNT':
         return 'fa-user-shield';
+      case 'URGENT':
+        return 'fa-triangle-exclamation';
+      case 'REQUEST':
+        return 'fa-file-lines';
       default:
         return 'fa-circle-info';
     }
@@ -117,6 +121,10 @@ export class NotificationsComponent implements OnInit {
         return 'text-primary';
       case 'ACCOUNT':
         return 'text-success';
+      case 'URGENT':
+        return 'text-danger';
+      case 'REQUEST':
+        return 'text-primary';
       default:
         return 'text-info';
     }

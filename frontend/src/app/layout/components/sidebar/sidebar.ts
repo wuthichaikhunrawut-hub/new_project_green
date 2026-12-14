@@ -355,14 +355,13 @@ export class SidebarComponent implements OnInit {
               badgeCount: pending,
             },
             { label: 'ประวัติการประเมิน', link: '/assessor/history', icon: 'history' },
-            { label: 'ปฏิทินงานตรวจ', link: '/assessor/calendar', icon: 'calendar' },
           ],
         },
         {
           label: 'วิชาการ & เกณฑ์',
           items: [
-            { label: 'เสนอเกณฑ์ประเมิน', link: '/admin/criteria', icon: 'checklist' },
-            { label: 'เสนอค่าคาร์บอน', link: '/admin/emission-factors', icon: 'leaf' },
+            { label: 'เกณฑ์ประเมิน Green Office', link: '/admin/criteria', icon: 'checklist' },
+            { label: 'ค่าสัมประสิทธิ์คาร์บอน', link: '/admin/emission-factors', icon: 'leaf' },
           ],
         },
         {
@@ -370,6 +369,13 @@ export class SidebarComponent implements OnInit {
           items: [
             { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
             { label: 'โปรไฟล์ผู้ตรวจ', link: '/assessor/profile', icon: 'user-shield' },
+            {
+              label: 'ผู้ช่วย AI (GreenBot)',
+              link: '/ai-assistant',
+              icon: 'robot',
+              badgeText: 'AI',
+              badgeVariant: 'ai',
+            },
           ],
         },
         COMMON_SUPPORT_SECTION,

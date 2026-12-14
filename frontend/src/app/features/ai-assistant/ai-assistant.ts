@@ -45,14 +45,18 @@ export class AiAssistantComponent implements OnInit {
     return this.chatService.isSystemAdmin();
   }
 
+  get isAssessor(): boolean {
+    return this.chatService.isAssessor();
+  }
+
   get isEmptyNewChat(): boolean {
     return this.chatService.messages().length <= 1 && !this.chatService.isLoading();
   }
 
   get quickPrompts(): string[] {
-    return this.isSystemAdmin
-      ? this.chatService.adminQuickPrompts
-      : this.chatService.userQuickPrompts;
+    if (this.isSystemAdmin) return this.chatService.adminQuickPrompts;
+    if (this.isAssessor) return this.chatService.assessorQuickPrompts;
+    return this.chatService.userQuickPrompts;
   }
 
   selectSession(session: AiChatSession) {

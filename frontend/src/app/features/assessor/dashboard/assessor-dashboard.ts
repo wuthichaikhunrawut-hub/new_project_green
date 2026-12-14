@@ -16,8 +16,6 @@ import {
   AssessorDashboardStats,
 } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../core/services/toast.service';
-import { AppIconComponent } from '../../../shared/components/ui/icon/icon';
-import { IconName } from '../../../shared/components/ui/icon/icon-registry';
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
   PENDING: 'รอตรวจ',
@@ -47,7 +45,7 @@ const SCOPE_COLORS: Readonly<Record<number, string>> = {
   selector: 'app-assessor-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule, AppIconComponent],
+  imports: [CommonModule, RouterModule],
   templateUrl: './assessor-dashboard.html',
   styleUrl: './assessor-dashboard.css',
 })
@@ -70,45 +68,44 @@ export class AssessorDashboardComponent implements OnInit {
   assignments: AssessorAssignmentItem[] = [];
   readonly statCards: ReadonlyArray<{
     key: 'pending' | 'inReview' | 'revisionRequested' | 'nearDeadline';
-    tone: string;
-    icon: IconName;
+    iconClass: string;
+    boxClass: string;
     label: string;
-    trendIcon: IconName;
+    trendIcon: string;
     trendText: string;
     hideTrendWhenEmpty?: boolean;
     deadline?: boolean;
   }> = [
     {
       key: 'pending',
-      tone: 'stat-amber',
-      icon: 'clock',
+      iconClass: 'fa-solid fa-clock',
+      boxClass: 'bg-amber-50 text-amber-600',
       label: 'รอตรวจประเมิน',
-      trendIcon: 'arrow-right',
+      trendIcon: 'fa-solid fa-arrow-right',
       trendText: 'ต้องดำเนินการ',
-      hideTrendWhenEmpty: true,
     },
     {
       key: 'inReview',
-      tone: 'stat-blue',
-      icon: 'search',
+      iconClass: 'fa-solid fa-magnifying-glass',
+      boxClass: 'bg-sky-50 text-sky-600',
       label: 'กำลังตรวจสอบ',
-      trendIcon: 'clock',
+      trendIcon: 'fa-solid fa-clock',
       trendText: 'กำลังดำเนินการ',
     },
     {
       key: 'revisionRequested',
-      tone: 'stat-violet',
-      icon: 'revision',
+      iconClass: 'fa-solid fa-rotate-left',
+      boxClass: 'bg-purple-50 text-purple-600',
       label: 'ส่งกลับแก้ไข',
-      trendIcon: 'edit',
+      trendIcon: 'fa-solid fa-pen-to-square',
       trendText: 'รอองค์กรแก้ไข',
     },
     {
       key: 'nearDeadline',
-      tone: 'stat-red',
-      icon: 'alert',
+      iconClass: 'fa-solid fa-triangle-exclamation',
+      boxClass: 'bg-red-50 text-red-600',
       label: 'ใกล้ครบกำหนด',
-      trendIcon: 'fire',
+      trendIcon: 'fa-solid fa-fire',
       trendText: 'ต้องรีบดำเนินการ!',
       deadline: true,
     },

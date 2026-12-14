@@ -70,8 +70,16 @@ export class AiChatComponent implements OnInit, OnDestroy {
     return this.chatService.isSystemAdmin();
   }
 
+  get isAssessor(): boolean {
+    return this.chatService.isAssessor();
+  }
+
   get adminQuickPrompts(): string[] {
     return this.chatService.adminQuickPrompts;
+  }
+
+  get assessorQuickPrompts(): string[] {
+    return this.chatService.assessorQuickPrompts;
   }
 
   get messages() {

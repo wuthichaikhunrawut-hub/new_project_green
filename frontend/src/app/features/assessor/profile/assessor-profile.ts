@@ -110,7 +110,7 @@ export class AssessorProfileComponent implements OnInit {
 
     const payload = {
       ...this.formData,
-      bio: this.formData.assessor_profile.education_background || this.formData.bio,
+      bio: this.formData.bio,
       bank_account: {
         bank_name: this.formData.assessor_profile.bank_name,
         account_no: this.formData.assessor_profile.bank_account_no,
@@ -124,6 +124,24 @@ export class AssessorProfileComponent implements OnInit {
       })
       .subscribe({
         next: () => {
+          const qualUrl = this.user?.assessor_profile?.qualification_file_url ?? null;
+          this.http
+            .patch(`${environment.apiUrl}/assessor/profile/qualification-file`, {
+              qualification_file_url: qualUrl,
+            })
+            .subscribe({
+            next: () => {
+              this.toast.success('อัปเดตข้อมูลสำเร็จ');
+              this.isSaving = false;
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              this.toast.success('อัปเดตข้อมูลพื้นฐานสำเร็จ');
+              this.isSaving = false;
+              this.cdr.markForCheck();
+            },
+          });
+          return;
           this.toast.success('อัปเดตข้อมูลสำเร็จ');
           this.isSaving = false;
           this.cdr.markForCheck();

@@ -43,6 +43,11 @@ export class AssessorHistoryComponent implements OnInit {
   yearFilter = '';
   sortBy: 'date_desc' | 'date_asc' | 'score_desc' | 'score_asc' = 'date_desc';
 
+  // Pagination
+  page = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [5, 10, 20, 50];
+
   // Stats
   get totalApproved(): number {
     return this.history.filter((h) => h.status === 'APPROVED').length;
@@ -95,6 +100,29 @@ export class AssessorHistoryComponent implements OnInit {
     return items;
   }
 
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredHistory.length / this.pageSize));
+  }
+
+  get paginatedHistory(): AssessorAssignmentItem[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.filteredHistory.slice(start, start + this.pageSize);
+  }
+
+  onFilterChange(): void {
+    this.page = 1;
+  }
+
+  onPageSizeChange(): void {
+    this.page = 1;
+  }
+
+  goToPage(p: number): void {
+    if (p >= 1 && p <= this.totalPages) {
+      this.page = p;
+    }
+  }
+
   ngOnInit(): void {
     this.load();
   }
@@ -119,6 +147,7 @@ export class AssessorHistoryComponent implements OnInit {
     this.searchTerm = '';
     this.statusFilter = '';
     this.yearFilter = '';
+    this.page = 1;
   }
 
   printReport(item: AssessorAssignmentItem): void {

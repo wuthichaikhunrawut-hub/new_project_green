@@ -44,6 +44,14 @@ export class AiChatService {
     'ระบบมี Emission Factor อะไรบ้าง',
   ];
 
+  readonly assessorQuickPrompts = [
+    'สรุปคิวงานตรวจประเมินวันนี้ มีงานด่วนไหม',
+    'สรุปรายละเอียดคำขอในหน้านี้ให้หน่อย',
+    'เกณฑ์ประเมิน Green Office หมวด 1-6 และหมวด 7 ต่างกันยังไง',
+    'มีนัดหมายในปฏิทินงานตรวจอะไรบ้าง',
+    'ดูประวัติการประเมินที่ผ่านมาของฉัน',
+  ];
+
   readonly userQuickPrompts = [
     'เกณฑ์สำนักงานสีเขียวมีกี่หมวด',
     'สรุปสถิติคาร์บอนขององค์กรให้หน่อย',
@@ -55,6 +63,11 @@ export class AiChatService {
     return role === UserRole.SYSTEM_ADMIN || String(role || '').toUpperCase() === 'SYSTEM_ADMIN';
   });
 
+  readonly isAssessor = computed(() => {
+    const role = this.authService.currentUserValue?.role;
+    return role === UserRole.ASSESSOR || String(role || '').toUpperCase() === 'ASSESSOR';
+  });
+
   ensureInitialized() {
     if (this.initialized) return;
     this.initialized = true;
@@ -63,9 +76,13 @@ export class AiChatService {
   }
 
   defaultGreeting(): string {
-    return this.isSystemAdmin()
-      ? 'สวัสดีครับ! ผม GreenBot ผู้ช่วย AI สำหรับผู้ดูแลระบบ (System Admin) 🛡️ ถามภาพรวมแพลตฟอร์ม คิวรออนุมัติ รายได้ หรือ Audit Log ได้เลยครับ'
-      : 'สวัสดีครับ! ผม GreenBot ผู้ช่วย AI ด้านสำนักงานสีเขียวและ Carbon Footprint 🌿 ถามอะไรก็ได้เลยครับ';
+    if (this.isSystemAdmin()) {
+      return 'สวัสดีครับ! ผม GreenBot ผู้ช่วย AI สำหรับผู้ดูแลระบบ (System Admin) 🛡️ ถามภาพรวมแพลตฟอร์ม คิวรออนุมัติ รายได้ หรือ Audit Log ได้เลยครับ';
+    }
+    if (this.isAssessor()) {
+      return 'สวัสดีครับ! ผม GreenBot ผู้ช่วย AI สำหรับผู้ตรวจประเมิน (Assessor) 📋 ถามสรุปคิวงานตรวจ งานด่วน เกณฑ์ Green Office หรือรายละเอียดคำขอที่กำลังเปิดดูได้เลยครับ';
+    }
+    return 'สวัสดีครับ! ผม GreenBot ผู้ช่วย AI ด้านสำนักงานสีเขียวและ Carbon Footprint 🌿 ถามอะไรก็ได้เลยครับ';
   }
 
   startNewChat() {
