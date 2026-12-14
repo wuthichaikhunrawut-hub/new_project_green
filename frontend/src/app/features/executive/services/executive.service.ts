@@ -22,8 +22,12 @@ export class ExecutiveService {
     return headers;
   }
 
-  getDashboard(): Observable<ExecutiveDashboardResponse> {
-    return this.http.get<ExecutiveDashboardResponse>(`${this.apiUrl}/dashboard`, {
+  getDashboard(startYear?: number, endYear?: number): Observable<ExecutiveDashboardResponse> {
+    const params: string[] = [];
+    if (startYear != null) params.push(`startYear=${startYear}`);
+    if (endYear != null) params.push(`endYear=${endYear}`);
+    const url = params.length ? `${this.apiUrl}/dashboard?${params.join('&')}` : `${this.apiUrl}/dashboard`;
+    return this.http.get<ExecutiveDashboardResponse>(url, {
       headers: this.getHeaders(),
     });
   }

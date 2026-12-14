@@ -46,16 +46,6 @@ export class GreenOfficeService {
     );
   }
 
-  // อัปเดตคะแนนประเมินตนเอง
-  updateScore(criteriaId: number, score: number): Observable<boolean> {
-    return this.http
-      .put<any>(`${this.apiUrl}/${criteriaId}/score`, { score }, { headers: this.getHeaders() })
-      .pipe(
-        map((res) => res.success || true),
-        catchError((err) => throwError(() => err)),
-      );
-  }
-
   // อัปโหลดไฟล์หลักฐาน
   uploadEvidence(file: File): Observable<string> {
     const formData = new FormData();

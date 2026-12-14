@@ -30,16 +30,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   heroSlides = [
     {
-      image: 'assets/image/royal_blessing.jpg',
-      isRoyalBlessing: true,
-      badge: '',
-      titleTh: '',
-      titleEn: '',
-      subtitleTh: '',
-      primaryCta: '',
-      secondaryCta: '',
-    },
-    {
       image: 'assets/image/002.png',
       isRoyalBlessing: false,
       badge: 'AI-Powered Enterprise Platform',
@@ -48,7 +38,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       subtitleTh:
         'แพลตฟอร์ม ESG และ Carbon Footprint ระดับ Enterprise สำหรับองค์กรยุคใหม่ ครบถ้วนตามมาตรฐาน สวยงาม และใช้งานง่ายที่สุด',
       primaryCta: 'เริ่มต้นใช้งานฟรี',
-      secondaryCta: 'ข้อมูลองค์กร',
     },
   ];
 
@@ -152,7 +141,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   billingCycle = 'monthly'; // 'monthly' | 'yearly'
 
   // Interactive Workflow Step
-  activeStep = 1; // 1 | 2 | 3
+  activeStep = 1; // 1 | 2 | 3 | 4
 
   // Carbon Calculation Getters
   get electricityEmission(): number {

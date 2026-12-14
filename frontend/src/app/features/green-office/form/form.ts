@@ -7,6 +7,7 @@ import { AssessmentDataService } from '../services/assessment-data.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { clampNumber, escapeHtml } from '../../../shared/security/html-escape';
+import { CATEGORY_WEIGHTS } from '../../../core/utils/category-scoring';
 
 interface Category {
   id: number;
@@ -53,16 +54,6 @@ export class GreenOfficeFormComponent implements OnInit {
     5: 'หมวดที่ 5 สภาพแวดล้อมและความปลอดภัย',
     6: 'หมวดที่ 6 การจัดซื้อจัดจ้างที่เป็นมิตรกับสิ่งแวดล้อม',
     7: 'หมวดที่ 7 การดำเนินงานเพื่อความต่อเนื่อง',
-  };
-
-  private categoryWeights: { [key: number]: number } = {
-    1: 25,
-    2: 15,
-    3: 15,
-    4: 15,
-    5: 15,
-    6: 15,
-    7: 10,
   };
 
   categories: Category[] = [];
@@ -161,7 +152,7 @@ export class GreenOfficeFormComponent implements OnInit {
       title: this.categoryTitles[num] ?? `หมวดที่ ${num}`,
       progress: 0,
       status: 'pending',
-      totalWeight: this.categoryWeights[num] ?? 10,
+      totalWeight: CATEGORY_WEIGHTS[num] ?? 10,
       currentScore: 0,
     }));
 
@@ -246,8 +237,18 @@ export class GreenOfficeFormComponent implements OnInit {
     return this.categories.find((c) => c.id === this.activeCategory) ?? this.categories[0];
   }
 
+  // Category 7 (renewal/upgrade applicants only) is excluded here: per the official ปี 2569
+  // criteria document it is a separate 100-point score (7.1=40 + 7.2=60) deciding the "Green
+  // Office plus"/"platinum" upgrade tier, not part of the 1-6 core total shown here. It still
+  // appears as its own category card above (CATEGORY_WEIGHTS[7] is undefined, so its card uses
+  // the ?? 10 display-only fallback), it just isn't summed into the Gold/Silver/Bronze total.
   get totalScore(): number {
-    return Number(this.categories.reduce((acc, cat) => acc + cat.currentScore, 0).toFixed(2));
+    return Number(
+      this.categories
+        .filter((cat) => CATEGORY_WEIGHTS[cat.id] !== undefined)
+        .reduce((acc, cat) => acc + cat.currentScore, 0)
+        .toFixed(2),
+    );
   }
 
   get assessmentLevel(): string {

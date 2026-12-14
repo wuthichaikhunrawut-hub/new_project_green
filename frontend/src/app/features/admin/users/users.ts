@@ -196,7 +196,7 @@ export class AdminUsersComponent implements OnInit {
       this.selectedUser = {
         email: '',
         password: '',
-        role: 'USER',
+        role: 'EMPLOYEE',
         is_active: true,
         user_profile: { first_name: '', last_name: '', phone: '' },
       };

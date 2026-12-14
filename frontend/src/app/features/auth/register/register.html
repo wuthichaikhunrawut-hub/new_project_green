@@ -35,6 +35,7 @@
                 name="orgName"
                 placeholder="ระบุชื่อเต็มขององค์กร"
                 required
+                maxlength="255"
               />
             </div>
 
@@ -46,6 +47,9 @@
                 [(ngModel)]="orgData.tax_id"
                 name="taxId"
                 placeholder="เลข 13 หลัก"
+                maxlength="13"
+                minlength="13"
+                inputmode="numeric"
               />
             </div>
 
@@ -158,6 +162,7 @@
                 [(ngModel)]="userData.firstName"
                 name="firstName"
                 required
+                maxlength="100"
               />
             </div>
             <div class="col-md-6">
@@ -168,6 +173,7 @@
                 [(ngModel)]="userData.lastName"
                 name="lastName"
                 required
+                maxlength="100"
               />
             </div>
             <div class="col-12">
@@ -178,6 +184,7 @@
                 [(ngModel)]="userData.phone"
                 name="phone"
                 required
+                maxlength="20"
               />
             </div>
             <div class="col-12">
@@ -189,6 +196,7 @@
                 name="email"
                 placeholder="example@company.com"
                 required
+                maxlength="255"
               />
             </div>
             <div class="col-md-6">
@@ -201,6 +209,8 @@
                   name="password"
                   placeholder="อย่างน้อย 6 ตัวอักษร"
                   required
+                  minlength="6"
+                  maxlength="72"
                 />
                 <button
                   class="btn btn-outline-secondary"
@@ -227,6 +237,8 @@
                   name="confirmPass"
                   placeholder="กรอกรหัสผ่านอีกครั้ง"
                   required
+                  minlength="6"
+                  maxlength="72"
                 />
                 <button
                   class="btn btn-outline-secondary"

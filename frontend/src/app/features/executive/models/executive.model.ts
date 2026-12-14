@@ -29,6 +29,7 @@ export interface ExecutiveDashboardResponse {
   avgApprovedScore: number;
   latestCertifiedLevel: string | null;
   netZeroProgressPercent: number;
+  baseYear: number;
   approvedAssessments: ExecutiveApprovedAssessment[];
   carbonByScope: CarbonScopePoint[];
   carbonByUnit: CarbonUnitPoint[];

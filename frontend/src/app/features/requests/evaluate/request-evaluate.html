@@ -466,8 +466,13 @@
         <!-- Action Buttons -->
         @if (canEdit) {
           <div class="action-buttons">
-            <button class="action-btn btn-pdf" (click)="exportToPdf()">
-              <i class="fa-solid fa-print"></i> พิมพ์ / PDF
+            <button
+              class="action-btn btn-pdf"
+              (click)="exportToPdf()"
+              [disabled]="isDownloadingPdf"
+            >
+              <i class="fa-solid fa-print"></i>
+              {{ isDownloadingPdf ? 'กำลังสร้าง PDF...' : 'พิมพ์ / PDF' }}
             </button>
             <button class="action-btn btn-draft" (click)="saveDraft()" [disabled]="isSaving">
               <i class="fa-solid fa-floppy-disk"></i>

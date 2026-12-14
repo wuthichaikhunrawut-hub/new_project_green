@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { UploadService } from '../../../core/services/upload.service';
+import { AssessorService } from '../../../core/services/assessor.service';
 import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
 
 @Component({
@@ -16,6 +17,7 @@ import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/bra
 export class AssessorRegisterComponent {
   private authService = inject(AuthService);
   private uploadService = inject(UploadService);
+  private assessorService = inject(AssessorService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
@@ -26,6 +28,10 @@ export class AssessorRegisterComponent {
   successMessage = '';
   showPassword = false;
   showConfirmPassword = false;
+
+  /** Held in memory, not uploaded yet: POST /uploads requires auth, and no account/token exists
+   * until onRegister() succeeds. Uploaded right after registration returns a token instead. */
+  private selectedQualificationFile: File | null = null;
 
   userData = {
     email: '',
@@ -65,7 +71,7 @@ export class AssessorRegisterComponent {
         return;
       }
     } else if (this.step === 3) {
-      if (!this.profileData.license_number || !this.profileData.qualification_file_url) {
+      if (!this.profileData.license_number || !this.selectedQualificationFile) {
         this.errorMessage = 'กรุณาระบุเลขใบอนุญาตและอัปโหลดไฟล์หลักฐาน';
         return;
       }
@@ -78,17 +84,22 @@ export class AssessorRegisterComponent {
     this.step--;
   }
 
-  async onFileSelected(event: any) {
+  /** Validates and holds the file only — actual upload happens after onRegister() succeeds,
+   * once there's an account (and so a JWT) for POST /uploads to authenticate with. */
+  onFileSelected(event: any) {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
 
     const file = input.files[0];
+    this.errorMessage = '';
+    this.successMessage = '';
 
     // Basic validation
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
     if (!allowedTypes.includes(file.type)) {
       this.errorMessage = 'รองรับเฉพาะไฟล์ PDF, JPG, PNG เท่านั้น';
       input.value = '';
+      this.selectedQualificationFile = null;
       return;
     }
 
@@ -96,52 +107,24 @@ export class AssessorRegisterComponent {
       // 5MB limit
       this.errorMessage = 'ไฟล์มีขนาดใหญ่เกินไป (จำกัด 5MB)';
       input.value = '';
+      this.selectedQualificationFile = null;
       return;
     }
 
-    this.isUploading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    console.log('💎 Selected file:', file.name, file.type, file.size);
-
-    // Add 30-second timeout to prevent infinite loading
-    const timeoutId = setTimeout(() => {
-      if (this.isUploading) {
-        this.isUploading = false;
-        this.errorMessage = 'อัปโหลดหมดเวลา กรุณาลองใหม่อีกครั้ง';
-        input.value = '';
-        this.cdr.markForCheck();
-      }
-    }, 30000);
-
-    this.uploadService.uploadFile(file, 'assessors').subscribe({
-      next: (res) => {
-        clearTimeout(timeoutId);
-        this.profileData.qualification_file_url = res.url || res.file_url;
-        this.isUploading = false;
-        this.successMessage = 'อัปโหลดไฟล์หลักฐานเรียบร้อยแล้ว';
-        console.log('✅ Upload success:', this.profileData.qualification_file_url);
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        clearTimeout(timeoutId);
-        console.error('❌ Upload failed', err);
-        this.errorMessage =
-          'ไม่สามารถอัปโหลดไฟล์ได้: ' +
-          (err.error?.message ||
-            err.message ||
-            'Network Error — กรุณาตรวจสอบว่า Backend ทำงานอยู่');
-        this.isUploading = false;
-        input.value = ''; // Reset input so user can try again
-        this.cdr.markForCheck();
-      },
-    });
+    this.selectedQualificationFile = file;
+    // Drives the same "uploaded" UI state as before, without implying a network call happened.
+    this.profileData.qualification_file_url = file.name;
+    this.successMessage = 'เลือกไฟล์หลักฐานแล้ว จะอัปโหลดตอนยืนยันการลงทะเบียน';
+    this.cdr.markForCheck();
   }
 
   async onRegister() {
     if (!this.profileData.bank_name || !this.profileData.bank_account_no) {
       this.errorMessage = 'กรุณากรอกข้อมูลบัญชีธนาคารให้ครบถ้วน';
+      return;
+    }
+    if (!this.selectedQualificationFile) {
+      this.errorMessage = 'กรุณาอัปโหลดไฟล์หลักฐานคุณสมบัติ';
       return;
     }
 
@@ -158,6 +141,9 @@ export class AssessorRegisterComponent {
           },
           profileData: {
             ...this.profileData,
+            // Not uploaded yet at this point (see onFileSelected) — left for the upload step
+            // right below, which runs once there's a token for POST /uploads to authenticate with.
+            qualification_file_url: '',
             firstName: this.userData.firstName,
             lastName: this.userData.lastName,
             phone: this.userData.phone,
@@ -168,6 +154,23 @@ export class AssessorRegisterComponent {
       if (response && response.access_token) {
         localStorage.setItem('access_token', response.access_token);
         localStorage.setItem('user', JSON.stringify(response.user));
+
+        // Now authenticated: upload the qualification file and attach it to the new profile.
+        // Don't block navigation on failure here — the account already exists; the assessor can
+        // re-upload from their profile settings if this part fails.
+        this.isUploading = true;
+        try {
+          const uploadRes: any = await this.uploadService
+            .uploadFile(this.selectedQualificationFile, 'assessors')
+            .toPromise();
+          const fileUrl = uploadRes.url || uploadRes.file_url;
+          await this.assessorService.updateQualificationFile(fileUrl).toPromise();
+        } catch (uploadErr) {
+          console.error('❌ Qualification file upload/link failed after registration', uploadErr);
+        } finally {
+          this.isUploading = false;
+        }
+
         this.router.navigate(['/dashboard']);
       }
     } catch (error: any) {

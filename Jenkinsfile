@@ -1,0 +1,21 @@
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Docker Build') {
+            steps {
+                sh 'docker compose -f docker-compose.prod.yml build'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'docker compose -f docker-compose.prod.yml down'
+                sh 'docker compose -f docker-compose.prod.yml up -d'
+            }
+        }
+    }
+}
