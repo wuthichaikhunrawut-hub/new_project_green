@@ -1,16 +1,31 @@
 <div class="container-fluid p-4 animate-in">
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">จัดการค่าสัมประสิทธิ์คาร์บอน</h2>
+      <h2 class="page-title">
+        {{ isSystemAdmin ? 'จัดการค่าสัมประสิทธิ์คาร์บอน' : 'ค่าสัมประสิทธิ์คาร์บอน' }}
+      </h2>
       <p class="page-subtitle mb-0">
-        ปรับปรุงค่าอ้างอิงและตัวคูณสำหรับคำนวณคาร์บอนฟุตพริ้นท์ให้ทันสมัย
+        {{
+          isSystemAdmin
+            ? 'ปรับปรุงค่าอ้างอิงและตัวคูณสำหรับคำนวณคาร์บอนฟุตพริ้นท์ให้ทันสมัย'
+            : 'ข้อมูลอ้างอิงตัวคูณสำหรับคำนวณคาร์บอนฟุตพริ้นท์ (สำหรับผู้ตรวจประเมิน)'
+        }}
       </p>
     </div>
-    <div class="page-actions">
-      <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
-        <i class="fa-solid fa-plus me-2"></i> เพิ่มตัวคูณใหม่
-      </button>
-    </div>
+    @if (isSystemAdmin) {
+      <div class="page-actions d-flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary shadow-sm rounded-pill px-4"
+          (click)="exportToCSV()"
+        >
+          <i class="fa-solid fa-file-export me-2"></i> ส่งออก CSV
+        </button>
+        <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
+          <i class="fa-solid fa-plus me-2"></i> เพิ่มตัวคูณใหม่
+        </button>
+      </div>
+    }
   </div>
 
   <div class="main-content-center w-100">
@@ -18,69 +33,64 @@
       class="card border-0 shadow-sm rounded-4 d-flex flex-column"
       style="min-height: calc(100vh - 160px)"
     >
-      <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
-        <div class="row">
-          <div class="col-md-4">
-            <div class="input-group shadow-sm rounded-pill overflow-hidden">
-              <span class="input-group-text bg-light border-0"
-                ><i class="fa-solid fa-magnifying-glass text-muted"></i
-              ></span>
-              <input
-                type="text"
-                class="form-control bg-light border-0 shadow-none ps-0"
-                placeholder="ค้นหาชื่อปัจจัย หรือแหล่งอ้างอิง..."
-                [(ngModel)]="searchText"
-              />
-            </div>
+      <!-- Single Card Filter Header: Dropdowns Left + Search Right -->
+      <div
+        class="card-header bg-white border-bottom px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+      >
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2">
+            <label class="text-muted small fw-bold text-nowrap mb-0" for="scopeFilter">
+              <i class="fa-solid fa-filter me-1"></i> สโคป:
+            </label>
+            <select
+              id="scopeFilter"
+              class="form-select bg-light border-0 shadow-sm rounded-pill px-3"
+              style="min-width: 150px; width: auto"
+              [ngModel]="activeTab"
+              (ngModelChange)="setTab($event)"
+            >
+              <option value="ALL">ทั้งหมด</option>
+              <option [value]="1">สโคป 1</option>
+              <option [value]="2">สโคป 2</option>
+              <option [value]="3">สโคป 3</option>
+            </select>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <label class="text-muted small fw-bold text-nowrap mb-0" for="factorYearFilter">
+              <i class="fa-solid fa-calendar me-1"></i> ปีที่เผยแพร่:
+            </label>
+            <select
+              id="factorYearFilter"
+              class="form-select bg-light border-0 shadow-sm rounded-pill px-3"
+              style="min-width: 120px; width: auto"
+              [(ngModel)]="yearFilter"
+              (ngModelChange)="onFilterChange()"
+            >
+              @for (yr of availableYears; track yr) {
+                <option [value]="yr">{{ yr }}</option>
+              }
+            </select>
           </div>
         </div>
 
-        <!-- Scope Tabs -->
-        <ul class="nav nav-tabs px-4 border-bottom-0 mt-3">
-          <li class="nav-item">
-            <a
-              class="nav-link"
-              [class.active]="activeTab === 'ALL'"
-              (click)="setTab('ALL')"
-              class="cursor-pointer"
-            >
-              <i class="fa-solid fa-layer-group me-2"></i>ทั้งหมด
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              class="nav-link"
-              [class.active]="activeTab === 1"
-              (click)="setTab(1)"
-              class="cursor-pointer"
-            >
-              <i class="fa-solid fa-bolt me-2"></i>สโคป 1
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              class="nav-link"
-              [class.active]="activeTab === 2"
-              (click)="setTab(2)"
-              class="cursor-pointer"
-            >
-              <i class="fa-solid fa-plug me-2"></i>สโคป 2
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              class="nav-link"
-              [class.active]="activeTab === 3"
-              (click)="setTab(3)"
-              class="cursor-pointer"
-            >
-              <i class="fa-solid fa-truck me-2"></i>สโคป 3
-            </a>
-          </li>
-        </ul>
+        <div class="ms-auto" style="min-width: 260px; max-width: 340px; width: 100%">
+          <div class="input-group shadow-sm rounded-pill overflow-hidden">
+            <span class="input-group-text bg-light border-0"
+              ><i class="fa-solid fa-magnifying-glass text-muted"></i
+            ></span>
+            <input
+              type="text"
+              class="form-control bg-light border-0 shadow-none ps-0"
+              placeholder="ค้นหาชื่อปัจจัย, หน่วย หรือแหล่งอ้างอิง..."
+              [(ngModel)]="searchText"
+              (ngModelChange)="onFilterChange()"
+            />
+          </div>
+        </div>
       </div>
 
-      <div class="card-body p-0 d-flex flex-column border-top">
+      <div class="card-body p-0 d-flex flex-column">
         @if (isLoading) {
           <div class="text-center py-5">
             <div class="spinner-border text-primary"></div>
@@ -97,15 +107,16 @@
                   <th scope="col" class="py-3 px-4">ชื่อประเภท</th>
                   <th scope="col" class="py-3 px-4 text-end">ค่าตัวคูณ</th>
                   <th scope="col" class="py-3 px-4">หน่วย</th>
-                  <th scope="col" class="py-3 px-4 text-center">อ้างอิง / ปี</th>
-                  <th scope="col" class="py-3 px-4 text-center">สถานะ</th>
-                  <th scope="col" class="py-3 px-4 text-end">จัดการ</th>
+                  <th scope="col" class="py-3 px-4 text-center text-nowrap">อ้างอิง / ปี</th>
+                  @if (isSystemAdmin) {
+                    <th scope="col" class="py-3 px-4 text-end text-nowrap">จัดการ</th>
+                  }
                 </tr>
               </thead>
               <tbody>
-                @for (item of filteredFactors(); track item) {
+                @for (item of paginatedFactors(); track item.id) {
                   <tr>
-                    <td class="px-4 py-3">
+                    <td class="px-4 py-3 text-nowrap">
                       <span
                         class="badge"
                         [ngClass]="{
@@ -118,54 +129,36 @@
                       </span>
                     </td>
                     <td class="px-4 py-3 fw-semibold text-dark">{{ item.name }}</td>
-                    <td class="px-4 py-3 text-end fw-bold text-success">
+                    <td class="px-4 py-3 text-end fw-bold text-success text-nowrap">
                       {{ item.factor_value | number: '1.4-4' }}
                     </td>
-                    <td class="px-4 py-3 text-muted">ต่อ 1 {{ item.unit }}</td>
-                    <td class="px-4 py-3 text-center text-muted small">
+                    <td class="px-4 py-3 text-muted text-nowrap">ต่อ 1 {{ item.unit }}</td>
+                    <td class="px-4 py-3 text-center text-muted small text-nowrap">
                       {{ item.source }} ({{ item.year }})
                     </td>
-                    <td class="px-4 py-3 text-center">
-                      <span class="badge bg-success">เปิดใช้งาน</span>
-                    </td>
-                    <td class="px-4 py-3 text-end">
-                      <div class="dropdown d-inline-block">
+                    @if (isSystemAdmin) {
+                      <td class="px-4 py-3 text-end text-nowrap">
                         <button
-                          class="btn btn-sm btn-light border shadow-sm rounded-3"
                           type="button"
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false"
+                          class="btn btn-sm btn-outline-primary me-2 shadow-sm"
+                          (click)="openModal(item)"
                         >
-                          <i class="fa-solid fa-ellipsis-vertical px-1"></i>
+                          <i class="fa-solid fa-pen"></i> แก้ไข
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
-                          <li>
-                            <button class="dropdown-item" (click)="openModal(item)">
-                              <i class="fa-solid fa-pen-to-square text-primary me-2"></i>
-                              แก้ไขข้อมูล
-                            </button>
-                          </li>
-                          <li>
-                            <hr class="dropdown-divider" />
-                          </li>
-                          <li>
-                            @if (isSystemAdmin) {
-                              <button
-                                class="dropdown-item text-danger"
-                                (click)="deleteFactor(item.id!)"
-                              >
-                                <i class="fa-solid fa-trash-can me-2"></i> ลบข้อมูล
-                              </button>
-                            }
-                          </li>
-                        </ul>
-                      </div>
-                    </td>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger shadow-sm"
+                          (click)="deleteFactor(item.id!)"
+                        >
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </td>
+                    }
                   </tr>
                 }
                 @if (filteredFactors().length === 0) {
                   <tr>
-                    <td colspan="7" class="text-center py-5 text-muted">
+                    <td [attr.colspan]="isSystemAdmin ? 6 : 5" class="text-center py-5 text-muted">
                       ไม่พบข้อมูลค่าสัมประสิทธิ์คาร์บอนที่ค้นหา
                     </td>
                   </tr>
@@ -173,6 +166,59 @@
               </tbody>
             </table>
           </div>
+
+          @if (filteredFactors().length > 0) {
+            <div
+              class="card-footer bg-white border-top px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+            >
+              <div class="d-flex align-items-center gap-2 small text-muted">
+                <span>แสดง</span>
+                <select
+                  class="form-select form-select-sm bg-light border-0 rounded-pill"
+                  style="width: auto; min-width: 76px; padding-right: 2.25rem !important"
+                  [(ngModel)]="pageSize"
+                  (ngModelChange)="onPageSizeChange()"
+                >
+                  @for (size of pageSizeOptions; track size) {
+                    <option [value]="size">{{ size }}</option>
+                  }
+                </select>
+                <span>รายการต่อหน้า | ทั้งหมด {{ filteredFactors().length }} รายการ</span>
+              </div>
+
+              <nav aria-label="Pagination">
+                <ul class="pagination pagination-sm mb-0 gap-1">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <button
+                      type="button"
+                      class="page-link rounded-pill"
+                      (click)="goToPage(currentPage - 1)"
+                      [disabled]="currentPage === 1"
+                    >
+                      ก่อนหน้า
+                    </button>
+                  </li>
+                  @for (p of pageNumbers(); track p) {
+                    <li class="page-item" [class.active]="currentPage === p">
+                      <button type="button" class="page-link rounded-pill" (click)="goToPage(p)">
+                        {{ p }}
+                      </button>
+                    </li>
+                  }
+                  <li class="page-item" [class.disabled]="currentPage === totalPages()">
+                    <button
+                      type="button"
+                      class="page-link rounded-pill"
+                      (click)="goToPage(currentPage + 1)"
+                      [disabled]="currentPage === totalPages()"
+                    >
+                      ถัดไป
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          }
         }
       </div>
     </div>
@@ -190,11 +236,15 @@
           : 'เพิ่มตัวคูณใหม่'
         : 'ยื่นข้อเสนอคำร้องแก้ไขค่าสัมประสิทธิ์'
     "
-    maxWidth="2xl"
+    maxWidth="lg"
     (close)="closeModal()"
   >
+    <i modal-icon class="fa-solid fa-leaf text-primary"></i>
+
     <div class="mb-3">
-      <label class="form-label text-muted small fw-bold">สโคป</label>
+      <label class="form-label text-muted small fw-bold">
+        สโคป <span class="text-danger">*</span>
+      </label>
       <select class="form-select" [(ngModel)]="selectedFactor.scope">
         @for (s of scopes; track s) {
           <option [value]="s">สโคป {{ s }}</option>
@@ -203,24 +253,29 @@
     </div>
 
     <div class="mb-3">
-      <label class="form-label text-muted small fw-bold"
-        >ชื่อประเภท (เช่น ไฟฟ้า กฟน., ดีเซล B7)</label
-      >
+      <label class="form-label text-muted small fw-bold">
+        ชื่อประเภท (เช่น ไฟฟ้า กฟน., ดีเซล B7) <span class="text-danger">*</span>
+      </label>
       <input type="text" class="form-control" [(ngModel)]="selectedFactor.name" />
     </div>
 
     <div class="row">
       <div class="col-md-6 mb-3">
-        <label class="form-label text-muted small fw-bold">ปริมาณตัวคูณ (kgCO2e)</label>
+        <label class="form-label text-muted small fw-bold">
+          ปริมาณตัวคูณ (kgCO2e) <span class="text-danger">*</span>
+        </label>
         <input
           type="number"
+          min="0"
           step="0.0001"
           class="form-control"
           [(ngModel)]="selectedFactor.factor_value"
         />
       </div>
       <div class="col-md-6 mb-3">
-        <label class="form-label text-muted small fw-bold">อ้างอิงการใช้งานต่อ 1 หน่วย</label>
+        <label class="form-label text-muted small fw-bold">
+          อ้างอิงการใช้งานต่อ 1 หน่วย <span class="text-danger">*</span>
+        </label>
         <input
           type="text"
           class="form-control"
@@ -245,7 +300,7 @@
         <input
           type="number"
           class="form-control"
-          placeholder="เช่น 2569"
+          placeholder="เช่น 2026"
           [(ngModel)]="selectedFactor.year"
         />
       </div>
@@ -256,7 +311,7 @@
         ยกเลิก
       </button>
       <button
-        class="btn btn-primary shadow-sm fw-bold px-4"
+        class="btn btn-primary shadow-sm rounded-pill fw-bold px-4"
         (click)="saveFactor()"
         [disabled]="isSaving"
       >
@@ -277,10 +332,22 @@
 <app-confirm-dialog
   [open]="factorToDelete !== null"
   title="ยืนยันการลบข้อมูล"
-  message="คุณแน่ใจหรือไม่ที่จะลบรายการนี้? ถ้ายังใช้งานอยู่ให้ปรับสถานะเป็น 'ระงับ' แทนการลบเพื่อป้องกันข้อมูลเก่าผิดพลาด"
+  message="คุณแน่ใจหรือไม่ที่จะลบค่าสัมประสิทธิ์คาร์บอนรายการนี้? การลบอาจส่งผลต่อการอ้างอิงข้อมูลย้อนหลัง การกระทำนี้ไม่สามารถย้อนกลับได้"
   variant="danger"
   confirmLabel="ยืนยันการลบ"
   cancelLabel="ยกเลิก"
   (confirm)="confirmDelete()"
   (cancel)="factorToDelete = null"
+/>
+
+<!-- Unsaved Changes Confirm Modal -->
+<app-confirm-dialog
+  [open]="confirmDiscardFactor"
+  title="ยืนยันการปิดหน้าต่าง"
+  message="คุณมีการแก้ไขข้อมูลค่าสัมประสิทธิ์ที่ยังไม่ได้บันทึก ต้องการละทิ้งข้อมูลและปิดหน้าต่างหรือไม่?"
+  variant="danger"
+  confirmLabel="ละทิ้งข้อมูล"
+  cancelLabel="กลับไปแก้ไข"
+  (confirm)="confirmDiscardChanges()"
+  (cancel)="confirmDiscardFactor = false"
 />

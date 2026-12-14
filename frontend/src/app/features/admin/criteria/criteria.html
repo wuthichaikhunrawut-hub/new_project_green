@@ -1,116 +1,250 @@
 <div class="container-fluid p-4 animate-in">
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">จัดการเกณฑ์ประเมิน Green Office</h2>
-      <p class="page-subtitle mb-0">ตั้งค่าและจัดการหมวดหมู่ หัวข้อการประเมิน และคะแนนสูงสุด</p>
+      <h2 class="page-title">{{ isSystemAdmin ? 'จัดการเกณฑ์ประเมิน Green Office' : 'เกณฑ์ประเมิน Green Office' }}</h2>
+      <p class="page-subtitle mb-0">
+        {{
+          isSystemAdmin
+            ? 'ตั้งค่าและจัดการหมวดหมู่ หัวข้อการประเมิน และคะแนนสูงสุด'
+            : 'ข้อมูลอ้างอิงหมวดหมู่ หัวข้อการประเมิน และคะแนนสูงสุด (สำหรับผู้ตรวจประเมิน)'
+        }}
+      </p>
     </div>
-    <div class="page-actions">
-      <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
-        <i class="fa-solid fa-plus me-2"></i> เพิ่มเกณฑ์ประเมินใหม่
-      </button>
-    </div>
+    @if (isSystemAdmin) {
+      <div class="page-actions">
+        <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
+          <i class="fa-solid fa-plus me-2"></i> เพิ่มเกณฑ์ประเมินใหม่
+        </button>
+      </div>
+    }
   </div>
 
   <div class="main-content-center w-100">
-    <div class="card border-0 shadow-sm rounded-4">
-      <div class="card-body p-0">
-        @if (isLoading) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-primary"></div>
-            <p class="mt-2 text-muted">กำลังโหลดข้อมูลเกณฑ์...</p>
-          </div>
-        }
+    @if (isSystemAdmin) {
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+          @if (isLoading) {
+            <div class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+              <p class="mt-2 text-muted">กำลังโหลดข้อมูลเกณฑ์...</p>
+            </div>
+          }
 
-        @if (!isLoading) {
-          <div class="table-responsive" style="max-height: calc(100vh - 220px); overflow-y: auto">
-            <table class="table table-hover align-middle mb-0">
-              @if (isAnyGroupExpanded()) {
-                <thead class="bg-light">
-                  <tr>
-                    <th scope="col" class="py-3 px-4">หมวดหมู่</th>
-                    <th scope="col" class="py-3 px-4">รหัสข้อ</th>
-                    <th scope="col" class="py-3 px-4">ชื่อเกณฑ์การประเมิน</th>
-                    <th scope="col" class="py-3 px-4 text-center">คะแนนเต็ม</th>
-                    <th scope="col" class="py-3 px-4 text-center">เวอร์ชั่น (ปี)</th>
-                    <th scope="col" class="py-3 px-4 text-end">จัดการ</th>
-                  </tr>
-                </thead>
-              }
-              <tbody>
-                @for (group of groupedCriteria; track group) {
-                  <tr class="table-light border-top bg-slate-50" (click)="toggleGroup(group)">
-                    <td colspan="6" class="px-4 py-3 fw-bold text-dark">
-                      <div class="d-flex align-items-center">
-                        <i
-                          class="fa-solid me-3 text-primary transition-all"
-                          [ngClass]="group.expanded ? 'fa-chevron-down' : 'fa-chevron-right'"
-                        ></i>
-                        <span class="fs-6">หมวดที่ {{ group.category_number }}</span>
-                        <span
-                          class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle ms-3 rounded-pill px-3"
-                          >{{ group.items.length }} เกณฑ์</span
-                        >
-                      </div>
-                    </td>
-                  </tr>
-                  @if (group.expanded) {
-                    @for (item of group.items; track item) {
-                      <tr>
-                        <td class="px-4 py-3 text-center">
-                          <div class="w-[2px]"></div>
-                        </td>
-                        <td class="px-4 py-3 fw-bold text-primary">{{ item.criteria_code }}</td>
-                        <td class="px-4 py-3">
-                          <div
-                            class="fw-semibold text-truncate max-w-[300px]"
-                            [title]="item.criteria_name"
+          @if (!isLoading) {
+            <div class="table-responsive" style="max-height: calc(100vh - 220px); overflow-y: auto">
+              <table class="table table-hover align-middle mb-0">
+                @if (isAnyGroupExpanded()) {
+                  <thead class="bg-light">
+                    <tr>
+                      <th scope="col" class="py-3 px-4">หมวดหมู่</th>
+                      <th scope="col" class="py-3 px-4">รหัสข้อ</th>
+                      <th scope="col" class="py-3 px-4">ชื่อเกณฑ์การประเมิน</th>
+                      <th scope="col" class="py-3 px-4 text-center">คะแนนเต็ม</th>
+                      <th scope="col" class="py-3 px-4 text-center">เวอร์ชั่น (ปี)</th>
+                      <th scope="col" class="py-3 px-4 text-end">จัดการ</th>
+                    </tr>
+                  </thead>
+                }
+                <tbody>
+                  @for (group of groupedCriteria; track group.category_number) {
+                    <tr class="table-light border-top bg-slate-50" (click)="toggleGroup(group)">
+                      <td colspan="6" class="px-4 py-3 fw-bold text-dark">
+                        <div class="d-flex align-items-center">
+                          <i
+                            class="fa-solid me-3 text-primary transition-all"
+                            [ngClass]="group.expanded ? 'fa-chevron-down' : 'fa-chevron-right'"
+                          ></i>
+                          <span class="fs-6">หมวดที่ {{ group.category_number }}</span>
+                          <span
+                            class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle ms-3 rounded-pill px-3"
+                            >{{ group.items.length }} เกณฑ์</span
                           >
-                            {{ item.criteria_name }}
-                          </div>
-                          <div
-                            class="small text-muted text-truncate max-w-[300px]"
-                            [title]="item.description"
-                          >
-                            {{ item.description || '-' }}
-                          </div>
-                        </td>
-                        <td class="px-4 py-3 text-center fw-bold text-success">
-                          {{ item.max_score }}
-                        </td>
-                        <td class="px-4 py-3 text-center text-muted">
-                          {{ item.year_version || '-' }}
-                        </td>
-                        <td class="px-4 py-3 text-end">
-                          <button
-                            class="btn btn-sm btn-outline-primary me-2 shadow-sm"
-                            (click)="openModal(item)"
-                          >
-                            <i class="fa-solid fa-pen"></i> แก้ไข
-                          </button>
-                          @if (isSystemAdmin) {
+                        </div>
+                      </td>
+                    </tr>
+                    @if (group.expanded) {
+                      @for (item of group.items; track item.id) {
+                        <tr>
+                          <td class="px-4 py-3 text-center">
+                            <div class="w-[2px]"></div>
+                          </td>
+                          <td class="px-4 py-3 fw-bold text-primary">{{ item.criteria_code }}</td>
+                          <td class="px-4 py-3">
+                            <div
+                              class="fw-semibold text-truncate max-w-[300px]"
+                              [title]="item.criteria_name"
+                            >
+                              {{ item.criteria_name }}
+                            </div>
+                            <div
+                              class="small text-muted text-truncate max-w-[300px]"
+                              [title]="item.description"
+                            >
+                              {{ item.description || '-' }}
+                            </div>
+                          </td>
+                          <td class="px-4 py-3 text-center fw-bold text-success">
+                            {{ item.max_score }}
+                          </td>
+                          <td class="px-4 py-3 text-center text-muted">
+                            {{ item.year_version || '-' }}
+                          </td>
+                          <td class="px-4 py-3 text-end">
+                            <button
+                              class="btn btn-sm btn-outline-primary me-2 shadow-sm"
+                              (click)="openModal(item)"
+                            >
+                              <i class="fa-solid fa-pen"></i> แก้ไข
+                            </button>
                             <button
                               class="btn btn-sm btn-outline-danger shadow-sm"
                               (click)="deleteCriteria(item.id)"
                             >
                               <i class="fa-solid fa-trash"></i>
                             </button>
-                          }
-                        </td>
-                      </tr>
+                          </td>
+                        </tr>
+                      }
                     }
                   }
-                }
-                @if (groupedCriteria.length === 0) {
-                  <tr>
-                    <td colspan="6" class="text-center py-5 text-muted">ไม่มีข้อมูลเกณฑ์ประเมิน</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
+                  @if (groupedCriteria.length === 0) {
+                    <tr>
+                      <td colspan="6" class="text-center py-5 text-muted">ไม่มีข้อมูลเกณฑ์ประเมิน</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       </div>
-    </div>
+    } @else {
+      <!-- Assessor Read-Only Reference View -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div
+          class="card-header bg-white border-bottom px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+        >
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <label class="text-muted small fw-bold text-nowrap mb-0" for="criteriaCategoryFilter">
+              <i class="fa-solid fa-filter me-1" aria-hidden="true"></i> หมวดหมู่:
+            </label>
+            <select
+              id="criteriaCategoryFilter"
+              [(ngModel)]="selectedCategory"
+              class="form-select bg-light border-0 shadow-sm rounded-pill px-3"
+              style="min-width: 210px; width: auto"
+            >
+              <option value="ALL">ทุกหมวด ({{ criteriaList.length }} เกณฑ์)</option>
+              @for (g of groupedCriteria; track g.category_number) {
+                <option [value]="g.category_number">
+                  หมวดที่ {{ g.category_number }} ({{ g.items.length }} เกณฑ์)
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="ms-auto" style="min-width: 260px; max-width: 360px; width: 100%">
+            <div
+              class="d-flex align-items-center gap-2 bg-light border shadow-sm rounded-pill px-3"
+              style="height: 42px"
+            >
+              <i class="fa-solid fa-magnifying-glass text-muted" aria-hidden="true"></i>
+              <input
+                type="text"
+                [(ngModel)]="searchText"
+                placeholder="ค้นหารหัสข้อ, ชื่อเกณฑ์ หรือคำอธิบาย..."
+                class="border-0 bg-transparent w-100 shadow-none"
+                style="outline: none; font-size: 0.92rem; color: var(--color-text-main)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          @if (isLoading) {
+            <div class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+              <p class="mt-2 text-muted">กำลังโหลดข้อมูลเกณฑ์...</p>
+            </div>
+          }
+
+          @if (!isLoading) {
+            @for (group of filteredGroupedCriteria; track group.category_number) {
+              <div class="border-bottom">
+                <button
+                  type="button"
+                  class="w-100 border-0 bg-light px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 text-start"
+                  (click)="toggleGroup(group)"
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i
+                      class="fa-solid text-primary"
+                      [ngClass]="group.expanded ? 'fa-chevron-down' : 'fa-chevron-right'"
+                      aria-hidden="true"
+                    ></i>
+                    <span class="fw-bold text-dark fs-6">หมวดที่ {{ group.category_number }}</span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3">
+                      {{ group.items.length }} เกณฑ์
+                    </span>
+                  </div>
+                  <span class="text-muted small fw-semibold">
+                    คะแนนเต็มรวม {{ getCategoryTotalScore(group.items) | number: '1.0-1' }} คะแนน
+                  </span>
+                </button>
+
+                @if (group.expanded) {
+                  <div class="divide-y divide-slate-100">
+                    @for (item of group.items; track item.id) {
+                      <div class="px-4 py-3 d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 hover:bg-slate-50 transition-colors">
+                        <div class="d-flex align-items-start gap-3 flex-grow-1">
+                          <span
+                            class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1 fw-bold flex-shrink-0"
+                            style="min-width: 58px; text-align: center"
+                          >
+                            {{ item.criteria_code }}
+                          </span>
+                          <div>
+                            <div class="fw-semibold text-dark">{{ item.criteria_name }}</div>
+                            <div class="text-muted small mt-1" style="line-height: 1.55">
+                              {{ item.description || '-' }}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                            {{ item.max_score }} คะแนน
+                          </span>
+                          @if (item.year_version) {
+                            <span class="text-muted small">ปี {{ item.year_version }}</span>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            @if (filteredGroupedCriteria.length === 0) {
+              <div class="text-center py-5 text-muted">
+                <i class="fa-regular fa-folder-open fs-1 text-light mb-3 d-block" aria-hidden="true"></i>
+                <p class="mb-2">ไม่พบข้อมูลเกณฑ์ประเมินที่ค้นหา</p>
+                @if (searchText || selectedCategory !== 'ALL') {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                    (click)="clearAssessorFilters()"
+                  >
+                    ล้างตัวกรองทั้งหมด
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
   </div>
 </div>
 

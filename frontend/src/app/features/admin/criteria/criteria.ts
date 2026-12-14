@@ -44,6 +44,10 @@ export class AdminCriteriaComponent implements OnInit {
 
   selectedCriteria: Partial<GreenCriteria> | null = null;
 
+  // Read-only Assessor filters
+  searchText = '';
+  selectedCategory: number | 'ALL' = 'ALL';
+
   // For Confirm Modal
   criteriaToDelete: number | null = null;
 
@@ -108,6 +112,36 @@ export class AdminCriteriaComponent implements OnInit {
 
   isAnyGroupExpanded(): boolean {
     return this.groupedCriteria.some((g) => g.expanded);
+  }
+
+  get filteredGroupedCriteria(): GroupedCriteria[] {
+    const q = this.searchText.trim().toLowerCase();
+    return this.groupedCriteria
+      .filter((g) => this.selectedCategory === 'ALL' || g.category_number === Number(this.selectedCategory))
+      .map((g) => {
+        if (!q) return g;
+        const matched = g.items.filter(
+          (item) =>
+            (item.criteria_code || '').toLowerCase().includes(q) ||
+            (item.criteria_name || '').toLowerCase().includes(q) ||
+            (item.description || '').toLowerCase().includes(q),
+        );
+        return { ...g, items: matched, expanded: matched.length > 0 };
+      })
+      .filter((g) => g.items.length > 0);
+  }
+
+  getCategoryTotalScore(items: GreenCriteria[]): number {
+    return items.reduce((sum, item) => sum + (Number(item.max_score) || 0), 0);
+  }
+
+  expandAll(expand: boolean): void {
+    this.groupedCriteria.forEach((g) => (g.expanded = expand));
+  }
+
+  clearAssessorFilters(): void {
+    this.searchText = '';
+    this.selectedCategory = 'ALL';
   }
 
   openModal(item?: GreenCriteria) {
