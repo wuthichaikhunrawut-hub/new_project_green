@@ -1,18 +1,18 @@
-<div class="container-fluid py-4 py-lg-5 px-4 px-xl-5 animate-in">
-  <!-- Header & Back Button -->
-  <div class="d-flex align-items-center justify-content-between mb-5 border-bottom pb-3">
-    <button
-      (click)="goBack()"
-      class="btn btn-link text-decoration-none text-dark p-0 d-flex align-items-center fw-bold transition-all hover-translate-x"
-    >
-      <div class="back-icon-circle me-3 shadow-sm border bg-white">
-        <i class="fa-solid fa-arrow-left"></i>
-      </div>
-      <span class="fs-5">กลับหน้าแพ็กเกจ</span>
-    </button>
-    <div class="d-none d-md-block">
+<div class="container-fluid p-4 animate-in">
+  <!-- Standard Page Header -->
+  <div class="page-header mb-4">
+    <div class="page-header-left">
       <h2 class="page-title">ระบบชำระเงิน</h2>
-      <p class="page-subtitle">จัดการข้อมูลการชำระเงินด้วยมาตรฐานความปลอดภัยระดับโลก</p>
+      <p class="page-subtitle mb-0">จัดการข้อมูลการชำระเงินด้วยมาตรฐานความปลอดภัยระดับโลก</p>
+    </div>
+    <div class="page-actions">
+      <button
+        (click)="goBack()"
+        class="btn btn-outline-secondary rounded-pill px-4 d-inline-flex align-items-center gap-2"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>กลับหน้าแพ็กเกจ</span>
+      </button>
     </div>
   </div>
 

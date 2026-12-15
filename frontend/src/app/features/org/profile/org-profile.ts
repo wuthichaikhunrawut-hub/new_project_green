@@ -1,6 +1,6 @@
 import { UploadService } from '../../../core/services/upload.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { OrgService } from '../../../core/services/org.service';
@@ -52,6 +52,14 @@ export class OrgProfileComponent implements OnInit {
       this.currentUser?.role === 'System Admin' ||
       this.currentUser?.role === 'SYSTEM_ADMIN'
     );
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isEditingOrg || this.isEditingUser) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
   }
 
   ngOnInit() {
@@ -116,6 +124,9 @@ export class OrgProfileComponent implements OnInit {
         this.orgForm.disable();
 
         this.savedUserData = res.user;
+        if (!this.orgLogoUrl && res.user.user_profile?.profile_image) {
+          this.orgLogoUrl = res.user.user_profile.profile_image;
+        }
         this.userForm.patchValue({
           first_name: res.user.user_profile?.first_name || '',
           last_name: res.user.user_profile?.last_name || '',
@@ -199,7 +210,14 @@ export class OrgProfileComponent implements OnInit {
         },
       };
 
-      this.usersService.updateUser(this.userId, payload).subscribe({
+      const saveReq$ = this.isOrgAdmin
+        ? this.usersService.updateUser(this.userId, payload)
+        : this.usersService.updateMyProfile({
+            first_name: val.first_name,
+            last_name: val.last_name,
+          });
+
+      saveReq$.subscribe({
         next: (updatedUser) => {
           this.savedUserData = updatedUser;
           this.isEditingUser = false;
@@ -239,11 +257,12 @@ export class OrgProfileComponent implements OnInit {
               localStorage.setItem('org_logo_' + this.orgId, res.file_url);
             }
             if (this.userId) {
-              this.usersService
-                .updateUser(this.userId, {
-                  user_profile: { profile_image: res.file_url },
-                } as any)
-                .subscribe({ error: () => {} });
+              const avatarReq$ = this.isOrgAdmin
+                ? this.usersService.updateUser(this.userId, {
+                    user_profile: { profile_image: res.file_url },
+                  } as any)
+                : this.usersService.updateMyProfile({ profile_image: res.file_url });
+              avatarReq$.subscribe({ error: () => {} });
             }
             this.isLoading = false;
             this.cdr.markForCheck();

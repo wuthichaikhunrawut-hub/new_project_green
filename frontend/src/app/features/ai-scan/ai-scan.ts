@@ -1,5 +1,5 @@
 import { ToastService } from '../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, ChangeDetectorRef, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, inject, ChangeDetectorRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -271,6 +271,14 @@ export class AiScanComponent implements OnInit {
 
     const mm = String(foundMonth).padStart(2, '0');
     return `${foundYear}-${mm}-01`;
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isSaving) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
   }
 
   isSaving = false;

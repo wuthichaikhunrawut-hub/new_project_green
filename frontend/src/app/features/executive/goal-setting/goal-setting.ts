@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  HostListener,
   OnInit,
   inject,
 } from '@angular/core';
@@ -43,6 +44,14 @@ export class GoalSetting implements OnInit {
   orgName = '';
   targetReductionPercent = 0;
   netZeroProgressPercent = 0;
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isSaving) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
 
   ngOnInit() {
     this.loadData();
@@ -97,6 +106,7 @@ export class GoalSetting implements OnInit {
     }
 
     this.isSaving = true;
+    this.cdr.markForCheck();
 
     // Call API to set organization wide target reduction
     this.executiveService.setGoal(this.targetPercent, this.targetYear).subscribe({
@@ -126,7 +136,7 @@ export class GoalSetting implements OnInit {
       case 'Completed':
         return 'bg-blue-50 text-blue-700 ring-blue-700/10';
       default:
-        return 'bg-gray-50 text-gray-700 ring-gray-650/10';
+        return 'bg-gray-50 text-gray-700 ring-gray-600/10';
     }
   }
 

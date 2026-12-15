@@ -1,6 +1,6 @@
 <!-- Skeleton Loader -->
 @if (isLoading) {
-  <div class="p-6 md:p-8 animate-pulse">
+  <div class="container-fluid p-4 animate-pulse">
     <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
       <div class="h-8 bg-gray-200 rounded w-48"></div>
       <div class="flex gap-2">
@@ -29,32 +29,29 @@
 }
 
 @if (!isLoading) {
-  <div id="dashboard-wrapper" class="p-6 md:p-8 animate-in fade-in-up">
-    <!-- Header Match Reference -->
-    <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
-      <div class="dash-header-title flex items-center gap-2">
-        <div
-          class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm"
-        >
-          <app-icon name="leaf" [size]="18"></app-icon>
-        </div>
-        Green Sync <span class="dash-header-dot"></span>
-        <span class="dash-header-subtitle">Green Office Platform</span>
+  <div id="dashboard-wrapper" class="container-fluid p-4 animate-in fade-in-up">
+    <!-- Standard Page Header -->
+    <div class="page-header mb-4">
+      <div class="page-header-left">
+        <h2 class="page-title">แดชบอร์ดองค์กร</h2>
+        <p class="page-subtitle mb-0">
+          ภาพรวมการจัดการคาร์บอนและการประเมินสำนักงานสีเขียว
+        </p>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="page-actions d-flex align-items-center gap-2">
         <button
-          class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-all"
+          class="btn btn-outline-secondary rounded-pill px-4 d-inline-flex align-items-center gap-2"
           (click)="exportPDF()"
           [disabled]="isDownloadingPdf"
         >
-          <i class="fa-solid fa-file-pdf mr-2 text-emerald-600"></i>
+          <i class="fa-solid fa-file-pdf text-emerald-600"></i>
           {{ isDownloadingPdf ? 'กำลังสร้าง...' : 'ส่งออกรายงาน PDF' }}
         </button>
         <img
           [src]="displayAvatarUrl"
           [alt]="orgData?.name || orgData?.org_name || 'User'"
-          class="profile-avatar object-cover shadow-sm border border-slate-200"
+          class="profile-avatar rounded-circle object-cover shadow-sm border border-slate-200"
           (error)="onAvatarError($event)"
         />
       </div>

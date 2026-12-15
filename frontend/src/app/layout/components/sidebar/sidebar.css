@@ -7,8 +7,8 @@
 
 .sidebar {
   position: relative;
-  width: 260px;
-  min-width: 260px;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
   height: 100vh;
   background-color: var(--color-surface);
   color: var(--color-text-main);
@@ -94,8 +94,8 @@
 
 /* ── Desktop Mini-Rail (Collapsed) ── */
 .sidebar.collapsed {
-  width: 72px;
-  min-width: 72px;
+  width: var(--sidebar-collapsed-width);
+  min-width: var(--sidebar-collapsed-width);
   overflow: visible !important;
 }
 
@@ -157,8 +157,8 @@
   left: 100%;
   top: 50%;
   transform: translateY(-50%) translateX(8px);
-  background-color: #272f3d;
-  color: #ffffff;
+  background-color: var(--color-text-main);
+  color: var(--color-surface);
   font-size: 0.76rem;
   font-weight: 500;
   padding: 5px 11px;
@@ -185,7 +185,7 @@
   transform: translateY(-50%);
   border-width: 5px;
   border-style: solid;
-  border-color: transparent #272f3d transparent transparent;
+  border-color: transparent var(--color-text-main) transparent transparent;
 }
 
 .sidebar.collapsed .nav-item:hover .docker-tooltip {
@@ -801,7 +801,7 @@
   height: 10px;
   border-radius: 50%;
   border: 2px solid var(--color-bg-app);
-  background-color: #22c55e;
+  background-color: var(--color-primary-bright);
 }
 
 .user-card:hover .status-indicator {

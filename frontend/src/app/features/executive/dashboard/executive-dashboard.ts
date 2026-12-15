@@ -102,10 +102,12 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       this.selectedStartYear > this.selectedEndYear
     ) {
       this.filterErrorMessage = 'ปีเริ่มต้นต้องไม่มากกว่าปีสิ้นสุด';
+      this.cdr.markForCheck();
       return;
     }
     this.filterErrorMessage = '';
     this.isLoading = true;
+    this.cdr.markForCheck();
     this.executiveService
       .getDashboard(this.selectedStartYear ?? undefined, this.selectedEndYear ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -220,7 +222,7 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
         type: 'bar',
         height: 320,
         toolbar: { show: false },
-        fontFamily: 'Inter, Prompt, sans-serif',
+        fontFamily: "'IBM Plex Sans Thai', system-ui, sans-serif",
         dropShadow: {
           enabled: true,
           top: 3,
@@ -272,8 +274,11 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       },
     };
 
-    this.unitChart = new ApexCharts(document.querySelector('#apexUnitComparison'), options);
-    this.unitChart.render();
+    const unitEl = document.querySelector('#apexUnitComparison');
+    if (unitEl) {
+      this.unitChart = new ApexCharts(unitEl, options);
+      this.unitChart.render();
+    }
   }
 
   private renderScopeBreakdown(ApexCharts: any) {
@@ -291,7 +296,7 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       chart: {
         type: 'donut',
         height: 320,
-        fontFamily: 'Inter, Prompt, sans-serif',
+        fontFamily: "'IBM Plex Sans Thai', system-ui, sans-serif",
         dropShadow: {
           enabled: true,
           top: 6,
@@ -353,8 +358,11 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       },
     };
 
-    this.scopeChart = new ApexCharts(document.querySelector('#apexScopeBreakdown'), options);
-    this.scopeChart.render();
+    const scopeEl = document.querySelector('#apexScopeBreakdown');
+    if (scopeEl) {
+      this.scopeChart = new ApexCharts(scopeEl, options);
+      this.scopeChart.render();
+    }
   }
 
   private renderSparklines(ApexCharts: any) {

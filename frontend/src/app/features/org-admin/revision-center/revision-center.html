@@ -163,6 +163,7 @@
 
   <app-confirm-dialog
     [open]="confirmOpen"
+    [busy]="isSaving"
     [title]="confirmTitle"
     [message]="confirmMessage"
     [variant]="pendingAction === 'sendToUser' ? 'danger' : 'primary'"

@@ -10,12 +10,9 @@
 }
 
 .exec-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 /* --- Hero Section: Executive Intelligence --- */
@@ -53,10 +50,10 @@
   padding-bottom: 1.25rem;
 }
 
-.hero-title-group h1 {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+.hero-title-group .hero-section-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--color-text-main);
   margin-bottom: 0.5rem;
 }

@@ -4,31 +4,9 @@
   padding: 32px 24px;
 }
 
-/* ════════ HEADER ════════ */
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-}
-
+/* Global .page-header / .page-title / .page-subtitle live in styles/_layouts.css */
 .header-left {
   flex: 1;
-}
-
-.page-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--color-text-main);
-  margin: 0 0 8px 0;
-  letter-spacing: -0.02em;
-}
-
-.page-subtitle {
-  font-size: 0.95rem;
-  color: var(--color-text-muted);
-  margin: 0;
-  line-height: 1.5;
 }
 
 .header-right {
