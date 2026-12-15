@@ -56,7 +56,7 @@ export class AdminCriteriaComponent implements OnInit {
       .trim()
       .toUpperCase()
       .replace(/[\s_]/g, '');
-    return role === 'SYSTEMADMIN' || role === 'ADMIN';
+    return role === 'SYSTEMADMIN';
   }
 
   ngOnInit() {

@@ -35,14 +35,14 @@ export class AdminUsersComponent implements OnInit {
 
   users: User[] = [];
   isLoading = true;
-  activeTab: 'ALL' | 'ADMIN' | 'ASSESSOR' | 'ADMIN_ORG' | 'MEMBER' = 'ALL';
+  activeTab: 'ALL' | 'SYSTEM_ADMIN' | 'ASSESSOR' | 'ADMIN_ORG' | 'MEMBER' = 'ALL';
   searchText: string = '';
 
   get countByRole() {
     return {
       all: this.users.length,
       admin: this.users.filter((u) =>
-        ['System Admin', 'SYSTEM_ADMIN', 'ADMIN'].includes(String(u.role).trim()),
+        ['System Admin', 'SYSTEM_ADMIN'].includes(String(u.role).trim()),
       ).length,
       assessor: this.users.filter((u) => ['Assessor', 'ASSESSOR'].includes(String(u.role).trim()))
         .length,
@@ -54,7 +54,6 @@ export class AdminUsersComponent implements OnInit {
           ![
             'System Admin',
             'SYSTEM_ADMIN',
-            'ADMIN',
             'Assessor',
             'ASSESSOR',
             'Organization Admin',
@@ -99,7 +98,7 @@ export class AdminUsersComponent implements OnInit {
     const role = (user?.role || '').toUpperCase().trim().split(' ').join('_');
 
     // Exact match to prevent Organization Admin from being identified as System Admin
-    this.isSystemAdmin = role === 'SYSTEM_ADMIN' || role === 'ADMIN';
+    this.isSystemAdmin = role === 'SYSTEM_ADMIN';
     this.isOrgAdmin = role === 'ORGANIZATION_ADMIN' || role === 'ORG_ADMIN';
 
     this.currentOrgId = this.authService.getOrganizationId();
@@ -372,7 +371,7 @@ export class AdminUsersComponent implements OnInit {
       });
   }
 
-  setTab(tab: 'ALL' | 'ADMIN' | 'ASSESSOR' | 'ADMIN_ORG' | 'MEMBER') {
+  setTab(tab: 'ALL' | 'SYSTEM_ADMIN' | 'ASSESSOR' | 'ADMIN_ORG' | 'MEMBER') {
     this.activeTab = tab;
   }
 
@@ -380,9 +379,9 @@ export class AdminUsersComponent implements OnInit {
     // First apply tab filter
     let filtered = this.users;
 
-    if (this.activeTab === 'ADMIN') {
+    if (this.activeTab === 'SYSTEM_ADMIN') {
       filtered = filtered.filter((u) =>
-        ['System Admin', 'SYSTEM_ADMIN', 'ADMIN'].includes(String(u.role).trim()),
+        ['System Admin', 'SYSTEM_ADMIN'].includes(String(u.role).trim()),
       );
     } else if (this.activeTab === 'ASSESSOR') {
       filtered = filtered.filter((u) => ['Assessor', 'ASSESSOR'].includes(String(u.role).trim()));
@@ -396,7 +395,6 @@ export class AdminUsersComponent implements OnInit {
           ![
             'System Admin',
             'SYSTEM_ADMIN',
-            'ADMIN',
             'Assessor',
             'ASSESSOR',
             'Organization Admin',

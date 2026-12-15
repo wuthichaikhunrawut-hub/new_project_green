@@ -66,9 +66,9 @@
         <li class="nav-item">
           <a
             class="nav-link"
-            [class.active]="activeTab === 'ADMIN'"
-            [class.fw-bold]="activeTab === 'ADMIN'"
-            (click)="setTab('ADMIN')"
+            [class.active]="activeTab === 'SYSTEM_ADMIN'"
+            [class.fw-bold]="activeTab === 'SYSTEM_ADMIN'"
+            (click)="setTab('SYSTEM_ADMIN')"
             class="cursor-pointer"
           >
             <i class="fa-solid fa-user-shield me-2"></i>แอดมินระบบ
@@ -191,12 +191,10 @@
                         'bg-primary-subtle text-primary': [
                           'System Admin',
                           'SYSTEM_ADMIN',
-                          'ADMIN',
                         ].includes(user.role),
                         'bg-warning-subtle text-warning-emphasis': user.role === 'ASSESSOR',
                         'bg-info-subtle text-info': user.role === 'ORG_ADMIN',
                         'bg-light text-dark border': ![
-                          'ADMIN',
                           'SYSTEM_ADMIN',
                           'ASSESSOR',
                           'ORG_ADMIN',

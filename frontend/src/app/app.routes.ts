@@ -61,7 +61,7 @@ export const routes: Routes = [
           import('./features/dashboard/main-dashboard').then((m) => m.DashboardComponent),
         title: 'Green Sync - ภาพรวมระบบ',
         canActivate: [RoleGuard],
-        data: { roles: ['USER', 'EXECUTIVE', 'EMPLOYEE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
+        data: { roles: ['EXECUTIVE', 'EMPLOYEE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
         path: 'ai-assistant',
@@ -69,7 +69,7 @@ export const routes: Routes = [
           import('./features/ai-assistant/ai-assistant').then((m) => m.AiAssistantComponent),
         title: 'GreenBot AI Assistant - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['USER', 'EXECUTIVE', 'EMPLOYEE', 'SYSTEM_ADMIN', 'ORG_ADMIN', 'ASSESSOR'] },
+        data: { roles: ['EXECUTIVE', 'EMPLOYEE', 'SYSTEM_ADMIN', 'ORG_ADMIN', 'ASSESSOR'] },
       },
       {
         path: 'admin/dashboard',
@@ -240,7 +240,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/chatbot/chatbot').then((m) => m.ChatbotComponent),
         title: 'แชทบอท AI - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE'] },
       },
       {
         path: 'assessor/notifications',
@@ -268,14 +268,14 @@ export const routes: Routes = [
           import('./features/carbon-logs/carbon-logs').then((m) => m.CarbonLogsComponent),
         title: 'บันทึกก๊าซเรือนกระจก',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'ai-scan',
         loadComponent: () => import('./features/ai-scan/ai-scan').then((m) => m.AiScanComponent),
         title: 'AI Scan - วิเคราะห์ภาพถ่ายเพื่อลดคาร์บอน',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
 
       // GROUP 2: GREEN OFFICE ASSESSMENTS
@@ -285,7 +285,7 @@ export const routes: Routes = [
           import('./features/green-office/form/form').then((m) => m.GreenOfficeFormComponent),
         title: 'แบบประเมินตนเอง - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'assessment/category/:id',
@@ -293,7 +293,7 @@ export const routes: Routes = [
           import('./features/assessment/category/category').then((m) => m.CategoryPageComponent),
         title: 'แบบประเมินตนเอง - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'green-office/evidence',
@@ -303,7 +303,7 @@ export const routes: Routes = [
           ),
         title: 'จัดการไฟล์หลักฐาน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'org-admin/revision-center',
@@ -369,7 +369,7 @@ export const routes: Routes = [
           import('./features/org/profile/org-profile').then((m) => m.OrgProfileComponent),
         title: 'ข้อมูลหน่วยงาน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
 
       {
@@ -388,7 +388,7 @@ export const routes: Routes = [
           import('./features/requests/requests').then((m) => m.RequestsComponent),
         title: 'จัดการคำขอรับรอง - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'ASSESSOR', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'ASSESSOR', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'requests/create',
@@ -414,7 +414,7 @@ export const routes: Routes = [
           import('./features/subscription/subscription').then((m) => m.SubscriptionComponent),
         title: 'แพ็กเกจการใช้งาน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'subscription/billing',
@@ -422,7 +422,7 @@ export const routes: Routes = [
           import('./features/subscription/billing/billing').then((m) => m.BillingComponent),
         title: 'จัดการการชำระเงิน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
       },
       {
         path: 'notifications',
@@ -432,14 +432,14 @@ export const routes: Routes = [
           ),
         title: 'การแจ้งเตือน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE', 'ASSESSOR'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE', 'ASSESSOR'] },
       },
       {
         path: 'support',
         loadComponent: () => import('./features/support/support').then((m) => m.SupportComponent),
         title: 'ศูนย์ช่วยเหลือ - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['ORG_ADMIN', 'USER', 'EMPLOYEE', 'EXECUTIVE', 'ASSESSOR'] },
+        data: { roles: ['ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE', 'ASSESSOR'] },
       },
     ],
   },

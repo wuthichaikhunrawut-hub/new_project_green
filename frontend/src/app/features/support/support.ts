@@ -53,7 +53,7 @@ export class SupportComponent implements OnInit {
       if (user) {
         this.currentUserEmail = user.email || '';
         const role = String(user.role).toUpperCase().trim().replace(' ', '_');
-        if (role === 'SYSTEM_ADMIN' || role === 'ADMIN') {
+        if (role === 'SYSTEM_ADMIN') {
           this.isAdmin = true;
           setTimeout(() => {
             this.loadTicketsForAdmin();

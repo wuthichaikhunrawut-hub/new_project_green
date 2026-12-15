@@ -67,7 +67,6 @@ export class RoleGuard implements CanActivate {
     const normalizedRole = String(role).toUpperCase().trim().split(' ').join('_');
     switch (normalizedRole) {
       case 'SYSTEM_ADMIN':
-      case 'ADMIN':
         this.router.navigate(['/admin/dashboard']);
         break;
       case 'ORG_ADMIN':
@@ -81,7 +80,6 @@ export class RoleGuard implements CanActivate {
         this.router.navigate(['/executive/dashboard']);
         break;
       case 'EMPLOYEE':
-      case 'USER':
         this.router.navigate(['/dashboard']);
         break;
       default:

@@ -76,10 +76,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       .toUpperCase()
       .split(' ')
       .join('_');
-    if (r === 'SYSTEM_ADMIN' || r === 'ADMIN') return 'SYSTEM_ADMIN';
+    if (r === 'SYSTEM_ADMIN') return 'SYSTEM_ADMIN';
     if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ORG_ADMIN';
     if (r === 'EXECUTIVE') return 'EXECUTIVE';
-    return 'USER';
+    return 'EMPLOYEE';
   }
 
   get isOrgAdminOrExecutive(): boolean {

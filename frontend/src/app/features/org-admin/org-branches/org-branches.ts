@@ -104,7 +104,7 @@ export class OrgBranchesComponent implements OnInit {
           const r = String(u.role || '')
             .trim()
             .toUpperCase();
-          return !['SYSTEM_ADMIN', 'ADMIN', 'ASSESSOR'].includes(r);
+          return !['SYSTEM_ADMIN', 'ASSESSOR'].includes(r);
         });
         this.mapEmployees();
         this.isLoading = false;
