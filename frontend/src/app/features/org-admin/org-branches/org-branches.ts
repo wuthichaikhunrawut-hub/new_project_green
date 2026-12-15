@@ -1,5 +1,5 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -40,6 +40,14 @@ export class OrgBranchesComponent implements OnInit {
   showModal = false;
   editingBranch: Partial<OrgBranch> | null = null;
   orgId: number | null = null;
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isSaving) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
 
   ngOnInit(): void {
     this.orgId = this.authService.getOrganizationId();
@@ -110,7 +118,7 @@ export class OrgBranchesComponent implements OnInit {
     });
   }
 
-  mapEmployees() {
+  mapEmployees(autoAssign = true) {
     this.branchEmployeesMap.clear();
     this.branches.forEach((b) => {
       if (b.id != null) {
@@ -140,7 +148,7 @@ export class OrgBranchesComponent implements OnInit {
         }
         this.branchEmployeesMap.get(currentBranchId)!.push(emp);
       } else {
-        if (mainBranch && mainBranch.id != null) {
+        if (autoAssign && mainBranch && mainBranch.id != null) {
           emp.org_unit_id = mainBranch.id;
           if (emp.organization_unit) {
             emp.organization_unit.id = mainBranch.id;
@@ -198,36 +206,42 @@ export class OrgBranchesComponent implements OnInit {
   }
 
   closeModal() {
+    if (this.isSaving) return;
     this.showModal = false;
     this.editingBranch = null;
   }
 
   saveBranch() {
-    if (!this.editingBranch || !this.editingBranch.unit_name) return;
+    if (!this.editingBranch || !this.editingBranch.unit_name || this.isSaving) return;
     this.isSaving = true;
+    this.cdr.markForCheck();
 
     if (this.editingBranch.id) {
       this.branchesService.updateBranch(this.editingBranch.id, this.editingBranch).subscribe({
         next: () => {
+          this.isSaving = false;
           this.closeModal();
           this.loadData();
-          this.isSaving = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.toast.error('เกิดข้อผิดพลาดในการบันทึกสาขา');
           this.isSaving = false;
+          this.cdr.markForCheck();
         },
       });
     } else {
       this.branchesService.createBranch(this.orgId!, this.editingBranch).subscribe({
         next: () => {
+          this.isSaving = false;
           this.closeModal();
           this.loadData();
-          this.isSaving = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.toast.error('เกิดข้อผิดพลาดในการสร้างสาขา');
           this.isSaving = false;
+          this.cdr.markForCheck();
         },
       });
     }
@@ -239,23 +253,30 @@ export class OrgBranchesComponent implements OnInit {
   }
 
   confirmDelete() {
-    if (this.branchToDelete) {
+    if (this.branchToDelete && !this.isSaving) {
+      this.isSaving = true;
+      this.cdr.markForCheck();
       this.branchesService.deleteBranch(this.branchToDelete).subscribe({
         next: () => {
           this.toast.success('ลบสาขาสำเร็จ');
-          this.loadData();
+          this.isSaving = false;
           this.cancelDelete();
+          this.loadData();
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Failed to delete branch', err);
           this.toast.error('ไม่สามารถลบสาขาได้ กรุณาลองใหม่อีกครั้ง');
+          this.isSaving = false;
           this.cancelDelete();
+          this.cdr.markForCheck();
         },
       });
     }
   }
 
   cancelDelete() {
+    if (this.isSaving) return;
     this.showDeleteConfirm = false;
     this.branchToDelete = null;
   }
@@ -277,10 +298,13 @@ export class OrgBranchesComponent implements OnInit {
               emp.organization_unit = { id: branchId } as any;
             }
           }
-          this.mapEmployees();
+          this.mapEmployees(false);
           this.cdr.markForCheck();
         },
-        error: () => this.toast.error('ไม่สามารถอัปเดตสังกัดของพนักงานได้'),
+        error: () => {
+          this.toast.error('ไม่สามารถอัปเดตสังกัดของพนักงานได้');
+          this.cdr.markForCheck();
+        },
       });
   }
 }

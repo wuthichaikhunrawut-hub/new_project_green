@@ -97,7 +97,7 @@ export class ExecutiveLeaderboardComponent implements OnInit, OnDestroy {
           type: 'bar',
           height: 350,
           toolbar: { show: false },
-          fontFamily: 'Prompt, Inter, sans-serif',
+          fontFamily: "'IBM Plex Sans Thai', system-ui, sans-serif",
         },
         series: [
           {
@@ -135,8 +135,11 @@ export class ExecutiveLeaderboardComponent implements OnInit, OnDestroy {
         },
       };
 
-      this.rankChart = new ApexCharts(document.querySelector('#rankChart'), options);
-      this.rankChart.render();
+      const rankEl = document.querySelector('#rankChart');
+      if (rankEl) {
+        this.rankChart = new ApexCharts(rankEl, options);
+        this.rankChart.render();
+      }
     });
   }
 }

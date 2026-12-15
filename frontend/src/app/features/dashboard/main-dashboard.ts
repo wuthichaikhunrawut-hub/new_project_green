@@ -131,26 +131,28 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    this.subscriptionService.getMyQuotas().subscribe({
-      next: (quotas) => {
-        this.quotaWarnings = [];
-        (quotas || []).forEach((q: any) => {
-          const used = q.used || 0;
-          const limit = q.limit || 0;
-          const featName = q.feature_name || q.feature_code || 'โควตา';
-          if (limit > 0) {
-            const usagePercent = (used / limit) * 100;
-            if (usagePercent >= 80) {
-              this.quotaWarnings.push(
-                `แจ้งเตือนสิทธิ์การใช้งาน: คุณใช้โควตาสำหรับ "${featName}" ไปแล้ว ${usagePercent.toFixed(0)}% (${used}/${limit})`,
-              );
+    if (this.isOrgAdminOrExecutive) {
+      this.subscriptionService.getMyQuotas().subscribe({
+        next: (quotas) => {
+          this.quotaWarnings = [];
+          (quotas || []).forEach((q: any) => {
+            const used = q.used || 0;
+            const limit = q.limit || 0;
+            const featName = q.feature_name || q.feature_code || 'โควตา';
+            if (limit > 0) {
+              const usagePercent = (used / limit) * 100;
+              if (usagePercent >= 80) {
+                this.quotaWarnings.push(
+                  `แจ้งเตือนสิทธิ์การใช้งาน: คุณใช้โควตาสำหรับ "${featName}" ไปแล้ว ${usagePercent.toFixed(0)}% (${used}/${limit})`,
+                );
+              }
             }
-          }
-        });
-        this.cdr.markForCheck();
-      },
-      error: (err) => console.error('Failed to load quotas for warning', err),
-    });
+          });
+          this.cdr.markForCheck();
+        },
+        error: (err) => console.error('Failed to load quotas for warning', err),
+      });
+    }
 
     const orgId = this.authService.getOrganizationId();
     if (orgId) {
@@ -160,13 +162,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.cdr.markForCheck();
       });
 
-      this.http.get<any[]>(`${environment.apiUrl}/audit-logs?org_id=${orgId}&limit=5`).subscribe({
-        next: (logs: any[]) => {
-          this.recentActivities = logs || [];
-          this.cdr.markForCheck();
-        },
-        error: (err: any) => console.error('Failed to fetch recent activities', err),
-      });
+      if (this.roleKey === 'ORG_ADMIN' || this.roleKey === 'SYSTEM_ADMIN') {
+        this.http.get<any[]>(`${environment.apiUrl}/audit-logs?org_id=${orgId}&limit=5`).subscribe({
+          next: (logs: any[]) => {
+            this.recentActivities = logs || [];
+            this.cdr.markForCheck();
+          },
+          error: (err: any) => console.error('Failed to fetch recent activities', err),
+        });
+      }
     }
 
     this.greenService.getCriteriaList().subscribe((criteria) => {

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnInit,
+  inject,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrgAdminService } from '../services/org-admin.service';
@@ -38,6 +45,14 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
   editingLogId: number | null = null;
   editingUsageAmount: number | null = null;
 
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isSaving) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
   ngOnInit(): void {
     this.load();
   }
@@ -67,7 +82,7 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
   }
 
   openSendToUser(): void {
-    if (!this.activeRevision) return;
+    if (!this.activeRevision || this.isSaving) return;
     this.pendingAction = 'sendToUser';
     this.confirmTitle = 'ส่งต่อให้ผู้ใช้งานแก้ไข';
     this.confirmMessage = 'ยืนยันการส่งรายการนี้ต่อให้ผู้ใช้งานในองค์กรแก้ไขข้อมูล';
@@ -75,7 +90,7 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
   }
 
   openResubmit(): void {
-    if (!this.activeRevision) return;
+    if (!this.activeRevision || this.isSaving) return;
     this.pendingAction = 'resubmit';
     this.confirmTitle = 'ส่งกลับให้ผู้ตรวจประเมิน';
     this.confirmMessage = 'ยืนยันการส่งรายการนี้กลับไปให้ผู้ตรวจประเมินตรวจซ้ำ';
@@ -83,14 +98,16 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
   }
 
   onConfirmCancel(): void {
+    if (this.isSaving) return;
     this.confirmOpen = false;
     this.pendingAction = null;
   }
 
   onConfirmOk(): void {
-    if (!this.activeRevision || !this.pendingAction) return;
+    if (!this.activeRevision || !this.pendingAction || this.isSaving) return;
     this.confirmOpen = false;
     this.isSaving = true;
+    this.cdr.markForCheck();
     const assessmentId = this.activeRevision.id;
 
     if (this.pendingAction === 'sendToUser') {
@@ -103,6 +120,7 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
         error: () => {
           this.isSaving = false;
           this.toast.error('ส่งกลับผู้ใช้งานไม่สำเร็จ');
+          this.cdr.markForCheck();
         },
       });
     } else {
@@ -115,6 +133,7 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
         error: () => {
           this.isSaving = false;
           this.toast.error('ส่งกลับผู้ตรวจประเมินไม่สำเร็จ');
+          this.cdr.markForCheck();
         },
       });
     }
@@ -127,16 +146,19 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
   }
 
   cancelEditCarbon(): void {
+    if (this.isSaving) return;
     this.editingLogId = null;
     this.editingUsageAmount = null;
   }
 
   saveCarbon(log: CarbonLog): void {
+    if (this.isSaving) return;
     if (this.editingUsageAmount === null || this.editingUsageAmount < 0) {
       this.toast.error('ค่าการใช้งานไม่ถูกต้อง');
       return;
     }
     this.isSaving = true;
+    this.cdr.markForCheck();
     this.carbonService
       .updateLog(String(log.id), {
         usage_amount: this.editingUsageAmount,
@@ -151,6 +173,7 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
         error: () => {
           this.isSaving = false;
           this.toast.error('แก้ไขข้อมูลคาร์บอนไม่สำเร็จ');
+          this.cdr.markForCheck();
         },
       });
   }

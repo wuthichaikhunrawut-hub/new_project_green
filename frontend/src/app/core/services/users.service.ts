@@ -54,6 +54,18 @@ export class UsersService {
     return this.http.put<User>(`${this.apiUrl}/${id}`, userData, { headers: this.getHeaders() });
   }
 
+  updateMyProfile(payload: {
+    first_name?: string;
+    last_name?: string;
+    profile_image?: string;
+    phone?: string;
+    bio?: string;
+  }): Observable<User> {
+    return this.http.patch<User>(`${this.apiUrl}/profile/me`, payload, {
+      headers: this.getHeaders(),
+    });
+  }
+
   deleteUser(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }

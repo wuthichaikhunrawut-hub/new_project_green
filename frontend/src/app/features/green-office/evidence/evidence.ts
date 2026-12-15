@@ -1,5 +1,5 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UploadService } from '../../../core/services/upload.service';
@@ -167,6 +167,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       error: (err) => {
         console.error('Upload error:', err);
         this.isUploading = false;
+        this.cdr.markForCheck();
         this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดไฟล์');
       },
     });
@@ -235,12 +236,22 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       error: (err) => {
         console.error('Delete error:', err);
         this.isUploading = false;
+        this.cdr.markForCheck();
         this.toast.error('เกิดข้อผิดพลาดในการลบไฟล์');
       },
     });
   }
 
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isUploading) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
   cancelDelete() {
+    if (this.isUploading) return;
     this.showDeleteConfirm = false;
     this.fileToDeleteId = null;
   }
@@ -289,6 +300,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       error: (err) => {
         console.error('Update error:', err);
         this.isUploading = false;
+        this.cdr.markForCheck();
         this.toast.error('เกิดข้อผิดพลาดในการอัปเดตหมวดหมู่');
       },
     });

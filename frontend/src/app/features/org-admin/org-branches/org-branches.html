@@ -177,7 +177,12 @@
         <h3 class="text-lg font-bold text-slate-800">
           {{ editingBranch?.id ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่' }}
         </h3>
-        <button (click)="closeModal()" class="text-slate-400 hover:text-slate-600">
+        <button
+          type="button"
+          (click)="closeModal()"
+          [disabled]="isSaving"
+          class="text-slate-400 hover:text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
@@ -221,15 +226,18 @@
 
       <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
         <button
+          type="button"
           (click)="closeModal()"
-          class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
+          [disabled]="isSaving"
+          class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-pill transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           ยกเลิก
         </button>
         <button
+          type="button"
           (click)="saveBranch()"
           [disabled]="isSaving || !editingBranch?.unit_name"
-          class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2"
+          class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-pill transition-colors disabled:opacity-50 flex items-center gap-2"
         >
           @if (isSaving) {
             <i class="fa-solid fa-spinner animate-spin"></i>
@@ -243,6 +251,7 @@
 
 <app-confirm-dialog
   [open]="showDeleteConfirm"
+  [busy]="isSaving"
   title="ยืนยันการลบสาขา"
   message="ยืนยันการลบสาขานี้หรือไม่? พนักงานในสาขานี้จะถูกยกเลิกการผูกมัดสาขาทันที"
   confirmLabel="ลบข้อมูล"

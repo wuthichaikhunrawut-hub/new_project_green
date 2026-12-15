@@ -23,11 +23,11 @@
       <!-- Goal Setting Form -->
       <div class="lg:col-span-1 space-y-6">
         <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5">
-          <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">Update Net Zero Goal</h3>
+          <h3 class="text-base font-semibold leading-6 text-gray-900 mb-4">ปรับปรุงเป้าหมาย Net Zero</h3>
           <form class="space-y-4" (submit)="$event.preventDefault(); saveGoal()">
             <div>
               <label for="baseline" class="block text-sm font-medium leading-6 text-gray-900"
-                >Reduction Target (%)</label
+                >เป้าหมายการลดคาร์บอน (%)</label
               >
               <div class="mt-2">
                 <input
@@ -39,13 +39,13 @@
                   [(ngModel)]="targetPercent"
                   required
                   class="block w-full rounded-xl border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6"
-                  placeholder="e.g. 50"
+                  placeholder="เช่น 50"
                 />
               </div>
             </div>
             <div>
               <label for="target-year" class="block text-sm font-medium leading-6 text-gray-900"
-                >Target Year</label
+                >ปีเป้าหมาย (ค.ศ.)</label
               >
               <div class="mt-2">
                 <input
@@ -57,7 +57,7 @@
                   [(ngModel)]="targetYear"
                   required
                   class="block w-full rounded-xl border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6"
-                  placeholder="e.g. 2030"
+                  placeholder="เช่น 2030"
                 />
               </div>
             </div>
@@ -83,7 +83,7 @@
           <div
             class="border-b border-gray-200 px-6 py-4 flex items-center justify-between bg-slate-50/50"
           >
-            <h3 class="text-base font-semibold leading-6 text-gray-900">Active Goals</h3>
+            <h3 class="text-base font-semibold leading-6 text-gray-900">เป้าหมายที่กำลังดำเนินการ</h3>
             <span class="text-xs text-gray-500 font-medium">{{ orgName }}</span>
           </div>
 

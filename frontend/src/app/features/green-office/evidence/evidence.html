@@ -606,6 +606,7 @@
 
   <app-confirm-dialog
     [open]="showDeleteConfirm"
+    [busy]="isUploading"
     title="ยืนยันการลบไฟล์หลักฐาน"
     message="คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานนี้ถาวร? การกระทำนี้ไม่สามารถย้อนกลับได้"
     confirmLabel="ลบข้อมูล"
