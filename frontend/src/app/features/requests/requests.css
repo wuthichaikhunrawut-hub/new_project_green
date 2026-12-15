@@ -11,23 +11,7 @@
   padding-bottom: 3rem;
 }
 
-.page-header {
-  margin-bottom: 2rem;
-}
-
-.page-title {
-  font-size: 1.75rem;
-  font-weight: 700 !important;
-  color: var(--color-primary) !important;
-  margin: 0;
-  line-height: 1.15;
-}
-
-.page-subtitle {
-  font-size: 0.95rem;
-  color: var(--color-text-muted);
-  font-weight: 500;
-}
+/* Global .page-header / .page-title / .page-subtitle live in styles/_layouts.css */
 
 /* Card glassmorphism styling */
 .card {

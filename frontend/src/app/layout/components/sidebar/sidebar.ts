@@ -45,6 +45,7 @@ export interface SidebarNavSection {
 
 const COMMON_SUPPORT_SECTION: SidebarNavSection = {
   label: 'ช่วยเหลือและสนับสนุน',
+  dividerBefore: true,
   items: [{ label: 'ศูนย์ช่วยเหลือ', link: '/support', icon: 'headset' }],
 };
 
@@ -241,7 +242,7 @@ export class SidebarComponent implements OnInit {
     if (role === 'ORG_ADMIN') {
       return [
         {
-          label: 'แดชบอร์ดภาพรวม',
+          label: 'ภาพรวม',
           items: [
             { label: 'แดชบอร์ดองค์กร', link: '/dashboard', icon: 'dashboard' },
             {
@@ -286,6 +287,10 @@ export class SidebarComponent implements OnInit {
         },
         {
           label: 'แพ็กเกจและบัญชี',
+          collapsible: true,
+          defaultOpen: false,
+          dividerBefore: true,
+          categoryIcon: 'credit-card',
           items: [
             { label: 'แพ็กเกจการใช้งาน', link: '/subscription', icon: 'package', exact: true },
             { label: 'การใช้งานโควตา', link: '/org-admin/quota-usage', icon: 'chart-pie' },
@@ -300,7 +305,7 @@ export class SidebarComponent implements OnInit {
     if (role === 'EXECUTIVE') {
       return [
         {
-          label: 'แดชบอร์ดภาพรวม',
+          label: 'ภาพรวม',
           items: [{ label: 'แดชบอร์ดผู้บริหาร', link: '/executive/dashboard', icon: 'chart-line' }],
         },
         {
@@ -310,13 +315,11 @@ export class SidebarComponent implements OnInit {
               label: 'ทำเนียบผลงานรายสาขา',
               link: '/executive/leaderboard',
               icon: 'trophy',
-              iconClass: 'text-amber-500',
             },
             {
               label: 'ประเมิน Green Office รายหมวด',
               link: '/executive/audit-summary',
               icon: 'checklist',
-              iconClass: 'text-emerald-600',
             },
           ],
         },
@@ -329,6 +332,10 @@ export class SidebarComponent implements OnInit {
         },
         {
           label: 'แพ็กเกจและบัญชี',
+          collapsible: true,
+          defaultOpen: false,
+          dividerBefore: true,
+          categoryIcon: 'credit-card',
           items: [
             { label: 'แพ็กเกจการใช้งาน', link: '/subscription', icon: 'package', exact: true },
             { label: 'การใช้งานโควตา', link: '/org-admin/quota-usage', icon: 'chart-pie' },
@@ -342,8 +349,17 @@ export class SidebarComponent implements OnInit {
     if (role === 'ASSESSOR') {
       return [
         {
-          label: 'แดชบอร์ดภาพรวม',
-          items: [{ label: 'คอนโซลผู้ตรวจ', link: '/assessor/dashboard', icon: 'dashboard' }],
+          label: 'ภาพรวม',
+          items: [
+            { label: 'คอนโซลผู้ตรวจ', link: '/assessor/dashboard', icon: 'dashboard' },
+            {
+              label: 'ผู้ช่วย AI (GreenBot)',
+              link: '/ai-assistant',
+              icon: 'robot',
+              badgeText: 'AI',
+              badgeVariant: 'ai',
+            },
+          ],
         },
         {
           label: 'งานตรวจประเมิน',
@@ -366,16 +382,10 @@ export class SidebarComponent implements OnInit {
         },
         {
           label: 'บัญชีผู้ตรวจ',
+          dividerBefore: true,
           items: [
             { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
             { label: 'โปรไฟล์ผู้ตรวจ', link: '/assessor/profile', icon: 'user-shield' },
-            {
-              label: 'ผู้ช่วย AI (GreenBot)',
-              link: '/ai-assistant',
-              icon: 'robot',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
           ],
         },
         COMMON_SUPPORT_SECTION,
@@ -385,7 +395,7 @@ export class SidebarComponent implements OnInit {
     if (role === 'USER' || role === 'EMPLOYEE') {
       return [
         {
-          label: 'แดชบอร์ดภาพรวม',
+          label: 'ภาพรวม',
           items: [{ label: 'แดชบอร์ด', link: '/dashboard', icon: 'dashboard' }],
         },
         {
@@ -411,6 +421,7 @@ export class SidebarComponent implements OnInit {
         },
         {
           label: 'บัญชีและการตั้งค่า',
+          dividerBefore: true,
           items: [
             { label: 'โปรไฟล์', link: '/org/profile', icon: 'id-card' },
             { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },

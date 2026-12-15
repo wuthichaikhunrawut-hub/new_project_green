@@ -1,18 +1,13 @@
-<div class="min-h-screen bg-gray-50/70 px-4 sm:px-6 lg:px-8 py-8">
-  <!-- ── Page Header ── -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-    <div>
-      <div class="flex items-center gap-3 mb-1">
-        <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
-          <i class="fa-solid fa-folder-open text-blue-600 text-base"></i>
-        </div>
-        <h1 class="page-title">จัดการไฟล์หลักฐาน</h1>
-      </div>
-      <p class="page-subtitle">อัปโหลดและจัดการเอกสารสนับสนุนสำหรับการประเมิน Green Office</p>
+<div class="container-fluid p-4 animate-in">
+  <!-- Standard Page Header -->
+  <div class="page-header mb-4">
+    <div class="page-header-left">
+      <h2 class="page-title">จัดการไฟล์หลักฐาน</h2>
+      <p class="page-subtitle mb-0">อัปโหลดและจัดการเอกสารสนับสนุนสำหรับการประเมิน Green Office</p>
     </div>
-    <div class="shrink-0">
+    <div class="page-actions">
       <span
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-xs font-bold text-blue-600"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-pill bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700"
       >
         <i class="fa-solid fa-file-lines text-[10px]"></i>
         {{ files.length }} เอกสาร
