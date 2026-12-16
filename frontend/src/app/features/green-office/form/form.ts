@@ -147,6 +147,15 @@ export class GreenOfficeFormComponent implements OnInit {
       const catNum = item.category_number ?? 1;
       catNums.add(catNum);
       if (!grouped[catNum]) grouped[catNum] = [];
+      // No silent fallback for max_score — a guessed default (the old code used "?? 5") let a
+      // category 1-6 criterion whose real max_score is 4 quietly look like it could score 5. If
+      // the API ever omits it, surface that loudly instead of rendering a wrong-but-plausible UI;
+      // score-selector independently refuses to render any button when allowedValues is empty.
+      if (item.max_score == null) {
+        console.error(
+          `[GreenOfficeForm] criteria ${item.criteria_code ?? item.id} is missing max_score from the API`,
+        );
+      }
       grouped[catNum].push({
         detailId: detail.id,
         id: item.criteria_code || String(item.id),
@@ -157,7 +166,7 @@ export class GreenOfficeFormComponent implements OnInit {
         details: detail.applicant_comment || '',
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
         status: detail.self_score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
-        max_score: item.max_score ?? 5,
+        max_score: item.max_score,
         scoreType: (item.score_type as ScoreType) ?? 'LEVEL_0_5',
         allowedValues: item.allowed_values ?? [],
       });
@@ -185,6 +194,17 @@ export class GreenOfficeFormComponent implements OnInit {
     }
   }
 
+  // No silent "|| 5" fallback — a missing max_score must shrink the computed total (contributes
+  // 0) rather than silently assume a plausible-looking but wrong value. Logs once per call so a
+  // persistently-missing field from the API is impossible to miss during testing.
+  private safeMaxScore(q: Question): number {
+    if (q.max_score == null) {
+      console.error(`[GreenOfficeForm] criteria ${q.id} has no max_score — excluded from totals`);
+      return 0;
+    }
+    return q.max_score;
+  }
+
   recalculateAllCategoriesProgress() {
     this.categories.forEach((cat) => {
       const questions = this.allQuestions[cat.id] ?? [];
@@ -195,7 +215,7 @@ export class GreenOfficeFormComponent implements OnInit {
         questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
       const sumScores = questions.reduce((acc, q) => acc + (q.score || 0), 0);
-      const maxPossible = questions.reduce((acc, q) => acc + (q.max_score || 5), 0);
+      const maxPossible = questions.reduce((acc, q) => acc + this.safeMaxScore(q), 0);
       cat.currentScore =
         maxPossible > 0 ? Number(((sumScores / maxPossible) * cat.totalWeight).toFixed(2)) : 0;
 
@@ -246,7 +266,11 @@ export class GreenOfficeFormComponent implements OnInit {
 
   get filteredQuestions(): Question[] {
     if (!this.activeSubCategory) return this.questions;
-    return this.questions.filter((q) => q.id.startsWith(this.activeSubCategory + '.'));
+    // "7.1" is both a subcategory AND its own single leaf criterion (no "7.1.N" children), so
+    // a plain startsWith(sub + '.') check excludes it entirely — it must also match by equality.
+    return this.questions.filter(
+      (q) => q.id === this.activeSubCategory || q.id.startsWith(this.activeSubCategory + '.'),
+    );
   }
 
   // 7.2.x's codes ("7.2.1".."7.2.5") all fall under subcategory "7.2" — 7.1 is its own
@@ -395,7 +419,7 @@ export class GreenOfficeFormComponent implements OnInit {
         questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
       const sumScores = questions.reduce((acc, q) => acc + (q.score || 0), 0);
-      const maxPossible = questions.reduce((acc, q) => acc + (q.max_score || 5), 0);
+      const maxPossible = questions.reduce((acc, q) => acc + this.safeMaxScore(q), 0);
       cat.currentScore =
         maxPossible > 0 ? Number(((sumScores / maxPossible) * cat.totalWeight).toFixed(2)) : 0;
 
@@ -619,20 +643,6 @@ export class GreenOfficeFormComponent implements OnInit {
 
   submitAssessment() {
     const isAllComplete = this.categories.every((c) => c.progress === 100);
-    const incompleteItems: string[] = [];
-
-    for (const catId in this.allQuestions) {
-      this.allQuestions[catId].forEach((q) => {
-        if (q.score === 5 && q.fileCount === 0) incompleteItems.push(q.id);
-      });
-    }
-
-    if (incompleteItems.length > 0) {
-      this.toast.error(
-        `ไม่สามารถส่งแบบประเมินได้:\nข้อต่อไปนี้ได้รับคะแนนเต็ม แต่ยังไม่มีการแนบหลักฐาน: ${incompleteItems.join(', ')}`,
-      );
-      return;
-    }
 
     if (isAllComplete) {
       if (!this.assessmentId) return;

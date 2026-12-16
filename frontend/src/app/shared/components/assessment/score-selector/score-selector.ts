@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-/** 'LEVEL_0_5' (or unset) keeps the exact legacy 0-5 button UI untouched — categories 1-6 must
- * look and behave exactly as before (existing callers never pass scoreType/allowedValues at all,
- * so they get this branch for free). 'NUMERIC_MAX' (7.1) renders its buttons from allowedValues,
- * which must come from the API (GreenCriteriaMaster via ScoreTiers.allowedValuesFor on the
- * backend) — never hardcoded here. 'ACTIVITY_PICK' (7.2.x) is NOT handled by this component at
+/** 'LEVEL_0_5' (categories 1-6, and 7.1 is internally validated the same way though labeled
+ * NUMERIC_MAX — see ScoreTiers.scoreTypeFor) and 'NUMERIC_MAX' both render their buttons from
+ * allowedValues, which must come from the API (GreenCriteriaMaster via ScoreTiers.allowedValuesFor
+ * on the backend) — never hardcoded here. A previous version of this component hardcoded
+ * [0,1,2,3,4,5] for "LEVEL_0_5", letting a user pick 5 on a categories-1-6 criterion whose real
+ * max_score is 4 (backend already rejected it with a 400, but the button itself should never have
+ * been offered — found in review). 'ACTIVITY_PICK' (7.2.x) is NOT handled by this component at
  * all — those render through the separate activity-score-picker component instead. */
 export type ScoreType = 'LEVEL_0_5' | 'NUMERIC_MAX' | 'ACTIVITY_PICK';
 
@@ -55,21 +57,24 @@ export class ScoreSelectorComponent {
   readonly maxScore = input<number | null>(null);
   readonly scoreChange = output<number>();
 
+  // No fallback: a missing/empty allowedValues must never silently render the wrong tier set
+  // (that was exactly the bug — [0,1,2,3,4,5] shown regardless of the criterion's real max_score).
+  // Render nothing and log loudly instead, so a missing API field is caught immediately rather
+  // than quietly letting a user submit a score the backend will reject anyway.
   readonly values = computed<number[]>(() => {
-    if (this.scoreType() === 'NUMERIC_MAX' && this.allowedValues()?.length) {
-      return this.allowedValues()!;
-    }
-    // LEVEL_0_5 (or scoreType unset entirely) — unchanged legacy behavior, never derived from
-    // allowedValues/maxScore, so categories 1-6 cannot regress even if a caller starts passing
-    // those inputs for some other reason later.
-    return [0, 1, 2, 3, 4, 5];
+    const allowed = this.allowedValues();
+    if (allowed && allowed.length > 0) return allowed;
+    console.error(
+      'app-score-selector: allowedValues was empty/missing — refusing to guess a tier set. ' +
+        'The caller must pass criteria.allowed_values from the API.',
+    );
+    return [];
   });
 
   readonly label = computed<string>(() => {
-    if (this.scoreType() === 'NUMERIC_MAX') {
-      return `คะแนน (0-${this.maxScore() ?? this.values()[this.values().length - 1]})`;
-    }
-    return 'ระดับคะแนน (0-5)';
+    const max = this.maxScore() ?? (this.values().length ? this.values()[this.values().length - 1] : null);
+    const maxLabel = max ?? '?';
+    return this.scoreType() === 'NUMERIC_MAX' ? `คะแนน (0-${maxLabel})` : `ระดับคะแนน (0-${maxLabel})`;
   });
 
   selectScore(s: number) {

@@ -467,20 +467,28 @@
               @if (orgForm.get('certification_type')?.value === 'RENEWAL') {
                 <div>
                   <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                    >ต่ออายุครั้งที่ (จำนวนครั้งที่เคยต่ออายุสำเร็จมาแล้ว — ถ้าเป็นครั้งแรก ให้ใส่
-                    0)</label
+                    >ต่ออายุครั้งที่</label
                   >
-                  <input
-                    type="number"
+                  <select
                     formControlName="renewal_count"
-                    min="0"
-                    class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-                  />
+                    class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all cursor-pointer"
+                  >
+                    <option [ngValue]="null" disabled>-- เลือกครั้งที่ต่ออายุ --</option>
+                    @for (opt of renewalCountOptions; track opt.value) {
+                      <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                  </select>
                   @if (
                     orgForm.get('renewal_count')?.invalid && orgForm.get('renewal_count')?.touched
                   ) {
                     <p class="mt-1.5 text-xs text-red-600 flex items-center gap-1">
-                      <i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุจำนวนครั้ง (0 ขึ้นไป)
+                      <i class="fa-solid fa-circle-exclamation"></i>กรุณาเลือกครั้งที่ต่ออายุ
+                    </p>
+                  }
+                  @if (category7MinRequired !== null) {
+                    <p class="mt-1.5 text-xs text-emerald-700 font-medium flex items-center gap-1">
+                      <i class="fa-solid fa-circle-info"></i>หมวด 7.2 ต้องเลือกดำเนินการอย่างน้อย
+                      {{ category7MinRequired }} ข้อ
                     </p>
                   }
                 </div>

@@ -124,16 +124,6 @@ import { ToastService } from '../../../../core/services/toast.service';
         </div>
       </div>
 
-      <!-- Footer Info -->
-      @if (score() === 5 && fileCount() === 0) {
-        <div class="px-5 py-3 bg-amber-50 border-t border-amber-100 flex items-center gap-2">
-          <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
-          <span class="text-xs font-semibold text-amber-700"
-            >คำเตือน: ต้องแนบหลักฐานอย่างน้อย 1 ไฟล์ สำหรับระดับคะแนนเต็ม (5)</span
-          >
-        </div>
-      }
-
       <app-confirm-dialog
         [open]="showClearFilesConfirm"
         title="ยืนยันการลบไฟล์หลักฐาน"
