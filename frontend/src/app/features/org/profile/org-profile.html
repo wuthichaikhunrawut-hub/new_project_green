@@ -421,6 +421,73 @@
             </div>
           </div>
         </div>
+
+        <!-- Card 4: การขอรับรองหมวดที่ 7 (Renewal/Upgrade) -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+              <div
+                class="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600"
+              >
+                <i class="fa-solid fa-arrows-rotate text-lg"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-800">การขอรับรองหมวดที่ 7</h3>
+                <p class="text-xs text-slate-400">Renewal / Upgrade</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
+                  >ประเภทการขอรับรอง</label
+                >
+                <div class="flex gap-4">
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input
+                      type="radio"
+                      formControlName="certification_type"
+                      value="RENEWAL"
+                      class="h-4 w-4"
+                    />
+                    ต่ออายุ (Renewal)
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input
+                      type="radio"
+                      formControlName="certification_type"
+                      value="UPGRADE"
+                      class="h-4 w-4"
+                    />
+                    ขอยกระดับ (Upgrade)
+                  </label>
+                </div>
+              </div>
+
+              @if (orgForm.get('certification_type')?.value === 'RENEWAL') {
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
+                    >ต่ออายุครั้งที่ (จำนวนครั้งที่เคยต่ออายุสำเร็จมาแล้ว — ถ้าเป็นครั้งแรก ให้ใส่
+                    0)</label
+                  >
+                  <input
+                    type="number"
+                    formControlName="renewal_count"
+                    min="0"
+                    class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
+                  />
+                  @if (
+                    orgForm.get('renewal_count')?.invalid && orgForm.get('renewal_count')?.touched
+                  ) {
+                    <p class="mt-1.5 text-xs text-red-600 flex items-center gap-1">
+                      <i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุจำนวนครั้ง (0 ขึ้นไป)
+                    </p>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
       </form>
     </div>
   }

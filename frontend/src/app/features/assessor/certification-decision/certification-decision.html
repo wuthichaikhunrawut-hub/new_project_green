@@ -35,6 +35,61 @@
       </div>
     </header>
 
+    @if (category7) {
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-slate-900">ผลประเมินหมวดที่ 7 (การดำเนินงานต่อเนื่อง)</h3>
+          <div class="flex items-center gap-2">
+            <span [class]="'badge p-2 px-3 rounded-pill border font-bold ' + category7BadgeClass">
+              {{ category7.level }}
+            </span>
+            @if (!category7.is_final) {
+              <span class="text-xs text-slate-400 font-medium">(พรีวิว ยังไม่ใช่ผลสุดท้าย)</span>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-xl bg-slate-50 p-3">
+            <p class="text-xs text-slate-400 font-medium">7.1</p>
+            <p class="text-lg font-bold text-slate-800">{{ category7.score71 }}</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-3">
+            <p class="text-xs text-slate-400 font-medium">7.2</p>
+            <p class="text-lg font-bold text-slate-800">{{ category7.score72 }}</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 p-3">
+            <p class="text-xs text-emerald-600 font-medium">รวม</p>
+            <p class="text-lg font-bold text-emerald-700">{{ category7.total }} / 100</p>
+          </div>
+        </div>
+
+        @if (category7.activity_scores | keyvalue; as activities) {
+          @if (activities.length > 0) {
+            <div class="flex flex-wrap gap-2">
+              @for (a of activities; track a.key) {
+                <span class="text-xs rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5">
+                  {{ a.key }}: <b>{{ a.value }}</b>
+                </span>
+              }
+            </div>
+          }
+        }
+
+        <div class="rounded-xl bg-amber-50 border border-amber-100 p-3">
+          <p class="text-xs font-bold text-amber-800 mb-1">
+            สิทธิ์ขอยกระดับ:
+            {{ category7.upgrade_eligible ? 'มีสิทธิ์' : 'ยังไม่มีสิทธิ์' }}
+          </p>
+          <ul class="list-disc list-inside text-xs text-amber-700 space-y-0.5">
+            @for (reason of category7.reasons; track reason) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
     <section class="space-y-3">
       @for (item of scoreItems; track item.assessment_detail_id) {
         <article class="rounded-xl border border-slate-200 bg-white p-4">

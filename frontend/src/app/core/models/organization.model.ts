@@ -21,6 +21,9 @@ export interface Organization {
   base_year?: number;
   target_reduction_percent?: number;
   current_green_status?: string;
+  // Additive (Phase 3) — category 7 renewal/upgrade. See OrganizationsService.applyFields.
+  certification_type?: 'RENEWAL' | 'UPGRADE' | null;
+  renewal_count?: number | null;
   is_active: boolean;
   cached_executive_summary?: string;
   cached_recommendations?: string;

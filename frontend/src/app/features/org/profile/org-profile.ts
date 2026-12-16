@@ -101,6 +101,23 @@ export class OrgProfileComponent implements OnInit {
       base_year: [new Date().getFullYear(), Validators.required],
       target_reduction_percent: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
       current_green_status: ['none', Validators.required],
+      // Additive (Phase 3) — null until the org explicitly picks one (e.g. first-time
+      // applicants who have never gone through a renewal/upgrade cycle yet).
+      certification_type: [null],
+      renewal_count: [null],
+    });
+
+    // renewal_count only means anything for RENEWAL — required there, cleared and ignored for
+    // UPGRADE (backend also force-clears it server-side regardless, see OrganizationsService).
+    this.orgForm.get('certification_type')?.valueChanges.subscribe((type) => {
+      const renewalCount = this.orgForm.get('renewal_count');
+      if (type === 'RENEWAL') {
+        renewalCount?.setValidators([Validators.required, Validators.min(0)]);
+      } else {
+        renewalCount?.setValue(null, { emitEvent: false });
+        renewalCount?.clearValidators();
+      }
+      renewalCount?.updateValueAndValidity({ emitEvent: false });
     });
 
     this.userForm = this.fb.group({

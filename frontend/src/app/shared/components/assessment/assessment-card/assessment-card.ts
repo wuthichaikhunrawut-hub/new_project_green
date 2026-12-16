@@ -8,7 +8,7 @@ import {
   output
 } from '@angular/core';
 
-import { ScoreSelectorComponent } from '../score-selector/score-selector';
+import { ScoreSelectorComponent, ScoreType } from '../score-selector/score-selector';
 import { EvidenceUploadComponent } from '../evidence-upload/evidence-upload';
 import { ConfirmDialogComponent } from '../../ui/confirm-dialog';
 import { UploadService } from '../../../../core/services/upload.service';
@@ -82,6 +82,9 @@ import { ToastService } from '../../../../core/services/toast.service';
         <!-- Score Selector -->
         <app-score-selector
           [score]="score()"
+          [scoreType]="scoreType()"
+          [allowedValues]="allowedValues()"
+          [maxScore]="maxScore()"
           (scoreChange)="onScoreChange($event)"
         ></app-score-selector>
 
@@ -165,6 +168,11 @@ export class AssessmentCardComponent {
   readonly score = model<number | null>(null);
   readonly details = model<string>('');
   readonly fileCount = model<number>(0);
+  // Additive, all optional — omitted entirely by any existing caller that doesn't pass them, so
+  // categories 1-6 (which never set these) keep their exact legacy score-selector UI unchanged.
+  readonly scoreType = input<ScoreType | null>(null);
+  readonly allowedValues = input<number[] | null>(null);
+  readonly maxScore = input<number | null>(null);
 
   readonly changed = output<any>();
 
