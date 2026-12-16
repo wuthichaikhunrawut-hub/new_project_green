@@ -25,7 +25,7 @@ export class NotFoundComponent {
 
   get dashboardLink(): string {
     if (!this.isLoggedIn) return '/login';
-    if (this.userRole === 'SYSTEM_ADMIN' || this.userRole === 'ADMIN') {
+    if (this.userRole === 'SYSTEM_ADMIN') {
       return '/admin/dashboard';
     }
     if (this.userRole === 'ASSESSOR') {
@@ -36,7 +36,7 @@ export class NotFoundComponent {
 
   get dashboardLabel(): string {
     if (!this.isLoggedIn) return 'ไปยังหน้าเข้าสู่ระบบ';
-    if (this.userRole === 'SYSTEM_ADMIN' || this.userRole === 'ADMIN') {
+    if (this.userRole === 'SYSTEM_ADMIN') {
       return 'กลับสู่ Admin Dashboard';
     }
     if (this.userRole === 'ASSESSOR') {

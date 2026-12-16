@@ -3,8 +3,6 @@ export interface User {
   username: string;
   email?: string;
   role:
-    | 'ADMIN'
-    | 'USER'
     | 'EXECUTIVE'
     | 'ASSESSOR'
     | 'EMPLOYEE'

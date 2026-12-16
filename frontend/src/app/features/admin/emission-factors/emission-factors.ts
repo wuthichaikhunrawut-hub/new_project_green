@@ -56,7 +56,7 @@ export class AdminEmissionFactorsComponent implements OnInit {
       .trim()
       .toUpperCase()
       .replace(/[\s_]/g, '');
-    return role === 'SYSTEMADMIN' || role === 'ADMIN';
+    return role === 'SYSTEMADMIN';
   }
 
   scopes = [1, 2, 3];

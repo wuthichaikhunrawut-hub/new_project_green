@@ -95,12 +95,11 @@ export class SidebarComponent implements OnInit {
       .toUpperCase()
       .split(' ')
       .join('_');
-    if (r === 'SYSTEM_ADMIN' || r === 'ADMIN') return 'SYSTEM_ADMIN';
+    if (r === 'SYSTEM_ADMIN') return 'SYSTEM_ADMIN';
     if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ORG_ADMIN';
     if (r === 'ASSESSOR') return 'ASSESSOR';
     if (r === 'EXECUTIVE') return 'EXECUTIVE';
-    if (r === 'EMPLOYEE' || r === 'USER') return 'USER';
-    if (r === 'USER') return 'USER';
+    if (r === 'EMPLOYEE' || r === 'USER') return 'EMPLOYEE';
     return '';
   });
 
@@ -109,7 +108,7 @@ export class SidebarComponent implements OnInit {
   readonly isAssessor = computed(() => this.roleKey() === 'ASSESSOR');
   readonly isExecutive = computed(() => this.roleKey() === 'EXECUTIVE');
   readonly isOrgMember = computed(() =>
-    ['USER', 'EMPLOYEE', 'EXECUTIVE', 'ORG_ADMIN'].includes(this.roleKey()),
+    ['EMPLOYEE', 'EXECUTIVE', 'ORG_ADMIN'].includes(this.roleKey()),
   );
 
   readonly homeRoute = computed<string>(() => {
@@ -150,7 +149,6 @@ export class SidebarComponent implements OnInit {
       case 'EXECUTIVE':
         return 'ผู้บริหาร';
       case 'EMPLOYEE':
-      case 'USER':
         return 'สมาชิกองค์กร';
       default:
         return 'GreenSync';
@@ -364,7 +362,7 @@ export class SidebarComponent implements OnInit {
       ];
     }
 
-    if (role === 'USER' || role === 'EMPLOYEE') {
+    if (role === 'EMPLOYEE') {
       return [
         {
           label: 'ภาพรวมและ AI',

@@ -48,12 +48,11 @@ export class HeaderComponent implements OnInit {
       .toUpperCase()
       .split(' ')
       .join('_');
-    if (r === 'SYSTEM_ADMIN' || r === 'ADMIN') return 'SYSTEM_ADMIN';
+    if (r === 'SYSTEM_ADMIN') return 'SYSTEM_ADMIN';
     if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ORG_ADMIN';
     if (r === 'ASSESSOR') return 'ASSESSOR';
     if (r === 'EXECUTIVE') return 'EXECUTIVE';
-    if (r === 'EMPLOYEE' || r === 'USER') return 'USER';
-    if (r === 'USER') return 'USER';
+    if (r === 'EMPLOYEE' || r === 'USER') return 'EMPLOYEE';
     return '';
   });
 
@@ -78,7 +77,7 @@ export class HeaderComponent implements OnInit {
 
   readonly showAiQuota = computed<boolean>(
     () =>
-      ['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'].includes(this.roleKey()) &&
+      ['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE'].includes(this.roleKey()) &&
       this.aiQuotaUsed() !== null &&
       this.aiQuotaLimit() !== null,
   );

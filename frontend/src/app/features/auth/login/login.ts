@@ -103,7 +103,7 @@ export class LoginComponent {
               // Normalize role check
               const roleUpper = role.toUpperCase().trim().split(' ').join('_');
               const isExecutive = roleUpper === 'EXECUTIVE';
-              const isAdmin = roleUpper === 'ADMIN' || roleUpper === 'SYSTEM_ADMIN';
+              const isAdmin = roleUpper === 'SYSTEM_ADMIN';
 
               const isAssessor = roleUpper === 'ASSESSOR';
 

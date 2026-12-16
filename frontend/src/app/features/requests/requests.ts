@@ -34,7 +34,7 @@ export class RequestsComponent implements OnInit, OnDestroy {
 
   get userRoleKey(): string {
     const role = (this.user?.role || '').toUpperCase().trim().split(' ').join('_');
-    if (role === 'SYSTEM_ADMIN' || role === 'ADMIN') return 'SYSTEM_ADMIN';
+    if (role === 'SYSTEM_ADMIN') return 'SYSTEM_ADMIN';
     if (role === 'ORGANIZATION_ADMIN' || role === 'ORG_ADMIN') return 'ORG_ADMIN';
     if (role === 'ASSESSOR') return 'ASSESSOR';
     return role;
@@ -50,7 +50,7 @@ export class RequestsComponent implements OnInit, OnDestroy {
 
   get isAssigner(): boolean {
     const role = (this.user?.role || '').toUpperCase().trim().split(' ').join('_');
-    return ['SYSTEM_ADMIN', 'ADMIN'].includes(role);
+    return role === 'SYSTEM_ADMIN';
   }
 
   get isAllowedToSubmit(): boolean {
