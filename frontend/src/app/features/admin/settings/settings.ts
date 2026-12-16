@@ -11,24 +11,6 @@ import { SettingsService } from '../../../core/services/settings.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterModule],
   templateUrl: './settings.html',
-  styles: `
-    .qr-preview {
-      width: 150px;
-      height: 150px;
-      border: 2px dashed #e2e8f0;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: #f8fafc;
-    }
-    .qr-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-  `,
 })
 export class AdminSettingsComponent implements OnInit {
   private toast = inject(ToastService);
@@ -82,6 +64,7 @@ export class AdminSettingsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load settings:', err);
+        this.toast.error('ไม่สามารถโหลดการตั้งค่าระบบได้');
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -99,7 +82,7 @@ export class AdminSettingsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to update settings:', err);
-        this.toast.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+        this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
         this.isSaving = false;
         this.cdr.markForCheck();
       },

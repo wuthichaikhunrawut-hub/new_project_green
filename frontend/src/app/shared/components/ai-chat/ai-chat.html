@@ -107,7 +107,7 @@
       <div>
         <p class="chat-title">GreenBot</p>
         <p class="chat-subtitle">
-          {{ isSystemAdmin ? 'AI ผู้ช่วยผู้ดูแลระบบ (System Admin)' : isAssessor ? 'AI ผู้ช่วยผู้ตรวจประเมิน (Assessor)' : 'AI ผู้ช่วยด้านสิ่งแวดล้อม' }}
+          {{ isSystemAdmin ? 'AI ผู้ช่วยผู้ดูแลระบบ (System Admin)' : 'AI ผู้ช่วยด้านสิ่งแวดล้อม' }}
         </p>
       </div>
     </div>
@@ -168,10 +168,10 @@
       </div>
     }
 
-    <!-- Quick prompts for SYSTEM_ADMIN / ASSESSOR on new chat -->
-    @if ((isSystemAdmin || isAssessor) && messages.length <= 1 && !isLoading) {
+    <!-- Quick prompts for SYSTEM_ADMIN on new chat -->
+    @if (isSystemAdmin && messages.length <= 1 && !isLoading) {
       <div class="d-flex flex-wrap gap-1 px-1 pt-1">
-        @for (q of (isSystemAdmin ? adminQuickPrompts : assessorQuickPrompts); track q) {
+        @for (q of adminQuickPrompts; track q) {
           <button
             type="button"
             class="btn btn-sm btn-outline-success rounded-pill text-start"
@@ -206,9 +206,7 @@
       [placeholder]="
         isSystemAdmin
           ? 'ถามสถิติระบบ, คิวรออนุมัติ, Audit Log...'
-          : isAssessor
-            ? 'ถามคิวงานตรวจ, คำขอในหน้านี้, เกณฑ์ประเมิน...'
-            : 'ถามเกี่ยวกับ Green Office หรือ Carbon...'
+          : 'ถามเกี่ยวกับ Green Office หรือ Carbon...'
       "
       [disabled]="isLoading"
     ></textarea>

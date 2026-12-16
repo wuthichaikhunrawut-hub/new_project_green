@@ -52,7 +52,6 @@
               [(ngModel)]="username"
               name="username"
               required
-              maxlength="255"
               autocomplete="email"
             />
           </div>
@@ -74,7 +73,6 @@
               [(ngModel)]="password"
               name="password"
               required
-              maxlength="72"
               autocomplete="current-password"
               style="padding-right: 2.75rem"
             />
@@ -176,7 +174,6 @@
                   type="email"
                   [(ngModel)]="forgotEmail"
                   placeholder="email@organization.com"
-                  maxlength="255"
                   (keyup.enter)="submitForgotPassword()"
                 />
               </div>

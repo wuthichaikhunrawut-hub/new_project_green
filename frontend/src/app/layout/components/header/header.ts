@@ -52,7 +52,7 @@ export class HeaderComponent implements OnInit {
     if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ORG_ADMIN';
     if (r === 'ASSESSOR') return 'ASSESSOR';
     if (r === 'EXECUTIVE') return 'EXECUTIVE';
-    if (r === 'EMPLOYEE') return 'EMPLOYEE';
+    if (r === 'EMPLOYEE' || r === 'USER') return 'USER';
     if (r === 'USER') return 'USER';
     return '';
   });
@@ -136,7 +136,7 @@ export class HeaderComponent implements OnInit {
   }
 
   private fetchAiQuota(): void {
-    if (!['ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE', 'USER'].includes(this.roleKey())) {
+    if (!['ORG_ADMIN', 'EXECUTIVE'].includes(this.roleKey())) {
       this.aiQuotaUsed.set(null);
       this.aiQuotaLimit.set(null);
       return;

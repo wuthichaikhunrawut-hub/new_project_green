@@ -1,31 +1,23 @@
 <div class="container-fluid p-4 animate-in">
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">
-        {{ isSystemAdmin ? 'จัดการค่าสัมประสิทธิ์คาร์บอน' : 'ค่าสัมประสิทธิ์คาร์บอน' }}
-      </h2>
+      <h2 class="page-title">จัดการค่าสัมประสิทธิ์คาร์บอน</h2>
       <p class="page-subtitle mb-0">
-        {{
-          isSystemAdmin
-            ? 'ปรับปรุงค่าอ้างอิงและตัวคูณสำหรับคำนวณคาร์บอนฟุตพริ้นท์ให้ทันสมัย'
-            : 'ข้อมูลอ้างอิงตัวคูณสำหรับคำนวณคาร์บอนฟุตพริ้นท์ (สำหรับผู้ตรวจประเมิน)'
-        }}
+        ปรับปรุงค่าอ้างอิงและตัวคูณสำหรับคำนวณคาร์บอนฟุตพริ้นท์ให้ทันสมัย
       </p>
     </div>
-    @if (isSystemAdmin) {
-      <div class="page-actions d-flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="btn btn-outline-secondary shadow-sm rounded-pill px-4"
-          (click)="exportToCSV()"
-        >
-          <i class="fa-solid fa-file-export me-2"></i> ส่งออก CSV
-        </button>
-        <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
-          <i class="fa-solid fa-plus me-2"></i> เพิ่มตัวคูณใหม่
-        </button>
-      </div>
-    }
+    <div class="page-actions d-flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary shadow-sm rounded-pill px-4"
+        (click)="exportToCSV()"
+      >
+        <i class="fa-solid fa-file-export me-2"></i> ส่งออก CSV
+      </button>
+      <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
+        <i class="fa-solid fa-plus me-2"></i> เพิ่มตัวคูณใหม่
+      </button>
+    </div>
   </div>
 
   <div class="main-content-center w-100">
@@ -108,9 +100,7 @@
                   <th scope="col" class="py-3 px-4 text-end">ค่าตัวคูณ</th>
                   <th scope="col" class="py-3 px-4">หน่วย</th>
                   <th scope="col" class="py-3 px-4 text-center text-nowrap">อ้างอิง / ปี</th>
-                  @if (isSystemAdmin) {
-                    <th scope="col" class="py-3 px-4 text-end text-nowrap">จัดการ</th>
-                  }
+                  <th scope="col" class="py-3 px-4 text-end text-nowrap">จัดการ</th>
                 </tr>
               </thead>
               <tbody>
@@ -136,15 +126,15 @@
                     <td class="px-4 py-3 text-center text-muted small text-nowrap">
                       {{ item.source }} ({{ item.year }})
                     </td>
-                    @if (isSystemAdmin) {
-                      <td class="px-4 py-3 text-end text-nowrap">
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-primary me-2 shadow-sm"
-                          (click)="openModal(item)"
-                        >
-                          <i class="fa-solid fa-pen"></i> แก้ไข
-                        </button>
+                    <td class="px-4 py-3 text-end text-nowrap">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary me-2 shadow-sm"
+                        (click)="openModal(item)"
+                      >
+                        <i class="fa-solid fa-pen"></i> แก้ไข
+                      </button>
+                      @if (isSystemAdmin) {
                         <button
                           type="button"
                           class="btn btn-sm btn-outline-danger shadow-sm"
@@ -152,13 +142,13 @@
                         >
                           <i class="fa-solid fa-trash"></i>
                         </button>
-                      </td>
-                    }
+                      }
+                    </td>
                   </tr>
                 }
                 @if (filteredFactors().length === 0) {
                   <tr>
-                    <td [attr.colspan]="isSystemAdmin ? 6 : 5" class="text-center py-5 text-muted">
+                    <td colspan="6" class="text-center py-5 text-muted">
                       ไม่พบข้อมูลค่าสัมประสิทธิ์คาร์บอนที่ค้นหา
                     </td>
                   </tr>
@@ -174,8 +164,8 @@
               <div class="d-flex align-items-center gap-2 small text-muted">
                 <span>แสดง</span>
                 <select
-                  class="form-select form-select-sm bg-light border-0 rounded-pill"
-                  style="width: auto; min-width: 76px; padding-right: 2.25rem !important"
+                  class="form-select form-select-sm bg-light border-0 rounded-pill px-3"
+                  style="width: auto"
                   [(ngModel)]="pageSize"
                   (ngModelChange)="onPageSizeChange()"
                 >

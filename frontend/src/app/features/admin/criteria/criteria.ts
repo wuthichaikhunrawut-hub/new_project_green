@@ -43,10 +43,23 @@ export class AdminCriteriaComponent implements OnInit {
   userRole = '';
 
   selectedCriteria: Partial<GreenCriteria> | null = null;
+  private initialCriteriaSnapshot = '';
+  confirmDiscardCriteria = false;
 
-  // Read-only Assessor filters
-  searchText = '';
-  selectedCategory: number | 'ALL' = 'ALL';
+  // Filters
+  categoryFilter: string = 'ALL';
+  yearFilter: string = String(new Date().getFullYear());
+  searchText: string = '';
+
+  readonly categoryTitles: Record<number, string> = {
+    1: 'การกำหนดนโยบายและการวางแผน',
+    2: 'การสื่อสารและสร้างจิตสำนึก',
+    3: 'การใช้ทรัพยากรและพลังงาน',
+    4: 'การจัดการของเสีย',
+    5: 'สภาพแวดล้อมและความปลอดภัย',
+    6: 'การจัดซื้อจัดจ้างที่เป็นมิตรกับสิ่งแวดล้อม',
+    7: 'การดำเนินงานเพื่อความต่อเนื่อง',
+  };
 
   // For Confirm Modal
   criteriaToDelete: number | null = null;
@@ -76,15 +89,48 @@ export class AdminCriteriaComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load criteria:', err);
+        this.toast.error('ไม่สามารถโหลดข้อมูลเกณฑ์ประเมินได้');
         this.isLoading = false;
         this.cdr.markForCheck();
       },
     });
   }
 
+  get availableCategories(): number[] {
+    const set = new Set<number>();
+    for (const c of this.criteriaList) {
+      if (c.category_number) set.add(c.category_number);
+    }
+    return Array.from(set).sort((a, b) => a - b);
+  }
+
+  get availableYears(): number[] {
+    const set = new Set<number>([new Date().getFullYear()]);
+    for (const c of this.criteriaList) {
+      if (c.year_version) set.add(c.year_version);
+    }
+    return Array.from(set).sort((a, b) => b - a);
+  }
+
   groupCriteria() {
+    const query = this.searchText.trim().toLowerCase();
+    const filtered = this.criteriaList.filter((item) => {
+      if (this.categoryFilter !== 'ALL' && String(item.category_number) !== this.categoryFilter) {
+        return false;
+      }
+      if (String(item.year_version) !== this.yearFilter) {
+        return false;
+      }
+      if (!query) return true;
+      return (
+        (item.criteria_code || '').toLowerCase().includes(query) ||
+        (item.criteria_name || '').toLowerCase().includes(query) ||
+        (item.description || '').toLowerCase().includes(query)
+      );
+    });
+
     const groups = new Map<number, GreenCriteria[]>();
-    for (const item of this.criteriaList) {
+    for (const item of filtered) {
       const cat = item.category_number || 0;
       if (!groups.has(cat)) {
         groups.set(cat, []);
@@ -99,11 +145,49 @@ export class AdminCriteriaComponent implements OnInit {
         );
         return {
           category_number,
-          items: items.sort((a, b) => (a.criteria_code || '').localeCompare(b.criteria_code || '')),
-          expanded: existingGroup ? existingGroup.expanded : false,
+          items: items.sort((a, b) =>
+            (a.criteria_code || '').localeCompare(b.criteria_code || '', undefined, {
+              numeric: true,
+            }),
+          ),
+          expanded: query ? true : existingGroup ? existingGroup.expanded : false,
         };
       })
       .sort((a, b) => a.category_number - b.category_number);
+  }
+
+  toggleAllGroups(expand: boolean) {
+    this.groupedCriteria = this.groupedCriteria.map((g) => ({ ...g, expanded: expand }));
+  }
+
+  exportToCSV() {
+    const visibleItems = this.groupedCriteria.flatMap((g) => g.items);
+    if (visibleItems.length === 0) {
+      this.toast.error('ไม่มีข้อมูลสำหรับส่งออก');
+      return;
+    }
+    const headers = ['หมวดหมู่', 'รหัสข้อ', 'ชื่อเกณฑ์', 'คำอธิบาย', 'คะแนนเต็ม', 'เวอร์ชั่น (ปี)'];
+    const escapeCsv = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = visibleItems.map((c) =>
+      [
+        c.category_number,
+        c.criteria_code,
+        c.criteria_name,
+        c.description || '',
+        c.max_score,
+        c.year_version || '',
+      ]
+        .map(escapeCsv)
+        .join(','),
+    );
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `green-criteria-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   toggleGroup(group: GroupedCriteria) {
@@ -112,36 +196,6 @@ export class AdminCriteriaComponent implements OnInit {
 
   isAnyGroupExpanded(): boolean {
     return this.groupedCriteria.some((g) => g.expanded);
-  }
-
-  get filteredGroupedCriteria(): GroupedCriteria[] {
-    const q = this.searchText.trim().toLowerCase();
-    return this.groupedCriteria
-      .filter((g) => this.selectedCategory === 'ALL' || g.category_number === Number(this.selectedCategory))
-      .map((g) => {
-        if (!q) return g;
-        const matched = g.items.filter(
-          (item) =>
-            (item.criteria_code || '').toLowerCase().includes(q) ||
-            (item.criteria_name || '').toLowerCase().includes(q) ||
-            (item.description || '').toLowerCase().includes(q),
-        );
-        return { ...g, items: matched, expanded: matched.length > 0 };
-      })
-      .filter((g) => g.items.length > 0);
-  }
-
-  getCategoryTotalScore(items: GreenCriteria[]): number {
-    return items.reduce((sum, item) => sum + (Number(item.max_score) || 0), 0);
-  }
-
-  expandAll(expand: boolean): void {
-    this.groupedCriteria.forEach((g) => (g.expanded = expand));
-  }
-
-  clearAssessorFilters(): void {
-    this.searchText = '';
-    this.selectedCategory = 'ALL';
   }
 
   openModal(item?: GreenCriteria) {
@@ -154,13 +208,29 @@ export class AdminCriteriaComponent implements OnInit {
         criteria_name: '',
         max_score: 5,
         description: '',
-        year_version: new Date().getFullYear(),
+        year_version: Number(this.yearFilter) || new Date().getFullYear(),
       };
     }
+    this.initialCriteriaSnapshot = JSON.stringify(this.selectedCriteria);
   }
 
   closeModal() {
+    if (this.isSaving) return;
+    if (
+      this.selectedCriteria &&
+      JSON.stringify(this.selectedCriteria) !== this.initialCriteriaSnapshot
+    ) {
+      this.confirmDiscardCriteria = true;
+      this.cdr.markForCheck();
+      return;
+    }
     this.selectedCriteria = null;
+  }
+
+  confirmDiscardChanges() {
+    this.confirmDiscardCriteria = false;
+    this.selectedCriteria = null;
+    this.cdr.markForCheck();
   }
 
   saveCriteria() {
@@ -214,34 +284,93 @@ export class AdminCriteriaComponent implements OnInit {
       return;
     }
 
+    const code = (this.selectedCriteria.criteria_code || '').trim();
+    const name = (this.selectedCriteria.criteria_name || '').trim();
+    const cat = Number(this.selectedCriteria.category_number || 0);
+    const year = this.selectedCriteria.year_version
+      ? Number(this.selectedCriteria.year_version)
+      : undefined;
+    const maxScore = this.selectedCriteria.max_score;
+
+    if (!cat || cat < 1) {
+      this.toast.error('กรุณาเลือกหมวดหมู่');
+      this.isSaving = false;
+      return;
+    }
+    if (!code) {
+      this.toast.error('กรุณาระบุรหัสข้อ');
+      this.isSaving = false;
+      return;
+    }
+    if (!name) {
+      this.toast.error('กรุณาระบุชื่อเกณฑ์ประเมิน');
+      this.isSaving = false;
+      return;
+    }
+    if (maxScore === null || maxScore === undefined || Number(maxScore) < 0) {
+      this.toast.error('กรุณาระบุคะแนนเต็มให้ถูกต้อง');
+      this.isSaving = false;
+      return;
+    }
+
+    const dupCode = this.criteriaList.find(
+      (c) =>
+        c.id !== this.selectedCriteria?.id &&
+        c.year_version === year &&
+        (c.criteria_code || '').trim().toLowerCase() === code.toLowerCase(),
+    );
+    if (dupCode) {
+      this.toast.error(`รหัสข้อ "${code}" มีอยู่แล้วในปีเวอร์ชั่นนี้`);
+      this.isSaving = false;
+      return;
+    }
+
+    const dupName = this.criteriaList.find(
+      (c) =>
+        c.id !== this.selectedCriteria?.id &&
+        c.category_number === cat &&
+        c.year_version === year &&
+        (c.criteria_name || '').trim().toLowerCase() === name.toLowerCase(),
+    );
+    if (dupName) {
+      this.toast.error('ชื่อเกณฑ์ประเมินนี้มีอยู่แล้วในหมวดหมู่และปีเวอร์ชั่นนี้');
+      this.isSaving = false;
+      return;
+    }
+
+    this.selectedCriteria.criteria_code = code;
+    this.selectedCriteria.criteria_name = name;
+
     if (this.selectedCriteria.id) {
       this.criteriaService
         .updateCriteria(this.selectedCriteria.id, this.selectedCriteria)
         .subscribe({
           next: () => {
             this.toast.success('บันทึกข้อมูลสำเร็จ');
-            this.closeModal();
-            this.loadCriteria();
+            this.selectedCriteria = null;
             this.isSaving = false;
+            this.loadCriteria();
           },
           error: (err) => {
             console.error(err);
-            this.toast.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+            this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
             this.isSaving = false;
+            this.cdr.markForCheck();
           },
         });
     } else {
       this.criteriaService.createCriteria(this.selectedCriteria).subscribe({
         next: () => {
           this.toast.success('เพิ่มเกณฑ์การประเมินสำเร็จ');
-          this.closeModal();
-          this.loadCriteria();
+          this.selectedCriteria = null;
           this.isSaving = false;
+          this.loadCriteria();
         },
         error: (err) => {
           console.error(err);
-          this.toast.error('เกิดข้อผิดพลาดในการเพิ่มข้อมูล');
+          this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการเพิ่มข้อมูล');
           this.isSaving = false;
+          this.cdr.markForCheck();
         },
       });
     }
@@ -261,7 +390,9 @@ export class AdminCriteriaComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        this.toast.error('เกิดข้อผิดพลาดในการลบ');
+        this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการลบ');
+        this.criteriaToDelete = null;
+        this.cdr.markForCheck();
       },
     });
   }

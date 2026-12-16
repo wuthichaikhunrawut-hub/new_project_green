@@ -4,7 +4,7 @@
     <div class="page-header-left">
       <h2 class="page-title">ศูนย์ช่วยเหลือ</h2>
       <p class="page-subtitle mb-0">
-        ค้นหาคำตอบจากคำถามที่พบบ่อย หรือติดต่อทีมงาน Green Sync โดยตรง
+        ค้นหาคำตอบจากคำถามที่พบบ่อย หรือส่งเรื่องติดต่อทีมงาน Green Sync โดยตรง
       </p>
     </div>
   </div>
@@ -53,7 +53,7 @@
               </div>
 
               <!-- FAQ 3 -->
-              <div class="py-3">
+              <div class="border-bottom py-3">
                 <div class="d-flex align-items-center justify-content-between py-2 cursor-pointer select-none" (click)="toggleFaq(3)" (keydown.enter)="toggleFaq(3)" (keydown.space)="toggleFaq(3); $event.preventDefault()" role="button" tabindex="0" [attr.aria-expanded]="activeFaq === 3" >
                   <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"
                     >ต้องการเพิ่มแอดมินหรือพนักงานเข้าสู่ระบบ ต้องทำอย่างไร?</span
@@ -62,9 +62,42 @@
                 </div>
                 @if (activeFaq === 3) {
                   <div class="py-2 text-slate-600 text-[0.95rem] leading-relaxed" >
-                    หากคุณเป็น Organization Admin (ผู้ดูแลระดับองค์กร) คุณสามารถเข้าไปที่เมนู
-                    "จัดการผู้ใช้งาน" ที่แถบเมนูด้านซ้าย และกดปุ่ม "เพิ่มผู้ใช้งาน"
-                    เพื่อสร้างบัญชีให้พนักงานในองค์กรได้ทันที
+                    หากคุณเป็น Organization Admin (ผู้ดูแลองค์กร) สามารถเข้าไปที่เมนู
+                    "จัดการผู้ใช้งาน" และกดปุ่ม "เพิ่มผู้ใช้งานใหม่" เพื่อสร้างบัญชีพร้อมกำหนดสิทธิ์
+                    (แอดมิน / ผู้บริหาร / พนักงาน) และสังกัดสาขาได้ทันที
+                  </div>
+                }
+              </div>
+
+              <!-- FAQ 4 -->
+              <div class="border-bottom py-3">
+                <div class="d-flex align-items-center justify-content-between py-2 cursor-pointer select-none" (click)="toggleFaq(4)" (keydown.enter)="toggleFaq(4)" (keydown.space)="toggleFaq(4); $event.preventDefault()" role="button" tabindex="0" [attr.aria-expanded]="activeFaq === 4" >
+                  <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"
+                    >หากผู้ตรวจประเมินส่งคำขอกลับมาให้แก้ไข ต้องดำเนินการอย่างไร?</span
+                  >
+                  <i class="fa-solid text-emerald-600 text-[0.95rem] transition-transform duration-200" [class.fa-chevron-up]="activeFaq === 4" [class.fa-chevron-down]="activeFaq !== 4" ></i>
+                </div>
+                @if (activeFaq === 4) {
+                  <div class="py-2 text-slate-600 text-[0.95rem] leading-relaxed" >
+                    รายการที่ถูกตีกลับจะแสดงที่เมนู "ศูนย์แก้ไขข้อมูล" พร้อมเหตุผลจากผู้ตรวจประเมิน
+                    คุณสามารถตรวจแก้แบบประเมิน อัปโหลดหลักฐานเพิ่ม หรือส่งต่อให้พนักงานแก้ไข
+                    จากนั้นกดปุ่ม "ส่งกลับให้ผู้ตรวจประเมิน" เพื่อตรวจซ้ำได้เลยโดยไม่ต้องสร้างคำขอใหม่
+                  </div>
+                }
+              </div>
+
+              <!-- FAQ 5 -->
+              <div class="py-3">
+                <div class="d-flex align-items-center justify-content-between py-2 cursor-pointer select-none" (click)="toggleFaq(5)" (keydown.enter)="toggleFaq(5)" (keydown.space)="toggleFaq(5); $event.preventDefault()" role="button" tabindex="0" [attr.aria-expanded]="activeFaq === 5" >
+                  <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"
+                    >การอัปเกรดแพ็กเกจและการออกใบแจ้งหนี้ทำอย่างไร?</span
+                  >
+                  <i class="fa-solid text-emerald-600 text-[0.95rem] transition-transform duration-200" [class.fa-chevron-up]="activeFaq === 5" [class.fa-chevron-down]="activeFaq !== 5" ></i>
+                </div>
+                @if (activeFaq === 5) {
+                  <div class="py-2 text-slate-600 text-[0.95rem] leading-relaxed" >
+                    ไปที่เมนู "แพ็กเกจและการเงิน" เลือกแพ็กเกจที่ต้องการแล้วกด "ขอออกใบแจ้งหนี้ / อัปเกรด"
+                    ระบบจะสร้างใบแจ้งหนี้มาตรฐานพร้อม QR PromptPay และเลขบัญชีธนาคารให้พิมพ์และสแกนจ่ายผ่านแอปธนาคารได้ทันที
                   </div>
                 }
               </div>
@@ -128,7 +161,7 @@
                   >
                   <textarea class="form-control rounded-3 border-0 shadow-sm bg-white/95 text-slate-800" rows="5" [(ngModel)]="ticket.message" name="message" required placeholder="อธิบายปัญหาที่คุณพบ..." ></textarea>
                 </div>
-                <button type="submit" class="btn w-100 fw-bold py-2 rounded-3 shadow bg-white text-emerald-700 text-base" [disabled]="isSubmitting || !ticket.subject || !ticket.message" >
+                <button type="submit" class="btn w-100 fw-bold py-2.5 rounded-pill shadow bg-white text-emerald-700 text-base" [disabled]="isSubmitting || !ticket.subject || !ticket.message" >
                   @if (isSubmitting) {
                     <span class="spinner-border spinner-border-sm me-2"></span>
                   }
@@ -148,7 +181,7 @@
               </div>
               <div>
                 <span class="d-block text-white-50 small">ส่งอีเมลโดยตรงหาเราที่</span>
-                <span class="fw-medium">support@greensync.com</span>
+                <span class="fw-medium">support&#64;greensync.th</span>
               </div>
             </div>
           </div>

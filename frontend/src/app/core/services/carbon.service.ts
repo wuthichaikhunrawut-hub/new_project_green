@@ -16,6 +16,7 @@ export interface CarbonLog {
   source: string;
   evidence_url?: string;
   org_unit_id?: number | null;
+  emission_factor_id?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -45,24 +46,30 @@ export class CarbonService {
   }
 
   // ดึงข้อมูลทั้งหมด
-  getLogs(): Observable<CarbonLog[]> {
-    return this.http.get<any[]>(this.apiUrl, { headers: this.getHeaders() }).pipe(
+  getLogs(limit = 500): Observable<CarbonLog[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}?limit=${limit}`, { headers: this.getHeaders() })
+      .pipe(
       map((data) =>
-        data.map((item) => ({
+        (Array.isArray(data) ? data : []).map((item) => ({
           id: String(item.id),
           date: `${item.year}-${String(item.month).padStart(2, '0')}-01`,
           type: item.activity_type,
           amount: item.usage_amount,
           unit:
-            item.activity_type === 'Electricity'
+            item.emission_factor?.unit ||
+            (item.activity_type === 'Electricity'
               ? 'kWh'
               : item.activity_type === 'Water'
-                ? 'm3'
-                : 'Litre',
+                ? 'm³'
+                : ['Waste', 'Paper', 'LPG'].includes(item.activity_type)
+                  ? 'kg'
+                  : 'Litre'),
           emission: item.total_emission,
           source: item.data_source,
           evidence_url: item.evidence_url,
           org_unit_id: item.org_unit_id,
+          emission_factor_id: item.emission_factor_id,
         })),
       ),
     );
@@ -80,6 +87,7 @@ export class CarbonService {
       data_source: log.source,
       evidence_url: log.evidence_url,
       org_unit_id: log.org_unit_id,
+      emission_factor_id: log.emission_factor_id,
     };
     return this.http.post<CarbonLog>(this.apiUrl, payload, { headers: this.getHeaders() });
   }
@@ -112,15 +120,6 @@ export class CarbonService {
     formData.append('file', image);
     return this.http.post<Partial<CarbonLog>>(this.geminiUrl, formData, {
       headers: this.getHeaders(),
-    });
-  }
-
-  /** Server-rendered Excel export (JasperReports) — same org-scoped log list as getLogs(),
-   * unpaginated, formatted as a spreadsheet rather than for on-screen display. */
-  downloadExcel(): Observable<Blob> {
-    return this.http.get(`${environment.apiUrl}/reports/carbon-logs`, {
-      headers: this.getHeaders(),
-      responseType: 'blob',
     });
   }
 

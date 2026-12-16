@@ -1,118 +1,26 @@
-<div class="container-fluid p-4 animate-in exec-container">
+<div class="container-fluid p-4 animate-in exec-page">
   <!-- Standard Page Header -->
-  <div class="page-header mb-2">
+  <div class="page-header mb-3">
     <div class="page-header-left">
       <h2 class="page-title">แดชบอร์ดผู้บริหาร</h2>
-      <p class="page-subtitle mb-0">วิเคราะห์ข้อมูลอัจฉริยะและภาพรวมคาร์บอนสำหรับผู้บริหาร</p>
+      <p class="page-subtitle mb-0">
+        {{ dashboardData?.orgName || 'ภาพรวมเชิงกลยุทธ์ด้านคาร์บอนฟุตพริ้นท์และมาตรฐาน Green Office' }}
+      </p>
     </div>
-  </div>
-
-  <!-- Hero Section -->
-  <div class="hero-panel fade-in-up">
-    <div class="hero-glow"></div>
-
-    <div class="hero-header">
-      <div class="hero-title-group">
-        <h3 class="hero-section-title">วิเคราะห์ข้อมูลอัจฉริยะสำหรับผู้บริหาร</h3>
-        <div class="ai-badge">
-          <i class="fa-solid fa-microchip"></i>
-          ระบบวิเคราะห์ AI ทำงานแบบเรียลไทม์
-        </div>
-      </div>
-      <div class="text-right">
-        <div class="text-sm text-gray-500 font-medium">ระดับความน่าเชื่อถือข้อมูล</div>
-        <div class="text-2xl font-bold text-emerald-600">98%</div>
-      </div>
-    </div>
-
-    <div class="hero-content">
-      <div class="ai-summary-text relative">
-        @if (isLoadingSummary) {
-          <div class="flex flex-col gap-3">
-            <div class="skeleton skel-text"></div>
-            <div class="skeleton skel-text"></div>
-            <div class="skeleton skel-text short"></div>
-          </div>
-        }
-        @if (!isLoadingSummary) {
-          <div class="ai-typing">
-            {{ executiveSummary }}
-            @if (isUpdatingSummary) {
-              <span
-                class="ml-2 inline-flex items-center text-sm text-emerald-500 font-medium whitespace-nowrap animate-pulse"
-              >
-                <i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังอัปเดตบทวิเคราะห์...
-              </span>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="hero-stats">
-        <div class="hero-stat-item">
-          <span class="stat-label">เป้าหมายการลดคาร์บอน</span>
-          <span class="stat-val success"
-            ><i class="fa-solid fa-circle-check mr-1"></i>{{ orgTarget }}%</span
-          >
-        </div>
-        <div class="hero-stat-item">
-          <span class="stat-label">ความเสี่ยงด้านความยั่งยืน</span>
-          <span class="stat-val success text-emerald-600">ต่ำมาก</span>
-        </div>
-        <div class="hero-stat-item">
-          <span class="stat-label">อัปเดตล่าสุด</span>
-          <span class="stat-val blue">เมื่อสักครู่</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Year Range Filter -->
-  <div class="kpi-card fade-in-up flex flex-wrap items-end gap-4 mb-6">
-    <div class="flex flex-col gap-1">
-      <label for="startYearSelect" class="text-sm text-gray-500 font-medium">ปีเริ่มต้น</label>
-      <select
-        id="startYearSelect"
-        class="rounded-lg border border-gray-300 px-3 py-2 text-sm"
-        (change)="onStartYearChange($event)"
-      >
-        <option value="" [selected]="selectedStartYear === null">ทุกปี</option>
-        @for (y of yearOptions; track y) {
-          <option [value]="y" [selected]="selectedStartYear === y">{{ y }}</option>
-        }
-      </select>
-    </div>
-    <div class="flex flex-col gap-1">
-      <label for="endYearSelect" class="text-sm text-gray-500 font-medium">ปีสิ้นสุด</label>
-      <select
-        id="endYearSelect"
-        class="rounded-lg border border-gray-300 px-3 py-2 text-sm"
-        (change)="onEndYearChange($event)"
-      >
-        <option value="" [selected]="selectedEndYear === null">ทุกปี</option>
-        @for (y of yearOptions; track y) {
-          <option [value]="y" [selected]="selectedEndYear === y">{{ y }}</option>
-        }
-      </select>
-    </div>
-    @if (selectedStartYear !== null || selectedEndYear !== null) {
+    <div class="page-actions d-flex align-items-center gap-2">
       <button
         type="button"
-        class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
-        (click)="resetYearFilter()"
+        class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+        (click)="loadDashboardData()"
+        [disabled]="isLoading"
       >
-        <i class="fa-solid fa-xmark mr-1"></i> ล้างตัวกรอง
+        <i class="fa-solid fa-rotate-right me-2" [class.fa-spin]="isLoading"></i>รีเฟรช
       </button>
-    }
-    @if (filterErrorMessage) {
-      <div class="text-sm text-red-600 font-medium">
-        <i class="fa-solid fa-circle-exclamation mr-1"></i>{{ filterErrorMessage }}
-      </div>
-    }
+    </div>
   </div>
 
-  <!-- KPI Grid -->
-  <div class="kpi-grid fade-in-up">
+  <!-- KPI Grid (First: Executive Numbers at a Glance) -->
+  <div class="kpi-grid fade-in-up mb-3">
     <!-- Green Office Score -->
     <div class="kpi-card">
       <div class="kpi-header">
@@ -123,7 +31,7 @@
         <div class="kpi-value">{{ greenScore }}</div>
         <div class="kpi-unit">%</div>
       </div>
-      <div class="kpi-trend up"><i class="fa-solid fa-arrow-up"></i> สูงกว่าเกณฑ์เฉลี่ย</div>
+      <div class="kpi-trend neutral"><i class="fa-solid fa-circle-info"></i> {{ scoreTrendLabel }}</div>
       <div id="apexSpark1" class="kpi-chart-tiny"></div>
     </div>
 
@@ -134,10 +42,10 @@
         <div class="kpi-icon teal"><i class="fa-solid fa-cloud-meatball"></i></div>
       </div>
       <div class="kpi-value-row">
-        <div class="kpi-value">{{ carbonTotal | number: '1.0-2' }}</div>
+        <div class="kpi-value">{{ carbonTotal | number: '1.2-2' }}</div>
         <div class="kpi-unit">tCO₂e</div>
       </div>
-      <div class="kpi-trend down"><i class="fa-solid fa-arrow-down"></i> ลดลงตามเป้าหมาย</div>
+      <div class="kpi-trend neutral"><i class="fa-solid fa-chart-simple"></i> รวม Scope 1–3 สะสม</div>
       <div id="apexSpark2" class="kpi-chart-tiny"></div>
     </div>
 
@@ -151,7 +59,7 @@
         <div class="kpi-value">{{ netZeroProgressPercent }}</div>
         <div class="kpi-unit">%</div>
       </div>
-      <div class="kpi-trend up"><i class="fa-solid fa-arrow-up"></i> มีความก้าวหน้า</div>
+      <div class="kpi-trend up"><i class="fa-solid fa-arrow-up"></i> เป้าหมายลด {{ orgTarget }}%</div>
       <div id="apexSpark3" class="kpi-chart-tiny"></div>
     </div>
 
@@ -162,18 +70,18 @@
         <div class="kpi-icon amber"><i class="fa-solid fa-award"></i></div>
       </div>
       <div class="kpi-value-row">
-        <div class="kpi-value" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.3rem">
+        <div class="kpi-value kpi-value-level">
           {{ latestCertifiedLevel }}
         </div>
       </div>
       <div class="kpi-trend neutral">
-        <i class="fa-solid fa-shield-halved"></i> มาตรฐาน Green Office
+        <i class="fa-solid fa-shield-halved"></i> ผ่านรับรอง {{ approvedCount }} รอบ (พ.ศ. {{ latestDataYear + 543 }})
       </div>
     </div>
   </div>
 
   <!-- Main Analytics (Unit Comparison & Scope Breakdown) -->
-  <div class="analytics-grid fade-in-up">
+  <div class="analytics-grid fade-in-up mb-3">
     <!-- Unit Comparison Panel -->
     <div class="panel">
       <div class="panel-header">
@@ -199,6 +107,55 @@
       </div>
       <div class="chart-container">
         <div id="apexScopeBreakdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact AI Executive Summary Panel -->
+  <div class="hero-panel fade-in-up mb-3">
+    <div class="hero-header">
+      <div class="hero-title-group">
+        <h3>สรุปวิเคราะห์สำหรับผู้บริหาร</h3>
+      </div>
+      <div class="ai-badge">
+        <i class="fa-solid fa-microchip"></i>
+        วิเคราะห์จากข้อมูลจริงขององค์กร
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <div class="ai-summary-text relative">
+        @if (isLoadingSummary) {
+          <div class="flex flex-col gap-2">
+            <div class="skeleton skel-text"></div>
+            <div class="skeleton skel-text short"></div>
+          </div>
+        }
+        @if (!isLoadingSummary) {
+          <div class="ai-typing">
+            {{ executiveSummary }}
+            @if (isUpdatingSummary) {
+              <span class="ms-2 text-emerald-600 small">
+                <i class="fa-solid fa-spinner fa-spin me-1"></i>กำลังอัปเดต...
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <span class="stat-label">เป้าหมายลดคาร์บอน</span>
+          <span class="stat-val success">{{ orgTarget }}%</span>
+        </div>
+        <div class="hero-stat-item">
+          <span class="stat-label">ผ่านการรับรองแล้ว</span>
+          <span class="stat-val success">{{ approvedCount }} รอบ</span>
+        </div>
+        <div class="hero-stat-item">
+          <span class="stat-label">ปีข้อมูลล่าสุด</span>
+          <span class="stat-val blue">พ.ศ. {{ latestDataYear + 543 }}</span>
+        </div>
       </div>
     </div>
   </div>

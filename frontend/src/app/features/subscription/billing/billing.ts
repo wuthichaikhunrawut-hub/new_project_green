@@ -60,7 +60,7 @@ export class BillingComponent implements OnInit {
   );
 
   async ngOnInit() {
-    const state = window.history.state;
+    const state = typeof window !== 'undefined' ? window.history.state : null;
     if (state && state.selectedPlan) {
       this.selectedPlan = state.selectedPlan;
       this.billingCycle = state.billingCycle || 'monthly';

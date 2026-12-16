@@ -90,7 +90,7 @@ export class NotificationService {
     this.getUnreadCount().subscribe();
   }
 
-  getAllSystemNotifications(): Observable<Notification[]> {
-    return this.http.get<Notification[]>(`${this.apiUrl}/system/history`);
+  getAllSystemNotifications(limit = 200): Observable<Notification[]> {
+    return this.http.get<Notification[]>(`${this.apiUrl}/system/history?limit=${limit}`);
   }
 }

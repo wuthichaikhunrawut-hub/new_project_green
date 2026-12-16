@@ -47,13 +47,17 @@ export class UploadService {
     );
   }
 
-  updateFileCategory(id: number, category: string): Observable<any> {
-    return this.http.patch(`${this.apiUrl}/${id}`, { category }).pipe(
+  updateFile(id: number, payload: { category?: string; file_name?: string }): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/${id}`, payload).pipe(
       catchError((err) => {
-        console.error('❌ Update category service error:', err);
+        console.error('❌ Update file service error:', err);
         throw err;
       }),
     );
+  }
+
+  updateFileCategory(id: number, category: string): Observable<any> {
+    return this.updateFile(id, { category });
   }
 
   deleteFile(id: number): Observable<any> {

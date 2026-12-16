@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnInit,
+  PLATFORM_ID,
+  inject,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import {
   AssessorsAdminService,
   AssessorUser,
@@ -22,6 +31,9 @@ export class AssessorAdminDashboardComponent implements OnInit {
   private requestsService = inject(RequestsService);
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
+  private platformId = inject(PLATFORM_ID);
+
+  @Input() embedded = false;
 
   // Stats
   stats = {
@@ -37,6 +49,14 @@ export class AssessorAdminDashboardComponent implements OnInit {
 
   assessments: Assessment[] = [];
   assessors: AssessorUser[] = [];
+
+  // Search, Filter & Pagination
+  readonly pageSize = 10;
+  searchTerm = '';
+  statusFilter = 'ALL';
+  unassignedPage = 1;
+  assignedPage = 1;
+  assessorsPage = 1;
 
   // UI State
   isLoading = true;
@@ -56,56 +76,74 @@ export class AssessorAdminDashboardComponent implements OnInit {
   }
 
   loadAllData() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
     this.isLoading = true;
     this.cdr.markForCheck();
 
-    // 1. Fetch Stats
-    this.adminService.getDashboardStats().subscribe({
-      next: (stats) => {
+    forkJoin({
+      stats: this.adminService.getDashboardStats().pipe(
+        catchError((err) => {
+          console.error('Failed to load dashboard stats', err);
+          this.toast.error('ไม่สามารถโหลดข้อมูลสถิติแดชบอร์ดได้');
+          return of(this.stats);
+        }),
+      ),
+      assessments: this.requestsService.getRequests().pipe(
+        catchError((err) => {
+          console.error('Failed to load assessments', err);
+          this.toast.error('ไม่สามารถโหลดรายการแบบประเมินได้');
+          return of([] as Assessment[]);
+        }),
+      ),
+      assessors: this.adminService.getAssessors().pipe(
+        catchError((err) => {
+          console.error('Failed to load assessors', err);
+          this.toast.error('ไม่สามารถโหลดข้อมูลผู้ประเมินได้');
+          return of([] as AssessorUser[]);
+        }),
+      ),
+    })
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe(({ stats, assessments, assessors }) => {
         this.stats = stats;
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('Failed to load dashboard stats', err);
-        this.toast.error('ไม่สามารถโหลดข้อมูลสถิติแดชบอร์ดได้');
-      },
-    });
-
-    // 2. Fetch Assessments
-    this.requestsService.getRequests().subscribe({
-      next: (data) => {
-        this.assessments = data;
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('Failed to load assessments', err);
-        this.toast.error('ไม่สามารถโหลดรายการแบบประเมินได้');
-      },
-    });
-
-    // 3. Fetch Assessors
-    this.adminService.getAssessors().subscribe({
-      next: (data) => {
-        this.assessors = data;
-        // Initialize payout amount inputs
+        this.assessments = assessments;
+        this.assessors = assessors;
         this.assessors.forEach((a) => {
-          this.payoutAmounts[a.id] = 1000; // default payout amount
+          this.payoutAmounts[a.id] = 1000;
         });
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('Failed to load assessors', err);
-        this.toast.error('ไม่สามารถโหลดข้อมูลผู้ประเมินได้');
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-    });
+      });
   }
 
-  openAssignModal(assessmentId: number) {
+  onFilterChange() {
+    this.unassignedPage = 1;
+    this.assignedPage = 1;
+    this.assessorsPage = 1;
+  }
+
+  paginate<T>(items: T[], page: number): T[] {
+    const start = (page - 1) * this.pageSize;
+    return items.slice(start, start + this.pageSize);
+  }
+
+  totalPages(totalItems: number): number {
+    return Math.max(1, Math.ceil(totalItems / this.pageSize));
+  }
+
+  getAvailableAssessors(): AssessorUser[] {
+    return this.assessors.filter((a) => a.assessor_verified && a.is_active);
+  }
+
+  openAssignModal(assessmentId: number, currentAssessorId?: number | null) {
     this.selectedAssessmentId = assessmentId;
-    this.selectedAssessorId = this.assessors.length > 0 ? Number(this.assessors[0].id) : null;
+    const available = this.getAvailableAssessors();
+    this.selectedAssessorId =
+      currentAssessorId ?? (available.length > 0 ? Number(available[0].id) : null);
     this.showAssignModal = true;
     this.cdr.markForCheck();
   }
@@ -127,7 +165,7 @@ export class AssessorAdminDashboardComponent implements OnInit {
     this.cdr.markForCheck();
 
     this.adminService.assignAssessor(this.selectedAssessmentId, this.selectedAssessorId).subscribe({
-      next: (res) => {
+      next: () => {
         this.toast.success('มอบหมายผู้ประเมินเรียบร้อยแล้ว');
         this.closeAssignModal();
         this.isProcessingAssign = false;
@@ -209,15 +247,42 @@ export class AssessorAdminDashboardComponent implements OnInit {
     }
   }
 
-  getUnassignedAssessments() {
+  private matchesSearchAndStatus(a: Assessment): boolean {
+    if (this.statusFilter !== 'ALL' && a.status !== this.statusFilter) {
+      return false;
+    }
+    if (!this.searchTerm.trim()) return true;
+    const term = this.searchTerm.trim().toLowerCase();
+    const orgName = (a.organization?.name || '').toLowerCase();
+    const assessorName = this.getAssessorNameById(a.assessor_user_id).toLowerCase();
+    return orgName.includes(term) || assessorName.includes(term) || String(a.id).includes(term);
+  }
+
+  getUnassignedAssessments(): Assessment[] {
     return this.assessments.filter(
-      (a) => !a.assessor_user_id && ['PENDING', 'SUBMITTED'].includes(a.status),
+      (a) =>
+        !a.assessor_user_id &&
+        ['PENDING', 'SUBMITTED'].includes(a.status) &&
+        this.matchesSearchAndStatus(a),
     );
   }
 
-  getAssignedAssessments() {
+  getAssignedAssessments(): Assessment[] {
     return this.assessments.filter(
-      (a) => a.assessor_user_id !== null && a.assessor_user_id !== undefined,
+      (a) =>
+        a.assessor_user_id !== null &&
+        a.assessor_user_id !== undefined &&
+        this.matchesSearchAndStatus(a),
+    );
+  }
+
+  getFilteredAssessors(): AssessorUser[] {
+    if (!this.searchTerm.trim()) return this.assessors;
+    const term = this.searchTerm.trim().toLowerCase();
+    return this.assessors.filter(
+      (a) =>
+        this.getAssessorName(a).toLowerCase().includes(term) ||
+        (a.email || '').toLowerCase().includes(term),
     );
   }
 }

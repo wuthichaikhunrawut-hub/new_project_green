@@ -11,7 +11,23 @@
   padding-bottom: 3rem;
 }
 
-/* Global .page-header / .page-title / .page-subtitle live in styles/_layouts.css */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 700 !important;
+  color: var(--color-primary) !important;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.page-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
 
 /* Card glassmorphism styling */
 .card {
@@ -33,7 +49,8 @@
 /* Custom Table Design */
 .table-responsive {
   border-radius: 1.5rem;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
 .table {
@@ -41,6 +58,43 @@
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
+  table-layout: auto;
+}
+
+.col-req-id {
+  width: 140px;
+  white-space: nowrap;
+}
+
+.col-status {
+  min-width: 240px;
+  max-width: 420px;
+}
+
+.col-score {
+  width: 110px;
+  white-space: nowrap;
+}
+
+.col-level {
+  width: 140px;
+  white-space: nowrap;
+}
+
+.col-actions {
+  width: 160px;
+  white-space: nowrap;
+}
+
+.revision-note-preview {
+  max-width: 380px;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .table th {

@@ -40,7 +40,7 @@ export class SubscriptionsAdminService {
   private baseUrl = `${environment.apiUrl}/subscriptions`;
 
   getPlans(): Observable<SubscriptionPlan[]> {
-    return this.http.get<SubscriptionPlan[]>(`${this.baseUrl}/plans`);
+    return this.http.get<SubscriptionPlan[]>(`${this.baseUrl}/plans?includeInactive=true`);
   }
   getFeatures(): Observable<Feature[]> {
     return this.http.get<Feature[]>(`${this.baseUrl}/features`);
@@ -63,8 +63,8 @@ export class SubscriptionsAdminService {
   deletePlan(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/plans/${id}`);
   }
-  getInvoices(): Observable<Invoice[]> {
-    return this.http.get<Invoice[]>(`${this.baseUrl}/invoices`);
+  getInvoices(limit = 200): Observable<Invoice[]> {
+    return this.http.get<Invoice[]>(`${this.baseUrl}/invoices?limit=${limit}`);
   }
   updateInvoiceStatus(id: number, status: string): Observable<Invoice> {
     return this.http.put<Invoice>(`${this.baseUrl}/invoices/${id}/status`, { status });

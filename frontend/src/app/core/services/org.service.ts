@@ -27,4 +27,8 @@ export class OrgService {
   create(data: Partial<Organization>): Observable<Organization> {
     return this.http.post<Organization>(this.apiUrl, data);
   }
+
+  getAnnualReport(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}/annual-report`);
+  }
 }

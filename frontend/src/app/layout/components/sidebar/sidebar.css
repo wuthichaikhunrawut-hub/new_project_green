@@ -7,8 +7,8 @@
 
 .sidebar {
   position: relative;
-  width: var(--sidebar-width);
-  min-width: var(--sidebar-width);
+  width: 260px;
+  min-width: 260px;
   height: 100vh;
   background-color: var(--color-surface);
   color: var(--color-text-main);
@@ -94,8 +94,8 @@
 
 /* ── Desktop Mini-Rail (Collapsed) ── */
 .sidebar.collapsed {
-  width: var(--sidebar-collapsed-width);
-  min-width: var(--sidebar-collapsed-width);
+  width: 72px;
+  min-width: 72px;
   overflow: visible !important;
 }
 
@@ -157,12 +157,13 @@
   left: 100%;
   top: 50%;
   transform: translateY(-50%) translateX(8px);
-  background-color: var(--color-text-main);
-  color: var(--color-surface);
-  font-size: 0.76rem;
-  font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-text-main);
+  border: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -171,21 +172,32 @@
     opacity 0.16s ease,
     transform 0.16s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1070;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   line-height: 1.4;
   letter-spacing: -0.01em;
 }
 
-/* Tooltip Left Arrow Pointer (Docker style) */
+/* Tooltip Left Arrow Pointer (matching Light Surface flyout menus) */
 .sidebar.collapsed .docker-tooltip::before {
   content: '';
   position: absolute;
   right: 100%;
   top: 50%;
   transform: translateY(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent var(--color-border) transparent transparent;
+}
+
+.sidebar.collapsed .docker-tooltip::after {
+  content: '';
+  position: absolute;
+  right: calc(100% - 1px);
+  top: 50%;
+  transform: translateY(-50%);
   border-width: 5px;
   border-style: solid;
-  border-color: transparent var(--color-text-main) transparent transparent;
+  border-color: transparent var(--color-surface) transparent transparent;
 }
 
 .sidebar.collapsed .nav-item:hover .docker-tooltip {
@@ -801,7 +813,7 @@
   height: 10px;
   border-radius: 50%;
   border: 2px solid var(--color-bg-app);
-  background-color: var(--color-primary-bright);
+  background-color: #22c55e;
 }
 
 .user-card:hover .status-indicator {

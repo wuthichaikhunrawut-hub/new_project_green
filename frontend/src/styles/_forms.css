@@ -15,11 +15,46 @@
     box-shadow 0.2s ease !important;
 }
 
+.form-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  padding-right: 2.5rem !important;
+  background-position: right 0.85rem center !important;
+  background-repeat: no-repeat !important;
+  white-space: nowrap !important;
+  line-height: 1.5 !important;
+}
+
+.form-select::picker-icon {
+  display: none !important;
+  content: none !important;
+}
+
+.form-select-sm {
+  padding: 0.35rem 2.25rem 0.35rem 0.85rem !important;
+  font-size: 0.875rem !important;
+}
+
 .form-control:focus,
 .form-select:focus {
   border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
   outline: none !important;
+}
+
+/* Keep search/input-group pills seamless without inner focus border */
+.input-group .form-control,
+.input-group .form-control:focus {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+.input-group:focus-within {
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+  outline: 1px solid var(--color-primary) !important;
 }
 
 .form-label {

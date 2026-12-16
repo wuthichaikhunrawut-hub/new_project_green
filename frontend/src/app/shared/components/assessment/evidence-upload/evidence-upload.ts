@@ -31,10 +31,10 @@ import { ToastService } from '../../../../core/services/toast.service';
 
         @if (fileCount() > 0) {
           <div
-            class="flex items-center gap-2 px-3 py-1.5 bg-green-50 border border-green-100 rounded-lg"
+            class="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-lg"
           >
-            <i class="fa-solid fa-file-circle-check text-green-600 text-sm"></i>
-            <span class="text-sm font-bold text-green-700">{{ fileCount() }} ไฟล์ที่แนบแล้ว</span>
+            <i class="fa-solid fa-file-circle-check text-emerald-600 text-sm"></i>
+            <span class="text-sm font-bold text-emerald-700">{{ fileCount() }} ไฟล์ที่แนบแล้ว</span>
             <button
               (click)="clearFiles()"
               class="ml-1 text-slate-400 hover:text-red-500 transition-colors"

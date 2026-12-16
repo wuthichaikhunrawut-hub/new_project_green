@@ -1,13 +1,12 @@
 import { ToastService } from '../../../core/services/toast.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AssessmentCardComponent } from '../../../shared/components/assessment/assessment-card/assessment-card';
 import { timeout } from 'rxjs';
 import { AssessmentDataService } from '../services/assessment-data.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { clampNumber, escapeHtml } from '../../../shared/security/html-escape';
-import { CATEGORY_WEIGHTS } from '../../../core/utils/category-scoring';
 
 interface Category {
   id: number;
@@ -35,7 +34,7 @@ interface Question {
   selector: 'app-green-office-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AssessmentCardComponent],
+  imports: [CommonModule, AssessmentCardComponent],
   templateUrl: './form.html',
   styleUrl: './form.css',
 })
@@ -54,6 +53,16 @@ export class GreenOfficeFormComponent implements OnInit {
     5: 'หมวดที่ 5 สภาพแวดล้อมและความปลอดภัย',
     6: 'หมวดที่ 6 การจัดซื้อจัดจ้างที่เป็นมิตรกับสิ่งแวดล้อม',
     7: 'หมวดที่ 7 การดำเนินงานเพื่อความต่อเนื่อง',
+  };
+
+  private categoryWeights: { [key: number]: number } = {
+    1: 25,
+    2: 15,
+    3: 15,
+    4: 15,
+    5: 15,
+    6: 15,
+    7: 10,
   };
 
   categories: Category[] = [];
@@ -135,7 +144,8 @@ export class GreenOfficeFormComponent implements OnInit {
         id: item.criteria_code || String(item.id),
         title: item.criteria_name,
         description: item.description || '',
-        implementationStatus: detail.self_score > 0 ? 'implemented' : 'none',
+        implementationStatus:
+          detail.self_score >= 4 ? 'complete' : detail.self_score >= 1 ? 'partial' : 'none',
         score: detail.self_score || null,
         details: detail.applicant_comment || '',
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
@@ -152,7 +162,7 @@ export class GreenOfficeFormComponent implements OnInit {
       title: this.categoryTitles[num] ?? `หมวดที่ ${num}`,
       progress: 0,
       status: 'pending',
-      totalWeight: CATEGORY_WEIGHTS[num] ?? 10,
+      totalWeight: this.categoryWeights[num] ?? 10,
       currentScore: 0,
     }));
 
@@ -204,6 +214,7 @@ export class GreenOfficeFormComponent implements OnInit {
         chart: {
           height: 220,
           type: 'radar',
+          fontFamily: "'IBM Plex Sans Thai', sans-serif",
           toolbar: { show: false },
         },
         xaxis: { categories: categoriesLabels },
@@ -237,18 +248,8 @@ export class GreenOfficeFormComponent implements OnInit {
     return this.categories.find((c) => c.id === this.activeCategory) ?? this.categories[0];
   }
 
-  // Category 7 (renewal/upgrade applicants only) is excluded here: per the official ปี 2569
-  // criteria document it is a separate 100-point score (7.1=40 + 7.2=60) deciding the "Green
-  // Office plus"/"platinum" upgrade tier, not part of the 1-6 core total shown here. It still
-  // appears as its own category card above (CATEGORY_WEIGHTS[7] is undefined, so its card uses
-  // the ?? 10 display-only fallback), it just isn't summed into the Gold/Silver/Bronze total.
   get totalScore(): number {
-    return Number(
-      this.categories
-        .filter((cat) => CATEGORY_WEIGHTS[cat.id] !== undefined)
-        .reduce((acc, cat) => acc + cat.currentScore, 0)
-        .toFixed(2),
-    );
+    return Number(this.categories.reduce((acc, cat) => acc + cat.currentScore, 0).toFixed(2));
   }
 
   get assessmentLevel(): string {
@@ -328,7 +329,7 @@ export class GreenOfficeFormComponent implements OnInit {
       const cat = this.categories[catIndex];
       const questions = this.allQuestions[cat.id] ?? [];
 
-      const answeredCount = questions.filter((q) => q.score !== null).length;
+      const answeredCount = questions.filter((q) => q.score !== null && q.score > 0).length;
       cat.progress =
         questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
@@ -345,9 +346,7 @@ export class GreenOfficeFormComponent implements OnInit {
     this.renderRadarChart();
   }
 
-  saveProgress() {
-    if (!this.assessmentId) return;
-
+  private buildDetailsPayload(): any[] {
     const detailsToUpdate: any[] = [];
     for (const catId in this.allQuestions) {
       this.allQuestions[catId].forEach((q) => {
@@ -358,10 +357,15 @@ export class GreenOfficeFormComponent implements OnInit {
         });
       });
     }
+    return detailsToUpdate;
+  }
+
+  saveProgress() {
+    if (!this.assessmentId) return;
 
     const payload = {
       total_score: this.totalScore,
-      details: detailsToUpdate,
+      details: this.buildDetailsPayload(),
     };
 
     this.toast.success('กำลังบันทึกข้อมูลแบบร่าง...');
@@ -571,7 +575,11 @@ export class GreenOfficeFormComponent implements OnInit {
 
     if (isAllComplete) {
       if (!this.assessmentId) return;
-      const payload = { status: 'SUBMITTED', total_score: this.totalScore };
+      const payload = {
+        status: 'SUBMITTED',
+        total_score: this.totalScore,
+        details: this.buildDetailsPayload(),
+      };
       this.assessmentData.updateDraft(this.assessmentId, payload).subscribe({
         next: () =>
           this.toast.success(
@@ -580,45 +588,74 @@ export class GreenOfficeFormComponent implements OnInit {
         error: () => this.toast.error('เกิดข้อผิดพลาดในการส่งแบบประเมิน'),
       });
     } else {
-      this.toast.success('กรุณากรอกข้อมูลให้ครบทุกหมวดก่อนส่งแบบประเมิน');
+      this.toast.warning('กรุณากรอกข้อมูลให้ครบทุกหมวดก่อนส่งแบบประเมิน');
     }
   }
 
+  formatImpactLabel(impact: any): string {
+    const v = String(impact || '').trim().toUpperCase();
+    if (v === 'HIGH' || v === 'สูง') return 'สูง';
+    if (v === 'MEDIUM' || v === 'ปานกลาง') return 'ปานกลาง';
+    if (v === 'LOW' || v === 'ต่ำ') return 'ต่ำ';
+    return String(impact || '-');
+  }
+
   analyzeAI() {
-    const weakPoints: any[] = [];
+    const scoredWeak: any[] = [];
+    const unanswered: any[] = [];
+
     Object.keys(this.allQuestions).forEach((catId: any) => {
-      const qs = this.allQuestions[catId];
+      const qs = this.allQuestions[catId] || [];
       qs.forEach((q) => {
-        if (q.score !== null && q.score < q.max_score) {
-          weakPoints.push({
+        if (q.score !== null && q.score > 0 && q.score < q.max_score) {
+          scoredWeak.push({
             id: q.id,
             title: q.title,
             score: q.score,
             maxScore: q.max_score,
             comment: q.details,
           });
+        } else if (q.score === null || q.score === 0) {
+          unanswered.push({
+            id: q.id,
+            title: q.title,
+            score: 0,
+            maxScore: q.max_score,
+            comment: q.details || 'ยังไม่ได้ดำเนินการ/ยังไม่ได้กรอกคะแนน',
+          });
         }
       });
     });
+
+    // Prioritize lowest scored items first, then fill with unanswered criteria (max 15 items for focused AI prompt)
+    scoredWeak.sort((a, b) => a.score / (a.maxScore || 5) - b.score / (b.maxScore || 5));
+    const weakPoints = [...scoredWeak, ...unanswered].slice(0, 15);
 
     this.aiLoading = true;
     this.showAIModal = true;
     this.aiResult = null;
     this.cdr.markForCheck();
 
-    this.http.post<any>(`${environment.apiUrl}/gemini/recommendations`, { weakPoints }).subscribe({
-      next: (res) => {
-        this.aiResult = res;
-        this.aiLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('AI Recommendations call failed:', err);
-        this.toast.error('ไม่สามารถดึงข้อมูลวิเคราะห์จาก AI ได้ในขณะนี้');
-        this.aiLoading = false;
-        this.showAIModal = false;
-        this.cdr.markForCheck();
-      },
-    });
+    this.http
+      .post<any>(`${environment.apiUrl}/gemini/recommendations`, { weakPoints })
+      .pipe(timeout(25000))
+      .subscribe({
+        next: (res) => {
+          this.aiResult = res;
+          this.aiLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('AI Recommendations call failed:', err);
+          if (err?.name === 'TimeoutError') {
+            this.toast.warning('AI ใช้เวลานานเกินกำหนด (25 วินาที) กรุณาลองใหม่อีกครั้ง');
+          } else {
+            this.toast.error('ไม่สามารถดึงข้อมูลวิเคราะห์จาก AI ได้ในขณะนี้');
+          }
+          this.aiLoading = false;
+          this.showAIModal = false;
+          this.cdr.detectChanges();
+        },
+      });
   }
 }

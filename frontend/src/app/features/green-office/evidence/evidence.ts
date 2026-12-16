@@ -1,7 +1,8 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { timeout } from 'rxjs';
 import { UploadService } from '../../../core/services/upload.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GreenOfficeService } from '../../../core/services/green-office.service';
@@ -31,7 +32,11 @@ export class GreenOfficeEvidenceComponent implements OnInit {
   isDragging = false;
   isUploading = false;
   pendingFile: File | null = null;
-  editingFileId: number | null = null; // New: track which file is being edited
+  editingFileId: number | null = null;
+  editingFile: any = null;
+  editFileName = '';
+  editFileExt = '';
+  editCategory = '';
   selectedPreviewFile: any = null;
   searchTerm = '';
   selectedCategory = '';
@@ -39,13 +44,17 @@ export class GreenOfficeEvidenceComponent implements OnInit {
   hasCategory7 = false;
   showDeleteConfirm = false;
   fileToDeleteId: number | null = null;
+  showDuplicateConfirm = false;
+  duplicateSuggestedName = '';
+  duplicateMessage = '';
+  showUnsavedConfirm = false;
 
   ngOnInit() {
     this.loadFiles();
     this.greenOfficeService.getCriteriaList().subscribe({
       next: (criteria) => {
         this.hasCategory7 = criteria.some((c) => c.category_number === 7);
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.hasCategory7 = false;
@@ -59,19 +68,15 @@ export class GreenOfficeEvidenceComponent implements OnInit {
         this.files = res.map((f) => ({
           id: f.evidence_file_id || f.id,
           name: f.file_name || f.original_name || 'ไฟล์ไม่มีชื่อ',
-          size: f.file_size ? (Number(f.file_size) / 1024 / 1024).toFixed(2) + ' MB' : '0 MB',
+          size: this.formatFileSize(Number(f.file_size || 0)),
           uploadDate: f.uploaded_at
-            ? new Date(f.uploaded_at).toLocaleDateString('th-TH', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })
+            ? this.formatUploadDate(f.uploaded_at)
             : 'ไม่ระบุวันที่',
           category: f.category || 'หมวดที่ยังไม่ระบุ',
           status: 'pending',
           url: f.file_url,
         }));
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('❌ Failed to load files:', err);
@@ -108,7 +113,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
     event.preventDefault();
     this.isDragging = false;
     if (event.dataTransfer?.files?.length) {
-      this.pendingFile = event.dataTransfer.files[0];
+      this.setPendingFile(event.dataTransfer.files[0]);
     }
   }
 
@@ -118,19 +123,104 @@ export class GreenOfficeEvidenceComponent implements OnInit {
 
   onFileSelect(event: any) {
     if (event.target.files?.length) {
-      this.pendingFile = event.target.files[0];
+      this.setPendingFile(event.target.files[0]);
       // Reset input
       event.target.value = '';
     }
   }
 
+  private setPendingFile(file: File) {
+    if (file.size > 10 * 1024 * 1024) {
+      this.toast.warning('ขนาดไฟล์เกิน 10 MB กรุณาเลือกไฟล์ที่ขนาดเล็กลง');
+      this.cdr.detectChanges();
+      return;
+    }
+    this.pendingFile = file;
+    this.cdr.detectChanges();
+  }
+
   removePendingFile() {
     this.pendingFile = null;
+    this.cdr.detectChanges();
   }
 
   confirmUpload() {
     if (!this.pendingFile) return;
+    const category = this.selectedCategory || 'หมวดที่ยังไม่ระบุ';
+    const baseName = this.pendingFile.name;
+    const existsInSameCategory = this.files.some(
+      (f) =>
+        f.category === category &&
+        f.name &&
+        f.name.toLowerCase() === baseName.toLowerCase(),
+    );
+
+    if (existsInSameCategory) {
+      this.duplicateSuggestedName = this.buildNextVersionName(baseName, category);
+      this.duplicateMessage = `พบไฟล์ชื่อ "${baseName}" อยู่ใน ${category} แล้ว หากเป็นไฟล์ฉบับแก้ไข ระบบจะบันทึกเพิ่มเป็นชื่อ "${this.duplicateSuggestedName}" โดยไม่ทับไฟล์เดิม ต้องการอัปโหลดต่อหรือไม่?`;
+      this.showDuplicateConfirm = true;
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.handleUpload(this.pendingFile, this.selectedCategory);
+  }
+
+  confirmDuplicateUpload() {
+    if (!this.pendingFile) {
+      this.cancelDuplicateUpload();
+      return;
+    }
+    const renamedFile = new File([this.pendingFile], this.duplicateSuggestedName, {
+      type: this.pendingFile.type,
+      lastModified: this.pendingFile.lastModified,
+    });
+    this.showDuplicateConfirm = false;
+    this.duplicateSuggestedName = '';
+    this.duplicateMessage = '';
+    this.handleUpload(renamedFile, this.selectedCategory);
+  }
+
+  cancelDuplicateUpload() {
+    this.showDuplicateConfirm = false;
+    this.duplicateSuggestedName = '';
+    this.duplicateMessage = '';
+    this.cdr.detectChanges();
+  }
+
+  private buildNextVersionName(originalName: string, category: string): string {
+    const lastDot = originalName.lastIndexOf('.');
+    const stem = lastDot > 0 ? originalName.slice(0, lastDot) : originalName;
+    const ext = lastDot > 0 ? originalName.slice(lastDot) : '';
+    // Strip existing " (vN)" suffix if present
+    const cleanStem = stem.replace(/\s*\(v\d+\)$/i, '');
+    const existingLower = new Set(
+      this.files
+        .filter((f) => f.category === category && f.name)
+        .map((f) => f.name.toLowerCase()),
+    );
+
+    let version = 2;
+    while (existingLower.has(`${cleanStem} (v${version})${ext}`.toLowerCase())) {
+      version++;
+    }
+    return `${cleanStem} (v${version})${ext}`;
+  }
+
+  private formatUploadDate(dateValue: string | Date): string {
+    const d = new Date(dateValue);
+    if (isNaN(d.getTime())) return 'ไม่ระบุวันที่';
+    const datePart = d.toLocaleDateString('th-TH', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const timePart = d.toLocaleTimeString('th-TH', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    return `${datePart} ${timePart}`;
   }
 
   handleUpload(file: File, category?: string) {
@@ -142,12 +232,8 @@ export class GreenOfficeEvidenceComponent implements OnInit {
         const newFile = {
           id: res.id,
           name: res.file_name,
-          size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
-          uploadDate: new Date(res.uploaded_at).toLocaleDateString('th-TH', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          }),
+          size: this.formatFileSize(file.size),
+          uploadDate: this.formatUploadDate(res.uploaded_at || new Date()),
           category: this.selectedCategory || 'หมวดที่ยังไม่ระบุ',
           status: 'pending',
           url: res.file_url,
@@ -156,7 +242,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
         this.files.unshift(newFile);
         this.isUploading = false;
         this.pendingFile = null; // Clear after success
-        this.cdr.markForCheck(); // Force UI update
+        this.cdr.detectChanges(); // Force UI update
         this.toast.success('อัปโหลดไฟล์สำเร็จ!');
 
         // Auto-validate if category is known
@@ -167,8 +253,8 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       error: (err) => {
         console.error('Upload error:', err);
         this.isUploading = false;
-        this.cdr.markForCheck();
-        this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดไฟล์');
+        this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการอัปโหลดไฟล์');
+        this.cdr.detectChanges();
       },
     });
   }
@@ -186,26 +272,33 @@ export class GreenOfficeEvidenceComponent implements OnInit {
 
     fileObj.isValidating = true;
     fileObj.aiResult = null;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
 
-    this.geminiService.validateEvidence(fileObj.rawFile, fileObj.category).subscribe({
-      next: (res: any) => {
-        fileObj.isValidating = false;
-        fileObj.aiResult = res;
-        this.cdr.markForCheck();
-        if (res.isValid) {
-          this.toast.success('เอกสารผ่านการตรวจสอบเบื้องต้นจาก AI!');
-        } else {
-          this.toast.error('พบข้อสังเกตในเอกสาร กรุณาตรวจสอบอีกครั้ง');
-        }
-      },
-      error: (err: any) => {
-        console.error('AI validation error:', err);
-        fileObj.isValidating = false;
-        this.cdr.markForCheck();
-        this.toast.error('การตรวจสอบด้วย AI ล้มเหลว');
-      },
-    });
+    this.geminiService
+      .validateEvidence(fileObj.rawFile, fileObj.category)
+      .pipe(timeout(25000))
+      .subscribe({
+        next: (res: any) => {
+          fileObj.isValidating = false;
+          fileObj.aiResult = res;
+          this.cdr.detectChanges();
+          if (res.isValid) {
+            this.toast.success('เอกสารผ่านการตรวจสอบเบื้องต้นจาก AI!');
+          } else {
+            this.toast.warning('พบข้อสังเกตในเอกสาร กรุณาตรวจสอบอีกครั้ง');
+          }
+        },
+        error: (err: any) => {
+          console.error('AI validation error:', err);
+          fileObj.isValidating = false;
+          this.cdr.detectChanges();
+          if (err?.name === 'TimeoutError') {
+            this.toast.warning('AI ตรวจสอบเอกสารเกินเวลา (25 วินาที) กรุณาลองใหม่ภายหลัง');
+          } else {
+            this.toast.error('การตรวจสอบด้วย AI ล้มเหลว');
+          }
+        },
+      });
   }
 
   deleteFile(id: number, event?: Event) {
@@ -224,41 +317,32 @@ export class GreenOfficeEvidenceComponent implements OnInit {
     this.fileToDeleteId = null;
 
     this.isUploading = true;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
 
     this.uploadService.deleteFile(id).subscribe({
       next: () => {
         this.files = this.files.filter((f) => f.id !== id);
         this.isUploading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
         this.toast.success('ลบไฟล์เรียบร้อยแล้วครับ!');
       },
       error: (err) => {
         console.error('Delete error:', err);
         this.isUploading = false;
-        this.cdr.markForCheck();
         this.toast.error('เกิดข้อผิดพลาดในการลบไฟล์');
+        this.cdr.detectChanges();
       },
     });
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.isUploading) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-  }
-
   cancelDelete() {
-    if (this.isUploading) return;
     this.showDeleteConfirm = false;
     this.fileToDeleteId = null;
   }
 
   openPreview(file: any) {
-    if (file.url) {
-      this.selectedPreviewFile = file;
+    if (file?.url) {
+      window.open(file.url, '_blank', 'noopener,noreferrer');
     } else {
       this.toast.error('ไม่พบ URL สำหรับเปิดไฟล์นี้ครับ');
     }
@@ -278,32 +362,101 @@ export class GreenOfficeEvidenceComponent implements OnInit {
     document.body.removeChild(link);
   }
 
+  formatFileSize(bytes: number): string {
+    if (!bytes || bytes <= 0) return '0 KB';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  }
+
+  get hasEditChanged(): boolean {
+    if (!this.editingFile) return false;
+    const trimmedName = (this.editFileName || '').trim();
+    const fullNewName = `${trimmedName}${this.editFileExt}`;
+    return (
+      trimmedName.length > 0 &&
+      (fullNewName !== (this.editingFile.name || '') ||
+        this.editCategory !== (this.editingFile.category || ''))
+    );
+  }
+
   startEdit(file: any) {
     this.editingFileId = file.id;
+    this.editingFile = file;
+    const rawName = file.name || '';
+    const lastDot = rawName.lastIndexOf('.');
+    if (lastDot > 0) {
+      this.editFileName = rawName.slice(0, lastDot);
+      this.editFileExt = rawName.slice(lastDot);
+    } else {
+      this.editFileName = rawName;
+      this.editFileExt = '';
+    }
+    this.editCategory = file.category || 'หมวดที่ 1';
+    this.cdr.detectChanges();
+  }
+
+  requestCloseEdit() {
+    if (this.hasEditChanged) {
+      this.showUnsavedConfirm = true;
+      this.cdr.detectChanges();
+      return;
+    }
+    this.cancelEdit();
+  }
+
+  confirmDiscardEdit() {
+    this.showUnsavedConfirm = false;
+    this.cancelEdit();
+  }
+
+  cancelDiscardEdit() {
+    this.showUnsavedConfirm = false;
+    this.cdr.detectChanges();
   }
 
   cancelEdit() {
     this.editingFileId = null;
+    this.editingFile = null;
+    this.editFileName = '';
+    this.editFileExt = '';
+    this.editCategory = '';
+    this.cdr.detectChanges();
   }
 
-  updateCategory(file: any, newCategory: string) {
-    if (!newCategory) return;
+  saveEdit(file: any) {
+    const trimmedStem = (this.editFileName || '').trim();
+    if (!trimmedStem) {
+      this.toast.error('กรุณาระบุชื่อไฟล์');
+      return;
+    }
+    if (!this.editCategory) {
+      this.toast.error('กรุณาเลือกหมวดหมู่');
+      return;
+    }
+    const finalName =
+      this.editFileExt && !trimmedStem.toLowerCase().endsWith(this.editFileExt.toLowerCase())
+        ? `${trimmedStem}${this.editFileExt}`
+        : trimmedStem;
     this.isUploading = true;
-    this.uploadService.updateFileCategory(file.id, newCategory).subscribe({
-      next: () => {
-        file.category = newCategory;
-        this.editingFileId = null;
-        this.isUploading = false;
-        this.cdr.markForCheck(); // Force UI update
-        this.toast.success('อัปเดตหมวดหมู่เรียบร้อยครับ! 😊');
-      },
-      error: (err) => {
-        console.error('Update error:', err);
-        this.isUploading = false;
-        this.cdr.markForCheck();
-        this.toast.error('เกิดข้อผิดพลาดในการอัปเดตหมวดหมู่');
-      },
-    });
+    this.uploadService
+      .updateFile(file.id, { file_name: finalName, category: this.editCategory })
+      .subscribe({
+        next: (updated: any) => {
+          file.name = updated?.file_name || finalName;
+          file.category = updated?.category || this.editCategory;
+          this.cancelEdit();
+          this.isUploading = false;
+          this.cdr.detectChanges();
+          this.toast.success('อัปเดตข้อมูลไฟล์เรียบร้อยครับ');
+        },
+        error: (err) => {
+          console.error('Update error:', err);
+          this.isUploading = false;
+          this.cdr.detectChanges();
+          this.toast.error('เกิดข้อผิดพลาดในการอัปเดตข้อมูลไฟล์');
+        },
+      });
   }
 
   closePreview() {

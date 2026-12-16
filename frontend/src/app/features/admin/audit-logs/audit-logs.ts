@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuditLogsService, AuditLog } from '../services/audit-logs.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -19,30 +19,49 @@ export class AdminAuditLogsComponent implements OnInit {
   private auditLogsService = inject(AuditLogsService);
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
+  private platformId = inject(PLATFORM_ID);
 
   logs: AuditLog[] = [];
   isLoading = true;
   searchQuery = '';
   actionFilter = 'ALL';
+  currentPage = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [10, 20, 50];
 
   ngOnInit() {
-    this.loadLogs();
+    if (isPlatformBrowser(this.platformId)) {
+      setTimeout(() => {
+        this.loadLogs();
+      }, 0);
+    }
   }
 
   loadLogs() {
     this.isLoading = true;
+    this.cdr.markForCheck();
     this.auditLogsService.getLogs().subscribe({
       next: (data) => {
-        this.logs = data;
+        this.logs = data || [];
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to load audit logs:', err);
+        this.toast.error('ไม่สามารถโหลดประวัติการใช้งานระบบได้');
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
+  }
+
+  onFilterChange() {
+    this.currentPage = 1;
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
   }
 
   get filteredLogs(): AuditLog[] {
@@ -55,6 +74,26 @@ export class AdminAuditLogsComponent implements OnInit {
       const comment = (log.comment || '').toLowerCase();
       return userStr.includes(q) || action.includes(q) || comment.includes(q);
     });
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredLogs.length / this.pageSize));
+  }
+
+  get paginatedLogs(): AuditLog[] {
+    const page = Math.min(this.currentPage, this.totalPages);
+    const start = (page - 1) * this.pageSize;
+    return this.filteredLogs.slice(start, start + this.pageSize);
+  }
+
+  get pageNumbers(): number[] {
+    const total = this.totalPages;
+    const cur = Math.min(this.currentPage, total);
+    const start = Math.max(1, cur - 2);
+    const end = Math.min(total, start + 4);
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
   }
 
   get uniqueActions(): string[] {

@@ -8,7 +8,30 @@
   gap: 1.25rem;
 }
 
-/* Global .page-header / .page-title / .page-subtitle live in styles/_layouts.css */
+/* ═══ PAGE HEADER ═══ */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.page-title i {
+  color: var(--color-teal-dark);
+}
+.page-subtitle {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 4px 0 0;
+}
 
 .refresh-btn {
   display: flex;

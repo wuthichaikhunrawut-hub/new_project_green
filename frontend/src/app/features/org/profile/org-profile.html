@@ -1,58 +1,55 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in">
-  <!-- 1. Page Header -->
+<div class="container-fluid p-4 animate-in">
+  <!-- 1. Standard Page Header -->
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">ข้อมูลองค์กร</h2>
+      <h2 class="page-title">{{ isOrgAdmin ? 'โปรไฟล์องค์กร' : 'โปรไฟล์ส่วนตัว' }}</h2>
       <p class="page-subtitle mb-0">
-        จัดการข้อมูลส่วนตัว สังกัดสาขา และข้อมูลองค์กรสำหรับระบบ Green Sync
+        {{
+          isOrgAdmin
+            ? 'จัดการข้อมูลส่วนตัว สังกัดสาขา และข้อมูลองค์กรสำหรับระบบ Green Sync'
+            : 'ตรวจสอบและแก้ไขข้อมูลส่วนตัวของบัญชีผู้ใช้งาน'
+        }}
       </p>
     </div>
   </div>
 
   <!-- Loading State -->
   @if (isLoading) {
-    <div
-      class="p-12 text-center text-slate-500 bg-white rounded-3xl border border-slate-100 shadow-sm"
-    >
-      <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600 mb-3 block"></i>
-      กำลังโหลดข้อมูลองค์กร...
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+      <div class="spinner-border text-success mx-auto mb-3" role="status"></div>
+      <div class="small">กำลังโหลดข้อมูลโปรไฟล์องค์กร...</div>
     </div>
   }
 
   @if (!isLoading) {
-    <div class="space-y-8">
-      <!-- 2. Premium Hero Banner Card -->
-      <div class="bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden relative">
-        <div
-          class="h-40 bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-800 w-full relative"
-        >
-          <div
-            class="absolute inset-0 opacity-10"
-            style="
-              background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
-            "
-          ></div>
-        </div>
-        <div
-          class="px-8 pb-8 pt-4 flex flex-col md:flex-row items-center md:items-end gap-6 -mt-16 relative z-10"
-        >
-          <div class="relative">
+    <!-- 2. Clean Organization Summary Card (Org Admin full view) -->
+    @if (isOrgAdmin) {
+      <div
+        class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4"
+        style="border-top: 4px solid #059669 !important"
+      >
+      <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="position-relative flex-shrink-0">
             <div
-              class="w-32 h-32 bg-white rounded-3xl border-4 border-white shadow-xl overflow-hidden flex items-center justify-center"
+              class="bg-white rounded-4 border overflow-hidden d-flex align-items-center justify-content-center"
+              style="width: 72px; height: 72px; border-color: #e2e8f0 !important"
             >
               <img
                 [src]="orgLogoUrl || 'assets/image/org_placeholder.svg'"
                 alt="Organization Logo"
-                class="w-full h-full object-cover"
+                class="w-100 h-100 object-fit-cover"
               />
             </div>
             @if (isEditingOrg) {
               <button
-                class="absolute -bottom-2 -right-2 bg-emerald-600 hover:bg-emerald-700 text-white w-10 h-10 rounded-2xl shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                type="button"
+                class="position-absolute bottom-0 end-0 btn btn-sm btn-primary rounded-circle shadow d-flex align-items-center justify-content-center"
+                style="width: 28px; height: 28px; padding: 0; transform: translate(20%, 20%)"
                 (click)="onLogoUpload()"
-                title="เปลี่ยนโลโก้"
+                title="เปลี่ยนโลโก้องค์กร"
               >
-                <i class="fa-solid fa-camera text-sm"></i>
+                <i class="fa-solid fa-camera" style="font-size: 11px"></i>
               </button>
             }
             <input
@@ -63,172 +60,222 @@
               accept="image/*"
             />
           </div>
-          <div class="text-center md:text-left flex-grow">
-            <h2 class="text-2xl font-black text-slate-900 leading-tight mb-2">
+
+          <div>
+            <h4 class="fw-bold text-dark mb-1">
               {{ orgForm.get('name')?.value || 'ชื่อองค์กร' }}
-            </h2>
-            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span
-                class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600 uppercase tracking-widest border border-slate-200"
-              >
-                {{
-                  orgForm.get('industry_type')?.value === 'office'
-                    ? 'สำนักงาน'
-                    : orgForm.get('industry_type')?.value === 'factory'
-                      ? 'โรงงานอุตสาหกรรม'
-                      : orgForm.get('industry_type')?.value === 'education'
-                        ? 'สถานศึกษา'
-                        : 'ประเภททั่วไป'
-                }}
+            </h4>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="badge rounded-pill bg-light text-secondary border px-3 py-1 fw-semibold">
+                {{ industryLabel }}
               </span>
               <span
-                class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700 uppercase tracking-widest border border-emerald-200"
+                class="badge rounded-pill px-3 py-1 fw-semibold"
+                style="background: #ecfdf5; color: #047857; border: 1px solid #d1fae5"
               >
-                <i class="fa-solid fa-circle-check me-1"></i> ยืนยันตัวตนแล้ว
+                <i class="fa-solid fa-circle-check me-1"></i>ยืนยันตัวตนแล้ว
               </span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Card 1: ข้อมูลส่วนตัว (Personal Information) -->
-      <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
-        <form [formGroup]="userForm" class="p-6 sm:p-8">
-          <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-            <div class="flex items-center gap-3">
-              <div
-                class="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600"
-              >
-                <i class="fa-solid fa-user text-lg"></i>
-              </div>
-              <div>
-                <h3 class="text-lg font-bold text-slate-800">ข้อมูลส่วนตัว</h3>
-                <p class="text-xs text-slate-400">Personal Information</p>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              @if (!isEditingUser) {
-                <button
-                  type="button"
-                  class="px-4 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-all flex items-center gap-1.5"
-                  (click)="toggleEditUser()"
-                >
-                  <i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลส่วนตัว
-                </button>
-              }
-              @if (isEditingUser) {
-                <button
-                  type="button"
-                  class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-50 rounded-xl transition-all"
-                  (click)="toggleEditUser()"
-                >
-                  ยกเลิก
-                </button>
-                <button
-                  type="button"
-                  class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 transition-all"
-                  (click)="saveUserProfile()"
-                >
-                  บันทึก
-                </button>
-              }
+        <!-- Quick Organization Metrics -->
+        <div class="d-flex flex-wrap gap-3">
+          <div
+            class="px-3 py-2 rounded-3 text-center"
+            style="min-width: 116px; background: #f8fafc; border: 1px solid #e2e8f0"
+          >
+            <div class="text-muted" style="font-size: 11px">พนักงาน</div>
+            <div class="fw-bold text-dark fs-6">
+              {{ orgForm.get('number_of_employees')?.value || 0 }}
+              <span class="small fw-normal text-muted">คน</span>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                >ชื่อ</label
-              >
-              <input
-                type="text"
-                formControlName="first_name"
-                maxlength="100"
-                class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                >นามสกุล</label
-              >
-              <input
-                type="text"
-                formControlName="last_name"
-                maxlength="100"
-                class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                >อีเมล</label
-              >
-              <input
-                type="text"
-                formControlName="email"
-                class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 bg-slate-50 text-slate-400 transition-all cursor-not-allowed"
-                readonly
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                >สาขา / แผนก</label
-              >
-              <select
-                formControlName="org_unit_id"
-                class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all cursor-pointer"
-              >
-                <option value="">-- สำนักงานใหญ่ --</option>
-                @for (b of branches; track b) {
-                  <option [value]="b.id">{{ b.unit_name }} ({{ b.unit_type }})</option>
-                }
-              </select>
+          <div
+            class="px-3 py-2 rounded-3 text-center"
+            style="min-width: 126px; background: #f8fafc; border: 1px solid #e2e8f0"
+          >
+            <div class="text-muted" style="font-size: 11px">พื้นที่ใช้สอย</div>
+            <div class="fw-bold text-dark fs-6">
+              {{ orgForm.get('total_floor_area')?.value || 0 }}
+              <span class="small fw-normal text-muted">ตร.ม.</span>
             </div>
           </div>
-        </form>
+          <div
+            class="px-3 py-2 rounded-3 text-center"
+            style="min-width: 120px; background: #ecfdf5; border: 1px solid #d1fae5"
+          >
+            <div style="font-size: 11px; color: #047857">เป้าลดคาร์บอน</div>
+            <div class="fw-bold fs-6" style="color: #059669">
+              {{ orgForm.get('target_reduction_percent')?.value || 0 }}%
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+    }
 
-      <!-- Organization Forms -->
-      <form [formGroup]="orgForm" class="space-y-8">
-        <!-- Card 2: ข้อมูลทั่วไปองค์กร (Organization Information) -->
-        <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
-          <div class="p-6 sm:p-8">
-            <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-              <div class="flex items-center gap-3">
+    <!-- 3. Balanced Layout (2-Column for Org Admin, Focused Single Card for Standard User) -->
+    <div class="row g-4 align-items-stretch" [class.justify-content-center]="!isOrgAdmin">
+      <!-- Left Column: Personal Info -->
+      <div [class]="isOrgAdmin ? 'col-xl-5' : 'col-lg-8 col-xl-7'">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+          <form [formGroup]="userForm" class="card-body p-4 d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+              <div class="d-flex align-items-center gap-3">
                 <div
-                  class="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600"
+                  class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                  style="width: 38px; height: 38px; background: #ecfdf5; color: #059669"
                 >
-                  <i class="fa-solid fa-building text-lg"></i>
+                  <i class="fa-solid fa-user"></i>
                 </div>
                 <div>
-                  <h3 class="text-lg font-bold text-slate-800">ข้อมูลองค์กร</h3>
-                  <p class="text-xs text-slate-400">Organization Information</p>
+                  <h6 class="fw-bold text-dark mb-0">ข้อมูลส่วนตัว</h6>
+                  <div class="text-muted" style="font-size: 12px">บัญชีผู้ใช้งานและสังกัดสาขา</div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                @if (!isEditingUser) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+                    (click)="toggleEditUser()"
+                  >
+                    <i class="fa-solid fa-pen-to-square me-1"></i>แก้ไข
+                  </button>
+                }
+                @if (isEditingUser) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold"
+                    (click)="toggleEditUser()"
+                  >
+                    ยกเลิก
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                    (click)="saveUserProfile()"
+                  >
+                    บันทึก
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1">ชื่อ</label>
+                <input
+                  type="text"
+                  formControlName="first_name"
+                  class="form-control rounded-3"
+                  style="height: 42px; border-color: #cbd5e1"
+                />
+              </div>
+
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1">นามสกุล</label>
+                <input
+                  type="text"
+                  formControlName="last_name"
+                  class="form-control rounded-3"
+                  style="height: 42px; border-color: #cbd5e1"
+                />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">อีเมล</label>
+                <input
+                  type="text"
+                  formControlName="email"
+                  class="form-control rounded-3 bg-light text-muted"
+                  style="height: 42px; border-color: #e2e8f0"
+                  readonly
+                />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">สาขา / แผนกที่สังกัด</label>
+                <select
+                  formControlName="org_unit_id"
+                  class="form-select rounded-3"
+                  style="height: 42px; border-color: #cbd5e1"
+                >
+                  <option value="">-- สำนักงานใหญ่ --</option>
+                  @for (b of branches; track b.id) {
+                    <option [value]="b.id">{{ b.unit_name }} ({{ b.unit_type }})</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <!-- Account Role Summary Footer -->
+            <div
+              class="mt-auto pt-4"
+            >
+              <div
+                class="p-3 rounded-3 d-flex align-items-center justify-content-between"
+                style="background: #f8fafc; border: 1px solid #e2e8f0"
+              >
+                <div class="d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-shield-halved text-success"></i>
+                  <span class="small fw-semibold text-secondary">สิทธิ์การใช้งานบัญชี</span>
+                </div>
+                <span
+                  class="badge rounded-pill px-3 py-1 fw-semibold"
+                  style="background: #ecfdf5; color: #047857; border: 1px solid #d1fae5"
+                >
+                  {{ isOrgAdmin ? 'ผู้ดูแลองค์กร (ORG_ADMIN)' : (currentUser?.role || 'ผู้ใช้งาน') }}
+                </span>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Organization + Environmental Data (ORG_ADMIN / SYSTEM_ADMIN only) -->
+      @if (isOrgAdmin) {
+        <div class="col-xl-7">
+        <form [formGroup]="orgForm" class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                  style="width: 38px; height: 38px; background: #ecfdf5; color: #059669"
+                >
+                  <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold text-dark mb-0">ข้อมูลองค์กรและสิ่งแวดล้อม</h6>
+                  <div class="text-muted" style="font-size: 12px">
+                    ใช้ประกอบการคำนวณ Carbon Footprint และการประเมิน Green Office
+                  </div>
                 </div>
               </div>
               @if (isOrgAdmin) {
-                <div class="flex gap-2">
+                <div class="d-flex gap-2">
                   @if (!isEditingOrg) {
                     <button
                       type="button"
-                      class="px-4 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-all flex items-center gap-1.5"
+                      class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
                       (click)="toggleEditOrg()"
                     >
-                      <i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลองค์กร
+                      <i class="fa-solid fa-pen-to-square me-1"></i>แก้ไขข้อมูลองค์กร
                     </button>
                   }
                   @if (isEditingOrg) {
                     <button
                       type="button"
-                      class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-50 rounded-xl transition-all"
+                      class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold"
                       (click)="toggleEditOrg()"
                     >
                       ยกเลิก
                     </button>
                     <button
                       type="button"
-                      class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 transition-all"
+                      class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
                       (click)="saveOrgProfile()"
                     >
                       บันทึก
@@ -238,51 +285,46 @@
               }
             </div>
 
-            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >ชื่อองค์กร / บริษัท</label
-                >
+            <!-- Section A: Organization Info -->
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">ชื่อองค์กร / บริษัท</label>
                 <input
                   type="text"
                   formControlName="name"
-                  maxlength="255"
-                  class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
+                  class="form-control rounded-3"
+                  style="height: 42px; border-color: #cbd5e1"
                 />
                 @if (orgForm.get('name')?.invalid && orgForm.get('name')?.touched) {
-                  <p class="mt-1.5 text-xs text-red-600 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุชื่อองค์กร (อย่างน้อย 5
-                    ตัวอักษร)
-                  </p>
+                  <div class="text-danger small mt-1">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i>กรุณาระบุชื่อองค์กร (อย่างน้อย 2 ตัวอักษร)
+                  </div>
                 }
               </div>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >เลขประจำตัวผู้เสียภาษี (13 หลัก)</label
-                >
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1">
+                  เลขประจำตัวผู้เสียภาษี (13 หลัก)
+                </label>
                 <input
                   type="text"
                   formControlName="tax_id"
-                  maxlength="13"
-                  inputmode="numeric"
-                  class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
+                  class="form-control rounded-3"
+                  style="height: 42px; border-color: #cbd5e1"
                 />
                 @if (orgForm.get('tax_id')?.invalid && orgForm.get('tax_id')?.touched) {
-                  <p class="mt-1.5 text-xs text-red-600 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-exclamation"></i
-                    >กรุณาระบุเลขประจำตัวผู้เสียภาษีให้ถูกต้อง
-                  </p>
+                  <div class="text-danger small mt-1">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i>กรุณาระบุเลขประจำตัวผู้เสียภาษี 13 หลัก
+                  </div>
                 }
               </div>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >ประเภทอุตสาหกรรม</label
-                >
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1">ประเภทอุตสาหกรรม</label>
                 <select
                   formControlName="industry_type"
-                  class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all cursor-pointer"
+                  class="form-select rounded-3"
+                  style="height: 42px; border-color: #cbd5e1"
                 >
                   <option value="office">สำนักงาน</option>
                   <option value="factory">โรงงานอุตสาหกรรม</option>
@@ -292,136 +334,143 @@
                 </select>
               </div>
             </div>
+
+            <!-- Section B: Environmental Baseline -->
+            <div class="pt-3 border-top">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-leaf text-success small"></i>
+                <span class="small fw-bold text-dark">ข้อมูลพื้นฐานด้านสิ่งแวดล้อม</span>
+              </div>
+
+              <div class="row g-3">
+                <!-- Employees -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">จำนวนพนักงาน</label>
+                  <div
+                    class="d-flex align-items-stretch overflow-hidden"
+                    style="height: 42px; border: 1px solid #cbd5e1; border-radius: 10px"
+                    [style.background]="isEditingOrg ? '#ffffff' : '#f8fafc'"
+                  >
+                    <input
+                      type="number"
+                      formControlName="number_of_employees"
+                      class="flex-grow-1 border-0 outline-none px-3"
+                      style="min-width: 0; background: transparent; font-size: 14px; color: #0f172a"
+                    />
+                    <span
+                      class="d-inline-flex align-items-center px-3 small text-muted flex-shrink-0"
+                      style="border-left: 1px solid #e2e8f0; background: #f1f5f9"
+                    >
+                      คน
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Floor Area -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">พื้นที่ใช้สอยรวม</label>
+                  <div
+                    class="d-flex align-items-stretch overflow-hidden"
+                    style="height: 42px; border: 1px solid #cbd5e1; border-radius: 10px"
+                    [style.background]="isEditingOrg ? '#ffffff' : '#f8fafc'"
+                  >
+                    <input
+                      type="number"
+                      formControlName="total_floor_area"
+                      class="flex-grow-1 border-0 outline-none px-3"
+                      style="min-width: 0; background: transparent; font-size: 14px; color: #0f172a"
+                    />
+                    <span
+                      class="d-inline-flex align-items-center px-3 small text-muted flex-shrink-0"
+                      style="border-left: 1px solid #e2e8f0; background: #f1f5f9"
+                    >
+                      ตร.ม.
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Working Hours -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">ชั่วโมงทำงาน</label>
+                  <div
+                    class="d-flex align-items-stretch overflow-hidden"
+                    style="height: 42px; border: 1px solid #cbd5e1; border-radius: 10px"
+                    [style.background]="isEditingOrg ? '#ffffff' : '#f8fafc'"
+                  >
+                    <input
+                      type="number"
+                      formControlName="working_hours_per_year"
+                      class="flex-grow-1 border-0 outline-none px-3"
+                      style="min-width: 0; background: transparent; font-size: 14px; color: #0f172a"
+                    />
+                    <span
+                      class="d-inline-flex align-items-center px-2.5 small text-muted flex-shrink-0"
+                      style="border-left: 1px solid #e2e8f0; background: #f1f5f9"
+                    >
+                      ชม./ปี
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Base Year -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">ปีฐาน (ค.ศ.)</label>
+                  <input
+                    type="number"
+                    formControlName="base_year"
+                    class="form-control rounded-3"
+                    style="height: 42px; border-color: #cbd5e1"
+                  />
+                </div>
+
+                <!-- Target Reduction -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">เป้าหมายลดคาร์บอน</label>
+                  <div
+                    class="d-flex align-items-stretch overflow-hidden"
+                    style="height: 42px; border: 1px solid #cbd5e1; border-radius: 10px"
+                    [style.background]="isEditingOrg ? '#ffffff' : '#f8fafc'"
+                  >
+                    <input
+                      type="number"
+                      formControlName="target_reduction_percent"
+                      class="flex-grow-1 border-0 outline-none px-3"
+                      style="min-width: 0; background: transparent; font-size: 14px; color: #0f172a"
+                    />
+                    <span
+                      class="d-inline-flex align-items-center px-3 small text-muted flex-shrink-0"
+                      style="border-left: 1px solid #e2e8f0; background: #f1f5f9"
+                    >
+                      %
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Green Office Status (Read-only) -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">สถานะ Green Office</label>
+                  <select
+                    formControlName="current_green_status"
+                    class="form-select rounded-3 bg-light text-muted"
+                    style="height: 42px; border-color: #e2e8f0"
+                  >
+                    <option value="none">ยังไม่ได้รับรอง</option>
+                    <option value="gold">ระดับเหรียญทอง</option>
+                    <option value="silver">ระดับเหรียญเงิน</option>
+                    <option value="bronze">ระดับเหรียญทองแดง</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-3 text-muted" style="font-size: 12px">
+                <i class="fa-solid fa-lock me-1 text-success"></i>
+                สถานะ Green Office จะอัปเดตอัตโนมัติตามผลการรับรองจากผู้ตรวจประเมิน
+              </div>
+            </div>
           </div>
-        </div>
-
-        <!-- Card 3: ข้อมูลสิ่งแวดล้อม (Environmental Data) -->
-        <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
-          <div class="p-6 sm:p-8">
-            <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
-              <div
-                class="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600"
-              >
-                <i class="fa-solid fa-leaf text-lg"></i>
-              </div>
-              <div>
-                <h3 class="text-lg font-bold text-slate-800">ข้อมูลสิ่งแวดล้อม</h3>
-                <p class="text-xs text-slate-400">Environmental Data</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >จำนวนพนักงาน (คน)</label
-                >
-                <div class="relative rounded-xl">
-                  <input
-                    type="number"
-                    formControlName="number_of_employees"
-                    class="block w-full rounded-xl border border-slate-200 py-3 pl-4 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-                  />
-                  <div
-                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4"
-                  >
-                    <span class="text-slate-400 text-xs font-bold">คน</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >พื้นที่ใช้สอยรวม (ตร.ม.)</label
-                >
-                <div class="relative rounded-xl">
-                  <input
-                    type="number"
-                    formControlName="total_floor_area"
-                    class="block w-full rounded-xl border border-slate-200 py-3 pl-4 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-                  />
-                  <div
-                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4"
-                  >
-                    <span class="text-slate-400 text-xs font-bold">ตร.ม.</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >ชั่วโมงทำงาน (ชั่วโมง/ปี)</label
-                >
-                <div class="relative rounded-xl">
-                  <input
-                    type="number"
-                    formControlName="working_hours_per_year"
-                    class="block w-full rounded-xl border border-slate-200 py-3 pl-4 pr-16 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-                  />
-                  <div
-                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4"
-                  >
-                    <span class="text-slate-400 text-xs font-bold">ชม./ปี</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >ปีฐาน</label
-                >
-                <input
-                  type="number"
-                  formControlName="base_year"
-                  class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-                />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >เป้าหมายลดคาร์บอน (%)</label
-                >
-                <div class="relative rounded-xl">
-                  <input
-                    type="number"
-                    formControlName="target_reduction_percent"
-                    class="block w-full rounded-xl border border-slate-200 py-3 pl-4 pr-10 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all"
-                  />
-                  <div
-                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4"
-                  >
-                    <span class="text-slate-400 text-xs font-bold">%</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2"
-                  >สถานะ Green Office ปัจจุบัน</label
-                >
-                <select
-                  formControlName="current_green_status"
-                  class="block w-full rounded-xl border border-slate-200 py-3 px-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white disabled:bg-slate-50 disabled:text-slate-400 transition-all cursor-pointer"
-                >
-                  <option value="none">ยังไม่ได้เข้าร่วม</option>
-                  <option value="gold">ระดับเหรียญทอง</option>
-                  <option value="silver">ระดับเหรียญเงิน</option>
-                  <option value="bronze">ระดับเหรียญทองแดง</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Helper Info Box -->
-            <div
-              class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex gap-3 shadow-sm mt-8"
-            >
-              <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5" aria-hidden="true"></i>
-              <p class="text-sm text-emerald-800 leading-snug">
-                ข้อมูลเหล่านี้จะถูกนำไปใช้ในการคำนวณ Carbon Footprint และการประเมิน Green Office
-              </p>
-            </div>
-          </div>
-        </div>
-      </form>
+        </form>
+      </div>
+      }
     </div>
   }
 </div>

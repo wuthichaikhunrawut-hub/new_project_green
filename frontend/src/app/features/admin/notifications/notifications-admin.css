@@ -14,8 +14,6 @@
   animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Global .page-header / .page-title / .page-subtitle live in styles/_layouts.css */
-
 /* Card Styling */
 .premium-card {
   background: white;

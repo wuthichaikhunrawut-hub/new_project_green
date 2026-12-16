@@ -1,154 +1,146 @@
 <div class="container-fluid p-4 animate-in">
   <!-- Loading State -->
   @if (isLoading) {
-    <div class="flex flex-col items-center justify-center py-32 gap-4">
-      <div
-        class="w-12 h-12 rounded-full border-4 border-green-200 border-t-green-600 animate-spin"
-      ></div>
-      <p class="text-slate-500 font-medium">กำลังโหลดเกณฑ์การประเมิน...</p>
+    <div class="d-flex flex-column align-items-center justify-content-center py-5 gap-3" style="min-height: 45vh">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="text-muted fw-medium mb-0">กำลังโหลดเกณฑ์การประเมิน...</p>
     </div>
   }
 
   <!-- Error State -->
   @if (!isLoading && errorMsg) {
-    <div class="flex flex-col items-center justify-center py-32 gap-4">
-      <i class="fa-solid fa-circle-exclamation text-red-400 text-5xl"></i>
-      <p class="text-slate-700 font-bold">{{ errorMsg }}</p>
-      <button
-        (click)="loadCriteria()"
-        class="px-6 py-2.5 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors"
-      >
-        <i class="fa-solid fa-rotate-right mr-2"></i>ลองใหม่
+    <div class="d-flex flex-column align-items-center justify-content-center py-5 gap-3" style="min-height: 45vh">
+      <i class="fa-solid fa-circle-exclamation text-danger fs-1"></i>
+      <p class="text-dark fw-bold mb-0">{{ errorMsg }}</p>
+      <button type="button" (click)="loadCriteria()" class="btn btn-primary rounded-pill px-4">
+        <i class="fa-solid fa-rotate-right me-2"></i>ลองใหม่
       </button>
     </div>
   }
 
   @if (!isLoading && !errorMsg) {
-    <!-- Standard Page Header -->
+    <!-- ── Standard Page Header ── -->
     <div class="page-header mb-4">
       <div class="page-header-left">
-        <div class="flex items-center gap-3 mb-2">
-          <span
-            class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-pill uppercase tracking-wider"
-            >Green Office Assessment</span
-          >
-          <span class="text-slate-300">|</span>
-          <span class="text-sm text-slate-500 font-medium">ประจำปีงบประมาณ 2569</span>
-        </div>
         <h2 class="page-title">แบบประเมินตนเอง</h2>
         <p class="page-subtitle mb-0">
-          ประเมินความพร้อมขององค์กรตามเกณฑ์ Green Office ทั้ง {{ categories.length || 7 }} หมวดหลัก
+          ประเมินความพร้อมขององค์กรตามเกณฑ์ Green Office ประจำปี 2569 ทั้ง {{ categories.length || 6 }} หมวดหลัก
         </p>
       </div>
 
-      <div class="page-actions flex flex-wrap gap-2 shrink-0">
+      <div class="page-actions d-flex flex-wrap gap-2 align-items-center">
         <button
+          type="button"
           (click)="saveProgress()"
-          class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 hover:-translate-y-0.5 transition-all active:translate-y-0"
+          class="btn btn-outline-secondary rounded-pill px-3"
         >
-          <i class="fa-regular fa-floppy-disk mr-2 text-slate-400"></i> บันทึกฉบับร่าง
+          <i class="fa-regular fa-floppy-disk me-2"></i>บันทึกฉบับร่าง
         </button>
 
         <button
+          type="button"
           (click)="downloadPDF()"
-          class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 hover:-translate-y-0.5 transition-all active:translate-y-0"
+          class="btn btn-outline-secondary rounded-pill px-3"
         >
-          <i class="fa-regular fa-file-pdf mr-2 text-red-500"></i> ดาวน์โหลดรายงาน (PDF)
+          <i class="fa-regular fa-file-pdf me-2 text-danger"></i>ส่งออก PDF
         </button>
 
         <button
+          type="button"
           (click)="submitAssessment()"
-          class="inline-flex items-center rounded-xl bg-green-600 px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-green-700 hover:shadow-lg hover:-translate-y-0.5 transition-all active:translate-y-0"
+          class="btn btn-primary shadow-sm rounded-pill px-4"
         >
-          <i class="fa-solid fa-paper-plane mr-2"></i> ส่งแบบประเมิน
+          <i class="fa-solid fa-paper-plane me-2"></i>ส่งแบบประเมิน
         </button>
       </div>
     </div>
 
-    <!-- ── Main Layout Grid ── -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <!-- ── LEFT SIDEBAR (Sticky) ── -->
-      <div class="lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
-        <!-- Overview Card -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-6 text-center border-b border-slate-50">
-            <p class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
-              คะแนนรวมทั้งหมด
-            </p>
-            <div
-              class="inline-flex items-center justify-center w-28 h-28 rounded-full border-8 border-slate-50 bg-white shadow-inner mb-4"
-            >
-              <span class="text-4xl font-black text-slate-900">{{ totalScore }}</span>
-            </div>
-            <div class="mb-4">
-              <span [class]="'px-4 py-1.5 rounded-full text-xs font-bold border ' + levelClass">
+    <!-- ── Compact Top Score & AI Summary Strip ── -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div
+            class="w-12 h-12 rounded-circle border-2 border-emerald-200 bg-emerald-50 d-flex align-items-center justify-content-center shrink-0"
+          >
+            <span class="fw-bold text-emerald-700 fs-5 tabular-nums">{{ totalScore }}</span>
+          </div>
+          <div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="fw-bold text-dark text-sm">คะแนนประเมินรวมทั้งหมด</span>
+              <span [class]="'px-2.5 py-0.5 rounded-pill text-xs fw-bold border ' + levelClass">
                 ระดับ: {{ assessmentLevel }}
               </span>
             </div>
-            <button
-              (click)="analyzeAI()"
-              class="w-full py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-            >
-              <i class="fa-solid fa-robot"></i> ให้ AI ช่วยวิเคราะห์
-            </button>
-          </div>
-
-          <div class="p-6 bg-slate-50/30">
-            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">
-              Radar Score Chart
-            </p>
-            <div class="h-56 flex justify-center items-center">
-              <div id="radarChart" class="w-full h-full"></div>
+            <div class="text-xs text-muted mt-0.5">
+              คะแนนเต็ม 100 คะแนน (เกณฑ์ผ่านขั้นต่ำ 60 คะแนน)
             </div>
           </div>
         </div>
 
+        <button
+          type="button"
+          (click)="analyzeAI()"
+          class="btn btn-outline-success btn-sm rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI ช่วยวิเคราะห์จุดอ่อน
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Main Layout Grid (Sticky Compact Category Nav + Wide Question Area) ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- ── LEFT CATEGORY NAV (Compact & Sticky — all 6 categories visible at once) ── -->
+      <div
+        class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-4"
+        style="max-height: calc(100vh - 100px); overflow-y: auto"
+      >
         <!-- Category Navigation -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100">
-            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              หมวดการประเมิน
-            </p>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="card-header bg-white border-bottom px-4 py-3">
+            <span class="text-xs fw-bold text-uppercase tracking-wider text-muted">
+              หมวดการประเมิน ({{ categories.length }})
+            </span>
           </div>
           <div class="p-2 flex flex-col gap-1">
             @for (cat of categories; track cat) {
               <button
+                type="button"
                 (click)="selectCategory(cat.id)"
-                class="w-full text-left px-4 py-3.5 rounded-xl transition-all group flex flex-col gap-2.5"
-                [class.bg-green-50]="activeCategory === cat.id"
-                [class.border-l-4]="activeCategory === cat.id"
-                [class.border-green-600]="activeCategory === cat.id"
+                class="w-full text-left px-3 py-2.5 rounded-3 transition-all group flex flex-col gap-1.5 border-0"
+                [class.bg-emerald-50]="activeCategory === cat.id"
+                [class.bg-transparent]="activeCategory !== cat.id"
                 [class.hover:bg-slate-50]="activeCategory !== cat.id"
+                [style.border-left]="activeCategory === cat.id ? '3px solid var(--color-primary)' : '3px solid transparent'"
               >
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center justify-between gap-2">
                   <span
-                    class="text-xs font-bold leading-tight"
-                    [class.text-green-700]="activeCategory === cat.id"
-                    [class.text-slate-600]="activeCategory !== cat.id"
+                    class="text-xs fw-semibold leading-snug"
+                    [class.text-emerald-700]="activeCategory === cat.id"
+                    [class.text-slate-700]="activeCategory !== cat.id"
                   >
                     {{ cat.title }}
                   </span>
                   @if (cat.status === 'completed') {
-                    <i class="fa-solid fa-circle-check text-green-500 text-sm"></i>
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-xs shrink-0"></i>
                   }
                   @if (cat.status === 'in-progress') {
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span class="w-2 h-2 rounded-circle bg-amber-400 shrink-0"></span>
                   }
                 </div>
 
-                <div class="flex items-center gap-3">
-                  <div class="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 bg-slate-100 rounded-pill overflow-hidden" style="height: 5px">
                     <div
-                      class="h-full transition-all duration-500 rounded-full"
-                      [class.bg-green-600]="cat.progress === 100"
+                      class="h-full transition-all duration-500 rounded-pill"
+                      [class.bg-emerald-600]="cat.progress === 100"
                       [class.bg-amber-400]="cat.progress > 0 && cat.progress < 100"
                       [class.bg-slate-200]="cat.progress === 0"
                       [style.width.%]="cat.progress"
                     ></div>
                   </div>
                   <span
-                    class="text-[10px] font-black"
-                    [class.text-green-600]="cat.progress === 100"
+                    class="text-[11px] fw-bold tabular-nums"
+                    [class.text-emerald-700]="cat.progress === 100"
                     [class.text-amber-600]="cat.progress > 0 && cat.progress < 100"
                     [class.text-slate-400]="cat.progress === 0"
                   >
@@ -162,14 +154,14 @@
       </div>
 
       <!-- ── RIGHT CONTENT AREA ── -->
-      <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-6">
+      <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
         <!-- Current Category Header -->
         <div
           class="bg-white rounded-2xl shadow-sm border border-slate-200 px-8 py-6 flex items-center justify-between"
         >
           <div class="flex items-center gap-5">
             <div
-              class="w-14 h-14 rounded-2xl bg-green-600 text-white flex items-center justify-center shadow-lg shadow-green-200"
+              class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm"
             >
               <i class="fa-solid fa-list-check text-2xl"></i>
             </div>
@@ -187,7 +179,7 @@
             <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
               คะแนนหมวดนี้
             </p>
-            <p class="text-2xl font-black text-green-600">
+            <p class="text-2xl font-black text-emerald-600">
               {{ activeCategoryData.currentScore }}
               <span class="text-slate-300 text-sm font-bold"
                 >/ {{ activeCategoryData.totalWeight }}</span
@@ -197,16 +189,15 @@
         </div>
 
         <!-- Sub-Category Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <div class="d-flex flex-wrap align-items-center gap-2">
           @for (sub of subCategories; track sub) {
             <button
+              type="button"
               (click)="selectSubCategory(sub)"
-              [class]="
-                'px-6 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all border ' +
-                (activeSubCategory === sub
-                  ? 'bg-green-600 text-white border-green-600 shadow-md shadow-green-100'
-                  : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50')
-              "
+              class="btn btn-sm rounded-pill px-4"
+              [class.btn-primary]="activeSubCategory === sub"
+              [class.shadow-sm]="activeSubCategory === sub"
+              [class.btn-outline-secondary]="activeSubCategory !== sub"
             >
               หัวข้อที่ {{ sub }}
             </button>
@@ -232,19 +223,20 @@
 
         <!-- Pagination Navigation -->
         <div
-          class="bg-white rounded-2xl shadow-sm border border-slate-200 px-8 py-6 flex items-center justify-between mt-4"
+          class="card border-0 shadow-sm rounded-4 px-4 py-3 d-flex flex-row align-items-center justify-content-between mt-2"
         >
           <button
+            type="button"
             (click)="prevSubCategory()"
             [disabled]="activeCategory === 1 && subCategories.indexOf(activeSubCategory) === 0"
-            class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            class="btn btn-outline-secondary rounded-pill px-4"
           >
-            <i class="fa-solid fa-arrow-left mr-2"></i> ย้อนกลับ
+            <i class="fa-solid fa-arrow-left me-2"></i>ย้อนกลับ
           </button>
 
           <div class="hidden xl:flex items-center gap-4">
             <div class="flex flex-col items-center">
-              <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1"
+              <span class="text-[11px] fw-bold text-uppercase tracking-wider text-muted mb-1"
                 >ความคืบหน้าภาพรวม</span
               >
               <div class="flex items-center gap-2">
@@ -253,9 +245,9 @@
                     [class]="
                       'w-2 h-2 rounded-full transition-all ' +
                       (activeCategory === cat.id
-                        ? 'w-6 bg-green-600'
+                        ? 'w-6 bg-emerald-600'
                         : cat.status === 'completed'
-                          ? 'bg-green-200'
+                          ? 'bg-emerald-200'
                           : 'bg-slate-200')
                     "
                   ></div>
@@ -265,14 +257,15 @@
           </div>
 
           <button
+            type="button"
             (click)="nextSubCategory()"
             [disabled]="
               activeCategory === categories.length &&
               subCategories.indexOf(activeSubCategory) === subCategories.length - 1
             "
-            class="inline-flex items-center rounded-xl bg-slate-900 px-8 py-3 text-sm font-bold text-white shadow-md hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            class="btn btn-primary rounded-pill px-4 shadow-sm"
           >
-            ถัดไป <i class="fa-solid fa-arrow-right ml-2"></i>
+            ถัดไป<i class="fa-solid fa-arrow-right ms-2"></i>
           </button>
         </div>
       </div>
@@ -287,45 +280,37 @@
         >
           <!-- Modal Header -->
           <div
-            class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-emerald-50"
+            class="px-5 py-4 border-bottom d-flex align-items-center justify-content-between bg-emerald-50/70"
           >
-            <div class="flex items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
               <div
-                class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-100"
+                class="w-10 h-10 rounded-3 bg-emerald-600 text-white d-flex align-items-center justify-content-center shadow-sm"
               >
-                <i class="fa-solid fa-robot text-white"></i>
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
               </div>
               <div>
-                <h3 class="text-slate-900 font-black text-base leading-tight">
-                  ผลการวิเคราะห์แนะนำโดย AI
-                </h3>
-                <p class="text-xs text-slate-500 font-medium mt-0.5">
-                  วิเคราะห์ประเมินจากแบบร่างปัจจุบันของท่าน
+                <h5 class="mb-0 fw-bold text-dark fs-6">ผลการวิเคราะห์แนะนำโดย AI</h5>
+                <p class="text-xs text-muted mb-0 mt-0.5">
+                  วิเคราะห์จุดที่ควรปรับปรุงจากแบบร่างประเมินปัจจุบัน
                 </p>
               </div>
             </div>
             <button
+              type="button"
               (click)="showAIModal = false"
-              class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors"
-            >
-              <i class="fa-solid fa-xmark"></i>
-            </button>
+              class="btn-close"
+              aria-label="ปิดหน้าต่าง"
+            ></button>
           </div>
 
           <!-- Modal Body -->
-          <div class="flex-1 overflow-y-auto p-6 space-y-6">
+          <div class="flex-1 overflow-y-auto p-5 space-y-5">
             <!-- Loading State -->
             @if (aiLoading) {
-              <div class="flex flex-col items-center justify-center py-12">
-                <div
-                  class="w-12 h-12 rounded-full border-4 border-slate-100 border-t-indigo-600 animate-spin mb-4"
-                ></div>
-                <p class="text-sm font-bold text-slate-600">
-                  GreenSync AI กำลังวิเคราะห์จุดอ่อน...
-                </p>
-                <p class="text-xs text-slate-400 mt-1">
-                  กรุณารอสักครู่ (อาจใช้เวลาประมาณ 5-10 วินาที)
-                </p>
+              <div class="text-center py-5">
+                <div class="spinner-border text-success mb-3" role="status"></div>
+                <p class="fw-bold text-dark mb-1">GreenSync AI กำลังวิเคราะห์จุดอ่อน...</p>
+                <p class="text-xs text-muted mb-0">กรุณารอสักครู่ (สูงสุดไม่เกิน 25 วินาที)</p>
               </div>
             }
 
@@ -333,37 +318,26 @@
             @if (!aiLoading && aiResult) {
               <!-- Recommendations Section -->
               <div>
-                <h4
-                  class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"
-                >
-                  <i class="fa-solid fa-lightbulb text-amber-500"></i> แผนปฏิบัติการที่แนะนำ (Action
-                  Plan)
-                </h4>
-                <div class="space-y-3">
+                <h6 class="text-xs fw-bold text-uppercase tracking-wider text-muted mb-3 d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-lightbulb text-amber-500"></i> แผนปฏิบัติการที่แนะนำ
+                </h6>
+                <div class="d-flex flex-column gap-3">
                   @for (rec of aiResult.recommendations; track rec) {
-                    <div
-                      class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col gap-1.5"
-                    >
-                      <div class="flex items-start justify-between gap-3">
-                        <span class="font-bold text-slate-800 text-sm leading-tight">{{
-                          rec.title
-                        }}</span>
+                    <div class="p-3 rounded-3 bg-light border d-flex flex-column gap-1.5">
+                      <div class="d-flex align-items-start justify-content-between gap-2">
+                        <span class="fw-bold text-dark text-sm">{{ rec.title }}</span>
                         <span
-                          [class]="
-                            'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ' +
-                            (rec.expectedImpact === 'High'
-                              ? 'bg-red-50 text-red-600 border border-red-100'
-                              : rec.expectedImpact === 'Medium'
-                                ? 'bg-amber-50 text-amber-600 border border-amber-100'
-                                : 'bg-blue-50 text-blue-600 border border-blue-100')
-                          "
+                          class="badge shrink-0"
+                          [ngClass]="{
+                            'bg-success': formatImpactLabel(rec.expectedImpact) === 'สูง',
+                            'bg-warning text-dark': formatImpactLabel(rec.expectedImpact) === 'ปานกลาง',
+                            'bg-secondary': formatImpactLabel(rec.expectedImpact) === 'ต่ำ',
+                          }"
                         >
-                          Impact: {{ rec.expectedImpact }}
+                          ผลกระทบ: {{ formatImpactLabel(rec.expectedImpact) }}
                         </span>
                       </div>
-                      <p class="text-xs text-slate-600 leading-relaxed font-medium">
-                        {{ rec.action }}
-                      </p>
+                      <p class="text-xs text-muted mb-0 leading-relaxed">{{ rec.action }}</p>
                     </div>
                   }
                 </div>
@@ -372,16 +346,12 @@
               <!-- Missing Documents Section -->
               @if (aiResult.missingDocuments && aiResult.missingDocuments.length > 0) {
                 <div>
-                  <h4
-                    class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"
-                  >
-                    <i class="fa-solid fa-file-circle-exclamation text-indigo-500"></i>
+                  <h6 class="text-xs fw-bold text-uppercase tracking-wider text-muted mb-3 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-file-circle-exclamation text-emerald-600"></i>
                     เอกสารหลักฐานที่ยังขาดอยู่
-                  </h4>
-                  <div class="p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100/50">
-                    <ul
-                      class="list-disc list-inside space-y-1.5 text-xs text-slate-600 font-medium"
-                    >
+                  </h6>
+                  <div class="p-3 rounded-3 bg-emerald-50/50 border border-emerald-200">
+                    <ul class="mb-0 ps-3 text-xs text-slate-700 space-y-1">
                       @for (doc of aiResult.missingDocuments; track doc) {
                         <li>{{ doc }}</li>
                       }
@@ -393,10 +363,11 @@
           </div>
 
           <!-- Modal Footer -->
-          <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-end">
+          <div class="px-5 py-3 border-top bg-light d-flex justify-content-end">
             <button
+              type="button"
               (click)="showAIModal = false"
-              class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-md transition-colors"
+              class="btn btn-primary rounded-pill px-4"
             >
               เข้าใจแล้ว
             </button>
