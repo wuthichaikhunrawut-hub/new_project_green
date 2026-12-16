@@ -73,7 +73,7 @@
     <select [(ngModel)]="yearFilter" class="filter-select">
       <option value="">ทุกปีประเมิน</option>
       @for (y of availableYears; track y) {
-        <option [value]="y">ปี {{ y }}</option>
+        <option [value]="y">ปี พ.ศ. {{ formatYearBE(y) }}</option>
       }
     </select>
 
@@ -157,8 +157,8 @@
                 </div>
                 <div class="org-meta">
                   <span
-                    ><i class="fa-solid fa-calendar-alt"></i> ปีประเมิน
-                    {{ item.assessmentYear }}</span
+                    ><i class="fa-solid fa-calendar-alt"></i> ปีประเมิน พ.ศ.
+                    {{ formatYearBE(item.assessmentYear) }}</span
                   >
                   <span class="dot">·</span>
                   @if (item.submittedAt) {
@@ -187,7 +187,7 @@
               </div>
               <div class="carbon-total-row">
                 <span class="carbon-total-num">{{
-                  item.carbonSummary.totalEmission | number: '1.1-1'
+                  toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2'
                 }}</span>
                 <span class="carbon-unit">tCO₂e รวม</span>
               </div>
@@ -211,7 +211,7 @@
                         [style.background]="getScopeColor(scope.scope)"
                       ></div>
                     </div>
-                    <span class="scope-emit">{{ scope.totalEmission | number: '1.1-1' }}</span>
+                    <span class="scope-emit">{{ toTonnes(scope.totalEmission) | number: '1.2-2' }}</span>
                   </div>
                 }
               </div>
@@ -250,13 +250,13 @@
 
           <div class="gc-org-name">{{ item.orgName }}</div>
           <div class="gc-meta">
-            ปี {{ item.assessmentYear }} · รอ {{ getDaysWaiting(item) }} วัน
+            ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }} · รอ {{ getDaysWaiting(item) }} วัน
           </div>
 
           <div class="gc-carbon">
             <div class="gc-carbon-label">
               <i class="fa-solid fa-leaf"></i>
-              {{ item.carbonSummary.totalEmission | number: '1.1-1' }} tCO₂e
+              {{ toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2' }} tCO₂e
             </div>
             <div class="gc-scopes">
               @for (s of item.carbonSummary.scopes; track s) {
@@ -265,7 +265,7 @@
                   [style.background]="getScopeColor(s.scope) + '20'"
                   [style.color]="getScopeColor(s.scope)"
                 >
-                  S{{ s.scope }}: {{ s.totalEmission | number: '1.0-0' }}
+                  S{{ s.scope }}: {{ toTonnes(s.totalEmission) | number: '1.2-2' }}
                 </span>
               }
             </div>

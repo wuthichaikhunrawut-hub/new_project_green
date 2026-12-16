@@ -147,14 +147,14 @@
                     <div class="scope-desc">{{ scope.label | slice: 9 }}</div>
                   </div>
                   <div class="scope-value" [style.color]="getScopeColor(scope.scope)">
-                    {{ scope.totalEmission.toFixed(1) }}<small>tCO₂e</small>
+                    {{ ((scope.totalEmission || 0) / 1000).toFixed(2) }}<small>tCO₂e</small>
                   </div>
                 </div>
               }
             </div>
             <div class="carbon-total">
               <span>รวมทั้งหมด</span>
-              <strong>{{ carbonSummary.totalEmission.toFixed(1) }} tCO₂e</strong>
+              <strong>{{ ((carbonSummary.totalEmission || 0) / 1000).toFixed(2) }} tCO₂e</strong>
             </div>
           }
 
@@ -183,7 +183,7 @@
                       [style.width.%]="getCategoryPercent(group)"
                       [class.cat-bar-gold]="getCategoryPercent(group) >= 90"
                       [class.cat-bar-silver]="
-                        getCategoryPercent(group) >= 70 && getCategoryPercent(group) < 90
+                        getCategoryPercent(group) >= 80 && getCategoryPercent(group) < 90
                       "
                       [class.cat-bar-bronze]="
                         getCategoryPercent(group) >= 50 && getCategoryPercent(group) < 70

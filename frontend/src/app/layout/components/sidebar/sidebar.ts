@@ -340,24 +340,6 @@ export class SidebarComponent implements OnInit {
             { label: 'ปฏิทินงานตรวจ', link: '/assessor/calendar', icon: 'calendar' },
           ],
         },
-        {
-          label: 'วิชาการ & เกณฑ์',
-          collapsible: true,
-          defaultOpen: false,
-          dividerBefore: true,
-          categoryIcon: 'leaf',
-          items: [
-            { label: 'เสนอเกณฑ์ประเมิน', link: '/admin/criteria', icon: 'checklist' },
-            { label: 'เสนอค่าคาร์บอน', link: '/admin/emission-factors', icon: 'leaf' },
-          ],
-        },
-        {
-          label: 'บัญชีผู้ตรวจ',
-          items: [
-            { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
-            { label: 'โปรไฟล์ผู้ตรวจ', link: '/assessor/profile', icon: 'user-shield' },
-          ],
-        },
         COMMON_SUPPORT_SECTION,
       ];
     }

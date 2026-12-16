@@ -74,6 +74,7 @@ export class SubscriptionComponent implements OnInit {
       subscription: this.userSubService.getMySubscription().pipe(catchError(() => of(null))),
       quotas: this.userSubService.getMyQuotas().pipe(catchError(() => of([]))),
       payments: this.userSubService.getMyPayments().pipe(catchError(() => of([]))),
+      invoices: this.userSubService.getMyInvoices().pipe(catchError(() => of([]))),
       org: orgId ? this.orgService.getOrganization(orgId).pipe(catchError(() => of(null))) : of(null),
       users: this.usersService.getUsers().pipe(catchError(() => of([]))),
       branches: orgId ? this.branchesService.getBranches(orgId).pipe(catchError(() => of([]))) : of([]),
@@ -84,7 +85,21 @@ export class SubscriptionComponent implements OnInit {
         );
         this.permissionSettings = (data.settings as Record<string, string>) || {};
         this.quotas = Array.isArray(data.quotas) ? data.quotas : [];
-        this.payments = Array.isArray(data.payments) ? data.payments : [];
+        const mappedInvoices = (Array.isArray(data.invoices) ? data.invoices : []).map(
+          (inv: any) => ({
+            id: inv.id ?? inv.invoice_id,
+            created_at: inv.created_at ?? inv.createdAt,
+            invoice_no: inv.reference_number ?? inv.referenceNumber ?? `INV-${inv.id}`,
+            amount: Number(inv.amount || 0),
+            payment_status: inv.status || 'PENDING',
+          }),
+        );
+        this.payments =
+          mappedInvoices.length > 0
+            ? mappedInvoices
+            : Array.isArray(data.payments)
+              ? data.payments
+              : [];
         this.orgUsersCount = Array.isArray(data.users) ? data.users.length : 0;
         this.orgBranchesCount = Array.isArray(data.branches) ? data.branches.length : 0;
 
@@ -306,17 +321,48 @@ export class SubscriptionComponent implements OnInit {
       this.toast.warning('กรุณาระบุชื่อองค์กรสำหรับออกใบแจ้งหนี้');
       return;
     }
+    if (!this.selectedPlanForInvoice?.id || this.invoiceGrandTotal <= 0) {
+      this.toast.warning('กรุณาเลือกแพ็กเกจที่มีค่าใช้จ่ายก่อนออกใบแจ้งหนี้');
+      return;
+    }
     this.isGeneratingInvoice = true;
     this.cdr.detectChanges();
 
-    setTimeout(() => {
-      const thaiYear = new Date().getFullYear() + 543;
-      const rand = Math.floor(100000 + Math.random() * 900000);
-      this.createdInvoiceNo = `INV-${thaiYear}-${rand}`;
-      this.isGeneratingInvoice = false;
-      this.toast.success(`ออกใบแจ้งหนี้เลขที่ ${this.createdInvoiceNo} เรียบร้อยแล้ว`);
-      this.cdr.detectChanges();
-    }, 450);
+    const cycleLabel = this.billingCycle === 'yearly' ? 'รายปี (ส่วนลด 20%)' : 'รายเดือน';
+    const notes = `ออกใบแจ้งหนี้สำหรับ ${this.invoiceOrgName.trim()}${this.invoiceTaxId ? ' (เลขผู้เสียภาษี: ' + this.invoiceTaxId.trim() + ')' : ''} | รอบบิล: ${cycleLabel} | รวม VAT 7%`;
+
+    this.userSubService
+      .createMyInvoice({
+        planId: this.selectedPlanForInvoice.id,
+        amount: this.invoiceGrandTotal,
+        notes,
+      })
+      .subscribe({
+        next: (inv) => {
+          this.createdInvoiceNo =
+            inv?.reference_number || inv?.referenceNumber || `INV-${inv?.id || ''}`;
+          this.payments = [
+            {
+              id: inv?.id ?? inv?.invoice_id ?? Date.now(),
+              created_at: inv?.created_at ?? inv?.createdAt ?? new Date().toISOString(),
+              invoice_no: this.createdInvoiceNo,
+              amount: Number(inv?.amount ?? this.invoiceGrandTotal),
+              payment_status: inv?.status || 'PENDING',
+            },
+            ...this.payments,
+          ];
+          this.isGeneratingInvoice = false;
+          this.toast.success(
+            `ออกใบแจ้งหนี้เลขที่ ${this.createdInvoiceNo} และส่งเข้าระบบตรวจสอบเรียบร้อยแล้ว`,
+          );
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.isGeneratingInvoice = false;
+          this.toast.error(err?.error?.message || 'ไม่สามารถออกใบแจ้งหนี้ได้ กรุณาลองใหม่อีกครั้ง');
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   copyText(value: string, label: string) {

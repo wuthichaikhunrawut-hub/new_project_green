@@ -40,6 +40,21 @@ export class UserSubscriptionsService {
     return this.http.get<any[]>(`${this.apiUrl}/my/payments`, { headers: this.getHeaders() });
   }
 
+  getMyInvoices(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/my/invoices`, { headers: this.getHeaders() });
+  }
+
+  createMyInvoice(payload: {
+    planId?: number;
+    amount: number;
+    referenceNumber?: string;
+    notes?: string;
+  }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/my/invoices`, payload, {
+      headers: this.getHeaders(),
+    });
+  }
+
   getPlans(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/plans`, { headers: this.getHeaders() });
   }

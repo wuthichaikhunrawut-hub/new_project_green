@@ -148,7 +148,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
         this.overallComment = this.request.notes ?? '';
         this.buildCategoryGroups();
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
 
         // Load carbon summary after request loaded
         if (this.request.org_id) {
@@ -170,7 +170,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
         next: (data) => {
           this.carbonSummary = data;
           this.carbonLoading = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: () => {
           this.carbonSummary = null;
@@ -394,7 +394,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
           );
           this.goBack();
         }
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.toast.error('เกิดข้อผิดพลาดในการบันทึก');

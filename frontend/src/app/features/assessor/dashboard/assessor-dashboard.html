@@ -90,7 +90,7 @@
                   {{ item.orgName }}
                 </div>
                 <div class="deadline-meta">
-                  ปี {{ item.assessmentYear }}
+                  ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }}
                   <span class="dot">·</span>
                   รอมา <strong class="days-urgent">{{ getDaysWaiting(item) }} วัน</strong>
                   <span class="dot">·</span>
@@ -140,7 +140,7 @@
                     <div>
                       <div class="org-name">{{ item.orgName }}</div>
                       <div class="org-meta">
-                        ปีประเมิน {{ item.assessmentYear }}
+                        ปีประเมิน พ.ศ. {{ formatYearBE(item.assessmentYear) }}
                         <span class="dot">·</span>
                         @if (item.submittedAt) {
                           <span> ส่งมา {{ getDaysWaiting(item) }} วัน </span>
@@ -160,7 +160,7 @@
                   <div class="carbon-mini">
                     <div class="carbon-mini-title">
                       <i class="fa-solid fa-leaf"></i>
-                      Carbon: {{ item.carbonSummary.totalEmission | number: '1.1-1' }} tCO₂e
+                      คาร์บอนรวม: {{ toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2' }} tCO₂e
                     </div>
                     <div class="scope-bars">
                       @for (scope of item.carbonSummary.scopes; track scope) {
@@ -176,7 +176,7 @@
                               [style.background]="getScopeColor(scope.scope)"
                             ></div>
                           </div>
-                          <span class="scope-val">{{ scope.totalEmission | number: '1.1-1' }}</span>
+                          <span class="scope-val">{{ toTonnes(scope.totalEmission) | number: '1.2-2' }}</span>
                         </div>
                       }
                     </div>
@@ -215,7 +215,7 @@
               class="avg-bar-fill"
               [style.width.%]="stats.avgScorePercent"
               [class.bar-gold]="stats.avgScorePercent >= 90"
-              [class.bar-silver]="stats.avgScorePercent >= 70 && stats.avgScorePercent < 90"
+              [class.bar-silver]="stats.avgScorePercent >= 80 && stats.avgScorePercent < 90"
               [class.bar-bronze]="stats.avgScorePercent >= 50 && stats.avgScorePercent < 70"
               [class.bar-fail]="stats.avgScorePercent < 50"
             ></div>

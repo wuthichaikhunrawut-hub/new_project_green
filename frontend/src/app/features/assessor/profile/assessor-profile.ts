@@ -55,7 +55,7 @@ export class AssessorProfileComponent implements OnInit {
     if (!currentUser || !currentUser.id) {
       this.errorMessage = 'ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่';
       this.isLoading = false;
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
       return;
     }
 
@@ -87,7 +87,7 @@ export class AssessorProfileComponent implements OnInit {
             }
           }
           this.isLoading = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Failed to load profile', err);
@@ -98,7 +98,7 @@ export class AssessorProfileComponent implements OnInit {
             assessor_verified: currentUser.assessor_verified || false,
           };
           this.isLoading = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -126,13 +126,13 @@ export class AssessorProfileComponent implements OnInit {
         next: () => {
           this.toast.success('อัปเดตข้อมูลสำเร็จ');
           this.isSaving = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Failed to update profile', err);
           this.toast.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
           this.isSaving = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -154,7 +154,7 @@ export class AssessorProfileComponent implements OnInit {
     }
 
     this.isUploadingDoc = true;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
     const userId = this.authService.currentUserValue?.id;
 
     this.uploadService.uploadFile(file, 'certificates', { userId }).subscribe({
@@ -168,13 +168,13 @@ export class AssessorProfileComponent implements OnInit {
             this.user.assessor_profile.updated_at = new Date().toISOString();
             this.isUploadingDoc = false;
             this.toast.success('อัปโหลดเอกสารรับรองคุณสมบัติสำเร็จ');
-            this.cdr.markForCheck();
+            this.cdr.detectChanges();
           },
           error: (err) => {
             console.error('Failed to link uploaded qualification document', err);
             this.isUploadingDoc = false;
             this.toast.error('อัปโหลดไฟล์สำเร็จ แต่บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่');
-            this.cdr.markForCheck();
+            this.cdr.detectChanges();
           },
         });
       },
@@ -182,7 +182,7 @@ export class AssessorProfileComponent implements OnInit {
         console.error('Failed to upload qualification document', err);
         this.isUploadingDoc = false;
         this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดเอกสาร');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -195,12 +195,12 @@ export class AssessorProfileComponent implements OnInit {
       next: () => {
         this.user.assessor_profile.qualification_file_url = null;
         this.toast.success('นำเอกสารออกแล้ว');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to remove qualification document', err);
         this.toast.error('นำเอกสารออกไม่สำเร็จ กรุณาลองใหม่');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }

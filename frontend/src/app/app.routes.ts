@@ -95,7 +95,7 @@ export const routes: Routes = [
           import('./features/admin/criteria/criteria').then((m) => m.AdminCriteriaComponent),
         title: 'เกณฑ์ประเมิน Green Office - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ASSESSOR'] },
+        data: { roles: ['SYSTEM_ADMIN'] },
       },
       {
         path: 'admin/organizations',
@@ -115,7 +115,7 @@ export const routes: Routes = [
           ),
         title: 'ค่าสัมประสิทธิ์คาร์บอน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ASSESSOR'] },
+        data: { roles: ['SYSTEM_ADMIN'] },
       },
       {
         path: 'admin/assessors',

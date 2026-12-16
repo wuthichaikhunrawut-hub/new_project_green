@@ -105,12 +105,12 @@ export class AssessorHistoryComponent implements OnInit {
       next: (data) => {
         this.history = data;
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading = false;
         this.toast.error('โหลดประวัติไม่สำเร็จ');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -133,12 +133,12 @@ export class AssessorHistoryComponent implements OnInit {
       next: (blob) => {
         openPdfBlob(blob);
         this.isDownloadingPdf = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ');
         this.isDownloadingPdf = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -152,16 +152,16 @@ export class AssessorHistoryComponent implements OnInit {
         'สถานะ',
         'คะแนนรวม',
         'ระดับการรับรอง',
-        'Carbon รวม (tCOâ‚‚e)',
+        'Carbon รวม (tCO₂e)',
       ],
       ...this.filteredHistory.map((h, i) => [
         String(i + 1),
         h.orgName,
-        String(h.assessmentYear),
+        String(this.formatYearBE(h.assessmentYear)),
         this.statusLabel(h.status),
         String(h.totalScore),
         this.certLevel(h.totalScore),
-        String(h.carbonSummary?.totalEmission?.toFixed(2) ?? '0'),
+        String(this.toTonnes(h.carbonSummary?.totalEmission).toFixed(2)),
       ]),
     ];
 
@@ -211,10 +211,19 @@ export class AssessorHistoryComponent implements OnInit {
     return '—';
   }
 
+  toTonnes(kg?: number | null): number {
+    return (Number(kg) || 0) / 1000;
+  }
+
+  formatYearBE(year?: number | null): number {
+    const y = Number(year) || new Date().getFullYear();
+    return y < 2400 ? y + 543 : y;
+  }
+
   certClass(score: number): string {
     if (score >= 90) return 'cert-gold';
-    if (score >= 70) return 'cert-silver';
-    if (score >= 50) return 'cert-bronze';
+    if (score >= 80) return 'cert-silver';
+    if (score >= 60) return 'cert-bronze';
     return 'cert-none';
   }
 
@@ -254,7 +263,7 @@ export class AssessorHistoryComponent implements OnInit {
           if (cert.expired_at) {
             this.expiredAt = new Date(cert.expired_at).toISOString().split('T')[0];
           }
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         }
       },
       error: (err) => console.error('Failed to load certificate details', err),
@@ -272,19 +281,19 @@ export class AssessorHistoryComponent implements OnInit {
       const file = input.files[0];
       this.uploadedFileName = file.name;
       this.isUploading = true;
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
 
       this.uploadService.uploadFile(file, 'certificates').subscribe({
         next: (res) => {
           this.certFileUrl = res.file_url || res.url || '';
           this.isUploading = false;
           this.toast.success('อัปโหลดไฟล์ใบรับรองสำเร็จ');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: (err) => {
           this.isUploading = false;
           this.toast.error('อัปโหลดไฟล์ใบรับรองล้มเหลว');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
     }
@@ -316,7 +325,7 @@ export class AssessorHistoryComponent implements OnInit {
         error: () => {
           this.toast.error('ไม่สามารถบันทึกใบรับรองได้');
           this.isSavingCert = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }

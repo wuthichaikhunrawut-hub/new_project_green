@@ -38,9 +38,9 @@ const STATUS_CLASSES: Readonly<Record<string, string>> = {
 };
 
 const SCOPE_COLORS: Readonly<Record<number, string>> = {
-  1: '#0ea5e9',
-  2: '#059669',
-  3: '#8b5cf6',
+  1: '#059669',
+  2: '#0d9488',
+  3: '#0284c7',
 };
 
 @Component({
@@ -143,7 +143,7 @@ export class AssessorDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.isLoading = true;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
     this.assessorService
       .getDashboard()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -152,12 +152,12 @@ export class AssessorDashboardComponent implements OnInit {
           this.stats = data.stats;
           this.assignments = data.assignments;
           this.isLoading = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: () => {
           this.isLoading = false;
           this.toast.error('โหลดแดชบอร์ดไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -185,10 +185,19 @@ export class AssessorDashboardComponent implements OnInit {
     return `${Math.min(100, Math.round((value / total) * 100))}%`;
   }
 
+  toTonnes(kg?: number | null): number {
+    return (Number(kg) || 0) / 1000;
+  }
+
+  formatYearBE(year?: number | null): number {
+    const y = Number(year) || new Date().getFullYear();
+    return y < 2400 ? y + 543 : y;
+  }
+
   getCertLevelFromScore(score: number): string {
     if (score >= 90) return 'ระดับทอง';
-    if (score >= 70) return 'ระดับเงิน';
-    if (score >= 50) return 'ระดับทองแดง';
+    if (score >= 80) return 'ระดับเงิน';
+    if (score >= 60) return 'ระดับทองแดง';
     return '-';
   }
 }
