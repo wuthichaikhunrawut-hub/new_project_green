@@ -8,7 +8,7 @@ import {
   output
 } from '@angular/core';
 
-import { ScoreSelectorComponent } from '../score-selector/score-selector';
+import { ScoreSelectorComponent, ScoreType } from '../score-selector/score-selector';
 import { EvidenceUploadComponent } from '../evidence-upload/evidence-upload';
 import { ConfirmDialogComponent } from '../../ui/confirm-dialog';
 import { UploadService } from '../../../../core/services/upload.service';
@@ -35,9 +35,11 @@ export class AssessmentCardComponent {
   readonly description = input<string>('');
   readonly implementationStatus = model<string>('none');
   readonly score = model<number | null>(null);
-  readonly maxScore = input<number>(4);
   readonly details = model<string>('');
   readonly fileCount = model<number>(0);
+  readonly scoreType = input<ScoreType | null>(null);
+  readonly allowedValues = input<number[] | null>(null);
+  readonly maxScore = input<number | null>(null);
 
   readonly changed = output<any>();
 
@@ -82,7 +84,8 @@ export class AssessmentCardComponent {
   onStateChange(value: string) {
     this.implementationStatus.set(value);
     const current = this.score();
-    const max = this.maxScore() > 0 ? this.maxScore() : 4;
+    const rawMax = this.maxScore();
+    const max = rawMax && rawMax > 0 ? rawMax : 4;
     if (value === 'none') {
       this.score.set(0);
     } else if (value === 'partial') {
@@ -97,7 +100,8 @@ export class AssessmentCardComponent {
 
   onScoreChange(value: number) {
     this.score.set(value);
-    const max = this.maxScore() > 0 ? this.maxScore() : 4;
+    const rawMax = this.maxScore();
+    const max = rawMax && rawMax > 0 ? rawMax : 4;
     if (value <= 0) {
       this.implementationStatus.set('none');
     } else if (value < max) {

@@ -11,6 +11,12 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AssessmentCardComponent } from '../../../shared/components/assessment/assessment-card/assessment-card';
+import { ScoreType } from '../../../shared/components/assessment/score-selector/score-selector';
+import {
+  ActivityScorePickerComponent,
+  ActivityPickItem,
+  ActivityScoreChange,
+} from '../../../shared/components/assessment/activity-score-picker/activity-score-picker';
 import { Observable, Subject, take, timeout } from 'rxjs';
 import { AssessmentDataService } from '../services/assessment-data.service';
 import { HttpClient } from '@angular/common/http';
@@ -37,13 +43,16 @@ interface Question {
   fileCount: number;
   status: string;
   max_score: number;
+  // Additive (Phase 3) — from criteria.score_type/allowed_values, never hardcoded here.
+  scoreType: ScoreType;
+  allowedValues: number[];
 }
 
 @Component({
   selector: 'app-green-office-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, AssessmentCardComponent],
+  imports: [CommonModule, AssessmentCardComponent, ActivityScorePickerComponent],
   templateUrl: './form.html',
   styleUrl: './form.css',
 })
@@ -97,6 +106,11 @@ export class GreenOfficeFormComponent implements OnInit {
   activeSubCategory: string = '';
   subCategories: string[] = [];
 
+  // Additive (Phase 3) — read from the draft API response, never computed on the frontend.
+  certificationType: string | null = null;
+  category7MinRequired = 3;
+  category7MaxCount = 0;
+
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
@@ -118,6 +132,9 @@ export class GreenOfficeFormComponent implements OnInit {
               return;
             }
             this.assessmentId = data.id;
+            this.certificationType = data.organization?.certification_type ?? null;
+            this.category7MinRequired = data.category7?.activity_min_required ?? 3;
+            this.category7MaxCount = data.category7?.activity_max_count ?? 0;
             this.buildFromApiData(data.details);
             this.cdr.markForCheck();
           } catch (e: any) {
@@ -176,6 +193,15 @@ export class GreenOfficeFormComponent implements OnInit {
       const snappedScore = this.snapToValidTier(detail.self_score, maxScore);
       catNums.add(catNum);
       if (!grouped[catNum]) grouped[catNum] = [];
+      // No silent fallback for max_score — a guessed default (the old code used "?? 5") let a
+      // category 1-6 criterion whose real max_score is 4 quietly look like it could score 5. If
+      // the API ever omits it, surface that loudly instead of rendering a wrong-but-plausible UI;
+      // score-selector independently refuses to render any button when allowedValues is empty.
+      if (item.max_score == null) {
+        console.error(
+          `[GreenOfficeForm] criteria ${item.criteria_code ?? item.id} is missing max_score from the API`,
+        );
+      }
       grouped[catNum].push({
         detailId: detail.id,
         id: item.criteria_code || String(item.id),
@@ -192,6 +218,8 @@ export class GreenOfficeFormComponent implements OnInit {
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
         status: snappedScore !== null && snappedScore > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
         max_score: maxScore,
+        scoreType: (item.score_type as ScoreType) ?? 'LEVEL_0_5',
+        allowedValues: item.allowed_values ?? [],
       });
     }
     this.allQuestions = grouped;
@@ -217,15 +245,28 @@ export class GreenOfficeFormComponent implements OnInit {
     }
   }
 
+  // No silent "|| 5" fallback — a missing max_score must shrink the computed total (contributes
+  // 0) rather than silently assume a plausible-looking but wrong value. Logs once per call so a
+  // persistently-missing field from the API is impossible to miss during testing.
+  private safeMaxScore(q: Question): number {
+    if (q.max_score == null) {
+      console.error(`[GreenOfficeForm] criteria ${q.id} has no max_score — excluded from totals`);
+      return 0;
+    }
+    return q.max_score;
+  }
+
   recalculateAllCategoriesProgress() {
     this.categories.forEach((cat) => {
       const questions = this.allQuestions[cat.id] ?? [];
-      const answeredCount = questions.filter((q) => q.score !== null && q.score > 0).length;
+      // score !== null only — 0 is a legitimately answered value, not "unanswered" (same bug
+      // class as the backend's self_score fix; this must match recalculateProgress() below).
+      const answeredCount = questions.filter((q) => q.score !== null).length;
       cat.progress =
         questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
       const sumScores = questions.reduce((acc, q) => acc + (q.score || 0), 0);
-      const maxPossible = questions.reduce((acc, q) => acc + (q.max_score || 5), 0);
+      const maxPossible = questions.reduce((acc, q) => acc + this.safeMaxScore(q), 0);
       cat.currentScore =
         maxPossible > 0 ? Number(((sumScores / maxPossible) * cat.totalWeight).toFixed(2)) : 0;
 
@@ -277,9 +318,53 @@ export class GreenOfficeFormComponent implements OnInit {
 
   get filteredQuestions(): Question[] {
     if (!this.activeSubCategory) return this.questions;
+    // "7.1" is both a subcategory AND its own single leaf criterion (no "7.1.N" children), so
+    // a plain startsWith(sub + '.') check excludes it entirely — it must also match by equality.
     return this.questions.filter(
       (q) => q.id === this.activeSubCategory || q.id.startsWith(this.activeSubCategory + '.'),
     );
+  }
+
+  // 7.2.x's codes ("7.2.1".."7.2.5") all fall under subcategory "7.2" — 7.1 is its own
+  // subcategory ("7.1") and never mixes in here, so this check alone is enough to isolate the
+  // ACTIVITY_PICK group without re-checking each question's scoreType individually.
+  get isActivityPickGroup(): boolean {
+    return this.activeCategory === 7 && this.activeSubCategory === '7.2';
+  }
+
+  get activityPickItems(): ActivityPickItem[] {
+    return this.filteredQuestions.map((q) => ({
+      detailId: q.detailId,
+      code: q.id,
+      name: q.title,
+      description: q.description,
+      score: q.score,
+      allowedValues: q.allowedValues,
+      fileCount: q.fileCount,
+    }));
+  }
+
+  onActivityChanged(event: ActivityScoreChange): void {
+    const changedQ = this.filteredQuestions[event.index];
+    const realIndex = this.questions.findIndex((q) => q.id === changedQ.id);
+    if (realIndex > -1) {
+      this.questions[realIndex] = {
+        ...this.questions[realIndex],
+        score: event.score,
+        implementationStatus: event.score > 0 ? 'implemented' : 'none',
+        status: event.score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
+      };
+    }
+    this.hasUnsavedChanges.set(true);
+    this.recalculateProgress();
+  }
+
+  // UPGRADE-only applicants see just 7.1 (already filtered server-side) — warn, don't block, when
+  // its score is below the 30-point upgrade_eligible threshold (Category7Scoring.isUpgradeEligible).
+  get showUpgradeWarning(): boolean {
+    if (this.certificationType !== 'UPGRADE') return false;
+    const q71 = (this.allQuestions[7] ?? []).find((q) => q.id === '7.1');
+    return !!q71 && q71.score !== null && q71.score < 30;
   }
 
   get activeCategoryTitle(): string {
@@ -412,7 +497,7 @@ export class GreenOfficeFormComponent implements OnInit {
         questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
       const sumScores = questions.reduce((acc, q) => acc + (q.score || 0), 0);
-      const maxPossible = questions.reduce((acc, q) => acc + (q.max_score || 5), 0);
+      const maxPossible = questions.reduce((acc, q) => acc + this.safeMaxScore(q), 0);
       cat.currentScore =
         maxPossible > 0 ? Number(((sumScores / maxPossible) * cat.totalWeight).toFixed(2)) : 0;
 
@@ -428,9 +513,10 @@ export class GreenOfficeFormComponent implements OnInit {
     const detailsToUpdate: any[] = [];
     for (const catId in this.allQuestions) {
       this.allQuestions[catId].forEach((q) => {
-        const validScore = this.snapToValidTier(q.score, q.max_score) ?? 0;
+        const validScore = q.score === null ? null : this.snapToValidTier(q.score, q.max_score);
         detailsToUpdate.push({
           assessment_detail_id: q.detailId,
+          // Keep null as null ("not yet answered") while snapping legacy decimals to valid tiers.
           self_score: validScore,
           applicant_comment: q.details || '',
         });
@@ -710,20 +796,6 @@ export class GreenOfficeFormComponent implements OnInit {
 
   submitAssessment() {
     const isAllComplete = this.categories.every((c) => c.progress === 100);
-    const incompleteItems: string[] = [];
-
-    for (const catId in this.allQuestions) {
-      this.allQuestions[catId].forEach((q) => {
-        if (q.score === q.max_score && q.fileCount === 0) incompleteItems.push(q.id);
-      });
-    }
-
-    if (incompleteItems.length > 0) {
-      this.toast.error(
-        `ไม่สามารถส่งแบบประเมินได้:\nข้อต่อไปนี้ได้รับคะแนนเต็ม แต่ยังไม่มีการแนบหลักฐาน: ${incompleteItems.join(', ')}`,
-      );
-      return;
-    }
 
     if (isAllComplete) {
       if (!this.assessmentId) return;
@@ -733,13 +805,24 @@ export class GreenOfficeFormComponent implements OnInit {
         details: this.buildDetailsPayload(),
       };
       this.assessmentData.updateDraft(this.assessmentId, payload).subscribe({
-        next: () => {
+        next: (res: any) => {
           this.hasUnsavedChanges.set(false);
+          const typeLabel =
+            res?.certification_type_at_submission === 'UPGRADE'
+              ? 'ขอยกระดับ (Upgrade)'
+              : res?.certification_type_at_submission === 'RENEWAL'
+                ? `ต่ออายุ (เคยต่ออายุมาแล้ว ${res?.renewal_count_at_submission ?? 0} ครั้ง)`
+                : '';
           this.toast.success(
-            'ส่งแบบประเมินเรียบร้อยแล้ว! คณะกรรมการจะดำเนินการตรวจประเมินในลำดับถัดไป',
+            `ส่งแบบประเมินเรียบร้อยแล้ว! คณะกรรมการจะดำเนินการตรวจประเมินในลำดับถัดไป${typeLabel ? ` (ใช้ประเภท: ${typeLabel})` : ''}`,
           );
         },
-        error: () => this.toast.error('เกิดข้อผิดพลาดในการส่งแบบประเมิน'),
+        error: (err) => {
+          // Surface the backend's own Thai validation message (e.g. which criterion is still
+          // incomplete) instead of a generic string that hides exactly what's wrong.
+          const msg = err?.error?.message ?? 'เกิดข้อผิดพลาดในการส่งแบบประเมิน';
+          this.toast.error(Array.isArray(msg) ? msg.join(', ') : String(msg));
+        },
       });
     } else {
       this.toast.warning('กรุณากรอกข้อมูลให้ครบทุกหมวดก่อนส่งแบบประเมิน');

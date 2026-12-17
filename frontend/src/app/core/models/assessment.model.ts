@@ -19,6 +19,25 @@ export interface AssessmentCriteria {
   max_score: number;
   current_score?: number;
   status?: 'Pending' | 'Completed';
+  // Additive (Phase 3) — the frontend must pick its score picker and render its buttons from
+  // these, never hardcode a tier list. See ScoreTiers.scoreTypeFor/allowedValuesFor.
+  score_type?: 'LEVEL_0_5' | 'NUMERIC_MAX' | 'ACTIVITY_PICK';
+  allowed_values?: number[];
+}
+
+/** Category 7's full breakdown — see AssessmentMapper.toCategory7's own doc for exactly when
+ * is_final is true (frozen at approval) vs false (live preview, may still change). */
+export interface Category7Result {
+  score71: number;
+  score72: number;
+  total: number;
+  activity_scores: Record<string, number>;
+  level: 'NONE' | 'PLUS' | 'PLATINUM' | string;
+  reasons: string[];
+  upgrade_eligible: boolean;
+  is_final: boolean;
+  activity_min_required: number;
+  activity_max_count: number;
 }
 
 export interface AssessmentDetail {
@@ -49,4 +68,8 @@ export interface Assessment {
   assessor?: any;
   details?: AssessmentDetail[];
   certificates?: any[];
+  // Additive (Phase 3)
+  category7?: Category7Result | null;
+  certification_type_at_submission?: 'RENEWAL' | 'UPGRADE' | null;
+  renewal_count_at_submission?: number | null;
 }

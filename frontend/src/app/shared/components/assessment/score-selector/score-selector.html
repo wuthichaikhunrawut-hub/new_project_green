@@ -1,7 +1,7 @@
 <div class="ss-wrap">
-  <label class="ss-label">ระดับคะแนน (0–{{ maxScore() }})</label>
+  <label class="ss-label">{{ label() }}</label>
   <div class="ss-grid">
-    @for (s of scoreTiers(); track s) {
+    @for (s of values(); track s) {
       <button
         type="button"
         (click)="selectScore(s)"

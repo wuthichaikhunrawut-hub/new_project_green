@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { ScoreReviewItem } from '../../../core/models/assessor.model';
+import { Category7Result } from '../../../core/models/assessment.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { ModalComponent } from '../../../shared/components/ui/modal';
@@ -30,6 +31,10 @@ export class AssessorCertificationDecisionComponent implements OnInit {
   requestId = 0;
   requestName = '';
   scoreItems: ScoreReviewItem[] = [];
+  // Additive (Phase 3) — category 7's own result, read-only here: reads the frozen
+  // category7_detail snapshot once APPROVED (is_final=true), a live preview otherwise. Never
+  // recomputed on the frontend.
+  category7: Category7Result | null = null;
   overallComment = '';
   isSaving = false;
   isLoading = true;
@@ -81,6 +86,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     this.assessorService.getAssessment(this.requestId).subscribe({
       next: (req) => {
         this.requestName = req.organization?.name ?? 'ไม่พบข้อมูล';
+        this.category7 = req.category7 ?? null;
         this.overallComment = req.notes ?? '';
         this.scoreItems = (req.details ?? []).map((d) => ({
           assessment_detail_id: d.id,
@@ -102,14 +108,28 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     });
   }
 
+  // Categories 1-6's own Gold/Silver/Bronze scale, based on the weighted 1-6 score — unrelated to
+  // category 7's NONE/PLUS/PLATINUM result (see category7Badge below), which is its own separate
+  // 100-point scale per Category7Scoring. A platinum tier was previously sketched here as
+  // `scorePercent >= 95`, but that compared category 7's PLATINUM tier against the WRONG score
+  // (categories 1-6's weighted total, not category 7's own score) — removed rather than fixed,
+  // since the correct result now has its own dedicated display below.
   getCertificationLevel(): string {
-    /*
-    if (this.scorePercent >= 95) return 'ระดับ แพลทินัม (G Platinum)';
-    */
     if (this.scorePercent >= 90) return 'ระดับทอง';
     if (this.scorePercent >= 80) return 'ระดับเงิน';
     if (this.scorePercent >= 60) return 'ระดับทองแดง';
     return 'ไม่ผ่านการรับรอง';
+  }
+
+  get category7BadgeClass(): string {
+    switch (this.category7?.level) {
+      case 'PLATINUM':
+        return 'bg-slate-800 bg-opacity-10 text-slate-800 border-slate-800 border-opacity-25';
+      case 'PLUS':
+        return 'bg-emerald-600 bg-opacity-10 text-emerald-700 border-emerald-600 border-opacity-25';
+      default:
+        return 'bg-slate-400 bg-opacity-10 text-slate-500 border-slate-400 border-opacity-25';
+    }
   }
 
   openApproveConfirm(): void {

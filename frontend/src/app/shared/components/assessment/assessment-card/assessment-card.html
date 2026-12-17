@@ -46,7 +46,9 @@
       <div class="ac-score-col">
         <app-score-selector
           [score]="score()"
-          [maxScore]="maxScore()"
+          [scoreType]="scoreType()"
+          [allowedValues]="allowedValues()"
+          [maxScore]="maxScore() ?? 4"
           (scoreChange)="onScoreChange($event)"
         ></app-score-selector>
       </div>

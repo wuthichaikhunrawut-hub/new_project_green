@@ -149,23 +149,45 @@
         </div>
       </div>
 
+      <!-- Upgrade warning: non-blocking, shown only when applying for UPGRADE and 7.1 < 30 -->
+      @if (showUpgradeWarning) {
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3.5 d-flex align-items-start gap-3">
+          <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+          <p class="text-sm text-amber-800 fw-medium mb-0">
+            คะแนนข้อ 7.1 ยังต่ำกว่า 30 คะแนน — หากยื่นด้วยคะแนนนี้จะยังไม่มีสิทธิ์ขอยกระดับ
+            (Upgrade) สามารถกรอกและส่งแบบประเมินต่อได้ตามปกติ
+          </p>
+        </div>
+      }
+
       <!-- Assessment Question Cards -->
-      <div class="go-questions">
-        @for (q of filteredQuestions; track q; let i = $index) {
-          <app-assessment-card
-            [questionId]="q.id"
-            [detailId]="q.detailId"
-            [title]="q.title"
-            [description]="q.description"
-            [implementationStatus]="q.implementationStatus"
-            [score]="q.score"
-            [maxScore]="q.max_score"
-            [details]="q.details"
-            [fileCount]="q.fileCount"
-            (changed)="onCardChanged(i, $event)"
-          ></app-assessment-card>
-        }
-      </div>
+      @if (isActivityPickGroup) {
+        <app-activity-score-picker
+          [items]="activityPickItems"
+          [minRequired]="category7MinRequired"
+          [maxCount]="category7MaxCount"
+          (itemChange)="onActivityChanged($event)"
+        ></app-activity-score-picker>
+      } @else {
+        <div class="go-questions">
+          @for (q of filteredQuestions; track q; let i = $index) {
+            <app-assessment-card
+              [questionId]="q.id"
+              [detailId]="q.detailId"
+              [title]="q.title"
+              [description]="q.description"
+              [implementationStatus]="q.implementationStatus"
+              [score]="q.score"
+              [scoreType]="q.scoreType"
+              [allowedValues]="q.allowedValues"
+              [maxScore]="q.max_score"
+              [details]="q.details"
+              [fileCount]="q.fileCount"
+              (changed)="onCardChanged(i, $event)"
+            ></app-assessment-card>
+          }
+        </div>
+      }
 
       <!-- Minimal Bottom Stepper -->
       <div class="go-footer-nav">

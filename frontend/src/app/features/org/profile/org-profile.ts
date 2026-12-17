@@ -52,6 +52,22 @@ export class OrgProfileComponent implements OnInit {
   branches: OrgBranch[] = [];
   isLoading = true;
 
+  // Additive (Phase 3). "ครั้งที่ 1" is the first renewal, matching the document's own wording
+  // ("หน่วยงานขอต่ออายุครั้งที่ 1 ต้องเลือกดำเนินการอย่างน้อย 3 รายการ") — renewal_count itself is
+  // 0-indexed per V6's migration (0/null = first renewal), so label N maps to renewal_count N-1.
+  readonly renewalCountOptions: { value: number; label: string }[] = [
+    { value: 0, label: 'ครั้งที่ 1 (เคยได้รับรองมาแล้ว 1 ครั้ง)' },
+    { value: 1, label: 'ครั้งที่ 2' },
+    { value: 2, label: 'ครั้งที่ 3' },
+    { value: 3, label: 'ครั้งที่ 4' },
+    { value: 4, label: 'ครั้งที่ 5' },
+    { value: 5, label: 'ครั้งที่ 6 ขึ้นไป' },
+  ];
+
+  // Fetched from the backend (Category7Scoring.minActivitiesRequired) whenever renewal_count
+  // changes — never computed with a hardcoded 3-vs-4 threshold on the frontend.
+  category7MinRequired: number | null = null;
+
   get isOrgAdmin(): boolean {
     return (
       this.currentUser?.role === 'Organization Admin' ||
@@ -108,6 +124,28 @@ export class OrgProfileComponent implements OnInit {
       base_year: [new Date().getFullYear(), Validators.required],
       target_reduction_percent: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
       current_green_status: [{ value: 'none', disabled: true }],
+      // Additive (Phase 3) — null until the org explicitly picks one (e.g. first-time
+      // applicants who have never gone through a renewal/upgrade cycle yet).
+      certification_type: [null],
+      renewal_count: [null],
+    });
+
+    // renewal_count only means anything for RENEWAL — required there, cleared and ignored for
+    // UPGRADE (backend also force-clears it server-side regardless, see OrganizationsService).
+    this.orgForm.get('certification_type')?.valueChanges.subscribe((type) => {
+      const renewalCount = this.orgForm.get('renewal_count');
+      if (type === 'RENEWAL') {
+        renewalCount?.setValidators([Validators.required, Validators.min(0)]);
+      } else {
+        renewalCount?.setValue(null, { emitEvent: false });
+        renewalCount?.clearValidators();
+        this.category7MinRequired = null;
+      }
+      renewalCount?.updateValueAndValidity({ emitEvent: false });
+    });
+
+    this.orgForm.get('renewal_count')?.valueChanges.subscribe((value) => {
+      this.updateCategory7MinRequired(value);
     });
 
     this.userForm = this.fb.group({
@@ -115,6 +153,23 @@ export class OrgProfileComponent implements OnInit {
       last_name: ['', Validators.required],
       email: [{ value: '', disabled: true }],
       org_unit_id: [null],
+    });
+  }
+
+  private updateCategory7MinRequired(renewalCount: number | null): void {
+    if (renewalCount == null) {
+      this.category7MinRequired = null;
+      return;
+    }
+    this.orgService.getCategory7ActivityRequirement(renewalCount).subscribe({
+      next: (res) => {
+        this.category7MinRequired = res.activity_min_required;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.category7MinRequired = null;
+        this.cdr.markForCheck();
+      },
     });
   }
 
