@@ -216,18 +216,26 @@ export class AssessmentCardComponent {
     return 'bg-slate-100 text-slate-500 border border-slate-200';
   }
 
+  // LEVEL_0_5 (categories 1-6, max_score=4) auto-sets a score when a status button is clicked,
+  // matching the legacy 0-5 button UI's behavior exactly (max=4 here reduces to the old
+  // hardcoded 0/2/4 thresholds). NUMERIC_MAX/ACTIVITY_PICK (7.1/7.2.x) never auto-set the score
+  // from these buttons — the real score there comes from a numeric input or the activity picker,
+  // not a coarse 3-state button, so forcing it to a fixed value would silently corrupt it.
   onStateChange(value: string) {
     this.implementationStatus.set(value);
-    const current = this.score();
-    if (value === 'none') {
-      this.score.set(0);
-    } else if (value === 'partial') {
-      if (current === null || current < 1 || current > 3) {
-        this.score.set(2);
-      }
-    } else if (value === 'complete') {
-      if (current === null || current < 4) {
-        this.score.set(4);
+    if (this.scoreType() === 'LEVEL_0_5' || this.scoreType() === null) {
+      const max = this.maxScore() ?? 4;
+      const current = this.score();
+      if (value === 'none') {
+        this.score.set(0);
+      } else if (value === 'partial') {
+        if (current === null || current <= 0 || current >= max) {
+          this.score.set(2);
+        }
+      } else if (value === 'complete') {
+        if (current === null || current < max) {
+          this.score.set(max);
+        }
       }
     }
     this.emitChange();
@@ -235,12 +243,16 @@ export class AssessmentCardComponent {
 
   onScoreChange(value: number) {
     this.score.set(value);
-    if (value <= 0) {
+    const max =
+      this.maxScore() ?? (this.scoreType() === 'LEVEL_0_5' || this.scoreType() === null ? 4 : null);
+    if (value === null || value <= 0) {
       this.implementationStatus.set('none');
-    } else if (value <= 3) {
-      this.implementationStatus.set('partial');
-    } else {
+    } else if (max != null && value >= max) {
       this.implementationStatus.set('complete');
+    } else {
+      // No known max (shouldn't normally happen — see form.ts's max_score warning) — treat any
+      // positive score as in-progress rather than guessing it's done.
+      this.implementationStatus.set('partial');
     }
     this.emitChange();
   }
