@@ -1,94 +1,123 @@
 <div class="container-fluid p-4 animate-in">
-  <!-- Header -->
+  <!-- Standard Page Header -->
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">ยื่นคำขอรับการตรวจประเมินจริง</h2>
+      <h2 class="page-title">สร้างคำขอรับรอง</h2>
       <p class="page-subtitle mb-0">
-        กรอกข้อมูลและขอบเขตการสำรวจเพื่อส่งเรื่องให้ผู้ตรวจประเมินเข้ามาประเมินจริง
+        ระบุรอบปีและขอบเขตการประเมินสำนักงานสีเขียวเพื่อยื่นคำขอรับการตรวจประเมิน
       </p>
+    </div>
+    <div class="page-actions d-flex align-items-center gap-2">
+      <a routerLink="/requests" class="btn btn-outline-secondary rounded-pill px-4">
+        <i class="fa-solid fa-arrow-left me-2"></i>กลับไปหน้ารายการ
+      </a>
     </div>
   </div>
 
-  <!-- Form Card -->
-  <div class="row">
+  <!-- Form + Guidelines -->
+  <div class="row g-4">
     <div class="col-lg-8">
-      <div class="card p-0">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="card-body p-4">
-          <!-- Organization Badge -->
+          <!-- Organization Summary Strip -->
           <div
-            class="d-flex align-items-center mb-4 p-3 bg-primary-subtle rounded-3 border border-primary-subtle"
+            class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 p-3 rounded-4"
+            style="background: #ecfdf5; border: 1px solid #d1fae5"
           >
-            <div
-              class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-              style="width: 45px; height: 45px; min-width: 45px; min-height: 45px; flex-shrink: 0"
-            >
-              <i class="fa-solid fa-building"></i>
+            <div class="d-flex align-items-center gap-3">
+              <div
+                class="d-flex align-items-center justify-content-center rounded-3 text-white flex-shrink-0"
+                style="width: 44px; height: 44px; background: #059669"
+              >
+                <i class="fa-solid fa-building"></i>
+              </div>
+              <div>
+                <div class="small fw-semibold" style="color: #047857">องค์กรที่ยื่นขอรับรอง</div>
+                <div class="h5 mb-0 fw-bold text-dark">{{ organizationName }}</div>
+              </div>
             </div>
-            <div>
-              <div class="text-primary small fw-bold text-uppercase ls-1">หน่วยงานที่ยื่นขอ</div>
-              <div class="h5 mb-0 fw-bold">{{ organizationName }}</div>
+            <div class="d-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-white border">
+              <i class="fa-solid fa-user-circle text-secondary"></i>
+              <span class="small fw-semibold text-dark">{{ requesterDisplay }}</span>
             </div>
           </div>
 
           <form (ngSubmit)="onSubmit()" #requestForm="ngForm">
-            <!-- Requester Info -->
-            <div class="mb-4">
-              <label class="form-label text-muted small fw-bold">ผู้ส่งคำขอ</label>
-              <div class="d-flex align-items-center p-2 bg-light rounded-3">
-                <i class="fa-solid fa-user-circle fs-4 me-2 text-secondary"></i>
-                <span class="fw-semibold">{{ user?.username || user?.email }}</span>
+            <div class="row g-3 mb-4">
+              <!-- Year -->
+              <div class="col-md-6">
+                <label for="year" class="form-label fw-semibold text-dark small">
+                  รอบปีที่ขอรับการประเมิน <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="year"
+                  class="form-select rounded-3"
+                  style="height: 44px"
+                  [(ngModel)]="request.assessment_year"
+                  name="assessment_year"
+                  required
+                >
+                  @for (year of yearOptions; track year) {
+                    <option [value]="year">พ.ศ. {{ year + 543 }} ({{ year }})</option>
+                  }
+                </select>
+                <div class="form-text">เลือกรอบปีที่ต้องการยื่นขอรับรองสำนักงานสีเขียว</div>
+              </div>
+
+              <!-- Scope / Branch -->
+              <div class="col-md-6">
+                <label for="scope" class="form-label fw-semibold text-dark small">
+                  ขอบเขตพื้นที่ / หน่วยงานที่ยื่นขอ
+                </label>
+                <select
+                  id="scope"
+                  class="form-select rounded-3"
+                  style="height: 44px"
+                  [(ngModel)]="selectedScope"
+                  name="selectedScope"
+                >
+                  <option value="ALL">ทั้งองค์กร (ทุกสาขา/หน่วยงาน)</option>
+                  @for (branch of orgBranches; track branch.id) {
+                    <option [value]="branch.id">{{ branch.unit_name }}</option>
+                  }
+                </select>
+                <div class="form-text">ระบุว่ายื่นประเมินทั้งองค์กรหรือเฉพาะสาขา/คณะ</div>
               </div>
             </div>
-            <!-- Year -->
-            <div class="mb-4">
-              <label for="year" class="form-label text-dark fw-bold"
-                >รอบปีที่รับการประเมิน <span class="text-danger">*</span></label
-              >
-              <select
-                id="year"
-                class="form-select custom-input"
-                [(ngModel)]="request.assessment_year"
-                name="assessment_year"
-                required
-              >
-                @for (year of yearOptions; track year) {
-                  <option [value]="year">{{ year + 543 }}</option>
-                }
-              </select>
-              <div class="form-text">เลือกปีที่ต้องการทำเรื่องขอรับการตรวจประเมิน</div>
-            </div>
 
-            <!-- Notes/Scope -->
+            <!-- Notes / Scope Details -->
             <div class="mb-4">
-              <label for="notes" class="form-label text-dark fw-bold"
-                >หมายเหตุ / ขอบเขตการประเมิน <span class="text-danger">*</span></label
-              >
+              <label for="notes" class="form-label fw-semibold text-dark small">
+                รายละเอียดขอบเขตและหมายเหตุ <span class="text-danger">*</span>
+              </label>
               <textarea
                 id="notes"
-                class="form-control"
+                class="form-control rounded-3"
                 rows="5"
                 [(ngModel)]="request.notes"
                 name="notes"
-                placeholder="โปรดระบุรายละเอียดเพิ่มเติม หรือขอบเขตการประเมินที่ชัดเจน เช่น อาคาร, แผนก หรือข้อยกเว้นบางประการ"
+                placeholder="ระบุรายละเอียดขอบเขตพื้นที่ อาคาร ชั้น แผนก จำนวนบุคลากร หรือช่วงเวลาที่สะดวกให้ผู้ตรวจประเมินเข้าตรวจ"
                 required
               ></textarea>
             </div>
 
-            <!-- Info Box -->
-            <div class="alert alert-soft-success py-3 small border-0 rounded-4 mb-4">
-              <i class="fa-solid fa-circle-info me-2 text-success"></i>
-              หลังจากส่งคำขอรับรองแล้ว สถานะของคำขอจะเป็น
-              <strong>"รอการตรวจประเมิน"</strong>
-              ผู้ประเมินจะสามารถเข้ามาดูและเริ่มการประเมินได้
+            <!-- Info Strip -->
+            <div
+              class="d-flex align-items-start gap-2.5 p-3 rounded-4 mb-4 small"
+              style="background: #f0fdf4; border: 1px solid #dcfce7; color: #166534"
+            >
+              <i class="fa-solid fa-circle-info mt-1" style="color: #059669"></i>
+              <div>
+                หลังจากยืนยันส่งคำขอแล้ว สถานะคำขอจะเป็น <strong>"ส่งคำขอแล้ว"</strong>
+                และระบบจะสร้างชุดเกณฑ์การประเมินประจำปีให้โดยอัตโนมัติเพื่อให้ผู้ตรวจประเมินดำเนินการต่อ
+              </div>
             </div>
 
-            <hr />
-
             <!-- Actions -->
-            <div class="d-flex justify-content-end gap-3 mt-4">
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
               <button
                 type="button"
-                class="btn btn-light fw-bold px-4"
+                class="btn btn-outline-secondary rounded-pill px-4 fw-semibold"
                 routerLink="/requests"
                 [disabled]="isSubmitting"
               >
@@ -96,16 +125,15 @@
               </button>
               <button
                 type="submit"
-                class="btn btn-primary fw-bold px-4 shadow-sm"
+                class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm"
                 [disabled]="!requestForm.form.valid || isSubmitting"
               >
                 @if (isSubmitting) {
                   <span class="spinner-border spinner-border-sm me-2"></span>
-                }
-                @if (!isSubmitting) {
+                } @else {
                   <i class="fa-solid fa-paper-plane me-2"></i>
                 }
-                ยืนยันส่งคำขอ
+                ยืนยันส่งคำขอรับรอง
               </button>
             </div>
           </form>
@@ -113,23 +141,24 @@
       </div>
     </div>
 
-    <!-- Guidelines / Helper Content -->
-    <div class="col-lg-4 mt-4 mt-lg-0">
-      <div class="card bg-light border-0">
-        <div class="card-body">
-          <h5 class="fw-bold mb-3">
-            <i class="fa-solid fa-lightbulb text-warning me-2"></i> คำแนะนำ
-          </h5>
-          <ul class="text-muted small ps-3 mb-0" style="line-height: 1.8">
-            <li>ตรวจสอบปีที่ต้องการประเมินให้ถูกต้องก่อนกดส่งคำขอ</li>
-            <li>ในช่องหมายเหตุ ควรระบุรายละเอียดองค์กรเบื้องต้นเพื่อความสะดวกในการจัดสรรผู้ตรวจ</li>
-            <li>
-              องค์กรสามารถมีคำขอที่มีสถานะ <strong>รอการตรวจประเมิน</strong> ได้เพียง 1
-              รายการต่อปีเท่านั้น
-            </li>
-            <li>
-              หากส่งคำขอแล้ว พบข้อมูลผิดพลาด สามารถแจ้งแอดมินหรือรอผู้ประเมินตีกลับให้แก้ไขได้
-            </li>
+    <!-- Guidelines Card -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span
+              class="d-inline-flex align-items-center justify-content-center rounded-3"
+              style="width: 34px; height: 34px; background: #ecfdf5; color: #059669"
+            >
+              <i class="fa-solid fa-lightbulb"></i>
+            </span>
+            <h6 class="fw-bold mb-0 text-dark">คำแนะนำก่อนยื่นคำขอ</h6>
+          </div>
+          <ul class="text-muted small ps-3 mb-0" style="line-height: 1.9">
+            <li>ตรวจสอบรอบปีที่ต้องการประเมินและขอบเขตหน่วยงานให้ถูกต้องก่อนกดยืนยัน</li>
+            <li>ระบุข้อมูลอาคาร/พื้นที่และจำนวนบุคลากรในช่องรายละเอียดเพื่อช่วยจัดสรรผู้ตรวจประเมิน</li>
+            <li>แนะนำให้ทำ <strong>แบบประเมินตนเอง</strong> และอัปโหลดไฟล์หลักฐานให้พร้อมก่อนวันตรวจจริง</li>
+            <li>หากส่งคำขอแล้วพบข้อมูลคลาดเคลื่อน สามารถแก้ไขได้เมื่อผู้ตรวจประเมินส่งกลับให้ปรับปรุง</li>
           </ul>
         </div>
       </div>

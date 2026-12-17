@@ -8,7 +8,7 @@
             ? 'มอบหมายงานตรวจประเมิน'
             : userRoleKey === 'ASSESSOR'
               ? 'รายการตรวจประเมิน'
-              : 'ผลการรับรอง Green Office'
+              : 'ติดตามผลประเมิน'
         }}
       </h2>
       <p class="page-subtitle mb-0">
@@ -17,9 +17,24 @@
             ? 'มอบหมายผู้ตรวจประเมินให้กับคำขอรับรอง Green Office ของแต่ละหน่วยงาน'
             : userRoleKey === 'ASSESSOR'
               ? 'จัดการและบันทึกคะแนนการตรวจประเมินเกณฑ์ Green Office ของหน่วยงาน'
-              : 'จัดการประวัติการส่งคำขอและติดตามสถานะการรับรองเกณฑ์การประเมิน'
+              : 'ตรวจสอบประวัติการส่งคำขอและติดตามสถานะการรับรองสำนักงานสีเขียว (Green Office)'
         }}
       </p>
+    </div>
+    <div class="page-actions d-flex flex-wrap gap-2 align-items-center">
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-3"
+        (click)="loadRequests()"
+        [disabled]="isLoading"
+      >
+        <i class="fa-solid fa-rotate-right me-2" [class.fa-spin]="isLoading"></i>รีเฟรช
+      </button>
+      @if (isOrgAdmin) {
+        <a routerLink="/requests/create" class="btn btn-primary shadow-sm rounded-pill px-4">
+          <i class="fa-solid fa-plus me-2"></i>สร้างคำขอรับรอง
+        </a>
+      }
     </div>
   </div>
 
@@ -89,17 +104,19 @@
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th scope="col" class="ps-4">No. / วันที่ส่ง</th>
+                <th scope="col" class="ps-4 col-req-id">No. / วันที่ส่ง</th>
                 @if (userRoleKey === 'SYSTEM_ADMIN' || userRoleKey === 'ASSESSOR' || isAssigner) {
                   <th scope="col">หน่วยงานผู้ขอ</th>
                 }
                 @if (isAssigner) {
                   <th scope="col">ผู้ตรวจประเมิน</th>
                 }
-                <th scope="col">สถานะ</th>
-                <th scope="col" class="text-center">คะแนน</th>
-                <th scope="col" class="text-center">ระดับที่ได้</th>
-                <th scope="col" class="text-end pe-4">จัดการ</th>
+                <th scope="col" class="col-status">สถานะ</th>
+                <th scope="col" class="text-center col-score">คะแนน</th>
+                <th scope="col" class="text-center col-level">ระดับที่ได้</th>
+                @if (userRoleKey !== 'USER' && userRoleKey !== 'EMPLOYEE') {
+                  <th scope="col" class="text-end pe-4 col-actions">จัดการ</th>
+                }
               </tr>
             </thead>
             <tbody>
@@ -154,12 +171,12 @@
                   }
 
                   <!-- Status -->
-                  <td class="py-3">
+                  <td class="py-3 col-status">
                     <span class="badge" [ngClass]="getStatusBadgeClass(req.status)">
                       {{ getStatusLabel(req.status) }}
                     </span>
                     @if (req.status === 'REVISION_REQUESTED' && req.notes) {
-                      <div class="small text-danger mt-2 d-block">
+                      <div class="revision-note-preview small text-danger mt-2" [title]="req.notes">
                         <i class="fa-solid fa-circle-exclamation me-1"></i>{{ req.notes }}
                       </div>
                     }
@@ -214,23 +231,35 @@
                   </td>
 
                   <!-- Actions -->
-                  <td class="py-3 text-end pe-4">
-                    <button
-                      [routerLink]="['/assessor/report', req.id]"
-                      class="btn btn-sm btn-light btn-icon me-2"
-                      title="รายละเอียดรายงานการประเมิน"
-                    >
-                      <i class="fa-solid fa-eye text-primary"></i>
-                    </button>
-                    @if (userRoleKey === 'ASSESSOR') {
+                  @if (userRoleKey !== 'USER' && userRoleKey !== 'EMPLOYEE') {
+                    <td class="py-3 text-end pe-4">
+                      @if (isOrgAdmin && req.status === 'DRAFT') {
+                        <a
+                          routerLink="/assessment"
+                          class="btn btn-sm btn-outline-success rounded-pill px-3 me-2"
+                        >
+                          <i class="fa-solid fa-pen-to-square me-1"></i>ทำแบบประเมินต่อ
+                        </a>
+                      }
                       <button
-                        [routerLink]="['/requests/evaluate', req.id]"
-                        class="btn btn-sm btn-primary"
+                        type="button"
+                        [routerLink]="['/assessor/report', req.id]"
+                        class="btn btn-sm btn-light btn-icon"
+                        title="รายละเอียดรายงานการประเมิน"
                       >
-                        <i class="fa-solid fa-clipboard-check me-1"></i> ประเมิน
+                        <i class="fa-solid fa-eye text-primary"></i>
                       </button>
-                    }
-                  </td>
+                      @if (userRoleKey === 'ASSESSOR') {
+                        <button
+                          type="button"
+                          [routerLink]="['/requests/evaluate', req.id]"
+                          class="btn btn-sm btn-primary rounded-pill px-3 ms-2"
+                        >
+                          <i class="fa-solid fa-clipboard-check me-1"></i>ประเมิน
+                        </button>
+                      }
+                    </td>
+                  }
                 </tr>
               }
             </tbody>

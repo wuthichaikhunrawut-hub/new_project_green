@@ -1,5 +1,5 @@
 import { ToastService } from '../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -12,7 +12,6 @@ import {
   EmissionFactor,
 } from '../../core/services/emission-factors.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
-import { downloadBlob } from '../../core/utils/pdf-download';
 
 import { ConfirmDialogComponent } from '../../shared/components/ui/confirm-dialog';
 
@@ -38,6 +37,11 @@ export class CarbonLogsComponent implements OnInit {
   lastUpdatedAt: Date | null = null;
   branches: OrgBranch[] = [];
   selectedUnitId: number | null = null;
+  lockedUnitId: number | null = null;
+
+  get isBranchLocked(): boolean {
+    return this.lockedUnitId !== null;
+  }
 
   factors: EmissionFactor[] = [];
   selectedFactorId: number | null = null;
@@ -56,7 +60,7 @@ export class CarbonLogsComponent implements OnInit {
   prevTotalEmission = 0;
 
   searchQuery = '';
-  filterType: 'ALL' | 'Electricity' | 'Water' | 'Gasoline' = 'ALL';
+  filterType: 'ALL' | 'Electricity' | 'Water' | 'Diesel' | 'Gasoline' | 'Waste' = 'ALL';
   filterSource: 'ALL' | 'AI_OCR' | 'MANUAL' = 'ALL';
   filterBranchId: number | 'ALL' = 'ALL';
 
@@ -74,34 +78,8 @@ export class CarbonLogsComponent implements OnInit {
 
   showManualModal = false;
   selectedLogForDetail: CarbonLog | null = null;
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.isScanning) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-  }
-
   isScanning = false;
   isUploading = false;
-  isDownloadingExcel = false;
-
-  exportExcel() {
-    if (this.isDownloadingExcel) return;
-    this.isDownloadingExcel = true;
-    this.carbonService.downloadExcel().subscribe({
-      next: (blob) => {
-        downloadBlob(blob, `carbon-logs-${new Date().toISOString().slice(0, 10)}.xlsx`);
-        this.isDownloadingExcel = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.toast.error('สร้างไฟล์ Excel ไม่สำเร็จ');
-        this.isDownloadingExcel = false;
-        this.cdr.markForCheck();
-      },
-    });
-  }
 
   openManualModal() {
     this.showManualModal = true;
@@ -126,10 +104,20 @@ export class CarbonLogsComponent implements OnInit {
   ngOnInit() {
     this.fetchLogs();
     const orgId = this.authService.getOrganizationId();
+    const user: any = this.authService.getUser();
+    const roleKey = String(user?.role || '').trim().toUpperCase().replace(/\s+/g, '_');
+    const myUnitId = user?.org_unit_id ?? user?.orgUnitId ?? null;
+    if ((roleKey === 'USER' || roleKey === 'EMPLOYEE') && myUnitId) {
+      this.lockedUnitId = Number(myUnitId);
+      this.filterBranchId = this.lockedUnitId;
+      this.selectedUnitId = this.lockedUnitId;
+    }
+
     if (orgId) {
       this.branchService.getBranches(orgId).subscribe({
         next: (res) => {
           this.branches = res;
+          this.cdr.detectChanges();
         },
         error: () => {
           /* ไม่บังคับ */
@@ -145,26 +133,30 @@ export class CarbonLogsComponent implements OnInit {
       error: (err) => console.error('Failed to load emission factors', err),
     });
 
-    this.subscriptionService.getMyQuotas().subscribe({
-      next: (quotas) => {
-        this.quotaWarnings = [];
-        (quotas || []).forEach((q: any) => {
-          const used = q.used || 0;
-          const limit = q.limit || 0;
-          const featName = q.feature_name || q.feature_code || 'โควตา';
-          if (limit > 0) {
-            const usagePercent = (used / limit) * 100;
-            if (usagePercent >= 80) {
-              this.quotaWarnings.push(
-                `แจ้งเตือนสิทธิ์การใช้งาน: คุณใช้โควตาสำหรับ "${featName}" ไปแล้ว ${usagePercent.toFixed(0)}% (${used}/${limit})`,
-              );
+    if (roleKey === 'ORG_ADMIN' || roleKey === 'EXECUTIVE' || roleKey === 'SYSTEM_ADMIN') {
+      this.subscriptionService.getMyQuotas().subscribe({
+        next: (quotas) => {
+          this.quotaWarnings = [];
+          (quotas || []).forEach((q: any) => {
+            const used = q.used || 0;
+            const limit = q.limit || 0;
+            const featName = q.feature_name || q.feature_code || 'โควตา';
+            if (limit > 0) {
+              const usagePercent = (used / limit) * 100;
+              if (usagePercent >= 80) {
+                this.quotaWarnings.push(
+                  `แจ้งเตือนสิทธิ์การใช้งาน: คุณใช้โควตาสำหรับ "${featName}" ไปแล้ว ${usagePercent.toFixed(0)}% (${used}/${limit})`,
+                );
+              }
             }
-          }
-        });
-        this.cdr.markForCheck();
-      },
-      error: (err) => console.error('Failed to load quotas for warning', err),
-    });
+          });
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.quotaWarnings = [];
+        },
+      });
+    }
   }
 
   onActivityTypeChanged() {
@@ -182,6 +174,10 @@ export class CarbonLogsComponent implements OnInit {
           f.unit?.includes('m³') ||
           f.name?.includes('น้ำประปา'),
       );
+    } else if (type === 'Diesel') {
+      this.filteredFactorsForForm = this.factors.filter(
+        (f) => f.name?.toLowerCase().includes('diesel') || f.name?.includes('ดีเซล'),
+      );
     } else if (type === 'Gasoline') {
       this.filteredFactorsForForm = this.factors.filter(
         (f) =>
@@ -189,6 +185,12 @@ export class CarbonLogsComponent implements OnInit {
           f.unit?.toLowerCase() === 'liter' ||
           f.unit?.toLowerCase() === 'litre' ||
           f.name?.includes('น้ำมัน'),
+      );
+    } else if (type === 'Waste') {
+      this.filteredFactorsForForm = this.factors.filter(
+        (f) =>
+          f.unit?.toLowerCase() === 'kg' &&
+          (f.name?.includes('ขยะ') || f.name?.toLowerCase().includes('waste')),
       );
     } else {
       this.filteredFactorsForForm = [];
@@ -391,16 +393,17 @@ export class CarbonLogsComponent implements OnInit {
     const t = (type || '').toLowerCase();
     if (t.includes('electric')) return 'Electricity';
     if (t.includes('water')) return 'Water';
-    if (t.includes('gasoline') || t.includes('diesel') || t.includes('fuel') || t.includes('oil'))
+    if (t.includes('diesel')) return 'Diesel';
+    if (t.includes('gasoline') || t.includes('gasohol') || t.includes('fuel') || t.includes('oil'))
       return 'Gasoline';
+    if (t.includes('waste') || t.includes('ขยะ')) return 'Waste';
     return 'ALL';
   }
 
   private normalizeSource(source: string): CarbonLogsComponent['filterSource'] {
     const s = (source || '').toLowerCase();
-    if (s.includes('ai')) return 'AI_OCR';
-    if (s.includes('manual')) return 'MANUAL';
-    return 'ALL';
+    if (s.includes('ai') || s.includes('ocr')) return 'AI_OCR';
+    return 'MANUAL';
   }
 
   onFileSelected(event: any) {
@@ -494,7 +497,7 @@ export class CarbonLogsComponent implements OnInit {
           evidence_file: null,
           evidence_url: '',
         };
-        this.selectedUnitId = null;
+        this.selectedUnitId = this.lockedUnitId;
         this.selectedFactorId = null;
         this.closeManualModal();
       },

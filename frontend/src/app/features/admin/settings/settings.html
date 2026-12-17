@@ -2,10 +2,18 @@
   <div class="page-header mb-4">
     <div class="page-header-left">
       <h2 class="page-title">ตั้งค่าสถานะระบบ</h2>
-      <p class="page-subtitle mb-0">ปรับแต่งค่ากำหนดหลัก กฎการคำนวณคาร์บอน และเทมเพลตอีเมล</p>
+      <p class="page-subtitle mb-0">ปรับแต่งค่ากำหนดหลัก กฎการคำนวณคาร์บอน และการเชื่อมต่อระบบ</p>
     </div>
   </div>
 
+  @if (isLoading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">กำลังโหลดข้อมูล...</span>
+      </div>
+      <p class="mt-2 text-muted small">กำลังโหลดการตั้งค่าระบบ...</p>
+    </div>
+  } @else {
   <div class="row g-4">
     <!-- General Settings -->
     <div class="col-md-6">
@@ -93,6 +101,7 @@
             <a
               href="https://dashboard.stripe.com/apikeys"
               target="_blank"
+              rel="noopener noreferrer"
               class="fw-bold text-decoration-none"
               >Stripe</a
             >
@@ -143,196 +152,6 @@
         </div>
       </div>
     </div>
-
-    <!-- SMTP Integration Settings -->
-    <div class="col-12">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
-          <h5 class="fw-bold mb-4 border-bottom pb-2">
-            <i class="fa-solid fa-paper-plane me-2 text-primary"></i>ตั้งค่าระบบส่งอีเมล (SMTP
-            Settings)
-          </h5>
-
-          <div class="alert alert-info border-0 rounded-3 small">
-            <i class="fa-solid fa-circle-info me-2"></i>
-            ใช้สำหรับตั้งค่าการส่งอีเมลระบบ เช่น จดหมายต้อนรับ การยืนยันตัวตน และรีเซ็ตรหัสผ่าน
-            สามารถเปิดโหมดจำลอง เพื่อส่งข้อมูลกลับไปยังอีเมลแจ้งเตือนกลางได้โดยไม่ต้องใช้
-            SMTP จริง
-          </div>
-
-          <div class="row g-4 mt-1">
-            <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted"
-                >โหมดการส่งจดหมาย</label
-              >
-              <select class="form-select" [(ngModel)]="settings['smtp.mode']">
-                <option value="mock">Mock Mode (จำลองการส่ง)</option>
-                <option value="live">Live Mode (ส่งผ่าน SMTP จริง)</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted"
-                >อีเมลแจ้งเตือนกลางขององค์กร</label
-              >
-              <input
-                type="email"
-                class="form-control"
-                [(ngModel)]="settings['smtp.fallback_email']"
-                placeholder="admin@greensync.com"
-              />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">SMTP Host</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="settings['smtp.host']"
-                placeholder="smtp.gmail.com"
-                [disabled]="settings['smtp.mode'] !== 'live'"
-              />
-            </div>
-            <div class="col-md-2">
-              <label class="form-label small fw-bold text-muted">SMTP Port</label>
-              <input
-                type="number"
-                class="form-control"
-                [(ngModel)]="settings['smtp.port']"
-                placeholder="587"
-                [disabled]="settings['smtp.mode'] !== 'live'"
-              />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-bold text-muted">SMTP User</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="settings['smtp.user']"
-                placeholder="user@gmail.com"
-                [disabled]="settings['smtp.mode'] !== 'live'"
-              />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">SMTP Password</label>
-              <input
-                type="password"
-                class="form-control"
-                [(ngModel)]="settings['smtp.pass']"
-                placeholder="••••••••"
-                autocomplete="new-password"
-                [disabled]="settings['smtp.mode'] !== 'live'"
-              />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted"
-                >ชื่อผู้ส่งเริ่มต้น</label
-              >
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="settings['smtp.sender']"
-                placeholder="Green Office System <no-reply@greensync.com>"
-                [disabled]="settings['smtp.mode'] !== 'live'"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Email Templates -->
-    <div class="col-12">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
-          <h5 class="fw-bold mb-4 border-bottom pb-2">
-            <i class="fa-solid fa-envelope me-2 text-info"></i>อีเมลเทมเพลต
-          </h5>
-
-          <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead class="bg-light">
-                <tr>
-                  <th class="py-3 px-4">ชื่อเทมเพลต</th>
-                  <th class="py-3 px-4">หัวข้ออีเมล</th>
-                  <th class="py-3 px-4 text-end">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="px-4 py-3 fw-bold">ระบบตอบรับการสมัครสมาชิก</td>
-                  <td class="px-4 py-3 text-muted">
-                    @if (editingTemplateKey !== 'smtp.subject.welcome') {
-                      <span>{{ settings['smtp.subject.welcome'] }}</span>
-                    }
-                    @if (editingTemplateKey === 'smtp.subject.welcome') {
-                      <input
-                        type="text"
-                        class="form-control form-control-sm"
-                        [(ngModel)]="settings['smtp.subject.welcome']"
-                        (keydown.enter)="toggleEditTemplate('smtp.subject.welcome')"
-                      />
-                    }
-                  </td>
-                  <td class="px-4 py-3 text-end">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-light border"
-                      (click)="toggleEditTemplate('smtp.subject.welcome')"
-                      [title]="
-                        editingTemplateKey === 'smtp.subject.welcome'
-                          ? 'บันทึกหัวข้อ'
-                          : 'แก้ไขหัวข้อ'
-                      "
-                    >
-                      <i
-                        class="fa-solid"
-                        [class.fa-pen]="editingTemplateKey !== 'smtp.subject.welcome'"
-                        [class.fa-check]="editingTemplateKey === 'smtp.subject.welcome'"
-                        [class.text-success]="editingTemplateKey === 'smtp.subject.welcome'"
-                      ></i>
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 fw-bold">อีเมลแจ้งเตือนการรีเซ็ตรหัสผ่าน</td>
-                  <td class="px-4 py-3 text-muted">
-                    @if (editingTemplateKey !== 'smtp.subject.reset_password') {
-                      <span>{{ settings['smtp.subject.reset_password'] }}</span>
-                    }
-                    @if (editingTemplateKey === 'smtp.subject.reset_password') {
-                      <input
-                        type="text"
-                        class="form-control form-control-sm"
-                        [(ngModel)]="settings['smtp.subject.reset_password']"
-                        (keydown.enter)="toggleEditTemplate('smtp.subject.reset_password')"
-                      />
-                    }
-                  </td>
-                  <td class="px-4 py-3 text-end">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-light border"
-                      (click)="toggleEditTemplate('smtp.subject.reset_password')"
-                      [title]="
-                        editingTemplateKey === 'smtp.subject.reset_password'
-                          ? 'บันทึกหัวข้อ'
-                          : 'แก้ไขหัวข้อ'
-                      "
-                    >
-                      <i
-                        class="fa-solid"
-                        [class.fa-pen]="editingTemplateKey !== 'smtp.subject.reset_password'"
-                        [class.fa-check]="editingTemplateKey === 'smtp.subject.reset_password'"
-                        [class.text-success]="editingTemplateKey === 'smtp.subject.reset_password'"
-                      ></i>
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div class="d-flex justify-content-end mt-4">
@@ -350,4 +169,5 @@
       บันทึกการตั้งค่าทั้งหมด
     </button>
   </div>
+  }
 </div>

@@ -15,12 +15,16 @@ export class GreenOfficeService {
   private getHeaders(): { [header: string]: string } {
     const headers: { [header: string]: string } = {};
     if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('access_token');
-      if (token) {
-      }
-      const org = JSON.parse(localStorage.getItem('currentOrg') || '{}');
-      if (org.id) {
-        headers['x-org-id'] = org.id.toString();
+      try {
+        const raw = localStorage.getItem('currentOrg');
+        if (raw && raw !== 'undefined' && raw !== 'null') {
+          const org = JSON.parse(raw);
+          if (org?.id) {
+            headers['x-org-id'] = String(org.id);
+          }
+        }
+      } catch {
+        // Safe fallback when currentOrg in localStorage is malformed
       }
     }
     return headers;
@@ -31,7 +35,7 @@ export class GreenOfficeService {
     return this.http.get<any[]>(this.apiUrl, { headers: this.getHeaders() }).pipe(
       // Transform backend data to frontend format
       map((criteria: any[]) =>
-        criteria.map((item: any) => ({
+        (Array.isArray(criteria) ? criteria : []).map((item: any) => ({
           id: item.id,
           category_number: item.category_number,
           criteria_code: item.criteria_code,
@@ -44,6 +48,16 @@ export class GreenOfficeService {
       // If backend is not available, we throw error so caller can handle
       catchError((err) => throwError(() => err)),
     );
+  }
+
+  // อัปเดตคะแนนประเมินตนเอง
+  updateScore(criteriaId: number, score: number): Observable<boolean> {
+    return this.http
+      .put<any>(`${this.apiUrl}/${criteriaId}/score`, { score }, { headers: this.getHeaders() })
+      .pipe(
+        map((res) => res.success || true),
+        catchError((err) => throwError(() => err)),
+      );
   }
 
   // อัปโหลดไฟล์หลักฐาน

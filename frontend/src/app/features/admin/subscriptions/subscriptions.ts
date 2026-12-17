@@ -33,10 +33,8 @@ export class AdminSubscriptionsComponent implements OnInit {
   isLoading = true;
   isSaving = false;
 
-  // Permissions state — USER retired in favor of EMPLOYEE (same permissions now, see backend's
-  // UsersResource.ORG_ADMIN_ASSIGNABLE_ROLES); this list previously never included EMPLOYEE at
-  // all, so that role's feature access was never configurable here to begin with.
-  roles = ['System Admin', 'Organization Admin', 'Executive', 'Employee', 'Assessor'];
+  // Permissions state
+  roles = ['System Admin', 'Organization Admin', 'Executive', 'User', 'Assessor'];
 
   permissionSettings: Record<string, string> = {};
 
@@ -61,6 +59,9 @@ export class AdminSubscriptionsComponent implements OnInit {
 
   planToDelete: number | null = null;
   featureToDelete: number | null = null;
+  discardTarget: 'plan' | 'feature' | null = null;
+  private planSnapshot = '';
+  private featureSnapshot = '';
 
   private platformId = inject(PLATFORM_ID);
 
@@ -96,6 +97,7 @@ export class AdminSubscriptionsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load subscription data:', err);
+        this.toast.error('ไม่สามารถโหลดข้อมูลแพ็กเกจและฟีเจอร์ได้');
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -205,12 +207,31 @@ export class AdminSubscriptionsComponent implements OnInit {
         this.selectedPlanQuotas[f.feature_code] = val ? Number(val) : 0;
       });
     }
+    this.planSnapshot = this.buildPlanSnapshot();
+  }
+
+  private buildPlanSnapshot(): string {
+    return JSON.stringify({
+      plan: this.selectedPlan,
+      features: [...this.selectedFeatureIds].sort((a, b) => a - b),
+      quotas: this.selectedPlanQuotas,
+    });
+  }
+
+  requestClosePlanModal() {
+    if (this.selectedPlan && this.buildPlanSnapshot() !== this.planSnapshot) {
+      this.discardTarget = 'plan';
+      this.cdr.markForCheck();
+      return;
+    }
+    this.closeModal();
   }
 
   closeModal() {
     this.selectedPlan = null;
     this.selectedFeatureIds = [];
     this.selectedPlanQuotas = {};
+    this.planSnapshot = '';
   }
 
   openFeatureModal(feature?: Feature) {
@@ -221,10 +242,37 @@ export class AdminSubscriptionsComponent implements OnInit {
           feature_name: '',
           description: '',
         };
+    this.featureSnapshot = JSON.stringify(this.selectedFeature);
+  }
+
+  requestCloseFeatureModal() {
+    if (this.selectedFeature && JSON.stringify(this.selectedFeature) !== this.featureSnapshot) {
+      this.discardTarget = 'feature';
+      this.cdr.markForCheck();
+      return;
+    }
+    this.closeFeatureModal();
   }
 
   closeFeatureModal() {
     this.selectedFeature = null;
+    this.featureSnapshot = '';
+  }
+
+  confirmDiscardChanges() {
+    const target = this.discardTarget;
+    this.discardTarget = null;
+    if (target === 'plan') {
+      this.closeModal();
+    } else if (target === 'feature') {
+      this.closeFeatureModal();
+    }
+    this.cdr.markForCheck();
+  }
+
+  cancelDiscardChanges() {
+    this.discardTarget = null;
+    this.cdr.markForCheck();
   }
 
   saveFeature() {
@@ -242,8 +290,8 @@ export class AdminSubscriptionsComponent implements OnInit {
         this.toast.success('บันทึกฟีเจอร์สำเร็จ');
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.toast.error('ไม่สามารถบันทึกฟีเจอร์ได้');
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถบันทึกฟีเจอร์ได้');
         this.isSaving = false;
         this.cdr.markForCheck();
       },
@@ -261,6 +309,11 @@ export class AdminSubscriptionsComponent implements OnInit {
         this.toast.success('ลบฟีเจอร์สำเร็จ');
         this.featureToDelete = null;
         this.loadData();
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถลบฟีเจอร์ได้');
+        this.featureToDelete = null;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -302,7 +355,11 @@ export class AdminSubscriptionsComponent implements OnInit {
               quotaPayload[key] = this.selectedPlanQuotas[f.feature_code] || 0;
             }
           });
-          this.settingsService.updateSettings(quotaPayload).subscribe();
+          this.settingsService.updateSettings(quotaPayload).subscribe({
+            error: (err) => {
+              this.toast.error(err?.error?.message || 'บันทึกโควตาฟีเจอร์ไม่สำเร็จ');
+            },
+          });
         }
 
         this.closeModal();
@@ -311,8 +368,8 @@ export class AdminSubscriptionsComponent implements OnInit {
         this.toast.success('บันทึกแพ็กเกจสำเร็จ');
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.toast.error('ไม่สามารถบันทึกแพ็กเกจได้');
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถบันทึกแพ็กเกจได้');
         this.isSaving = false;
         this.cdr.markForCheck();
       },
@@ -330,6 +387,11 @@ export class AdminSubscriptionsComponent implements OnInit {
         this.toast.success('ลบแพ็กเกจสำเร็จ');
         this.planToDelete = null;
         this.loadData();
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถลบแพ็กเกจได้');
+        this.planToDelete = null;
+        this.cdr.markForCheck();
       },
     });
   }

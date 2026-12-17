@@ -38,4 +38,8 @@ export class OrgService {
       params ? { params } : {},
     );
   }
+
+  getAnnualReport(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}/annual-report`);
+  }
 }

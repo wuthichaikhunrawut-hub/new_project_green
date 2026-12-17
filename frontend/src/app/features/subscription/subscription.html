@@ -2,312 +2,697 @@
   <!-- Standard Page Header -->
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">แพ็กเกจการใช้งาน</h2>
+      <h2 class="page-title">แพ็กเกจและการเงิน</h2>
       <p class="page-subtitle mb-0">
-        เลือกแพ็กเกจที่เหมาะสมกับขนาดองค์กร เพื่อประสิทธิภาพสูงสุดในการก้าวสู่ Net Zero
+        จัดการแพ็กเกจการใช้งาน ตรวจสอบโควตา และออกใบแจ้งหนี้สำหรับชำระเงินผ่านธนาคารหรือ QR PromptPay
       </p>
     </div>
-    <div class="page-actions">
-      <span
-        class="badge bg-primary text-white px-3 py-2 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center text-xs tracking-wide"
+    <div class="page-actions d-flex align-items-center gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        (click)="loadData()"
+        [disabled]="isLoading"
       >
-        <i class="fa-solid fa-crown text-warning me-2"></i> GREEN SYNC SUBSCRIPTION
-      </span>
+        <i class="fa-solid fa-rotate-right me-2" [class.fa-spin]="isLoading"></i>รีเฟรช
+      </button>
     </div>
   </div>
 
+  <!-- Clean 3-Tab Navigation -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button
+      type="button"
+      class="btn rounded-pill px-4 fw-semibold"
+      [ngClass]="activeTab === 'plans' ? 'btn-primary shadow-sm' : 'btn-white border text-secondary'"
+      (click)="setTab('plans')"
+    >
+      <i class="fa-solid fa-box-open me-2"></i>แพ็กเกจการใช้งาน
+    </button>
+    <button
+      type="button"
+      class="btn rounded-pill px-4 fw-semibold"
+      [ngClass]="activeTab === 'quotas' ? 'btn-primary shadow-sm' : 'btn-white border text-secondary'"
+      (click)="setTab('quotas')"
+    >
+      <i class="fa-solid fa-gauge-high me-2"></i>การใช้งานโควตา
+    </button>
+    <button
+      type="button"
+      class="btn rounded-pill px-4 fw-semibold"
+      [ngClass]="activeTab === 'billing' ? 'btn-primary shadow-sm' : 'btn-white border text-secondary'"
+      (click)="setTab('billing')"
+    >
+      <i class="fa-solid fa-file-invoice-dollar me-2"></i>ใบแจ้งหนี้และการชำระเงิน
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+      <div class="spinner-border text-success mx-auto mb-3" role="status"></div>
+      <div class="small">กำลังโหลดข้อมูลแพ็กเกจและการเงิน...</div>
+    </div>
+  }
+
   @if (!isLoading) {
-    <div class="row justify-content-center">
-      @if (currentPlan && getCurrentQuotaSummary()) {
-        <div class="col-12 mb-4">
-          <div class="alert alert-info rounded-4 shadow-sm border border-info border-opacity-25">
-            <div class="d-flex align-items-center justify-content-between flex-wrap">
-              <div>
-                <strong>สถานะโควตาแพ็กเกจ</strong>
-                <div class="small text-muted">{{ getCurrentQuotaSummary() }}</div>
-              </div>
-              <div class="text-end mt-2 mt-sm-0">
-                <div class="text-primary fw-bold mb-1">
-                  แพ็กเกจปัจจุบัน: {{ currentPlan.plan_name }}
-                </div>
+    <!-- ════════════ TAB 1: PLANS ════════════ -->
+    @if (activeTab === 'plans') {
+      <div class="mx-auto" style="max-width: 1120px">
+        <!-- Compact Current Plan + Billing Cycle Toolbar -->
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 px-4 py-3 rounded-4 bg-white shadow-sm border"
+          style="border-color: #e2e8f0 !important"
+        >
+          <div class="d-flex align-items-center gap-3">
+            <div
+              class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+              style="width: 38px; height: 38px; background: #ecfdf5; color: #059669"
+            >
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+              <div class="text-muted" style="font-size: 11.5px">แพ็กเกจปัจจุบันขององค์กร</div>
+              <div class="fw-bold text-dark">
+                {{ currentPlan?.plan_name || 'ยังไม่ได้เลือกแพ็กเกจ' }}
               </div>
             </div>
           </div>
-        </div>
-      }
 
-      <!-- Billing Cycle Toggle -->
-      <div class="d-flex justify-content-center mb-5 animate-in">
-        <div class="billing-toggle-container shadow-sm">
-          <button
-            class="btn rounded-pill px-4 py-2 toggle-btn fw-bold transition-all"
-            [class.active]="billingCycle === 'monthly'"
-            (click)="billingCycle = 'monthly'"
+          <!-- Billing Cycle Segmented Control -->
+          <div
+            class="d-inline-flex align-items-center p-1 rounded-pill"
+            style="background: #f1f5f9; border: 1px solid #e2e8f0"
           >
-            รายเดือน
-          </button>
-          <button
-            class="btn rounded-pill px-4 py-2 toggle-btn fw-bold transition-all d-flex align-items-center"
-            [class.active]="billingCycle === 'yearly'"
-            (click)="billingCycle = 'yearly'"
-          >
-            รายปี
-            <span
-              class="badge bg-white text-primary ms-2 shadow-sm rounded-pill px-2 py-1 text-[0.65rem]"
-              >-20%</span
+            <button
+              type="button"
+              class="border-0 rounded-pill px-4 py-1.5 small fw-semibold transition-all"
+              [style.background]="billingCycle === 'monthly' ? '#059669' : 'transparent'"
+              [style.color]="billingCycle === 'monthly' ? '#ffffff' : '#475569'"
+              (click)="setBillingCycle('monthly')"
             >
-          </button>
-        </div>
-      </div>
-
-      <div class="row g-3 justify-content-center">
-        <!-- Loading State -->
-        @if (isLoading) {
-          <div class="text-center py-5 w-100">
-            <div class="spinner-border text-primary" role="status"></div>
+              รายเดือน
+            </button>
+            <button
+              type="button"
+              class="border-0 rounded-pill px-4 py-1.5 small fw-semibold d-inline-flex align-items-center gap-1.5 transition-all"
+              [style.background]="billingCycle === 'yearly' ? '#059669' : 'transparent'"
+              [style.color]="billingCycle === 'yearly' ? '#ffffff' : '#475569'"
+              (click)="setBillingCycle('yearly')"
+            >
+              <span>รายปี</span>
+              <span
+                class="badge rounded-pill px-2 py-0.5"
+                style="font-size: 10px"
+                [style.background]="billingCycle === 'yearly' ? '#ffffff' : '#d1fae5'"
+                [style.color]="'#047857'"
+              >
+                -20%
+              </span>
+            </button>
           </div>
-        }
+        </div>
 
-        <!-- Pricing Cards -->
-        @for (plan of plans; track plan) {
-          <div class="col-lg-4 col-md-6 mt-4 mt-lg-0">
-            <div
-              class="card h-100 pricing-card shadow position-relative transition-all"
-              [ngClass]="
-                currentPlan?.id === plan.id || plan.badge
-                  ? 'border border-primary border-2'
-                  : 'border'
-              "
-              [style.transform]="plan.badge ? 'translateY(-10px)' : ''"
-              [style.box-shadow]="
-                plan.badge ? '0 20px 40px -10px rgba(16,185,129,0.25) !important' : ''
-              "
-            >
-              <!-- Premium Badge Ribbon -->
-              @if (plan.badge) {
-                <div
-                  class="position-absolute top-0 start-50 translate-middle-x bg-primary text-white px-4 py-1 rounded-bottom fw-bold shadow text-xs"
-                  class="tracking-wide"
-                >
-                  @if (plan.badge === 'popular') {
-                    <i class="fa-solid fa-star me-1 text-warning"></i>
-                  }
-                  @if (plan.badge === 'recommended') {
-                    <i class="fa-solid fa-fire me-1 text-warning"></i>
-                  }
-                  @if (plan.badge === 'enterprise') {
-                    <i class="fa-solid fa-building me-1"></i>
-                  }
-                  {{
-                    plan.badge === 'recommended'
-                      ? 'แนะนำ'
-                      : plan.badge === 'popular'
-                        ? 'ยอดนิยม'
-                        : 'สำหรับองค์กร'
-                  }}
-                </div>
-              }
+        <!-- Balanced 3-Column Pricing Cards -->
+        <div class="row g-4 align-items-stretch">
+          @for (plan of plans; track plan.id) {
+            <div class="col-lg-4 col-md-6">
+              <div
+                class="card h-100 rounded-4 position-relative overflow-hidden d-flex flex-column transition-all"
+                [style.border]="
+                  plan.badge === 'popular'
+                    ? '2px solid #059669'
+                    : currentPlan?.id === plan.id
+                      ? '1.5px solid #a7f3d0'
+                      : '1px solid #e2e8f0'
+                "
+                [style.box-shadow]="
+                  plan.badge === 'popular'
+                    ? '0 16px 36px -12px rgba(5, 150, 105, 0.22)'
+                    : '0 2px 8px rgba(15, 23, 42, 0.04)'
+                "
+              >
+                <!-- Highlight Top Strip for Popular Plan only -->
+                @if (plan.badge === 'popular') {
+                  <div
+                    class="text-center text-white fw-bold py-1.5"
+                    style="background: #059669; font-size: 12px; letter-spacing: 0.3px"
+                  >
+                    <i class="fa-solid fa-star me-1 text-warning"></i>แพ็กเกจยอดนิยม แนะนำสำหรับองค์กร
+                  </div>
+                }
 
-              <div class="card-body p-4 d-flex flex-column" [class.pt-5]="plan.badge">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h4 class="fw-bold m-0" [class.text-primary]="plan.badge">
-                    {{ plan.plan_name }}
-                  </h4>
-                  @if (currentPlan?.id === plan.id) {
-                    <span
-                      class="badge bg-primary bg-opacity-10 text-primary px-2 py-1 rounded-pill fw-bold border border-primary border-opacity-10 text-[0.7rem]"
+                <div class="card-body p-4 d-flex flex-column flex-grow-1">
+                  <!-- Plan Title & Active Pill -->
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5
+                      class="fw-bold mb-0"
+                      [style.color]="plan.badge === 'popular' ? '#047857' : '#0f172a'"
                     >
-                      <i class="fa-solid fa-check me-1"></i> ปัจจุบัน
-                    </span>
-                  }
-                </div>
-
-                <p class="text-muted small mb-3">{{ plan.description }}</p>
-
-                <div class="price-box mb-4">
-                  <div class="d-flex align-items-baseline">
-                    <span class="price-value fw-bold text-dark">
-                      @if (plan.price_per_month === 0) {
-                        ฟรี
-                      }
-                      @if (plan.price_per_month > 0) {
-                        <span class="currency">฿</span
-                        >{{
-                          (billingCycle === 'monthly'
-                            ? plan.price_per_month
-                            : (plan.price_per_month * 12 * 0.8) / 12
-                          ) | number: '1.0-0'
-                        }}
-                      }
-                    </span>
-                    @if (plan.price_per_month > 0) {
-                      <span class="text-muted ms-1 small">/ เดือน</span>
+                      {{ plan.plan_name }}
+                    </h5>
+                    @if (currentPlan?.id === plan.id) {
+                      <span
+                        class="badge rounded-pill px-2.5 py-1 fw-semibold"
+                        style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px"
+                      >
+                        <i class="fa-solid fa-check me-1"></i>ใช้งานอยู่
+                      </span>
                     }
                   </div>
 
-                  @if (billingCycle === 'yearly' && plan.price_per_month > 0) {
-                    <div class="small text-primary fw-bold mt-1" class="text-xs">
-                      <i class="fa-solid fa-bolt me-1"></i> ประหยัด ฿{{
-                        plan.price_per_month * 12 * 0.2 | number
-                      }}
-                      ต่อปี
+                  <p class="text-muted small mb-4" style="min-height: 40px; line-height: 1.55">
+                    {{ plan.description }}
+                  </p>
+
+                  <!-- Price Display -->
+                  <div class="mb-4 pb-3 border-bottom">
+                    <div class="d-flex align-items-baseline gap-1">
+                      @if (plan.price_per_month === 0) {
+                        <span class="fw-bold text-dark" style="font-size: 34px; line-height: 1">ฟรี</span>
+                        <span class="text-muted small ms-1">/ ตลอดชีพ</span>
+                      } @else {
+                        <span class="fw-bold text-dark" style="font-size: 18px">฿</span>
+                        <span class="fw-bold text-dark" style="font-size: 34px; line-height: 1">
+                          {{
+                            (billingCycle === 'monthly'
+                              ? plan.price_per_month
+                              : (plan.price_per_month * 12 * 0.8) / 12
+                            ) | number: '1.0-0'
+                          }}
+                        </span>
+                        <span class="text-muted small">/ เดือน</span>
+                      }
                     </div>
-                  }
-                </div>
+                    <div style="min-height: 20px" class="mt-1">
+                      @if (billingCycle === 'yearly' && plan.price_per_month > 0) {
+                        <span class="text-success fw-semibold" style="font-size: 12px">
+                          ประหยัด ฿{{ plan.price_per_month * 12 * 0.2 | number: '1.0-0' }} ต่อปี
+                        </span>
+                      } @else if (plan.price_per_month > 0) {
+                        <span class="text-muted" style="font-size: 11.5px">
+                          ยังไม่รวมภาษีมูลค่าเพิ่ม 7%
+                        </span>
+                      }
+                    </div>
+                  </div>
 
-                <button
-                  class="btn btn-upgrade w-100 fw-bold mb-4 transition-all shadow-sm"
-                  [class.btn-primary]="currentPlan?.id !== plan.id"
-                  [class.btn-light]="currentPlan?.id === plan.id"
-                  [disabled]="currentPlan?.id === plan.id"
-                  (click)="selectPlan(plan)"
-                >
-                  @if (currentPlan?.id === plan.id) {
-                    <span>ใช้งานอยู่</span>
-                  }
-                  @if (currentPlan?.id !== plan.id) {
-                    <span>
-                      {{ plan.price_per_month === 0 ? 'เริ่มใช้งานฟรี' : 'อัปเกรดทันที' }}
+                  <!-- Visual-Hierarchy CTA Button -->
+                  <button
+                    type="button"
+                    class="btn w-100 rounded-pill fw-semibold mb-4"
+                    style="height: 42px; font-size: 13.5px"
+                    [ngClass]="
+                      currentPlan?.id === plan.id
+                        ? 'btn-light text-secondary border'
+                        : plan.badge === 'popular'
+                          ? 'btn-primary shadow-sm'
+                          : plan.price_per_month === 0
+                            ? 'btn-outline-secondary'
+                            : 'btn-outline-success'
+                    "
+                    [disabled]="currentPlan?.id === plan.id"
+                    (click)="selectPlan(plan)"
+                  >
+                    {{
+                      currentPlan?.id === plan.id
+                        ? 'แพ็กเกจปัจจุบัน'
+                        : plan.price_per_month === 0
+                          ? 'เริ่มใช้งานฟรี'
+                          : 'ขอออกใบแจ้งหนี้ / อัปเกรด'
+                    }}
+                  </button>
+
+                  <!-- Capacity Highlights -->
+                  <div
+                    class="d-flex align-items-center justify-content-between px-3 py-2 rounded-3 mb-3"
+                    style="background: #f8fafc; border: 1px solid #f1f5f9; font-size: 12.5px"
+                  >
+                    <span class="text-secondary">
+                      <i class="fa-solid fa-users text-success me-1.5"></i>
+                      <strong>{{ plan.max_users }}</strong> ผู้ใช้
                     </span>
-                  }
-                </button>
+                    <span style="color: #cbd5e1">|</span>
+                    <span class="text-secondary">
+                      <i class="fa-solid fa-building text-success me-1.5"></i>
+                      <strong>{{ plan.max_locations }}</strong> สาขา
+                    </span>
+                  </div>
 
-                <div class="mb-2 text-dark fw-bold text-xs" class="tracking-wide">
-                  สิ่งที่รวมอยู่ในแพ็กเกจ:
+                  <!-- Clean Feature Checklist -->
+                  <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                    @for (feature of plan.features; track feature.id || feature.feature_code) {
+                      <li class="d-flex align-items-start gap-2 small text-dark">
+                        <i
+                          class="fa-solid fa-circle-check text-success mt-1 flex-shrink-0"
+                          style="font-size: 13px"
+                        ></i>
+                        <span>
+                          {{ feature.feature_name }}
+                          @if (getPlanFeatureQuota(plan.id, feature.feature_code)) {
+                            <span class="text-muted ms-1" style="font-size: 11.5px">
+                              {{ getPlanFeatureQuota(plan.id, feature.feature_code) }}
+                            </span>
+                          }
+                        </span>
+                      </li>
+                    }
+                  </ul>
                 </div>
-
-                <ul class="list-unstyled mb-0">
-                  @if (plan.max_users) {
-                    <li class="feature-item">
-                      <div class="feature-icon-wrapper text-primary bg-primary bg-opacity-10">
-                        <i class="fa-solid fa-user"></i>
-                      </div>
-                      <span class="feature-text fw-medium"
-                        >สูงสุด <strong>{{ plan.max_users }}</strong> ผู้ใช้งาน</span
-                      >
-                    </li>
-                  }
-                  @if (plan.max_locations) {
-                    <li class="feature-item">
-                      <div class="feature-icon-wrapper text-primary bg-primary bg-opacity-10">
-                        <i class="fa-solid fa-map-location-dot"></i>
-                      </div>
-                      <span class="feature-text fw-medium"
-                        >สูงสุด <strong>{{ plan.max_locations }}</strong> สาขา</span
-                      >
-                    </li>
-                  }
-                  @for (feature of plan.features; track feature) {
-                    <li class="feature-item">
-                      <div class="feature-icon-wrapper text-success bg-success bg-opacity-10">
-                        <i class="fa-solid fa-check"></i>
-                      </div>
-                      <span class="feature-text fw-medium">
-                        {{ feature.feature_name }}
-                        <span class="text-muted extra-small ms-1" style="font-size: 0.8em">{{
-                          getPlanFeatureQuota(plan.id, feature.feature_code)
-                        }}</span>
-                      </span>
-                    </li>
-                  }
-                </ul>
               </div>
             </div>
-          </div>
-        }
+          }
+        </div>
       </div>
+    }
 
-      @if (!isLoading) {
-        <div class="row justify-content-center mt-5 mb-4">
-          <div class="col-12">
-            <div class="card billing-history-card border-0">
-              <div class="card-body p-4">
-                <h5 class="card-title mb-4 d-flex align-items-center gap-2">
-                  <i class="fa-solid fa-receipt text-primary"></i>
-                  ประวัติการชำระเงินขององค์กร
-                </h5>
-                <div class="table-responsive border border-slate-100 rounded-3">
-                  <table class="table premium-payment-table align-middle m-0">
-                    <thead>
-                      <tr>
-                        <th>วันที่จ่ายเงิน</th>
-                        <th>เลขที่บิล / รายการ</th>
-                        <th>ยอดชำระ</th>
-                        <th class="text-center">สถานะ</th>
-                        <th>ช่องทางชำระเงิน</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (payment of payments; track payment) {
-                        <tr>
-                          <td class="font-semibold text-slate-700">
-                            {{
-                              payment.paid_at
-                                ? (payment.paid_at | date: 'dd MMM yyyy')
-                                : (payment.created_at | date: 'dd MMM yyyy')
-                            }}
-                          </td>
-                          <td class="fw-bold text-dark">
-                            {{ payment.invoice_no || 'INV-' + (payment.id || '000') }}
-                          </td>
-                          <td class="fw-black text-slate-900">
-                            ฿{{ payment.amount | number: '1.0-0' }}
-                          </td>
-                          <td class="text-center">
-                            <span
-                              class="inline-block"
-                              [ngClass]="
-                                payment.payment_status === 'PAID' ||
-                                payment.payment_status === 'paid'
-                                  ? 'badge-paid'
-                                  : payment.payment_status === 'PENDING' ||
-                                      payment.payment_status === 'pending'
-                                    ? 'badge-pending'
-                                    : 'badge-failed'
-                              "
-                            >
-                              {{
-                                payment.payment_status === 'PAID' ||
-                                payment.payment_status === 'paid'
-                                  ? 'สำเร็จ'
-                                  : payment.payment_status === 'PENDING' ||
-                                      payment.payment_status === 'pending'
-                                    ? 'รอชำระ'
-                                    : 'ล้มเหลว'
-                              }}
-                            </span>
-                          </td>
-                          <td class="font-medium text-slate-500">
-                            @if (payment.payment_method?.toLowerCase() === 'stripe') {
-                              <i class="fa-brands fa-stripe text-indigo-500 me-1"></i>
-                            }
-                            @if (payment.payment_method?.toLowerCase() !== 'stripe') {
-                              <i class="fa-solid fa-credit-card text-slate-400 me-1"></i>
-                            }
-                            {{ payment.payment_method || 'บัตรเครดิต' }}
-                          </td>
-                        </tr>
-                      }
-                      @if (payments.length === 0) {
-                        <tr>
-                          <td colspan="5" class="text-center text-muted py-5">
-                            <div class="py-3">
-                              <i class="fa-solid fa-receipt text-slate-300 fs-1 mb-3"></i>
-                              <div class="fw-bold text-slate-400">
-                                ยังไม่มีประวัติการชำระเงินสำหรับบัญชีนี้
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
+    <!-- ════════════ TAB 2: QUOTA USAGE ════════════ -->
+    @if (activeTab === 'quotas') {
+      <!-- Top Row: Real Organization Capacity Quotas (Users & Branches) -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div
+                    class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                    style="width: 42px; height: 42px; background: #ecfdf5; color: #059669"
+                  >
+                    <i class="fa-solid fa-users"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark">โควตาผู้ใช้งานในองค์กร</div>
+                    <div class="text-muted" style="font-size: 12px">
+                      ตามสิทธิ์แพ็กเกจ {{ currentPlan?.plan_name || '-' }}
+                    </div>
+                  </div>
                 </div>
+                <span
+                  class="badge rounded-pill px-3 py-1 fw-semibold"
+                  style="background: #ecfdf5; color: #047857; border: 1px solid #d1fae5"
+                >
+                  {{ getResourcePercent(orgUsersCount, currentPlan?.max_users) }}%
+                </span>
+              </div>
+              <div class="d-flex align-items-baseline justify-content-between mb-2">
+                <div class="h4 fw-bold text-dark mb-0">
+                  {{ orgUsersCount | number }}
+                  <span class="fs-6 fw-normal text-muted">
+                    / {{ currentPlan?.max_users || 0 | number }} คน
+                  </span>
+                </div>
+                <span class="small text-muted">
+                  คงเหลือ {{ remainingUsers | number }} คน
+                </span>
+              </div>
+              <div class="progress rounded-pill" style="height: 8px; background: #f1f5f9">
+                <div
+                  class="progress-bar rounded-pill"
+                  [style.width.%]="getResourcePercent(orgUsersCount, currentPlan?.max_users)"
+                  style="background: #059669"
+                ></div>
               </div>
             </div>
           </div>
         </div>
+
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div
+                    class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                    style="width: 42px; height: 42px; background: #f0f9ff; color: #0284c7"
+                  >
+                    <i class="fa-solid fa-sitemap"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark">โควตาสาขาและหน่วยงาน</div>
+                    <div class="text-muted" style="font-size: 12px">
+                      ตามสิทธิ์แพ็กเกจ {{ currentPlan?.plan_name || '-' }}
+                    </div>
+                  </div>
+                </div>
+                <span
+                  class="badge rounded-pill px-3 py-1 fw-semibold"
+                  style="background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd"
+                >
+                  {{ getResourcePercent(orgBranchesCount, currentPlan?.max_locations) }}%
+                </span>
+              </div>
+              <div class="d-flex align-items-baseline justify-content-between mb-2">
+                <div class="h4 fw-bold text-dark mb-0">
+                  {{ orgBranchesCount | number }}
+                  <span class="fs-6 fw-normal text-muted">
+                    / {{ currentPlan?.max_locations || 0 | number }} แห่ง
+                  </span>
+                </div>
+                <span class="small text-muted">
+                  คงเหลือ {{ remainingBranches | number }} แห่ง
+                </span>
+              </div>
+              <div class="progress rounded-pill" style="height: 8px; background: #f1f5f9">
+                <div
+                  class="progress-bar rounded-pill"
+                  [style.width.%]="getResourcePercent(orgBranchesCount, currentPlan?.max_locations)"
+                  style="background: #0284c7"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Feature Quotas -->
+      @if (quotas.length === 0) {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted small">
+          <i class="fa-solid fa-gauge-high fs-3 d-block mb-2 opacity-25"></i>
+          ยังไม่มีข้อมูลโควตาฟีเจอร์สำหรับแพ็กเกจนี้
+        </div>
+      } @else {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="px-4 py-3 border-bottom bg-white d-flex align-items-center justify-content-between">
+            <h6 class="fw-bold text-dark mb-0">
+              <i class="fa-solid fa-sparkles text-success me-2"></i>สิทธิ์การใช้งานฟีเจอร์ประจำรอบเดือน
+            </h6>
+            <span class="badge rounded-pill bg-light text-secondary border px-3 py-1">
+              {{ quotas.length }} ฟีเจอร์
+            </span>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              @for (q of quotas; track q.feature_code || q.feature_name) {
+                <div class="col-md-6 col-xl-4">
+                  <div
+                    class="p-3 rounded-4 h-100 d-flex flex-column justify-content-between"
+                    style="background: #f8fafc; border: 1px solid #e2e8f0"
+                  >
+                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                      <div class="d-flex align-items-center gap-2.5 min-w-0">
+                        <div
+                          class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                          style="width: 34px; height: 34px; background: #ecfdf5; color: #059669"
+                        >
+                          <i class="fa-solid" [ngClass]="getFeatureIcon(q.feature_code)"></i>
+                        </div>
+                        <div class="fw-semibold text-dark small text-truncate">
+                          {{ q.feature_name || q.feature_code }}
+                        </div>
+                      </div>
+                      <span
+                        class="badge rounded-pill px-2.5 py-1 fw-semibold flex-shrink-0"
+                        style="font-size: 11px"
+                        [ngClass]="
+                          q.limit === 0
+                            ? 'bg-success-subtle text-success'
+                            : getQuotaPercent(q) >= 80
+                              ? 'bg-danger-subtle text-danger'
+                              : 'bg-white text-secondary border'
+                        "
+                      >
+                        {{ q.limit === 0 ? 'ไม่จำกัด' : getQuotaPercent(q) + '%' }}
+                      </span>
+                    </div>
+
+                    @if (q.limit === 0) {
+                      <div class="d-flex align-items-center justify-content-between small">
+                        <span class="text-muted">ใช้งานเดือนนี้</span>
+                        <span class="fw-bold text-dark">{{ q.used || 0 | number }} ครั้ง</span>
+                      </div>
+                    } @else {
+                      <div class="d-flex align-items-center justify-content-between small mb-1.5">
+                        <span class="text-muted">ใช้งานแล้ว</span>
+                        <span class="fw-bold text-dark">
+                          {{ q.used || 0 | number }} / {{ q.limit | number }} ครั้ง
+                        </span>
+                      </div>
+                      <div class="progress rounded-pill" style="height: 6px; background: #e2e8f0">
+                        <div
+                          class="progress-bar rounded-pill"
+                          [style.width.%]="getQuotaPercent(q)"
+                          [style.background]="getQuotaPercent(q) >= 80 ? '#ef4444' : '#059669'"
+                        ></div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
       }
-    </div>
+    }
+
+    <!-- ════════════ TAB 3: INVOICE & BANK TRANSFER / QR ════════════ -->
+    @if (activeTab === 'billing') {
+      <div class="row g-4 mb-4">
+        <!-- Left: Invoice Form -->
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="px-4 py-3 border-bottom bg-white d-flex align-items-center justify-content-between">
+              <h6 class="fw-bold text-dark mb-0">
+                <i class="fa-solid fa-file-invoice text-success me-2"></i>ออกใบแจ้งหนี้ / แจ้งยอดชำระ
+              </h6>
+              @if (createdInvoiceNo) {
+                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-1 fw-semibold">
+                  {{ createdInvoiceNo }}
+                </span>
+              }
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                  <label class="form-label small fw-semibold text-secondary mb-1">เลือกแพ็กเกจ</label>
+                  <select
+                    class="form-select rounded-3"
+                    style="height: 42px"
+                    [(ngModel)]="selectedPlanForInvoice"
+                  >
+                    @for (plan of paidPlans; track plan.id) {
+                      <option [ngValue]="plan">
+                        {{ plan.plan_name }} (฿{{ plan.price_per_month | number: '1.0-0' }}/เดือน)
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold text-secondary mb-1">รอบบิล</label>
+                  <select
+                    class="form-select rounded-3"
+                    style="height: 42px"
+                    [(ngModel)]="billingCycle"
+                  >
+                    <option value="monthly">รายเดือน</option>
+                    <option value="yearly">รายปี (ลด 20%)</option>
+                  </select>
+                </div>
+                <div class="col-md-7">
+                  <label class="form-label small fw-semibold text-secondary mb-1">
+                    ชื่อองค์กร / บริษัท (สำหรับออกใบแจ้งหนี้) <span class="text-danger">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control rounded-3"
+                    style="height: 42px"
+                    [(ngModel)]="invoiceOrgName"
+                    placeholder="ระบุชื่อองค์กร"
+                  />
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold text-secondary mb-1">
+                    เลขประจำตัวผู้เสียภาษี (13 หลัก)
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control rounded-3"
+                    style="height: 42px"
+                    [(ngModel)]="invoiceTaxId"
+                    placeholder="เช่น 0105569000000"
+                  />
+                </div>
+              </div>
+
+              <!-- Price Breakdown -->
+              <div class="p-3 rounded-3 mb-4" style="background: #f8fafc; border: 1px solid #e2e8f0">
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                  <span>ค่าแพ็กเกจ ({{ billingCycle === 'yearly' ? 'รายปี' : 'รายเดือน' }})</span>
+                  <span class="fw-semibold text-dark">฿{{ invoiceSubtotal | number: '1.2-2' }}</span>
+                </div>
+                <div class="d-flex justify-content-between small text-secondary mb-2">
+                  <span>ภาษีมูลค่าเพิ่ม (VAT 7%)</span>
+                  <span class="fw-semibold text-dark">฿{{ invoiceVat | number: '1.2-2' }}</span>
+                </div>
+                <div class="d-flex justify-content-between pt-2 border-top fw-bold text-dark">
+                  <span>ยอดชำระสุทธิ</span>
+                  <span class="fs-5 text-success">฿{{ invoiceGrandTotal | number: '1.2-2' }}</span>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-end gap-2">
+                @if (createdInvoiceNo) {
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary rounded-pill px-4 fw-semibold"
+                    (click)="printInvoice()"
+                  >
+                    <i class="fa-solid fa-print me-2"></i>พิมพ์ใบแจ้งหนี้
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm"
+                  [disabled]="isGeneratingInvoice || !invoiceOrgName.trim()"
+                  (click)="generateInvoice()"
+                >
+                  @if (isGeneratingInvoice) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  } @else {
+                    <i class="fa-solid fa-file-invoice-dollar me-2"></i>
+                  }
+                  ออกใบแจ้งยอดชำระ
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Bank Transfer & QR PromptPay -->
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="px-4 py-3 border-bottom bg-white">
+              <h6 class="fw-bold text-dark mb-0">
+                <i class="fa-solid fa-qrcode text-success me-2"></i>ช่องทางชำระเงิน (โอนผ่านธนาคาร / QR)
+              </h6>
+            </div>
+            <div class="card-body p-4 d-flex flex-column gap-3">
+              <div
+                class="p-3 rounded-4 text-center"
+                style="background: #ecfdf5; border: 1px solid #d1fae5"
+              >
+                <div
+                  class="d-inline-flex align-items-center justify-content-center bg-white rounded-3 p-2 shadow-sm mb-2"
+                >
+                  <img
+                    [src]="promptPayQrUrl"
+                    alt="PromptPay QR Code"
+                    style="width: 148px; height: 148px; display: block"
+                  />
+                </div>
+                <div class="small fw-bold" style="color: #047857">พร้อมเพย์ (PromptPay นิติบุคคล)</div>
+                <div class="small text-secondary">รหัสพร้อมเพย์: {{ promptPayId }}</div>
+                <div class="fw-bold text-dark mt-1">
+                  ยอดโอน: ฿{{ invoiceGrandTotal | number: '1.2-2' }}
+                </div>
+              </div>
+
+              <div class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0">
+                <div class="small text-muted mb-1">{{ bankName }}</div>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <div class="fw-bold text-dark fs-5">{{ bankAccountNo }}</div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+                    (click)="copyText(bankAccountNo, 'เลขบัญชี')"
+                  >
+                    <i class="fa-regular fa-copy me-1"></i>{{ copiedBank ? 'คัดลอกแล้ว' : 'คัดลอก' }}
+                  </button>
+                </div>
+                <div class="small text-secondary mt-1">ชื่อบัญชี: {{ bankAccountName }}</div>
+              </div>
+
+              <div class="text-muted" style="font-size: 12px; line-height: 1.6">
+                <i class="fa-solid fa-circle-info text-success me-1"></i>
+                สแกนจ่ายผ่านแอปธนาคารแล้วแจ้งเลขที่ใบแจ้งหนี้ให้ผู้ดูแลระบบตรวจสอบเพื่อเปิดใช้งานแพ็กเกจ
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice / Payment History Table -->
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div
+          class="px-4 py-3 border-bottom bg-white d-flex align-items-center justify-content-between"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-receipt text-success"></i>
+            <h6 class="fw-bold text-dark mb-0">ประวัติใบแจ้งหนี้และการชำระเงิน</h6>
+          </div>
+          <span class="badge rounded-pill bg-light text-secondary border px-3 py-1">
+            {{ payments.length }} รายการ
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4 py-3 small fw-semibold text-secondary">วันที่</th>
+                <th class="py-3 small fw-semibold text-secondary">เลขที่ใบแจ้งหนี้</th>
+                <th class="py-3 small fw-semibold text-secondary text-end">ยอดชำระ</th>
+                <th class="py-3 small fw-semibold text-secondary text-center">สถานะ</th>
+                <th class="pe-4 py-3 small fw-semibold text-secondary">ช่องทาง</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of payments; track payment.id) {
+                <tr>
+                  <td class="ps-4 small text-secondary fw-medium">
+                    {{ formatThaiDate(payment.paid_at || payment.created_at) }}
+                  </td>
+                  <td class="fw-bold text-dark small">
+                    {{ payment.invoice_no || 'INV-' + (payment.id || '000') }}
+                  </td>
+                  <td class="text-end fw-bold text-dark">
+                    ฿{{ payment.amount | number: '1.0-0' }}
+                  </td>
+                  <td class="text-center">
+                    <span
+                      class="badge rounded-pill px-3 py-1 fw-semibold"
+                      [ngClass]="
+                        payment.payment_status?.toUpperCase() === 'PAID'
+                          ? 'bg-success-subtle text-success'
+                          : payment.payment_status?.toUpperCase() === 'PENDING'
+                            ? 'bg-warning-subtle text-warning-emphasis'
+                            : 'bg-danger-subtle text-danger'
+                      "
+                    >
+                      {{
+                        payment.payment_status?.toUpperCase() === 'PAID'
+                          ? 'ชำระแล้ว'
+                          : payment.payment_status?.toUpperCase() === 'PENDING'
+                            ? 'รอตรวจสอบ'
+                            : 'ยกเลิก/ล้มเหลว'
+                      }}
+                    </span>
+                  </td>
+                  <td class="pe-4 small text-secondary">โอนผ่านธนาคาร / QR</td>
+                </tr>
+              }
+              @if (payments.length === 0) {
+                <tr>
+                  <td colspan="5" class="text-center py-5 text-muted small">
+                    ยังไม่มีประวัติใบแจ้งหนี้หรือการชำระเงิน
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
   }
+
+  <!-- Confirm Free Plan Subscription Dialog -->
+  <app-confirm-dialog
+    [open]="pendingFreePlan !== null"
+    title="ยืนยันการสมัครแพ็กเกจฟรี"
+    [message]="freePlanConfirmMessage"
+    confirmLabel="ยืนยันสมัครแพ็กเกจ"
+    variant="primary"
+    (confirm)="confirmSubscribeFreePlan()"
+    (cancel)="cancelSubscribeFreePlan()"
+  ></app-confirm-dialog>
 </div>

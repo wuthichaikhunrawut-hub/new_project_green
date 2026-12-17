@@ -22,11 +22,11 @@ export class NotificationsComponent implements OnInit {
   notifications: Notification[] = [];
   isLoading = false;
 
-  get unreadCount() {
+  get unreadCount(): number {
     return this.notifications.filter((n) => !n.is_read).length;
   }
 
-  get filteredNotifications() {
+  get filteredNotifications(): Notification[] {
     return this.activeTab === 'unread'
       ? this.notifications.filter((n) => !n.is_read)
       : this.notifications;
@@ -36,32 +36,45 @@ export class NotificationsComponent implements OnInit {
     this.loadNotifications();
   }
 
+  setTab(tab: 'all' | 'unread') {
+    this.activeTab = tab;
+    this.cdr.detectChanges();
+  }
+
   loadNotifications() {
     this.isLoading = true;
+    this.cdr.detectChanges();
     this.notificationService.getNotifications().subscribe({
       next: (data) => {
-        this.notifications = data;
+        this.notifications = Array.isArray(data) ? data : [];
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to load notifications:', err);
+        this.toast.error('โหลดการแจ้งเตือนไม่สำเร็จ');
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
 
-  markAsRead(n: Notification) {
+  markAsRead(n: Notification, event?: Event) {
+    event?.stopPropagation();
     if (n.is_read) return;
-    this.notificationService.markAsRead(n.id).subscribe(() => {
-      n.is_read = true;
-      this.cdr.markForCheck();
+    this.notificationService.markAsRead(n.id).subscribe({
+      next: () => {
+        n.is_read = true;
+        this.cdr.detectChanges();
+      },
+      error: () => this.toast.error('ไม่สามารถอัปเดตสถานะการอ่านได้'),
     });
   }
 
   viewDetails(n: Notification) {
-    this.markAsRead(n);
+    if (!n.is_read) {
+      this.markAsRead(n);
+    }
     if (n.link) {
       this.navigateSafely(n.link);
     }
@@ -71,18 +84,15 @@ export class NotificationsComponent implements OnInit {
     if (!link) return;
     let targetLink = link.trim();
 
-    // Handle external links
     if (targetLink.startsWith('http://') || targetLink.startsWith('https://')) {
-      window.open(targetLink, '_blank');
+      window.open(targetLink, '_blank', 'noopener,noreferrer');
       return;
     }
 
-    // Ensure internal links start with /
     if (!targetLink.startsWith('/')) {
       targetLink = '/' + targetLink;
     }
 
-    // Navigate using Angular router, handle unknown routes
     this.router.navigateByUrl(targetLink).catch((err) => {
       console.error('Navigation error:', err);
       this.toast.warning('ไม่พบหน้ารายละเอียดดังกล่าวในระบบ หรือลิงก์ไม่ถูกต้อง');
@@ -90,43 +100,57 @@ export class NotificationsComponent implements OnInit {
   }
 
   markAllRead() {
-    this.notificationService.markAllAsRead().subscribe(() => {
-      this.notifications.forEach((n) => (n.is_read = true));
-      this.cdr.markForCheck();
+    if (this.unreadCount === 0) return;
+    this.notificationService.markAllAsRead().subscribe({
+      next: () => {
+        this.notifications.forEach((n) => (n.is_read = true));
+        this.toast.success('ทำเครื่องหมายอ่านทั้งหมดเรียบร้อยแล้ว');
+        this.cdr.detectChanges();
+      },
+      error: () => this.toast.error('ไม่สามารถอัปเดตการแจ้งเตือนทั้งหมดได้'),
     });
   }
 
+  formatThaiDateTime(dateStr?: string): string {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '-';
+    const datePart = d.toLocaleDateString('th-TH', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const timePart = d.toLocaleTimeString('th-TH', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    return `${datePart} ${timePart}`;
+  }
+
   getTypeIcon(type: string): string {
-    switch (type) {
+    switch ((type || '').toUpperCase()) {
       case 'DEADLINE':
         return 'fa-clock';
       case 'ASSESSMENT':
-        return 'fa-clipboard-check';
+        return 'fa-file-circle-check';
       case 'ACCOUNT':
         return 'fa-user-shield';
-      case 'URGENT':
-        return 'fa-triangle-exclamation';
-      case 'REQUEST':
-        return 'fa-file-lines';
       default:
-        return 'fa-circle-info';
+        return 'fa-bell';
     }
   }
 
-  getTypeClass(type: string): string {
-    switch (type) {
+  getTypeStyle(type: string): { bg: string; color: string } {
+    switch ((type || '').toUpperCase()) {
       case 'DEADLINE':
-        return 'text-warning';
+        return { bg: '#fef3c7', color: '#d97706' };
       case 'ASSESSMENT':
-        return 'text-primary';
+        return { bg: '#ecfdf5', color: '#059669' };
       case 'ACCOUNT':
-        return 'text-success';
-      case 'URGENT':
-        return 'text-danger';
-      case 'REQUEST':
-        return 'text-primary';
+        return { bg: '#f0f9ff', color: '#0284c7' };
       default:
-        return 'text-info';
+        return { bg: '#ecfdf5', color: '#059669' };
     }
   }
 }

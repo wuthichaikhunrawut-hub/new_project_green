@@ -1,88 +1,79 @@
-<div class="container-fluid p-4 animate-in">
-  <!-- Standard Page Header -->
-  <div class="page-header mb-4">
-    <div class="page-header-left">
-      <h2 class="page-title">คอนโซลผู้ตรวจประเมิน</h2>
-      <p class="page-subtitle mb-0">
-        {{ greeting }}, {{ currentUser?.username ?? 'ผู้ตรวจประเมิน' }} — สรุปคิวงานตรวจประเมิน Green Office และคำขอที่ต้องดำเนินการ
-      </p>
+<div class="dash-wrapper animate-in">
+  <!-- ══ GREETING BANNER ══ -->
+  <div class="greeting-banner">
+    <div class="greeting-left">
+      <div class="avatar-ring">
+        <div class="avatar-inner">{{ currentUser?.username?.charAt(0)?.toUpperCase() ?? 'A' }}</div>
+      </div>
+      <div>
+        <p class="greeting-sub">{{ greeting }},</p>
+        <h1 class="greeting-name">{{ currentUser?.username ?? 'ผู้ตรวจประเมิน' }}</h1>
+        <p class="greeting-role">
+          <app-icon name="user-shield" [size]="15"></app-icon>
+          ผู้ตรวจประเมิน Green Office
+        </p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2 align-items-center">
-      <button
-        type="button"
-        class="btn btn-outline-secondary rounded-pill px-4"
-        (click)="loadDashboard()"
-        [disabled]="isLoading"
-      >
-        <i class="fa-solid fa-rotate-right me-2" [class.fa-spin]="isLoading" aria-hidden="true"></i>
-        รีเฟรชข้อมูล
+    <div class="greeting-right">
+      <button class="refresh-btn" (click)="loadDashboard()" [disabled]="isLoading">
+        <app-icon name="refresh" [size]="15" [class.spin]="isLoading"></app-icon>
+        รีเฟรช
       </button>
-      <a routerLink="/assessor/assignments" class="btn btn-primary shadow-sm rounded-pill px-4">
-        <i class="fa-solid fa-list-check me-2" aria-hidden="true"></i>
+      <a routerLink="/assessor/assignments" class="all-jobs-btn">
+        <app-icon name="checklist" [size]="16"></app-icon>
         งานทั้งหมด
       </a>
     </div>
   </div>
 
-  <!-- Row 1: 4 Equal-Height KPI Cards (Standard System Admin Pattern) -->
-  <div class="row g-3 mb-4">
-    @for (card of statCards; track card.key) {
-      <div class="col-sm-6 col-xl-3">
-        <div
-          class="card kpi-card h-100"
-          [class.border-danger]="card.deadline && stats.nearDeadline > 0"
-        >
-          <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-              <span class="text-muted small fw-semibold">{{ card.label }}</span>
-              <span class="kpi-icon-box" [ngClass]="card.boxClass">
-                <i [class]="card.iconClass" aria-hidden="true"></i>
-              </span>
-            </div>
-            @if (isLoading) {
-              <div class="skeleton skel-text mb-2 w-[55%]"></div>
-              <div class="skeleton skel-text w-[75%]"></div>
-            } @else {
-              <div>
-                <div class="h3 fw-bold text-dark mb-1">{{ stats[card.key] }}</div>
-                <div
-                  class="small"
-                  [ngClass]="
-                    card.deadline && stats.nearDeadline > 0
-                      ? 'text-danger fw-semibold'
-                      : 'text-muted'
-                  "
-                >
-                  <i
-                    [class]="
-                      stats[card.key] === 0 && (card.deadline || card.key === 'pending')
-                        ? 'fa-solid fa-check text-success me-1'
-                        : card.trendIcon + ' me-1'
-                    "
-                    aria-hidden="true"
-                  ></i>
-                  {{
-                    card.deadline && stats.nearDeadline === 0
-                      ? 'ทุกอย่างปกติ'
-                      : card.key === 'pending' && stats.pending === 0
-                        ? 'ไม่มีงานค้าง'
-                        : card.trendText
-                  }}
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    }
-  </div>
+  <!-- ══ LOADING ══ -->
+  @if (isLoading) {
+    <div class="loading-state">
+      <div class="spinner-ring"></div>
+      <p>กำลังโหลดข้อมูล...</p>
+    </div>
+  }
 
   @if (!isLoading) {
+    <!-- ══ STAT CARDS ══ -->
+    <div class="stats-grid">
+      @for (card of statCards; track card) {
+        <div
+          class="stat-card"
+          [ngClass]="card.tone"
+          [class.stat-red-alert]="card.deadline && stats.nearDeadline > 0"
+        >
+          <div class="stat-icon">
+            <app-icon [name]="card.icon" [size]="20"></app-icon>
+            @if (card.deadline && stats.nearDeadline > 0) {
+              <span class="alert-pulse"></span>
+            }
+          </div>
+          <div class="stat-body">
+            <p class="stat-label">{{ card.label }}</p>
+            <p class="stat-number">{{ stats[card.key] }}</p>
+          </div>
+          @if (!card.hideTrendWhenEmpty || stats[card.key] > 0) {
+            <div
+              class="stat-trend"
+              [class.stat-trend-urgent]="card.deadline && stats.nearDeadline > 0"
+            >
+              <app-icon
+                [name]="card.deadline && stats.nearDeadline === 0 ? 'check' : card.trendIcon"
+                [size]="13"
+              ></app-icon>
+              {{ card.deadline && stats.nearDeadline === 0 ? 'ทุกอย่างปกติ' : card.trendText }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+
     <!-- ══ NEAR DEADLINE ALERT ══ -->
     @if (nearDeadlineItems.length > 0) {
       <div class="deadline-alert">
         <div class="deadline-alert-header">
-          <i class="fa-solid fa-fire" aria-hidden="true"></i>
+          <app-icon name="fire" [size]="16"></app-icon>
           <span
             >รายการที่รอนานเกิน 10 วัน — ต้องดำเนินการด่วน ({{
               nearDeadlineItems.length
@@ -91,15 +82,15 @@
           >
         </div>
         <div class="deadline-list">
-          @for (item of nearDeadlineItems; track item.id) {
+          @for (item of nearDeadlineItems; track item) {
             <div class="deadline-item">
               <div class="deadline-item-left">
                 <div class="deadline-org">
-                  <i class="fa-solid fa-building me-1" aria-hidden="true"></i>
+                  <app-icon name="building" [size]="15"></app-icon>
                   {{ item.orgName }}
                 </div>
                 <div class="deadline-meta">
-                  ปี {{ item.assessmentYear }}
+                  ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }}
                   <span class="dot">·</span>
                   รอมา <strong class="days-urgent">{{ getDaysWaiting(item) }} วัน</strong>
                   <span class="dot">·</span>
@@ -110,7 +101,7 @@
               </div>
               <div class="deadline-actions">
                 <a [routerLink]="['/requests/evaluate', item.id]" class="btn-urgent">
-                  <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i> ตรวจด่วน
+                  <app-icon name="bolt" [size]="14"></app-icon> ตรวจด่วน
                 </a>
               </div>
             </div>
@@ -125,7 +116,7 @@
       <div class="assignments-panel">
         <div class="panel-header">
           <h2 class="panel-title">
-            <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+            <app-icon name="checklist" [size]="17"></app-icon>
             คำขอที่ต้องดำเนินการ
           </h2>
           <a routerLink="/assessor/assignments" class="see-all-link">ดูทั้งหมด →</a>
@@ -141,7 +132,7 @@
 
         @if (activeItems.length > 0) {
           <div class="assignment-list">
-            @for (item of activeItems; track item.id) {
+            @for (item of activeItems; track item) {
               <div class="assignment-card">
                 <div class="assignment-top">
                   <div class="org-info">
@@ -149,7 +140,7 @@
                     <div>
                       <div class="org-name">{{ item.orgName }}</div>
                       <div class="org-meta">
-                        ปีประเมิน {{ item.assessmentYear }}
+                        ปีประเมิน พ.ศ. {{ formatYearBE(item.assessmentYear) }}
                         <span class="dot">·</span>
                         @if (item.submittedAt) {
                           <span> ส่งมา {{ getDaysWaiting(item) }} วัน </span>
@@ -169,10 +160,10 @@
                   <div class="carbon-mini">
                     <div class="carbon-mini-title">
                       <i class="fa-solid fa-leaf"></i>
-                      Carbon: {{ item.carbonSummary.totalEmission | number: '1.1-1' }} tCO₂e
+                      คาร์บอนรวม: {{ toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2' }} tCO₂e
                     </div>
                     <div class="scope-bars">
-                      @for (scope of item.carbonSummary.scopes; track scope.scope) {
+                      @for (scope of item.carbonSummary.scopes; track scope) {
                         <div class="scope-bar-row">
                           <span class="scope-tag">S{{ scope.scope }}</span>
                           <div class="scope-track">
@@ -185,7 +176,7 @@
                               [style.background]="getScopeColor(scope.scope)"
                             ></div>
                           </div>
-                          <span class="scope-val">{{ scope.totalEmission | number: '1.1-1' }}</span>
+                          <span class="scope-val">{{ toTonnes(scope.totalEmission) | number: '1.2-2' }}</span>
                         </div>
                       }
                     </div>
@@ -224,7 +215,7 @@
               class="avg-bar-fill"
               [style.width.%]="stats.avgScorePercent"
               [class.bar-gold]="stats.avgScorePercent >= 90"
-              [class.bar-silver]="stats.avgScorePercent >= 70 && stats.avgScorePercent < 90"
+              [class.bar-silver]="stats.avgScorePercent >= 80 && stats.avgScorePercent < 90"
               [class.bar-bronze]="stats.avgScorePercent >= 50 && stats.avgScorePercent < 70"
               [class.bar-fail]="stats.avgScorePercent < 50"
             ></div>
@@ -296,8 +287,8 @@
                 <i class="fa-solid fa-flask"></i>
               </div>
               <div>
-                <div class="qn-name">เกณฑ์ประเมิน Green Office</div>
-                <div class="qn-desc">ดูหมวดหมู่และคะแนนเกณฑ์มาตรฐาน</div>
+                <div class="qn-name">เสนอแก้ไขเกณฑ์ประเมิน</div>
+                <div class="qn-desc">ยื่นข้อเสนอแก้ไขเกณฑ์ Green Office ต่อแอดมิน</div>
               </div>
               <i class="fa-solid fa-chevron-right qn-arrow"></i>
             </a>
@@ -309,8 +300,8 @@
                 <i class="fa-solid fa-leaf"></i>
               </div>
               <div>
-                <div class="qn-name">ค่าสัมประสิทธิ์คาร์บอน</div>
-                <div class="qn-desc">ดูค่าตัวคูณคาร์บอนฟุตพริ้นท์อ้างอิง</div>
+                <div class="qn-name">เสนอแก้ไขสูตรคาร์บอน</div>
+                <div class="qn-desc">ยื่นคำเสนอแนะอัตราคาร์บอนฟุตพริ้นท์</div>
               </div>
               <i class="fa-solid fa-chevron-right qn-arrow"></i>
             </a>

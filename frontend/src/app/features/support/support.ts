@@ -25,8 +25,8 @@ export class SupportComponent implements OnInit {
   tickets: any[] = [];
   currentUserEmail = '';
 
-  // Native Angular Accordion State
-  activeFaq: number | null = null;
+  // Native Angular Accordion State (open first item by default)
+  activeFaq: number | null = 1;
 
   toggleFaq(index: number) {
     if (this.activeFaq === index) {

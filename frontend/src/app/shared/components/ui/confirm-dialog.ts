@@ -29,8 +29,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
             <button
               type="button"
               class="btn-dialog-cancel"
-              [disabled]="busy()"
-              (click)="!busy() && cancel.emit()"
+              (click)="cancel.emit()"
             >
               {{ cancelLabel() }}
             </button>
@@ -38,9 +37,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
               type="button"
               class="btn-dialog-confirm"
               [class.danger]="isDanger()"
-              [disabled]="busy()"
               [style.background-color]="isDanger() ? '#dc2626' : 'var(--color-primary, #059669)'"
-              (click)="!busy() && confirm.emit()"
+              (click)="confirm.emit()"
             >
               {{ confirmLabel() }}
             </button>
@@ -196,7 +194,6 @@ export class ConfirmDialogComponent {
   readonly confirmLabel = input('ยืนยัน');
   readonly cancelLabel = input('ยกเลิก');
   readonly variant = input<'primary' | 'danger'>('danger');
-  readonly busy = input(false);
   readonly confirm = output<void>();
   readonly cancel = output<void>();
 
@@ -205,7 +202,6 @@ export class ConfirmDialogComponent {
   });
 
   onBackdropClick(): void {
-    if (this.busy()) return;
     this.cancel.emit();
   }
 }

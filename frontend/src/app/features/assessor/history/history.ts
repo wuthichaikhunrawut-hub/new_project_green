@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -42,11 +42,6 @@ export class AssessorHistoryComponent implements OnInit {
   statusFilter = '';
   yearFilter = '';
   sortBy: 'date_desc' | 'date_asc' | 'score_desc' | 'score_asc' = 'date_desc';
-
-  // Pagination
-  page = 1;
-  pageSize = 10;
-  readonly pageSizeOptions = [5, 10, 20, 50];
 
   // Stats
   get totalApproved(): number {
@@ -100,29 +95,6 @@ export class AssessorHistoryComponent implements OnInit {
     return items;
   }
 
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredHistory.length / this.pageSize));
-  }
-
-  get paginatedHistory(): AssessorAssignmentItem[] {
-    const start = (this.page - 1) * this.pageSize;
-    return this.filteredHistory.slice(start, start + this.pageSize);
-  }
-
-  onFilterChange(): void {
-    this.page = 1;
-  }
-
-  onPageSizeChange(): void {
-    this.page = 1;
-  }
-
-  goToPage(p: number): void {
-    if (p >= 1 && p <= this.totalPages) {
-      this.page = p;
-    }
-  }
-
   ngOnInit(): void {
     this.load();
   }
@@ -133,12 +105,12 @@ export class AssessorHistoryComponent implements OnInit {
       next: (data) => {
         this.history = data;
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading = false;
         this.toast.error('โหลดประวัติไม่สำเร็จ');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -147,7 +119,6 @@ export class AssessorHistoryComponent implements OnInit {
     this.searchTerm = '';
     this.statusFilter = '';
     this.yearFilter = '';
-    this.page = 1;
   }
 
   printReport(item: AssessorAssignmentItem): void {
@@ -162,12 +133,12 @@ export class AssessorHistoryComponent implements OnInit {
       next: (blob) => {
         openPdfBlob(blob);
         this.isDownloadingPdf = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ');
         this.isDownloadingPdf = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -181,16 +152,16 @@ export class AssessorHistoryComponent implements OnInit {
         'สถานะ',
         'คะแนนรวม',
         'ระดับการรับรอง',
-        'Carbon รวม (tCOâ‚‚e)',
+        'Carbon รวม (tCO₂e)',
       ],
       ...this.filteredHistory.map((h, i) => [
         String(i + 1),
         h.orgName,
-        String(h.assessmentYear),
+        String(this.formatYearBE(h.assessmentYear)),
         this.statusLabel(h.status),
         String(h.totalScore),
         this.certLevel(h.totalScore),
-        String(h.carbonSummary?.totalEmission?.toFixed(2) ?? '0'),
+        String(this.toTonnes(h.carbonSummary?.totalEmission).toFixed(2)),
       ]),
     ];
 
@@ -240,10 +211,19 @@ export class AssessorHistoryComponent implements OnInit {
     return '—';
   }
 
+  toTonnes(kg?: number | null): number {
+    return (Number(kg) || 0) / 1000;
+  }
+
+  formatYearBE(year?: number | null): number {
+    const y = Number(year) || new Date().getFullYear();
+    return y < 2400 ? y + 543 : y;
+  }
+
   certClass(score: number): string {
     if (score >= 90) return 'cert-gold';
-    if (score >= 70) return 'cert-silver';
-    if (score >= 50) return 'cert-bronze';
+    if (score >= 80) return 'cert-silver';
+    if (score >= 60) return 'cert-bronze';
     return 'cert-none';
   }
 
@@ -283,7 +263,7 @@ export class AssessorHistoryComponent implements OnInit {
           if (cert.expired_at) {
             this.expiredAt = new Date(cert.expired_at).toISOString().split('T')[0];
           }
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         }
       },
       error: (err) => console.error('Failed to load certificate details', err),
@@ -301,19 +281,19 @@ export class AssessorHistoryComponent implements OnInit {
       const file = input.files[0];
       this.uploadedFileName = file.name;
       this.isUploading = true;
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
 
       this.uploadService.uploadFile(file, 'certificates').subscribe({
         next: (res) => {
           this.certFileUrl = res.file_url || res.url || '';
           this.isUploading = false;
           this.toast.success('อัปโหลดไฟล์ใบรับรองสำเร็จ');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: (err) => {
           this.isUploading = false;
           this.toast.error('อัปโหลดไฟล์ใบรับรองล้มเหลว');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
     }
@@ -345,7 +325,7 @@ export class AssessorHistoryComponent implements OnInit {
         error: () => {
           this.toast.error('ไม่สามารถบันทึกใบรับรองได้');
           this.isSavingCert = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }

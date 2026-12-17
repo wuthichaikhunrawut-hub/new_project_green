@@ -43,14 +43,14 @@ export class Calendar implements OnInit {
         this.events = data || [];
         this.generateCalendar();
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to load calendar events', err);
         this.events = [];
         this.generateCalendar();
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }

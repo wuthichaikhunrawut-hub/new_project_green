@@ -25,16 +25,16 @@ export type ScoreType = 'LEVEL_0_5' | 'NUMERIC_MAX' | 'ACTIVITY_PICK';
           <button
             type="button"
             (click)="selectScore(s)"
-            class="h-10 rounded-lg border-2 font-bold transition-all flex items-center justify-center px-3"
+            class="h-10 rounded-lg border-2 font-bold text-sm transition-all flex items-center justify-center tabular-nums px-3"
             [class.w-10]="scoreType() !== 'NUMERIC_MAX'"
-            [class.bg-green-600]="score() === s"
-            [class.border-green-600]="score() === s"
+            [class.bg-emerald-600]="score() === s"
+            [class.border-emerald-600]="score() === s"
             [class.text-white]="score() === s"
             [class.bg-white]="score() !== s"
             [class.border-slate-200]="score() !== s"
-            [class.text-slate-400]="score() !== s"
-            [class.hover:border-green-200]="score() !== s"
-            [class.hover:text-green-600]="score() !== s"
+            [class.text-slate-500]="score() !== s"
+            [class.hover:border-emerald-300]="score() !== s"
+            [class.hover:text-emerald-700]="score() !== s"
           >
             {{ s }}
           </button>

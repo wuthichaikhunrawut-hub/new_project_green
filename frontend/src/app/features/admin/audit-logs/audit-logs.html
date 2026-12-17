@@ -5,23 +5,6 @@
       <p class="page-subtitle mb-0">ตรวจสอบกิจกรรมและการเปลี่ยนแปลงที่เกิดขึ้นในระบบ</p>
     </div>
     <div class="page-actions d-flex flex-wrap align-items-center gap-2">
-      <div class="input-group input-group-sm" style="max-width: 220px">
-        <span class="input-group-text bg-white border-end-0"
-          ><i class="fa-solid fa-magnifying-glass text-muted"></i
-        ></span>
-        <input
-          type="text"
-          class="form-control border-start-0"
-          placeholder="ค้นหาผู้ใช้/รายการ..."
-          [(ngModel)]="searchQuery"
-        />
-      </div>
-      <select class="form-select form-select-sm" style="width: auto" [(ngModel)]="actionFilter">
-        <option value="ALL">Action ทั้งหมด</option>
-        @for (act of uniqueActions; track act) {
-          <option [value]="act">{{ act }}</option>
-        }
-      </select>
       <button
         type="button"
         class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold shadow-sm"
@@ -31,15 +14,56 @@
         <i class="fa-solid fa-file-excel me-1 text-success"></i> ส่งออก CSV
       </button>
       <button
+        type="button"
         class="btn btn-sm btn-outline-secondary shadow-sm rounded-pill px-3"
         (click)="loadLogs()"
+        [disabled]="isLoading"
       >
-        <i class="fa-solid fa-rotate-right me-1"></i> รีเฟรช
+        <i class="fa-solid fa-rotate-right me-1" [class.fa-spin]="isLoading"></i> รีเฟรช
       </button>
     </div>
   </div>
 
-  <div class="card border-0 shadow-sm rounded-4">
+  <!-- Single Card Filter + Table -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div
+      class="card-header bg-white border-0 px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <label class="text-muted small fw-bold text-nowrap mb-0" for="auditActionFilter">
+          <i class="fa-solid fa-filter me-1"></i> การกระทำ:
+        </label>
+        <select
+          id="auditActionFilter"
+          class="form-select bg-light border-0 shadow-sm rounded-pill px-3"
+          style="min-width: 190px; width: auto"
+          [(ngModel)]="actionFilter"
+          (ngModelChange)="onFilterChange()"
+        >
+          <option value="ALL">ทั้งหมด</option>
+          @for (act of uniqueActions; track act) {
+            <option [value]="act">{{ act }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="ms-auto" style="min-width: 260px; max-width: 340px; width: 100%">
+        <div class="input-group shadow-sm rounded-pill overflow-hidden">
+          <span class="input-group-text bg-light border-0"
+            ><i class="fa-solid fa-magnifying-glass text-muted"></i
+          ></span>
+          <input
+            type="text"
+            class="form-control bg-light border-0 shadow-none ps-0"
+            placeholder="ค้นหาผู้ใช้, การกระทำ หรือรายละเอียด..."
+            aria-label="ค้นหาประวัติการใช้งานระบบ"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onFilterChange()"
+          />
+        </div>
+      </div>
+    </div>
+
     <div class="card-body p-0">
       @if (isLoading) {
         <app-skeleton-table [rows]="6" [columns]="4"></app-skeleton-table>
@@ -61,26 +85,26 @@
             <thead class="bg-light">
               <tr>
                 <th scope="col" class="py-3 px-4 w-[200px]">วัน-เวลา</th>
-                <th scope="col" class="py-3 px-4 w-[200px]">ผู้ทำรายการ</th>
-                <th scope="col" class="py-3 px-4 w-[150px]">การกระทำ</th>
+                <th scope="col" class="py-3 px-4 w-[220px]">ผู้ทำรายการ</th>
+                <th scope="col" class="py-3 px-4 w-[170px]">การกระทำ</th>
                 <th scope="col" class="py-3 px-4">รายละเอียด</th>
               </tr>
             </thead>
             <tbody>
-              @for (log of filteredLogs; track log) {
+              @for (log of paginatedLogs; track log.id) {
                 <tr>
-                  <td class="px-4 py-3 text-muted small">
+                  <td class="px-4 py-3 text-muted small text-nowrap">
                     <i class="fa-regular fa-clock me-1"></i>
                     {{ log.created_at | date: 'dd/MM/yyyy HH:mm:ss' }}
                   </td>
-                  <td class="px-4 py-3 fw-semibold text-primary">
+                  <td class="px-4 py-3 fw-semibold text-slate-800">
                     {{ log.user ? log.user.username || log.user.email : 'System' }}
-                    @if (log.user) {
-                      <div class="small text-muted">{{ log.user.email }}</div>
+                    @if (log.user?.email) {
+                      <div class="small text-muted fw-normal">{{ log.user?.email }}</div>
                     }
                   </td>
                   <td class="px-4 py-3">
-                    <span class="badge bg-secondary">{{ log.action }}</span>
+                    <span class="badge bg-light text-dark border">{{ log.action }}</span>
                   </td>
                   <td class="px-4 py-3 text-muted">
                     {{ log.comment }}
@@ -89,6 +113,65 @@
               }
             </tbody>
           </table>
+        </div>
+
+        <div
+          class="card-footer bg-white border-top px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+        >
+          <div class="d-flex align-items-center gap-2 small text-muted">
+            <span>แสดง</span>
+            <select
+              class="form-select form-select-sm bg-light border-0 rounded-pill px-3"
+              style="width: auto"
+              aria-label="จำนวนรายการต่อหน้า"
+              [(ngModel)]="pageSize"
+              (ngModelChange)="onFilterChange()"
+            >
+              @for (opt of pageSizeOptions; track opt) {
+                <option [ngValue]="opt">{{ opt }}</option>
+              }
+            </select>
+            <span>รายการต่อหน้า | ทั้งหมด {{ filteredLogs.length }} รายการ</span>
+          </div>
+
+          <nav aria-label="Audit logs pagination">
+            <ul class="pagination pagination-sm mb-0 gap-1">
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <button
+                  type="button"
+                  class="page-link rounded-pill border-0 bg-light text-dark"
+                  aria-label="หน้าก่อนหน้า"
+                  (click)="goToPage(currentPage - 1)"
+                  [disabled]="currentPage === 1"
+                >
+                  <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+              </li>
+              @for (p of pageNumbers; track p) {
+                <li class="page-item" [class.active]="currentPage === p">
+                  <button
+                    type="button"
+                    class="page-link rounded-pill border-0"
+                    [attr.aria-current]="currentPage === p ? 'page' : null"
+                    (click)="goToPage(p)"
+                  >
+                    {{ p }}
+                  </button>
+                </li>
+              }
+              <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <button
+                  type="button"
+                  class="page-link rounded-pill border-0 bg-light text-dark"
+                  aria-label="หน้าถัดไป"
+                  (click)="goToPage(currentPage + 1)"
+                  [disabled]="currentPage === totalPages"
+                >
+                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+              </li>
+            </ul>
+          </nav>
         </div>
       }
     </div>

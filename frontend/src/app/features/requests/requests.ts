@@ -83,7 +83,7 @@ export class RequestsComponent implements OnInit, OnDestroy {
     this.assessorsSvc.getAssessors().subscribe({
       next: (data) => {
         this.assessorsList = data || [];
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => console.error('Failed to load assessors', err),
     });
@@ -92,13 +92,13 @@ export class RequestsComponent implements OnInit, OnDestroy {
   openAssignModal(req: Assessment) {
     this.selectedReqForAssign = req;
     this.targetAssessorId = req.assessor_user_id ? String(req.assessor_user_id) : '';
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   closeAssignModal() {
     this.selectedReqForAssign = null;
     this.targetAssessorId = '';
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   confirmAssign() {
@@ -122,7 +122,7 @@ export class RequestsComponent implements OnInit, OnDestroy {
           console.error('Failed to assign assessor', err);
           this.toast.error('เกิดข้อผิดพลาดในการมอบหมายงาน');
           this.isAssigning = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -134,13 +134,13 @@ export class RequestsComponent implements OnInit, OnDestroy {
       next: (data) => {
         this.requests = Array.isArray(data) ? data : [];
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err: any) => {
         console.error('Failed to load requests', err);
         this.requests = [];
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -162,6 +162,7 @@ export class RequestsComponent implements OnInit, OnDestroy {
       case 'APPROVED':
         return base + 'status-approved';
       case 'PENDING':
+      case 'IN_REVIEW':
         return base + 'status-pending';
       case 'SUBMITTED':
         return base + 'status-submitted';
@@ -180,6 +181,10 @@ export class RequestsComponent implements OnInit, OnDestroy {
         return 'ผ่านการรับรอง';
       case 'PENDING':
         return 'รอการตรวจประเมิน';
+      case 'SUBMITTED':
+        return 'ส่งคำขอแล้ว';
+      case 'IN_REVIEW':
+        return 'กำลังตรวจประเมิน';
       case 'REVISION_REQUESTED':
         return 'ข้อมูลไม่สมบูรณ์ (รอแก้ไข)';
       case 'REJECTED':

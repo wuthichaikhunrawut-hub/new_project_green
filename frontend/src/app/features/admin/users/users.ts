@@ -35,8 +35,25 @@ export class AdminUsersComponent implements OnInit {
 
   users: User[] = [];
   isLoading = true;
-  activeTab: 'ALL' | 'SYSTEM_ADMIN' | 'ASSESSOR' | 'ADMIN_ORG' | 'MEMBER' = 'ALL';
+  activeTab:
+    | 'ALL'
+    | 'ADMIN'
+    | 'SYSTEM_ADMIN'
+    | 'ASSESSOR'
+    | 'ADMIN_ORG'
+    | 'EXECUTIVE'
+    | 'EMPLOYEE'
+    | 'MEMBER' = 'ALL';
   searchText: string = '';
+  currentPage = 1;
+  pageSize = 10;
+  pageSizeOptions = [10, 20, 50];
+
+  // For Bulk Import Modal
+  showImportModal = false;
+  importOrgId: number | null = null;
+  importFile: File | null = null;
+  isImporting = false;
 
   get countByRole() {
     return {
@@ -67,6 +84,8 @@ export class AdminUsersComponent implements OnInit {
   // For Edit Modal
   selectedUser: Partial<User> | null = null;
   isSaving = false;
+  private initialUserSnapshot = '';
+  showDiscardUserConfirm = false;
 
   // For Confirm Modals
   userToSuspend: User | null = null;
@@ -77,6 +96,8 @@ export class AdminUsersComponent implements OnInit {
   roles: Role[] = [];
   organizations: any[] = [];
   selectedOrgId: number | null = null;
+  orgDropdownOpen = false;
+  orgSearchText = '';
   branches: OrgBranch[] = [];
   selectedBranchId: number | null = null;
 
@@ -108,7 +129,7 @@ export class AdminUsersComponent implements OnInit {
     this.orgService.getAll().subscribe({
       next: (data) => {
         this.organizations = data;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => console.error('Failed to load organizations:', err),
     });
@@ -125,7 +146,7 @@ export class AdminUsersComponent implements OnInit {
             this.selectedBranchId = central.id!;
           }
         }
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => console.error('Failed to load branches:', err),
     });
@@ -140,11 +161,44 @@ export class AdminUsersComponent implements OnInit {
     }
   }
 
+  onOrgSearchInput(value: string) {
+    this.orgSearchText = value;
+    this.orgDropdownOpen = true;
+    if (!value.trim()) {
+      this.selectedOrgId = null;
+      this.onOrgChange();
+    }
+  }
+
+  openOrgDropdown() {
+    this.orgDropdownOpen = true;
+    this.orgSearchText = '';
+  }
+
+  selectOrg(orgId: number | null) {
+    this.selectedOrgId = orgId;
+    this.orgDropdownOpen = false;
+    this.orgSearchText = orgId ? this.getSelectedOrgName() : '';
+    this.onOrgChange();
+  }
+
+  filteredOrganizations(): any[] {
+    const q = this.orgSearchText.trim().toLowerCase();
+    if (!q) return this.organizations;
+    return this.organizations.filter((o) => (o.name || '').toLowerCase().includes(q));
+  }
+
+  getSelectedOrgName(): string {
+    if (!this.selectedOrgId) return 'ไม่มีสังกัด';
+    const found = this.organizations.find((o) => o.id === this.selectedOrgId);
+    return found ? found.name : 'ไม่มีสังกัด';
+  }
+
   loadRoles() {
     this.usersService.getRoles().subscribe({
       next: (data) => {
         this.roles = data;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to load roles:', err);
@@ -154,32 +208,39 @@ export class AdminUsersComponent implements OnInit {
 
   loadUsers() {
     this.isLoading = true;
-    this.usersService.getUsers().subscribe({
+    this.usersService.getUsers({ limit: 200 }).subscribe({
       next: (data) => {
         this.users = data;
+        this.currentPage = 1;
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to load users:', err);
+        this.toast.error('ไม่สามารถโหลดรายชื่อผู้ใช้งานได้');
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
 
   openEditModal(user?: User) {
     if (user) {
-      this.selectedUser = { ...user };
-      if (!this.selectedUser.user_profile) {
-        this.selectedUser.user_profile = { first_name: '', last_name: '', phone: '' };
-      }
+      this.selectedUser = {
+        ...user,
+        role: this.normalizeRoleKey(user.role),
+        user_profile: user.user_profile
+          ? { ...user.user_profile }
+          : { first_name: '', last_name: '', phone: '' },
+      };
       // Set org id for dropdown
       if (this.selectedUser.organization) {
         this.selectedOrgId = this.selectedUser.organization.id;
+        this.orgSearchText = this.selectedUser.organization.name || '';
         this.onOrgChange();
       } else {
         this.selectedOrgId = null;
+        this.orgSearchText = '';
         this.branches = [];
       }
       this.selectedBranchId = this.selectedUser.org_unit_id || null;
@@ -192,35 +253,88 @@ export class AdminUsersComponent implements OnInit {
         this.branches = [];
       }
       this.selectedBranchId = null;
+      this.orgSearchText = '';
+      this.orgDropdownOpen = false;
       this.selectedUser = {
         email: '',
         password: '',
-        role: 'EMPLOYEE',
+        role: 'USER',
         is_active: true,
         user_profile: { first_name: '', last_name: '', phone: '' },
       };
     }
+    this.initialUserSnapshot = this.getUserFormSnapshot();
+  }
+
+  private getUserFormSnapshot(): string {
+    return JSON.stringify({
+      user: this.selectedUser,
+      orgId: this.selectedOrgId,
+      branchId: this.selectedBranchId,
+    });
+  }
+
+  isUserFormDirty(): boolean {
+    if (!this.selectedUser) return false;
+    return this.getUserFormSnapshot() !== this.initialUserSnapshot;
+  }
+
+  requestCloseEditModal() {
+    if (this.isSaving) return;
+    if (this.isUserFormDirty()) {
+      this.showDiscardUserConfirm = true;
+      return;
+    }
+    this.closeEditModal();
+  }
+
+  confirmDiscardUserChanges() {
+    this.showDiscardUserConfirm = false;
+    this.closeEditModal();
   }
 
   closeEditModal() {
     this.selectedUser = null;
+    this.orgDropdownOpen = false;
+    this.orgSearchText = '';
+    this.initialUserSnapshot = '';
+  }
+
+  onPhoneInput(event: Event) {
+    if (!this.selectedUser) return;
+    if (!this.selectedUser.user_profile) {
+      this.selectedUser.user_profile = { first_name: '', last_name: '', phone: '' };
+    }
+    const input = event.target as HTMLInputElement;
+    const cleaned = (input.value || '').replace(/\D/g, '').slice(0, 10);
+    this.selectedUser.user_profile.phone = cleaned;
+    if (input.value !== cleaned) {
+      input.value = cleaned;
+    }
+  }
+
+  getPhoneError(): string | null {
+    const phone = (this.selectedUser?.user_profile?.phone || '').trim();
+    if (!phone || phone === '-') return null;
+    if (!phone.startsWith('0')) {
+      return 'เบอร์โทรศัพท์ต้องขึ้นต้นด้วยเลข 0';
+    }
+    if (!/^0[0-9]{9}$/.test(phone)) {
+      const remaining = 10 - phone.length;
+      return remaining > 0
+        ? `เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลัก (ขาดอีก ${remaining} หลัก)`
+        : 'เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลัก';
+    }
+    return null;
   }
 
   saveUser() {
     if (!this.selectedUser) return;
 
-    // Validate phone number format (must be 10 digits Thai phone format if provided)
-    if (
-      this.selectedUser.user_profile?.phone &&
-      this.selectedUser.user_profile.phone.trim() !== '' &&
-      this.selectedUser.user_profile.phone !== '-'
-    ) {
-      const phoneClean = this.selectedUser.user_profile.phone.replace(/[-\s]/g, '');
-      const phoneRegex = /^0[0-9]{9}$/;
-      if (!phoneRegex.test(phoneClean)) {
-        this.toast.error('กรุณาระบุเบอร์โทรศัพท์ 10 หลักให้ถูกต้อง (เช่น 0812345678)');
-        return;
-      }
+    const phoneError = this.getPhoneError();
+    if (phoneError) {
+      this.toast.error(phoneError);
+      return;
     }
 
     this.isSaving = true;
@@ -245,6 +359,8 @@ export class AdminUsersComponent implements OnInit {
 
     if (this.selectedOrgId) {
       payload.organization = { id: Number(this.selectedOrgId) };
+    } else if (this.selectedUser.id && this.isSystemAdmin) {
+      payload.organization = { id: null };
     }
 
     if (!this.selectedBranchId && this.branches.length > 0) {
@@ -352,27 +468,131 @@ export class AdminUsersComponent implements OnInit {
   }
 
   confirmResetPassword() {
-    if (!this.userToResetPass || !this.newPasswordInput.trim()) return;
+    if (!this.userToResetPass) return;
+    const trimmedPassword = this.newPasswordInput.trim();
+    if (trimmedPassword.length < 6) {
+      this.toast.error('กรุณากรอกรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร');
+      return;
+    }
     this.isSaving = true;
 
     this.usersService
-      .updateUser(this.userToResetPass.id, { password: this.newPasswordInput })
+      .updateUser(this.userToResetPass.id, { password: trimmedPassword })
       .subscribe({
         next: () => {
           this.toast.success('รีเซ็ตรหัสผ่านเรียบร้อยแล้ว สำรองรหัสผ่านใหม่ให้ผู้ใช้งานด้วยครับ');
           this.userToResetPass = null;
           this.isSaving = false;
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Failed to reset password:', err);
           this.toast.error('เกิดข้อผิดพลาดในการรีเซ็ตรหัสผ่าน');
           this.isSaving = false;
+          this.cdr.detectChanges();
         },
       });
   }
 
-  setTab(tab: 'ALL' | 'SYSTEM_ADMIN' | 'ASSESSOR' | 'ADMIN_ORG' | 'MEMBER') {
+  setTab(
+    tab:
+      | 'ALL'
+      | 'ADMIN'
+      | 'SYSTEM_ADMIN'
+      | 'ASSESSOR'
+      | 'ADMIN_ORG'
+      | 'EXECUTIVE'
+      | 'EMPLOYEE'
+      | 'MEMBER',
+  ) {
     this.activeTab = tab;
+    this.currentPage = 1;
+    this.cdr.detectChanges();
+  }
+
+  onSearchChange() {
+    this.currentPage = 1;
+  }
+
+  onPageSizeChange() {
+    this.currentPage = 1;
+  }
+
+  paginatedUsers(): User[] {
+    const list = this.filteredUsers();
+    const start = (this.currentPage - 1) * this.pageSize;
+    return list.slice(start, start + this.pageSize);
+  }
+
+  totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize));
+  }
+
+  goToPage(page: number) {
+    const total = this.totalPages();
+    if (page < 1 || page > total) return;
+    this.currentPage = page;
+  }
+
+  getPageNumbers(): number[] {
+    const total = this.totalPages();
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+
+  openImportModal() {
+    this.importOrgId = this.isOrgAdmin ? this.currentOrgId : null;
+    this.importFile = null;
+    this.showImportModal = true;
+  }
+
+  closeImportModal() {
+    this.showImportModal = false;
+    this.importFile = null;
+  }
+
+  onImportFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.importFile = input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  downloadSampleCsv() {
+    const sample = '\uFEFFemail,firstName,lastName,phone\nemployee1@company.com,สมชาย,ใจดี,0812345678\n';
+    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'users_import_template.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  submitBulkImport() {
+    if (!this.importFile) {
+      this.toast.error('กรุณาเลือกไฟล์ CSV');
+      return;
+    }
+    if (this.isSystemAdmin && !this.importOrgId) {
+      this.toast.error('กรุณาเลือกองค์กรปลายทางก่อนนำเข้าข้อมูล');
+      return;
+    }
+    this.isImporting = true;
+    this.usersService.bulkImportUsers(this.importFile, this.importOrgId).subscribe({
+      next: (res) => {
+        this.toast.success(`นำเข้าผู้ใช้งานสำเร็จ ${res.count} รายการ`);
+        this.isImporting = false;
+        this.closeImportModal();
+        this.loadUsers();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Failed to bulk import users:', err);
+        this.toast.error(
+          'นำเข้าผู้ใช้งานไม่สำเร็จ: ' + (err.error?.message || err.message || 'เกิดข้อผิดพลาด'),
+        );
+        this.isImporting = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   filteredUsers(): User[] {
@@ -388,6 +608,12 @@ export class AdminUsersComponent implements OnInit {
     } else if (this.activeTab === 'ADMIN_ORG') {
       filtered = filtered.filter((u) =>
         ['Organization Admin', 'ORG_ADMIN', 'ORGANIZATION_ADMIN'].includes(String(u.role).trim()),
+      );
+    } else if (this.activeTab === 'EXECUTIVE') {
+      filtered = filtered.filter((u) => ['Executive', 'EXECUTIVE'].includes(String(u.role).trim()));
+    } else if (this.activeTab === 'EMPLOYEE') {
+      filtered = filtered.filter((u) =>
+        ['Employee', 'EMPLOYEE', 'User', 'USER'].includes(String(u.role).trim()),
       );
     } else if (this.activeTab === 'MEMBER') {
       filtered = filtered.filter(
@@ -427,22 +653,35 @@ export class AdminUsersComponent implements OnInit {
       return;
     }
 
-    const headers = ['Email', 'Created At', 'Organization', 'Role', 'Status'];
+    const headers = [
+      'อีเมล',
+      'ชื่อ-นามสกุล',
+      'เบอร์โทรศัพท์',
+      'องค์กร',
+      'สิทธิ์การใช้งาน',
+      'สถานะ',
+      'วันที่ลงทะเบียน',
+    ];
     const csvRows = [];
     csvRows.push(headers.join(','));
 
     for (const user of dataToExport) {
+      const fullName =
+        `${user.user_profile?.first_name || ''} ${user.user_profile?.last_name || ''}`.trim() ||
+        '-';
       const row = [
         `"${user.email}"`,
-        `"${user.created_at}"`,
+        `"${fullName}"`,
+        `"${user.user_profile?.phone || '-'}"`,
         `"${user.organization?.name || '-'}"`,
-        `"${user.role}"`,
-        `"${user.is_active ? 'Active' : 'Suspended'}"`,
+        `"${this.getRoleLabel(user.role)}"`,
+        `"${this.getStatusLabel(user.is_active)}"`,
+        `"${user.created_at}"`,
       ];
       csvRows.push(row.join(','));
     }
 
-    const csvString = csvRows.join('\n');
+    const csvString = '\uFEFF' + csvRows.join('\n');
     const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     if (link.download !== undefined) {
@@ -453,6 +692,63 @@ export class AdminUsersComponent implements OnInit {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
+  }
+
+  normalizeRoleKey(role?: string | null): string {
+    const key = String(role || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s_]+/g, '_');
+    switch (key) {
+      case 'SYSTEM_ADMIN':
+      case 'ADMIN':
+        return 'SYSTEM_ADMIN';
+      case 'ORG_ADMIN':
+      case 'ORGANIZATION_ADMIN':
+      case 'ORGADMIN':
+      case 'ORGANIZATIONADMIN':
+        return 'ORG_ADMIN';
+      case 'ASSESSOR':
+        return 'ASSESSOR';
+      case 'EXECUTIVE':
+        return 'EXECUTIVE';
+      case 'EMPLOYEE':
+      case 'USER':
+        return 'EMPLOYEE';
+      default:
+        return String(role || '').trim();
+    }
+  }
+
+  getRoleLabel(role?: string | null): string {
+    switch (this.normalizeRoleKey(role)) {
+      case 'SYSTEM_ADMIN':
+        return 'ผู้ดูแลระบบหลัก';
+      case 'ORG_ADMIN':
+        return this.isOrgAdmin ? 'แอดมิน' : 'แอดมินองค์กร';
+      case 'ASSESSOR':
+        return 'ผู้ตรวจประเมิน';
+      case 'EXECUTIVE':
+        return 'ผู้บริหาร';
+      case 'EMPLOYEE':
+      case 'USER':
+        return 'พนักงานประจำสาขา';
+      default:
+        return String(role || '-');
+    }
+  }
+
+  getRoleBadgeClass(role?: string | null): string {
+    switch (this.normalizeRoleKey(role)) {
+      case 'SYSTEM_ADMIN':
+        return 'bg-primary-subtle text-primary';
+      case 'ASSESSOR':
+        return 'bg-warning-subtle text-warning-emphasis';
+      case 'ORG_ADMIN':
+        return 'bg-info-subtle text-info';
+      default:
+        return 'bg-light text-dark border';
     }
   }
 

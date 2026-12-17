@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -98,12 +98,12 @@ export class AssessorCertificationDecisionComponent implements OnInit {
           auditor_comment: d.auditor_comment ?? '',
         }));
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading = false;
         this.toast.error('โหลดข้อมูลไม่สำเร็จ');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -165,7 +165,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
       this.passwordConfirmOpen = true;
       this.passwordConfirmText = '';
       this.passwordError = false;
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
     }
     if (action === 'revision') this.executeRevision();
   }
@@ -191,13 +191,13 @@ export class AssessorCertificationDecisionComponent implements OnInit {
           this.passwordConfirmOpen = false;
           this.isVerifyingPassword = false;
           this.executeApprove();
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: () => {
           this.isVerifyingPassword = false;
           this.passwordError = true;
           this.toast.error('ยืนยันรหัสผ่านไม่สำเร็จ');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -229,7 +229,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
           this.isSaving = false;
           const msg = err?.error?.message ?? 'เกิดข้อผิดพลาด';
           this.toast.error('อนุมัติไม่สำเร็จ', Array.isArray(msg) ? msg.join(', ') : String(msg));
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -254,7 +254,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
           this.isSaving = false;
           const msg = err?.error?.message ?? 'เกิดข้อผิดพลาด';
           this.toast.error('ส่งกลับไม่สำเร็จ', Array.isArray(msg) ? msg.join(', ') : String(msg));
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -278,7 +278,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
         error: () => {
           this.isSaving = false;
           this.toast.error('บันทึกร่างไม่สำเร็จ');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }

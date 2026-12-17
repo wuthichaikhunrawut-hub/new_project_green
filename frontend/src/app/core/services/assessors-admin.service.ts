@@ -28,6 +28,13 @@ export interface AssessorUser {
   bank_accounts?: any[];
 }
 
+export interface AssessorPerformance {
+  assessorId: number;
+  completed: number;
+  pending: number;
+  approvalRate: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AssessorsAdminService {
   private http = inject(HttpClient);
@@ -50,11 +57,23 @@ export class AssessorsAdminService {
   }
 
   suspendAssessor(id: string, isActive: boolean): Observable<AssessorUser> {
-    return this.http.put<AssessorUser>(
-      `${this.apiUrl}/${id}`,
+    return this.http.patch<AssessorUser>(
+      `${this.adminApiUrl}/assessors/${id}/status`,
       { is_active: isActive },
       { headers: this.headers() },
     );
+  }
+
+  deleteAssessor(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.adminApiUrl}/assessors/${id}`, {
+      headers: this.headers(),
+    });
+  }
+
+  getAssessorPerformance(assessorId: string | number): Observable<AssessorPerformance> {
+    return this.http.get<AssessorPerformance>(`${this.adminApiUrl}/performance/${assessorId}`, {
+      headers: this.headers(),
+    });
   }
 
   getDashboardStats(): Observable<any> {

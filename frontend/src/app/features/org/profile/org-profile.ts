@@ -1,7 +1,14 @@
 import { UploadService } from '../../../core/services/upload.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  PLATFORM_ID,
+  inject,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { OrgService } from '../../../core/services/org.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -20,13 +27,13 @@ import { forkJoin } from 'rxjs';
 })
 export class OrgProfileComponent implements OnInit {
   private toast = inject(ToastService);
-
   private fb = inject(FormBuilder);
   private orgService = inject(OrgService);
   private authService = inject(AuthService);
   private usersService = inject(UsersService);
   private branchesService = inject(OrgBranchesService);
   private uploadService = inject(UploadService);
+  private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
 
   orgForm!: FormGroup;
@@ -70,11 +77,18 @@ export class OrgProfileComponent implements OnInit {
     );
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.isEditingOrg || this.isEditingUser) {
-      event.preventDefault();
-      event.returnValue = '';
+  get industryLabel(): string {
+    switch (this.orgForm?.get('industry_type')?.value) {
+      case 'office':
+        return 'สำนักงาน';
+      case 'factory':
+        return 'โรงงานอุตสาหกรรม';
+      case 'education':
+        return 'สถานศึกษา';
+      case 'healthcare':
+        return 'สถานพยาบาล';
+      default:
+        return 'ประเภททั่วไป';
     }
   }
 
@@ -83,7 +97,7 @@ export class OrgProfileComponent implements OnInit {
     this.currentUser = this.authService.getUser();
     this.userId = this.currentUser?.id || null;
 
-    if (this.orgId) {
+    if (this.orgId && isPlatformBrowser(this.platformId)) {
       this.orgLogoUrl = localStorage.getItem('org_logo_' + this.orgId);
     }
 
@@ -95,28 +109,23 @@ export class OrgProfileComponent implements OnInit {
       this.isLoading = false;
       this.orgForm.disable();
       this.userForm.disable();
+      this.cdr.detectChanges();
     }
   }
 
   initForms() {
     this.orgForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(255)]],
-      tax_id: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern('^[0-9]{13}$'),
-          Validators.minLength(13),
-          Validators.maxLength(13),
-        ],
-      ],
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      tax_id: ['', [Validators.required, Validators.pattern('^[0-9]{13}$')]],
       industry_type: ['', Validators.required],
       number_of_employees: [0, [Validators.required, Validators.min(0)]],
       total_floor_area: [0, [Validators.required, Validators.min(0)]],
       working_hours_per_year: [0, [Validators.required, Validators.min(0)]],
       base_year: [new Date().getFullYear(), Validators.required],
       target_reduction_percent: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-      current_green_status: ['none', Validators.required],
+      // Read-only: the backend now sets this automatically from the assessor's certification
+      // result (see org-profile.html's note under the field) — not something the org edits.
+      current_green_status: [{ value: 'none', disabled: true }],
       // Additive (Phase 3) — null until the org explicitly picks one (e.g. first-time
       // applicants who have never gone through a renewal/upgrade cycle yet).
       certification_type: [null],
@@ -142,8 +151,8 @@ export class OrgProfileComponent implements OnInit {
     });
 
     this.userForm = this.fb.group({
-      first_name: ['', [Validators.required, Validators.maxLength(100)]],
-      last_name: ['', [Validators.required, Validators.maxLength(100)]],
+      first_name: ['', Validators.required],
+      last_name: ['', Validators.required],
       email: [{ value: '', disabled: true }],
       org_unit_id: [null],
     });
@@ -168,20 +177,22 @@ export class OrgProfileComponent implements OnInit {
 
   loadAllData() {
     this.isLoading = true;
+    this.cdr.detectChanges();
     forkJoin({
       org: this.orgService.getOrganization(this.orgId!),
       user: this.usersService.getUser(this.userId!),
       branches: this.branchesService.getBranches(this.orgId!),
     }).subscribe({
       next: (res) => {
-        this.savedOrgData = res.org;
-        this.orgForm.patchValue(res.org);
+        this.savedOrgData = {
+          ...res.org,
+          industry_type: (res.org?.industry_type || 'other').toLowerCase(),
+          current_green_status: (res.org?.current_green_status || 'none').toLowerCase(),
+        };
+        this.orgForm.patchValue(this.savedOrgData);
         this.orgForm.disable();
 
         this.savedUserData = res.user;
-        if (!this.orgLogoUrl && res.user.user_profile?.profile_image) {
-          this.orgLogoUrl = res.user.user_profile.profile_image;
-        }
         this.userForm.patchValue({
           first_name: res.user.user_profile?.first_name || '',
           last_name: res.user.user_profile?.last_name || '',
@@ -190,15 +201,16 @@ export class OrgProfileComponent implements OnInit {
         });
         this.userForm.disable();
 
-        this.branches = res.branches;
+        this.branches = res.branches || [];
 
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error loading profile data:', err);
+        this.toast.error('โหลดข้อมูลโปรไฟล์องค์กรไม่สำเร็จ');
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -207,90 +219,101 @@ export class OrgProfileComponent implements OnInit {
     this.isEditingOrg = !this.isEditingOrg;
     if (this.isEditingOrg) {
       this.orgForm.enable();
+      // Certification status is assessor-controlled and must remain read-only
+      this.orgForm.get('current_green_status')?.disable();
     } else {
       this.orgForm.patchValue(this.savedOrgData);
       this.orgForm.disable();
     }
+    this.cdr.detectChanges();
   }
 
   toggleEditUser() {
     this.isEditingUser = !this.isEditingUser;
     if (this.isEditingUser) {
       this.userForm.enable();
-      this.userForm.get('email')?.disable(); // email cannot be changed here
+      this.userForm.get('email')?.disable();
+      if (!this.isOrgAdmin) {
+        this.userForm.get('org_unit_id')?.disable();
+      }
     } else {
       this.userForm.patchValue({
-        first_name: this.savedUserData.user_profile?.first_name || '',
-        last_name: this.savedUserData.user_profile?.last_name || '',
-        org_unit_id: this.savedUserData.org_unit_id || '',
+        first_name: this.savedUserData?.user_profile?.first_name || '',
+        last_name: this.savedUserData?.user_profile?.last_name || '',
+        org_unit_id: this.savedUserData?.org_unit_id || '',
       });
       this.userForm.disable();
     }
+    this.cdr.detectChanges();
   }
 
   saveOrgProfile() {
-    if (this.orgForm.valid && this.orgId) {
-      this.isLoading = true;
-      this.orgService.updateOrganization(this.orgId, this.orgForm.value).subscribe({
-        next: (updatedData) => {
-          this.savedOrgData = updatedData;
-          this.orgForm.patchValue(updatedData);
-          this.isEditingOrg = false;
-          this.orgForm.disable();
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.toast.success('บันทึกข้อมูลองค์กรเรียบร้อยแล้ว');
-        },
-        error: (err) => {
-          console.error('Error updating org:', err);
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.toast.error('เกิดข้อผิดพลาดในการบันทึกข้อมูลองค์กร');
-        },
-      });
-    } else {
+    if (!this.orgForm.valid) {
       this.orgForm.markAllAsTouched();
+      this.toast.warning('กรุณาตรวจสอบข้อมูลองค์กรให้ครบถ้วนและถูกต้อง (เช่น เลขผู้เสียภาษี 13 หลัก)');
+      this.cdr.detectChanges();
+      return;
     }
+    if (!this.orgId) return;
+
+    this.isLoading = true;
+    this.cdr.detectChanges();
+    // Use orgForm.value (excludes disabled current_green_status so org cannot self-certify)
+    this.orgService.updateOrganization(this.orgId, this.orgForm.value).subscribe({
+      next: (updatedData) => {
+        this.savedOrgData = updatedData;
+        this.orgForm.patchValue(updatedData);
+        this.isEditingOrg = false;
+        this.orgForm.disable();
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        this.toast.success('บันทึกข้อมูลองค์กรเรียบร้อยแล้ว');
+      },
+      error: (err) => {
+        console.error('Error updating org:', err);
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูลองค์กร');
+      },
+    });
   }
 
   saveUserProfile() {
-    if (this.userForm.valid && this.userId) {
-      this.isLoading = true;
-      const val = this.userForm.getRawValue();
-      const payload: any = {
-        org_unit_id: val.org_unit_id ? Number(val.org_unit_id) : null,
-        user_profile: {
-          first_name: val.first_name,
-          last_name: val.last_name,
-        },
-      };
-
-      const saveReq$ = this.isOrgAdmin
-        ? this.usersService.updateUser(this.userId, payload)
-        : this.usersService.updateMyProfile({
-            first_name: val.first_name,
-            last_name: val.last_name,
-          });
-
-      saveReq$.subscribe({
-        next: (updatedUser) => {
-          this.savedUserData = updatedUser;
-          this.isEditingUser = false;
-          this.userForm.disable();
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.toast.success('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว');
-        },
-        error: (err) => {
-          console.error('Error updating user:', err);
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.toast.error('เกิดข้อผิดพลาดในการบันทึกข้อมูลส่วนตัว');
-        },
-      });
-    } else {
+    if (!this.userForm.valid) {
       this.userForm.markAllAsTouched();
+      this.toast.warning('กรุณากรอกชื่อและนามสกุลให้ครบถ้วน');
+      this.cdr.detectChanges();
+      return;
     }
+    if (!this.userId) return;
+
+    this.isLoading = true;
+    this.cdr.detectChanges();
+    const val = this.userForm.getRawValue();
+    const payload: any = {
+      org_unit_id: val.org_unit_id ? Number(val.org_unit_id) : null,
+      user_profile: {
+        first_name: val.first_name,
+        last_name: val.last_name,
+      },
+    };
+
+    this.usersService.updateUser(this.userId, payload).subscribe({
+      next: (updatedUser) => {
+        this.savedUserData = updatedUser;
+        this.isEditingUser = false;
+        this.userForm.disable();
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        this.toast.success('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว');
+      },
+      error: (err) => {
+        console.error('Error updating user:', err);
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูลส่วนตัว');
+      },
+    });
   }
 
   onLogoUpload() {
@@ -298,38 +321,34 @@ export class OrgProfileComponent implements OnInit {
   }
 
   onLogoFileSelected(event: any) {
-    const file = event.target.files?.[0];
-    if (file) {
-      this.isLoading = true;
-      this.cdr.markForCheck();
-
-      this.uploadService
-        .uploadFile(file, 'avatars', { userId: this.userId || undefined })
-        .subscribe({
-          next: (res) => {
-            this.orgLogoUrl = res.file_url;
-            if (this.orgId) {
-              localStorage.setItem('org_logo_' + this.orgId, res.file_url);
-            }
-            if (this.userId) {
-              const avatarReq$ = this.isOrgAdmin
-                ? this.usersService.updateUser(this.userId, {
-                    user_profile: { profile_image: res.file_url },
-                  } as any)
-                : this.usersService.updateMyProfile({ profile_image: res.file_url });
-              avatarReq$.subscribe({ error: () => {} });
-            }
-            this.isLoading = false;
-            this.cdr.markForCheck();
-            this.toast.success('อัปโหลดโลโก้องค์กรสำเร็จ!');
-          },
-          error: (err) => {
-            console.error('Logo upload error:', err);
-            this.isLoading = false;
-            this.cdr.markForCheck();
-            this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดโลโก้');
-          },
-        });
+    const file: File | undefined = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      this.toast.warning('ขนาดไฟล์โลโก้ต้องไม่เกิน 5 MB');
+      return;
     }
+
+    this.isLoading = true;
+    this.cdr.detectChanges();
+
+    this.uploadService
+      .uploadFile(file, 'avatars', { userId: this.userId || undefined })
+      .subscribe({
+        next: (res) => {
+          this.orgLogoUrl = res.file_url;
+          if (this.orgId && isPlatformBrowser(this.platformId)) {
+            localStorage.setItem('org_logo_' + this.orgId, res.file_url);
+          }
+          this.isLoading = false;
+          this.cdr.detectChanges();
+          this.toast.success('อัปโหลดโลโก้องค์กรสำเร็จ!');
+        },
+        error: (err) => {
+          console.error('Logo upload error:', err);
+          this.isLoading = false;
+          this.cdr.detectChanges();
+          this.toast.error('เกิดข้อผิดพลาดในการอัปโหลดโลโก้');
+        },
+      });
   }
 }

@@ -29,7 +29,7 @@ export class AuditLogsService {
     });
   }
 
-  getLogs(): Observable<AuditLog[]> {
-    return this.http.get<AuditLog[]>(this.apiUrl, { headers: this.getHeaders() });
+  getLogs(limit = 200): Observable<AuditLog[]> {
+    return this.http.get<AuditLog[]>(`${this.apiUrl}?limit=${limit}`, { headers: this.getHeaders() });
   }
 }

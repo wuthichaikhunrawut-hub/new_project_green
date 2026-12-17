@@ -1,5 +1,5 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -34,8 +34,28 @@ export class UsersService {
     return headers;
   }
 
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl, { headers: this.getHeaders() });
+  getUsers(params?: { role?: string; page?: number; limit?: number }): Observable<User[]> {
+    let httpParams = new HttpParams();
+    if (params?.role) httpParams = httpParams.set('role', params.role);
+    if (params?.page !== undefined) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit !== undefined) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http.get<User[]>(this.apiUrl, { headers: this.getHeaders(), params: httpParams });
+  }
+
+  bulkImportUsers(
+    file: File,
+    orgId?: number | null,
+  ): Observable<{ success: boolean; count: number }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (orgId !== null && orgId !== undefined) {
+      formData.append('orgId', String(orgId));
+    }
+    return this.http.post<{ success: boolean; count: number }>(
+      `${this.apiUrl}/bulk-import`,
+      formData,
+      { headers: this.getHeaders() },
+    );
   }
 
   getRoles(): Observable<Role[]> {
@@ -52,18 +72,6 @@ export class UsersService {
 
   updateUser(id: number, userData: Partial<User>): Observable<User> {
     return this.http.put<User>(`${this.apiUrl}/${id}`, userData, { headers: this.getHeaders() });
-  }
-
-  updateMyProfile(payload: {
-    first_name?: string;
-    last_name?: string;
-    profile_image?: string;
-    phone?: string;
-    bio?: string;
-  }): Observable<User> {
-    return this.http.patch<User>(`${this.apiUrl}/profile/me`, payload, {
-      headers: this.getHeaders(),
-    });
   }
 
   deleteUser(id: number): Observable<any> {

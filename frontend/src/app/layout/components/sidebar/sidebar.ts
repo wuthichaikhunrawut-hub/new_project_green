@@ -43,9 +43,16 @@ export interface SidebarNavSection {
   categoryIcon?: IconName;
 }
 
+const COMMON_AI_ASSISTANT_ITEM: SidebarNavItem = {
+  label: 'ผู้ช่วย AI (GreenBot)',
+  link: '/ai-assistant',
+  icon: 'robot',
+  badgeText: 'AI',
+  badgeVariant: 'ai',
+};
+
 const COMMON_SUPPORT_SECTION: SidebarNavSection = {
   label: 'ช่วยเหลือและสนับสนุน',
-  dividerBefore: true,
   items: [{ label: 'ศูนย์ช่วยเหลือ', link: '/support', icon: 'headset' }],
 };
 
@@ -92,7 +99,7 @@ export class SidebarComponent implements OnInit {
     if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ORG_ADMIN';
     if (r === 'ASSESSOR') return 'ASSESSOR';
     if (r === 'EXECUTIVE') return 'EXECUTIVE';
-    if (r === 'EMPLOYEE') return 'EMPLOYEE';
+    if (r === 'EMPLOYEE' || r === 'USER') return 'EMPLOYEE';
     return '';
   });
 
@@ -188,13 +195,7 @@ export class SidebarComponent implements OnInit {
           label: 'ภาพรวม',
           items: [
             { label: 'ศูนย์ควบคุมหลัก', link: '/admin/dashboard', icon: 'dashboard' },
-            {
-              label: 'ผู้ช่วย AI (GreenBot)',
-              link: '/ai-assistant',
-              icon: 'robot',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
+            COMMON_AI_ASSISTANT_ITEM,
           ],
         },
         {
@@ -240,16 +241,22 @@ export class SidebarComponent implements OnInit {
     if (role === 'ORG_ADMIN') {
       return [
         {
-          label: 'ภาพรวม',
+          label: 'แดชบอร์ดภาพรวม',
           items: [
             { label: 'แดชบอร์ดองค์กร', link: '/dashboard', icon: 'dashboard' },
-            {
-              label: 'ผู้ช่วย AI (GreenBot)',
-              link: '/ai-assistant',
-              icon: 'robot',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
+            COMMON_AI_ASSISTANT_ITEM,
+          ],
+        },
+        {
+          label: 'การรับรอง Green Office',
+          collapsible: true,
+          defaultOpen: true,
+          categoryIcon: 'checklist',
+          items: [
+            { label: 'แบบประเมินตนเอง', link: '/assessment', icon: 'checklist' },
+            { label: 'จัดการไฟล์หลักฐาน', link: '/green-office/evidence', icon: 'folder' },
+            { label: 'ติดตามผลประเมิน', link: '/requests', icon: 'certificate', exact: true },
+            { label: 'สร้างคำขอรับรอง', link: '/requests/create', icon: 'plus-circle', exact: true },
             {
               label: 'ศูนย์แก้ไขข้อมูล',
               link: '/org-admin/revision-center',
@@ -261,28 +268,6 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
-          label: 'ติดตามคาร์บอน & AI',
-          items: [
-            { label: 'บันทึกและติดตามคาร์บอน', link: '/carbon/logs', icon: 'bolt' },
-            {
-              label: 'สแกนบิลด้วย AI',
-              link: '/ai-scan',
-              icon: 'ai-spark',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
-          ],
-        },
-        {
-          label: 'การรับรอง Green Office',
-          items: [
-            { label: 'แบบประเมินตนเอง', link: '/assessment', icon: 'checklist' },
-            { label: 'จัดการไฟล์หลักฐาน', link: '/green-office/evidence', icon: 'folder' },
-            { label: 'สร้างคำขอประเมิน', link: '/requests/create', icon: 'plus-circle', exact: true },
-            { label: 'ติดตามผลประเมิน', link: '/requests', icon: 'certificate', exact: true },
-          ],
-        },
-        {
           label: 'จัดการข้อมูลองค์กร',
           collapsible: true,
           defaultOpen: false,
@@ -291,19 +276,13 @@ export class SidebarComponent implements OnInit {
           items: [
             { label: 'โปรไฟล์องค์กร', link: '/org/profile', icon: 'id-card' },
             { label: 'จัดการสาขาและแผนก', link: '/org/branches', icon: 'sitemap' },
-            { label: 'จัดการสมาชิก', link: '/admin/users', icon: 'users' },
+            { label: 'จัดการผู้ใช้งาน', link: '/admin/users', icon: 'users' },
           ],
         },
         {
-          label: 'แพ็กเกจและบัญชี',
-          collapsible: true,
-          defaultOpen: false,
-          categoryIcon: 'credit-card',
+          label: 'แพ็กเกจและการเงิน',
           items: [
-            { label: 'แพ็กเกจการใช้งาน', link: '/subscription', icon: 'package', exact: true },
-            { label: 'การใช้งานโควตา', link: '/org-admin/quota-usage', icon: 'chart-pie' },
-            { label: 'จัดการการชำระเงิน', link: '/subscription/billing', icon: 'credit-card' },
-            { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
+            { label: 'แพ็กเกจและการเงิน', link: '/subscription', icon: 'credit-card' },
           ],
         },
         COMMON_SUPPORT_SECTION,
@@ -313,20 +292,14 @@ export class SidebarComponent implements OnInit {
     if (role === 'EXECUTIVE') {
       return [
         {
-          label: 'ภาพรวม',
+          label: 'แดชบอร์ดภาพรวม',
           items: [
             { label: 'แดชบอร์ดผู้บริหาร', link: '/executive/dashboard', icon: 'chart-line' },
-            {
-              label: 'ผู้ช่วย AI (GreenBot)',
-              link: '/ai-assistant',
-              icon: 'robot',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
+            COMMON_AI_ASSISTANT_ITEM,
           ],
         },
         {
-          label: 'วิเคราะห์และเป้าหมาย',
+          label: 'วิเคราะห์และติดตามผล',
           items: [
             {
               label: 'ทำเนียบผลงานรายสาขา',
@@ -334,35 +307,11 @@ export class SidebarComponent implements OnInit {
               icon: 'trophy',
             },
             {
-              label: 'ประเมิน Green Office รายหมวด',
+              label: 'ผลประเมินรายหมวด',
               link: '/executive/audit-summary',
               icon: 'checklist',
             },
-            {
-              label: 'ตั้งเป้าหมายลดคาร์บอน',
-              link: '/executive/goal-setting',
-              icon: 'chart-bar',
-            },
-          ],
-        },
-        {
-          label: 'องค์กรและการรับรอง',
-          items: [
-            { label: 'ผลการรับรอง Green Office', link: '/requests', icon: 'certificate', exact: true },
-            { label: 'ข้อมูลองค์กร', link: '/org/profile', icon: 'id-card' },
-          ],
-        },
-        {
-          label: 'แพ็กเกจและบัญชี',
-          collapsible: true,
-          defaultOpen: false,
-          dividerBefore: true,
-          categoryIcon: 'credit-card',
-          items: [
-            { label: 'แพ็กเกจการใช้งาน', link: '/subscription', icon: 'package', exact: true },
-            { label: 'การใช้งานโควตา', link: '/org-admin/quota-usage', icon: 'chart-pie' },
-            { label: 'จัดการการชำระเงิน', link: '/subscription/billing', icon: 'credit-card' },
-            { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
+            { label: 'ติดตามผลประเมิน', link: '/requests', icon: 'certificate', exact: true },
           ],
         },
         COMMON_SUPPORT_SECTION,
@@ -372,16 +321,10 @@ export class SidebarComponent implements OnInit {
     if (role === 'ASSESSOR') {
       return [
         {
-          label: 'ภาพรวม',
+          label: 'แดชบอร์ดภาพรวม',
           items: [
             { label: 'คอนโซลผู้ตรวจ', link: '/assessor/dashboard', icon: 'dashboard' },
-            {
-              label: 'ผู้ช่วย AI (GreenBot)',
-              link: '/ai-assistant',
-              icon: 'robot',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
+            COMMON_AI_ASSISTANT_ITEM,
           ],
         },
         {
@@ -394,21 +337,7 @@ export class SidebarComponent implements OnInit {
               badgeCount: pending,
             },
             { label: 'ประวัติการประเมิน', link: '/assessor/history', icon: 'history' },
-          ],
-        },
-        {
-          label: 'วิชาการ & เกณฑ์',
-          items: [
-            { label: 'เกณฑ์ประเมิน Green Office', link: '/admin/criteria', icon: 'checklist' },
-            { label: 'ค่าสัมประสิทธิ์คาร์บอน', link: '/admin/emission-factors', icon: 'leaf' },
-          ],
-        },
-        {
-          label: 'บัญชีผู้ตรวจ',
-          dividerBefore: true,
-          items: [
-            { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
-            { label: 'โปรไฟล์ผู้ตรวจ', link: '/assessor/profile', icon: 'user-shield' },
+            { label: 'ปฏิทินงานตรวจ', link: '/assessor/calendar', icon: 'calendar' },
           ],
         },
         COMMON_SUPPORT_SECTION,
@@ -418,22 +347,16 @@ export class SidebarComponent implements OnInit {
     if (role === 'EMPLOYEE') {
       return [
         {
-          label: 'ภาพรวม',
+          label: 'ภาพรวมและ AI',
           items: [
-            { label: 'แดชบอร์ด', link: '/dashboard', icon: 'dashboard' },
-            {
-              label: 'ผู้ช่วย AI (GreenBot)',
-              link: '/ai-assistant',
-              icon: 'robot',
-              badgeText: 'AI',
-              badgeVariant: 'ai',
-            },
+            { label: 'แดชบอร์ดสาขา', link: '/dashboard', icon: 'dashboard' },
+            COMMON_AI_ASSISTANT_ITEM,
           ],
         },
         {
-          label: 'ติดตามคาร์บอน & AI',
+          label: 'งานคาร์บอนประจำสาขา',
           items: [
-            { label: 'บันทึกและติดตามคาร์บอน', link: '/carbon/logs', icon: 'bolt' },
+            { label: 'บันทึกข้อมูลคาร์บอน', link: '/carbon/logs', icon: 'bolt' },
             {
               label: 'สแกนบิลด้วย AI',
               link: '/ai-scan',
@@ -444,19 +367,10 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
-          label: 'การรับรอง Green Office',
+          label: 'หลักฐานและสถานะรับรอง',
           items: [
-            { label: 'แบบประเมินตนเอง', link: '/assessment', icon: 'checklist' },
             { label: 'จัดการไฟล์หลักฐาน', link: '/green-office/evidence', icon: 'folder' },
             { label: 'ติดตามผลประเมิน', link: '/requests', icon: 'certificate', exact: true },
-          ],
-        },
-        {
-          label: 'บัญชีและการตั้งค่า',
-          dividerBefore: true,
-          items: [
-            { label: 'โปรไฟล์', link: '/org/profile', icon: 'id-card' },
-            { label: 'การแจ้งเตือน', link: '/notifications', icon: 'bell' },
           ],
         },
         COMMON_SUPPORT_SECTION,

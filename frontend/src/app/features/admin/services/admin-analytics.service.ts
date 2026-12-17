@@ -24,6 +24,17 @@ export interface AdminStats {
   storageUsageGb: number;
   totalFiles: number;
   successRate: number;
+  version?: string;
+}
+
+export interface RevenueTrendPoint {
+  month: string;
+  amount: number;
+}
+
+export interface RevenueStats {
+  trend: RevenueTrendPoint[];
+  totalRevenue: number;
 }
 
 @Injectable({
@@ -35,5 +46,9 @@ export class AdminAnalyticsService {
 
   getAdminDashboardStats(): Observable<AdminStats> {
     return this.http.get<AdminStats>(`${this.apiUrl}/dashboard`);
+  }
+
+  getRevenueStats(): Observable<RevenueStats> {
+    return this.http.get<RevenueStats>(`${this.apiUrl}/revenue`);
   }
 }

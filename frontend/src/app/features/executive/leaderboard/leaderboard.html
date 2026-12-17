@@ -1,28 +1,23 @@
 <div class="container-fluid p-4 animate-in">
-  <!-- Header Banner -->
-  <header class="page-header mb-4">
+  <!-- Standard Page Header -->
+  <div class="page-header mb-4">
     <div class="page-header-left">
-      <h1 class="page-title">ทำเนียบผลงานด้านสิ่งแวดล้อมรายสาขา</h1>
-      <p class="page-subtitle">
-        วิเคราะห์และเปรียบเทียบการปล่อยก๊าซเรือนกระจก ร่วมกับระดับคะแนนสะสม Green Office
-        ของแต่ละสาขา/หน่วยงานย่อยภายในองค์กร เพื่อสร้างแรงจูงใจในการขับเคลื่อนสู่เป้าหมาย Net Zero
+      <h2 class="page-title">ทำเนียบผลงานรายสาขา</h2>
+      <p class="page-subtitle mb-0">
+        เปรียบเทียบปริมาณการปล่อยก๊าซเรือนกระจก (tCO₂e) และอันดับผลงานด้านสิ่งแวดล้อมของแต่ละสาขาใน {{ orgName || 'องค์กร' }}
       </p>
     </div>
-    <div class="page-actions flex gap-2">
-      <div
-        class="inline-flex items-center rounded-full border border-emerald-600/25 bg-emerald-600/10 px-3 py-2 font-bold text-emerald-700"
-      >
-        <i class="fa-solid fa-trophy mr-2 text-amber-500"></i>
-        องค์กร: {{ orgName || 'ดาวน์โหลดข้อมูล...' }}
-      </div>
+    <div class="page-actions d-flex align-items-center gap-2">
       <button
-        class="inline-flex items-center rounded-full bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
         (click)="loadLeaderboard()"
+        [disabled]="isLoading"
       >
-        <i class="fa-solid fa-arrows-rotate mr-1"></i> อัปเดตข้อมูล
+        <i class="fa-solid fa-rotate-right me-2" [class.fa-spin]="isLoading"></i>รีเฟรช
       </button>
     </div>
-  </header>
+  </div>
 
   @if (isLoading) {
     <div class="panel flex justify-center items-center py-12">

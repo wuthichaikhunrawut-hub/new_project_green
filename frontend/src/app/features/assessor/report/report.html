@@ -145,7 +145,7 @@
                   <div class="carbon-total">
                     <div class="carbon-total-label">ปริมาณการปล่อยรวม</div>
                     <div class="carbon-total-num">
-                      {{ carbonSummary.totalEmission | number: '1.1-1' }}
+                      {{ (carbonSummary.totalEmission || 0) / 1000 | number: '1.2-2' }}
                     </div>
                     <div class="carbon-total-unit">ตันคาร์บอนไดออกไซด์เทียบเท่า (tCO₂e)</div>
                   </div>
@@ -161,7 +161,7 @@
                             [style.width.%]="getScopePercent(s.totalEmission)"
                           ></div>
                         </div>
-                        <span class="scope-val">{{ s.totalEmission | number: '1.1-1' }}</span>
+                        <span class="scope-val">{{ (s.totalEmission || 0) / 1000 | number: '1.2-2' }}</span>
                       </div>
                     }
                   </div>

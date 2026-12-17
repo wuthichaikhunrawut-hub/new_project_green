@@ -1,15 +1,23 @@
-import { ChangeDetectionStrategy,
+import {
+  ChangeDetectionStrategy,
   Component,
   OnInit,
-  AfterViewInit,
+  OnDestroy,
   inject,
   ChangeDetectorRef,
   PLATFORM_ID,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { AdminAnalyticsService, AdminStats } from '../services/admin-analytics.service';
-import { InsightsService } from '../../../core/services/insights.service';
+import { catchError, forkJoin, of } from 'rxjs';
+import {
+  AdminAnalyticsService,
+  AdminStats,
+  RevenueStats,
+  RevenueTrendPoint,
+} from '../services/admin-analytics.service';
+import { AuditLogsService, AuditLog } from '../services/audit-logs.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -19,9 +27,10 @@ import { InsightsService } from '../../../core/services/insights.service';
   templateUrl: './admin-dashboard.html',
   styleUrls: ['./admin-dashboard.css'],
 })
-export class AdminDashboardComponent implements OnInit, AfterViewInit {
+export class AdminDashboardComponent implements OnInit, OnDestroy {
   private analyticsService = inject(AdminAnalyticsService);
-  private insightsService = inject(InsightsService);
+  private auditLogsService = inject(AuditLogsService);
+  private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
   private platformId = inject(PLATFORM_ID);
 
@@ -43,18 +52,31 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
     successRate: 0,
   };
 
+  revenueTrend: RevenueTrendPoint[] = [];
+  totalRevenue = 0;
+  recentLogs: AuditLog[] = [];
   isLoading = true;
-  adminAiSummary = '';
-  isLoadingAi = true;
 
-  private growthChart: any;
+  private revenueChart: any;
+  private statusChart: any;
+
+  get activeOrgPercent(): number {
+    if (!this.stats.totalOrganizations) return 0;
+    return Math.round((this.stats.activeOrganizations / this.stats.totalOrganizations) * 100);
+  }
+
+  get hasAssessmentData(): boolean {
+    const a = this.stats.assessmentStats;
+    return (a.approved || 0) + (a.pending || 0) + (a.rejected || 0) > 0;
+  }
 
   ngOnInit() {
     this.loadStats();
   }
 
-  ngAfterViewInit() {
-    this.renderCharts();
+  ngOnDestroy() {
+    if (this.revenueChart) this.revenueChart.destroy();
+    if (this.statusChart) this.statusChart.destroy();
   }
 
   loadStats() {
@@ -62,78 +84,40 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
     this.isLoading = true;
     this.cdr.markForCheck();
-    this.analyticsService.getAdminDashboardStats().subscribe({
-      next: (data: any) => {
-        this.stats = data;
+
+    forkJoin({
+      dashboard: this.analyticsService.getAdminDashboardStats(),
+      revenue: this.analyticsService.getRevenueStats().pipe(
+        catchError(() => of<RevenueStats>({ trend: [], totalRevenue: 0 })),
+      ),
+      logs: this.auditLogsService.getLogs(5).pipe(catchError(() => of<AuditLog[]>([]))),
+    }).subscribe({
+      next: ({ dashboard, revenue, logs }) => {
+        this.stats = {
+          ...this.stats,
+          ...dashboard,
+          planDistribution: dashboard?.planDistribution ?? [],
+          assessmentStats: dashboard?.assessmentStats ?? {
+            total: 0,
+            approved: 0,
+            pending: 0,
+            rejected: 0,
+          },
+        };
+        this.revenueTrend = revenue?.trend ?? [];
+        this.totalRevenue = revenue?.totalRevenue ?? this.stats.subscriptionRevenue ?? 0;
+        this.recentLogs = (logs || []).slice(0, 5);
         this.isLoading = false;
-        this.cdr.markForCheck();
-        this.loadAiSummary();
-        this.loadAiRecommendations();
-        this.renderCharts(); // Re-render with new data
+        this.cdr.detectChanges();
+        setTimeout(() => this.renderCharts(), 0);
       },
       error: (err) => {
         console.error('Failed to load admin stats:', err);
+        this.toast.error('ไม่สามารถโหลดข้อมูลสถิติแดชบอร์ดได้');
         this.isLoading = false;
         this.cdr.markForCheck();
       },
     });
-  }
-
-  loadAiSummary() {
-    this.isLoadingAi = true;
-    this.cdr.markForCheck();
-    this.insightsService
-      .getExecutiveSummary({
-        greenScore: this.stats.successRate,
-        carbonTotal: this.stats.carbonReduction,
-        orgTarget: this.stats.totalOrganizations,
-        extra: { adminView: true, revenue: this.stats.revenueMonth },
-      })
-      .subscribe({
-        next: (res: any) => {
-          this.adminAiSummary = res.summary;
-          this.isLoadingAi = false;
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.adminAiSummary =
-            'เกิดข้อจำกัดในการเชื่อมต่อ AI เนื่องจากโควตา API แบบฟรีถูกใช้งานเต็มลิมิต (ระบบจะรีเซ็ตใน 1 นาที)';
-          this.isLoadingAi = false;
-          this.cdr.markForCheck();
-        },
-      });
-  }
-
-  aiRecommendations: any[] = [];
-  isGeneratingRecommendations = true;
-
-  loadAiRecommendations() {
-    this.isGeneratingRecommendations = true;
-    this.cdr.markForCheck();
-    this.insightsService
-      .getRecommendations({
-        weakPoints: [
-          { topic: 'อัตราการผ่านเกณฑ์', score: this.stats.successRate < 50 ? 'ต่ำ' : 'ปานกลาง' },
-          { topic: 'รายได้', score: this.stats.revenueMonth < 10000 ? 'ต้องเพิ่มยอด' : 'ดี' },
-        ],
-      })
-      .subscribe({
-        next: (res: any) => {
-          this.aiRecommendations = res.recommendations || [];
-          this.isGeneratingRecommendations = false;
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.aiRecommendations = [];
-          this.isGeneratingRecommendations = false;
-          this.cdr.markForCheck();
-        },
-      });
-  }
-
-  retryAi() {
-    this.loadAiSummary();
-    this.loadAiRecommendations();
   }
 
   renderCharts() {
@@ -141,45 +125,82 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
     import('apexcharts').then((module) => {
       const ApexCharts = module.default;
-      if (this.growthChart) this.growthChart.destroy();
 
-      const options = {
-        chart: {
-          type: 'area',
-          height: 300,
-          toolbar: { show: false },
-          fontFamily: 'Inter, sans-serif',
-        },
-        series: [
-          {
-            name: 'การเติบโตขององค์กร',
-            data: [12, 19, 25, 32, 45, this.stats.totalOrganizations || 50],
+      if (this.revenueChart) this.revenueChart.destroy();
+      const revenueEl = document.querySelector('#adminRevenueChart');
+      if (revenueEl && this.revenueTrend.length > 0) {
+        this.revenueChart = new ApexCharts(revenueEl, {
+          chart: {
+            type: 'area',
+            height: 270,
+            toolbar: { show: false },
+            fontFamily: 'IBM Plex Sans Thai, Inter, sans-serif',
           },
-        ],
-        colors: ['#6366f1'],
-        fill: {
-          type: 'gradient',
-          gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 90, 100] },
-        },
-        dataLabels: { enabled: false },
-        stroke: { curve: 'smooth', width: 3 },
-        xaxis: {
-          categories: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.'],
-          axisBorder: { show: false },
-          axisTicks: { show: false },
-        },
-        yaxis: { labels: { style: { colors: '#9ca3af' } } },
-        grid: {
-          borderColor: '#f3f4f6',
-          strokeDashArray: 4,
-          xaxis: { lines: { show: true } },
-          yaxis: { lines: { show: true } },
-        },
-        tooltip: { theme: 'light' },
-      };
+          series: [{ name: 'รายได้ (บาท)', data: this.revenueTrend.map((p) => p.amount) }],
+          colors: ['#059669'],
+          fill: {
+            type: 'gradient',
+            gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.04, stops: [0, 90, 100] },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve: 'smooth', width: 2.5 },
+          xaxis: {
+            categories: this.revenueTrend.map((p) => p.month),
+            axisBorder: { show: false },
+            axisTicks: { show: false },
+          },
+          yaxis: {
+            labels: {
+              style: { colors: '#64748b' },
+              formatter: (val: number) => `฿${val.toLocaleString()}`,
+            },
+          },
+          grid: {
+            borderColor: '#f1f5f9',
+            strokeDashArray: 4,
+          },
+          tooltip: {
+            theme: 'light',
+            y: { formatter: (val: number) => `฿${val.toLocaleString()}` },
+          },
+        });
+        this.revenueChart.render();
+      }
 
-      this.growthChart = new ApexCharts(document.querySelector('#adminGrowthChart'), options);
-      this.growthChart.render();
+      if (this.statusChart) this.statusChart.destroy();
+      const statusEl = document.querySelector('#adminStatusDonutChart');
+      if (statusEl && this.hasAssessmentData) {
+        const a = this.stats.assessmentStats;
+        this.statusChart = new ApexCharts(statusEl, {
+          chart: {
+            type: 'donut',
+            height: 210,
+            fontFamily: 'IBM Plex Sans Thai, Inter, sans-serif',
+          },
+          series: [a.approved || 0, a.pending || 0, a.rejected || 0],
+          labels: ['อนุมัติแล้ว', 'รอตรวจสอบ', 'ไม่ผ่าน'],
+          colors: ['#059669', '#f59e0b', '#ef4444'],
+          legend: { show: false },
+          dataLabels: { enabled: false },
+          plotOptions: {
+            pie: {
+              donut: {
+                size: '68%',
+                labels: {
+                  show: true,
+                  total: {
+                    show: true,
+                    label: 'ทั้งหมด',
+                    formatter: () =>
+                      String((a.approved || 0) + (a.pending || 0) + (a.rejected || 0)),
+                  },
+                },
+              },
+            },
+          },
+        });
+        this.statusChart.render();
+      }
     });
   }
 }

@@ -22,83 +22,95 @@ import { ToastService } from '../../../../core/services/toast.service';
   imports: [ScoreSelectorComponent, EvidenceUploadComponent, ConfirmDialogComponent],
   template: `
     <div
-      class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all hover:shadow-md"
+      class="card border-0 shadow-sm rounded-4 overflow-hidden transition-all"
     >
-      <!-- Card Header -->
+      <!-- Card Header (No-wrap right badges) -->
       <div
-        class="px-5 py-4 border-b border-slate-100 flex items-start justify-between bg-slate-50/50"
+        class="px-4 py-3.5 border-bottom d-flex flex-wrap flex-sm-nowrap align-items-start justify-content-between gap-3 bg-slate-50/70"
       >
-        <div class="flex gap-4">
+        <div class="d-flex gap-3 min-w-0 flex-grow-1">
           <div
-            class="shrink-0 w-10 h-10 rounded-lg bg-green-600 flex items-center justify-center shadow-sm"
+            class="shrink-0 px-2.5 h-9 rounded-3 bg-emerald-600 d-flex align-items-center justify-content-center shadow-sm"
+            style="min-width: 44px"
           >
-            <span class="text-sm font-black text-white">{{ questionId() }}</span>
+            <span class="text-xs fw-bold text-white whitespace-nowrap tabular-nums">{{ questionId() }}</span>
           </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 leading-tight mb-1">{{ title() }}</h3>
-            <p class="text-sm text-slate-500 leading-relaxed">{{ description() }}</p>
+          <div class="min-w-0">
+            <h3 class="text-base fw-bold text-slate-900 leading-snug mb-1">{{ title() }}</h3>
+            @if (description()) {
+              <p class="text-xs text-slate-500 leading-relaxed mb-0">{{ description() }}</p>
+            }
           </div>
         </div>
-        <div class="flex flex-col items-end gap-1.5">
+
+        <div class="d-flex flex-sm-column align-items-center align-items-sm-end gap-2 shrink-0">
           <span
-            class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider"
+            class="px-3 py-1 rounded-pill text-xs fw-bold whitespace-nowrap"
             [class]="statusClass"
           >
             {{ statusLabel }}
           </span>
-          <div class="text-sm font-bold text-slate-400">
-            คะแนนที่ได้: <span class="text-green-600 text-lg">{{ score() || 0 }}</span>
+          <div class="text-xs fw-semibold text-slate-500 whitespace-nowrap tabular-nums">
+            คะแนนที่ได้:
+            <span class="text-emerald-700 fw-bold fs-6 ms-0.5">{{ score() || 0 }}</span>
+            <span class="text-slate-400">/5</span>
           </div>
         </div>
       </div>
 
       <!-- Card Body -->
-      <div class="p-5 flex flex-col gap-6">
-        <!-- Implementation Status -->
-        <div class="flex flex-col gap-2">
-          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
-            >สถานะการดำเนินการ</label
-          >
-          <div class="flex flex-wrap gap-2">
-            @for (state of implementationStates; track state) {
-              <button
-                (click)="onStateChange(state.value)"
-                class="px-4 py-2 rounded-lg border-2 text-sm font-semibold transition-all flex items-center gap-2"
-                [class.border-green-600]="implementationStatus() === state.value"
-                [class.bg-green-50]="implementationStatus() === state.value"
-                [class.text-green-700]="implementationStatus() === state.value"
-                [class.border-slate-200]="implementationStatus() !== state.value"
-                [class.bg-white]="implementationStatus() !== state.value"
-                [class.text-slate-500]="implementationStatus() !== state.value"
-                [class.hover:border-green-200]="implementationStatus() !== state.value"
-              >
-                <i [class]="state.icon"></i>
-                {{ state.label }}
-              </button>
-            }
+      <div class="p-4 flex flex-col gap-4">
+        <!-- Row 1: Balanced 2-Column Controls (Status + Score Side-by-Side) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-end">
+          <!-- Implementation Status -->
+          <div class="xl:col-span-7 flex flex-col gap-2">
+            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
+              >สถานะการดำเนินการ</label
+            >
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              @for (state of implementationStates; track state) {
+                <button
+                  type="button"
+                  (click)="onStateChange(state.value)"
+                  class="px-3 h-10 rounded-lg border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  [class.border-emerald-600]="implementationStatus() === state.value"
+                  [class.bg-emerald-50]="implementationStatus() === state.value"
+                  [class.text-emerald-700]="implementationStatus() === state.value"
+                  [class.border-slate-200]="implementationStatus() !== state.value"
+                  [class.bg-white]="implementationStatus() !== state.value"
+                  [class.text-slate-600]="implementationStatus() !== state.value"
+                  [class.hover:border-emerald-200]="implementationStatus() !== state.value"
+                >
+                  <i [class]="state.icon"></i>
+                  <span>{{ state.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Score Selector -->
+          <div class="xl:col-span-5">
+            <app-score-selector
+              [score]="score()"
+              [scoreType]="scoreType()"
+              [allowedValues]="allowedValues()"
+              [maxScore]="maxScore()"
+              (scoreChange)="onScoreChange($event)"
+            ></app-score-selector>
           </div>
         </div>
 
-        <!-- Score Selector -->
-        <app-score-selector
-          [score]="score()"
-          [scoreType]="scoreType()"
-          [allowedValues]="allowedValues()"
-          [maxScore]="maxScore()"
-          (scoreChange)="onScoreChange($event)"
-        ></app-score-selector>
-
-        <!-- Description Textarea -->
-        <div class="flex flex-col gap-2">
+        <!-- Row 2: Description Textarea -->
+        <div class="flex flex-col gap-1.5">
           <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
             >คำอธิบาย / วิธีดำเนินการ</label
           >
           <textarea
             (input)="onDetailsChange($event)"
             [value]="details() || ''"
-            rows="3"
+            rows="2"
             placeholder="โปรดระบุรายละเอียดการดำเนินการที่สอดคล้องกับหัวข้อนี้..."
-            class="w-full rounded-lg border border-slate-200 p-3 text-sm focus:border-green-500 focus:ring-4 focus:ring-green-500/10 outline-none transition-all"
+            class="w-full rounded-lg border border-slate-200 p-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
           ></textarea>
         </div>
 
@@ -116,7 +128,7 @@ import { ToastService } from '../../../../core/services/toast.service';
               class="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center gap-3 px-4 rounded-xl border border-slate-100 animate-in fade-in duration-200"
             >
               <div
-                class="w-5 h-5 rounded-full border-2 border-green-200 border-t-green-600 animate-spin shrink-0"
+                class="w-5 h-5 rounded-full border-2 border-emerald-200 border-t-emerald-600 animate-spin shrink-0"
               ></div>
               <span class="text-xs font-bold text-slate-600">กำลังประมวลผลไฟล์หลักฐาน...</span>
             </div>
@@ -199,18 +211,37 @@ export class AssessmentCardComponent {
 
   get statusClass(): string {
     const label = this.statusLabel;
-    if (label === 'เสร็จสมบูรณ์') return 'bg-green-100 text-green-700 border border-green-200';
+    if (label === 'เสร็จสมบูรณ์') return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
     if (label === 'กำลังดำเนินการ') return 'bg-amber-100 text-amber-700 border border-amber-200';
     return 'bg-slate-100 text-slate-500 border border-slate-200';
   }
 
   onStateChange(value: string) {
     this.implementationStatus.set(value);
+    const current = this.score();
+    if (value === 'none') {
+      this.score.set(0);
+    } else if (value === 'partial') {
+      if (current === null || current < 1 || current > 3) {
+        this.score.set(2);
+      }
+    } else if (value === 'complete') {
+      if (current === null || current < 4) {
+        this.score.set(4);
+      }
+    }
     this.emitChange();
   }
 
   onScoreChange(value: number) {
     this.score.set(value);
+    if (value <= 0) {
+      this.implementationStatus.set('none');
+    } else if (value <= 3) {
+      this.implementationStatus.set('partial');
+    } else {
+      this.implementationStatus.set('complete');
+    }
     this.emitChange();
   }
 

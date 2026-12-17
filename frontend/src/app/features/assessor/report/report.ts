@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser, Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
@@ -60,7 +60,7 @@ export class AssessorReportComponent implements OnInit {
         }
 
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
 
         // Auto print if query param is set
         if (this.route.snapshot.queryParamMap.get('print') === 'true') {
@@ -72,7 +72,7 @@ export class AssessorReportComponent implements OnInit {
       error: () => {
         this.isLoading = false;
         this.toast.error('โหลดรายงานไม่สำเร็จ');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -81,7 +81,7 @@ export class AssessorReportComponent implements OnInit {
     this.assessorService.getCarbonSummary(orgId).subscribe({
       next: (summary) => {
         this.carbonSummary = summary;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         // ข้อมูลคาร์บอนเป็นทางเลือก ไม่ต้องแจ้ง error
@@ -160,12 +160,12 @@ export class AssessorReportComponent implements OnInit {
       next: (blob) => {
         openPdfBlob(blob);
         this.isDownloadingPdf = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ');
         this.isDownloadingPdf = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }

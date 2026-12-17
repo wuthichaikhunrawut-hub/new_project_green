@@ -16,6 +16,8 @@ import {
   AssessorDashboardStats,
 } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../core/services/toast.service';
+import { AppIconComponent } from '../../../shared/components/ui/icon/icon';
+import { IconName } from '../../../shared/components/ui/icon/icon-registry';
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
   PENDING: 'รอตรวจ',
@@ -36,16 +38,16 @@ const STATUS_CLASSES: Readonly<Record<string, string>> = {
 };
 
 const SCOPE_COLORS: Readonly<Record<number, string>> = {
-  1: '#0ea5e9',
-  2: '#059669',
-  3: '#8b5cf6',
+  1: '#059669',
+  2: '#0d9488',
+  3: '#0284c7',
 };
 
 @Component({
   selector: 'app-assessor-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, AppIconComponent],
   templateUrl: './assessor-dashboard.html',
   styleUrl: './assessor-dashboard.css',
 })
@@ -68,44 +70,45 @@ export class AssessorDashboardComponent implements OnInit {
   assignments: AssessorAssignmentItem[] = [];
   readonly statCards: ReadonlyArray<{
     key: 'pending' | 'inReview' | 'revisionRequested' | 'nearDeadline';
-    iconClass: string;
-    boxClass: string;
+    tone: string;
+    icon: IconName;
     label: string;
-    trendIcon: string;
+    trendIcon: IconName;
     trendText: string;
     hideTrendWhenEmpty?: boolean;
     deadline?: boolean;
   }> = [
     {
       key: 'pending',
-      iconClass: 'fa-solid fa-clock',
-      boxClass: 'bg-amber-50 text-amber-600',
+      tone: 'stat-amber',
+      icon: 'clock',
       label: 'รอตรวจประเมิน',
-      trendIcon: 'fa-solid fa-arrow-right',
+      trendIcon: 'arrow-right',
       trendText: 'ต้องดำเนินการ',
+      hideTrendWhenEmpty: true,
     },
     {
       key: 'inReview',
-      iconClass: 'fa-solid fa-magnifying-glass',
-      boxClass: 'bg-sky-50 text-sky-600',
+      tone: 'stat-blue',
+      icon: 'search',
       label: 'กำลังตรวจสอบ',
-      trendIcon: 'fa-solid fa-clock',
+      trendIcon: 'clock',
       trendText: 'กำลังดำเนินการ',
     },
     {
       key: 'revisionRequested',
-      iconClass: 'fa-solid fa-rotate-left',
-      boxClass: 'bg-purple-50 text-purple-600',
+      tone: 'stat-violet',
+      icon: 'revision',
       label: 'ส่งกลับแก้ไข',
-      trendIcon: 'fa-solid fa-pen-to-square',
+      trendIcon: 'edit',
       trendText: 'รอองค์กรแก้ไข',
     },
     {
       key: 'nearDeadline',
-      iconClass: 'fa-solid fa-triangle-exclamation',
-      boxClass: 'bg-red-50 text-red-600',
+      tone: 'stat-red',
+      icon: 'alert',
       label: 'ใกล้ครบกำหนด',
-      trendIcon: 'fa-solid fa-fire',
+      trendIcon: 'fire',
       trendText: 'ต้องรีบดำเนินการ!',
       deadline: true,
     },
@@ -140,7 +143,7 @@ export class AssessorDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.isLoading = true;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
     this.assessorService
       .getDashboard()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -149,12 +152,12 @@ export class AssessorDashboardComponent implements OnInit {
           this.stats = data.stats;
           this.assignments = data.assignments;
           this.isLoading = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: () => {
           this.isLoading = false;
           this.toast.error('โหลดแดชบอร์ดไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง');
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
@@ -182,10 +185,19 @@ export class AssessorDashboardComponent implements OnInit {
     return `${Math.min(100, Math.round((value / total) * 100))}%`;
   }
 
+  toTonnes(kg?: number | null): number {
+    return (Number(kg) || 0) / 1000;
+  }
+
+  formatYearBE(year?: number | null): number {
+    const y = Number(year) || new Date().getFullYear();
+    return y < 2400 ? y + 543 : y;
+  }
+
   getCertLevelFromScore(score: number): string {
     if (score >= 90) return 'ระดับทอง';
-    if (score >= 70) return 'ระดับเงิน';
-    if (score >= 50) return 'ระดับทองแดง';
+    if (score >= 80) return 'ระดับเงิน';
+    if (score >= 60) return 'ระดับทองแดง';
     return '-';
   }
 }

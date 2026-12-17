@@ -7,26 +7,30 @@ import {
   inject,
   PLATFORM_ID,
   ChangeDetectorRef,
+  signal,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
+import { catchError, finalize, of, timeout } from 'rxjs';
 import { GreenOfficeService } from '../../core/services/green-office.service';
 import { CarbonService, CarbonLog } from '../../core/services/carbon.service';
 import { OrgService } from '../../core/services/org.service';
+import { OrgBranchesService, OrgBranch } from '../../core/services/org-branches.service';
 import { AuthService } from '../../core/services/auth.service';
 import { RequestsService } from '../../core/services/requests.service';
 import { InsightsService } from '../../core/services/insights.service';
 import { ScoreIndicatorInput } from '../../core/services/audit-score.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { environment } from '../../../environments/environment';
-import { openPdfBlob } from '../../core/utils/pdf-download';
 import { AppIconComponent } from '../../shared/components/ui/icon/icon';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, AppIconComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent],
   templateUrl: './main-dashboard.html',
   styleUrls: ['./main-dashboard.css'],
 })
@@ -34,6 +38,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   private greenService = inject(GreenOfficeService);
   private carbonService = inject(CarbonService);
   private orgService = inject(OrgService);
+  private orgBranchesService = inject(OrgBranchesService);
   private authService = inject(AuthService);
   private requestsService = inject(RequestsService);
   private insightsService = inject(InsightsService);
@@ -56,8 +61,19 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   carbonTotal = 0;
   energyUsage = 0;
   waterUsage = 0;
+  wasteTotal = 0;
   wasteRecycled = 0;
   renewablePercentage = 0;
+
+  // Real operational counters for Org Admin
+  carbonLogCount = 0;
+  energyLogCount = 0;
+  waterLogCount = 0;
+  wasteLogCount = 0;
+  criteriaTotalCount = 0;
+  criteriaCompletedCount = 0;
+  criteriaProgressPercent = 0;
+  revisionCount = 0;
 
   orgData: any = null;
   orgTarget = 0;
@@ -66,7 +82,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   certifiedLevel: string | null = null; // 'PLATINUM', 'PLUS', 'GOLD', 'SILVER', 'BRONZE' or null
   assessmentFailed = false;
   rejectionComment: string | null = null;
-  isLoading = true;
+  readonly isLoading = signal(true);
 
   quotaWarnings: string[] = [];
 
@@ -94,14 +110,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     return !this.isOrgAdminOrExecutive;
   }
 
+  private allCarbonLogs: CarbonLog[] = [];
   private carbonLogs: CarbonLog[] = [];
+  orgBranches: OrgBranch[] = [];
+  selectedUnitId: string = 'ALL';
   private chartsRendered = false;
 
   scoreIndicators: ScoreIndicatorInput[] = [];
   recentActivities: any[] = [];
 
   aiRecommendations: any[] = [];
-  isGeneratingAI = true;
+  readonly isGeneratingAI = signal(true);
 
   get displayAvatarUrl(): string {
     const rawUrl =
@@ -130,8 +149,49 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.loadDashboardData();
+  }
 
-    if (this.isOrgAdminOrExecutive) {
+  refreshDashboard() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.isLoading.set(true);
+    this.isGeneratingAI.set(true);
+    this.cdr.markForCheck();
+    this.loadDashboardData();
+  }
+
+  exportSummaryCsv() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const orgName = this.orgData?.name || this.orgData?.org_name || 'GreenSync-Org';
+    const rows = [
+      ['หัวข้อสรุป', 'ค่า', 'หน่วย / หมายเหตุ'],
+      ['ชื่อองค์กร', orgName, ''],
+      ['ปริมาณคาร์บอนรวม', String(Math.round(this.carbonTotal)), `tCO2e (${this.carbonLogCount} รายการ)`],
+      ['การใช้พลังงานไฟฟ้า', String(Math.round(this.energyUsage)), `kWh (${this.energyLogCount} รายการ)`],
+      ['การใช้น้ำประปา', String(Math.round(this.waterUsage)), `m3 (${this.waterLogCount} รายการ)`],
+      ['ปริมาณของเสียรวม', String(Math.round(this.wasteTotal)), `kg (${this.wasteLogCount} รายการ)`],
+      ['คะแนนความยั่งยืน', String(this.greenScore), 'จาก 100 คะแนน'],
+      [
+        'ความคืบหน้าแบบประเมิน',
+        `${this.criteriaProgressPercent}%`,
+        `${this.criteriaCompletedCount}/${this.criteriaTotalCount} ข้อ`,
+      ],
+    ];
+    const csv =
+      '\uFEFF' +
+      rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `greensync-summary-${dateStr}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  private loadDashboardData() {
+    if (!this.isStandardUser) {
       this.subscriptionService.getMyQuotas().subscribe({
         next: (quotas) => {
           this.quotaWarnings = [];
@@ -148,46 +208,94 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
               }
             }
           });
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
-        error: (err) => console.error('Failed to load quotas for warning', err),
+        error: () => {
+          this.quotaWarnings = [];
+        },
       });
     }
 
     const orgId = this.authService.getOrganizationId();
+    const currentUser: any = this.authService.getUser();
+    const myUnitId = currentUser?.org_unit_id ?? currentUser?.orgUnitId ?? null;
+    if (this.isStandardUser && myUnitId) {
+      this.selectedUnitId = String(myUnitId);
+    }
+
     if (orgId) {
-      this.orgService.getOrganization(orgId).subscribe((data: any) => {
-        this.orgData = data;
-        this.orgTarget = data.target_reduction_percent || 0;
-        this.cdr.markForCheck();
+      this.orgBranchesService.getBranches(orgId).subscribe({
+        next: (branches) => {
+          this.orgBranches = Array.isArray(branches) ? branches : [];
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.orgBranches = [];
+        },
       });
 
-      if (this.roleKey === 'ORG_ADMIN' || this.roleKey === 'SYSTEM_ADMIN') {
+      this.orgService.getOrganization(orgId).subscribe({
+        next: (data: any) => {
+          this.orgData = data;
+          this.orgTarget = data?.target_reduction_percent || 0;
+          this.cdr.markForCheck();
+        },
+        error: (err: any) => console.error('Failed to fetch organization', err),
+      });
+
+      if (!this.isStandardUser) {
         this.http.get<any[]>(`${environment.apiUrl}/audit-logs?org_id=${orgId}&limit=5`).subscribe({
           next: (logs: any[]) => {
-            this.recentActivities = logs || [];
-            this.cdr.markForCheck();
+            this.recentActivities = Array.isArray(logs) ? logs : [];
+            this.cdr.detectChanges();
           },
-          error: (err: any) => console.error('Failed to fetch recent activities', err),
+          error: () => {
+            this.recentActivities = [];
+          },
         });
       }
     }
 
-    this.greenService.getCriteriaList().subscribe((criteria) => {
-      const totalMax = criteria.reduce((sum, c) => sum + (c.max_score || 0), 0);
-      const totalGot = criteria.reduce((sum, c) => sum + (c.current_score || 0), 0);
-      this.greenScore = totalMax > 0 ? Math.round((totalGot / totalMax) * 100) : 0;
-      this.cdr.markForCheck();
+    try {
+      this.greenService.getCriteriaList().subscribe({
+        next: (criteria) => {
+          const list = Array.isArray(criteria) ? criteria : [];
+          const totalMax = list.reduce((sum, c) => sum + (c.max_score || 0), 0);
+          const totalGot = list.reduce((sum, c) => sum + (c.current_score || 0), 0);
+          this.greenScore = totalMax > 0 ? Math.round((totalGot / totalMax) * 100) : 0;
+          this.criteriaTotalCount = list.length;
+          this.criteriaCompletedCount = list.filter((c) => (c.current_score || 0) > 0).length;
+          this.criteriaProgressPercent =
+            this.criteriaTotalCount > 0
+              ? Math.round((this.criteriaCompletedCount / this.criteriaTotalCount) * 100)
+              : 0;
+          this.cdr.markForCheck();
 
-      if (this.chartsRendered) {
-        this.renderSustainabilityGauge();
-      }
-    });
+          if (this.chartsRendered) {
+            setTimeout(() => {
+              this.loadApexCharts().then((ApexCharts) => {
+                if (document.querySelector('#apexSustainabilityGauge')) {
+                  this.renderSustainabilityGauge(ApexCharts);
+                }
+              });
+            }, 120);
+          }
+        },
+        error: (err) => console.error('Failed to fetch criteria list', err),
+      });
+    } catch (err) {
+      console.error('Failed to initialize criteria request', err);
+    }
 
     this.requestsService.getRequests().subscribe({
       next: (requests) => {
+        const list = requests || [];
+        this.revisionCount = list.filter(
+          (r) => r.status === 'REVISION_REQUIRED' || r.status === 'REJECTED',
+        ).length;
+
         // Sort requests to find the latest overall
-        const sorted = [...requests].sort(
+        const sorted = [...list].sort(
           (a, b) =>
             new Date(b.updated_at || b.created_at || 0).getTime() -
             new Date(a.updated_at || a.created_at || 0).getTime(),
@@ -207,7 +315,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         // Find the latest APPROVED assessment
-        const approved = requests.find((r) => r.status === 'APPROVED');
+        const approved = list.find((r) => r.status === 'APPROVED');
         if (approved) {
           // Parse certified level safely (handling values like '🥇 ทอง (Gold)', '🥈 เงิน (Silver)', '🥉 ทองแดง (Bronze)')
           const rawLevel = approved.certified_level ? approved.certified_level.toUpperCase() : '';
@@ -242,61 +350,100 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       error: () => console.error('Could not fetch assessment requests'),
     });
 
-    this.carbonService.getLogs().subscribe({
-      next: (logs) => {
-        this.carbonLogs = logs || [];
-        if (this.carbonLogs.length === 0) {
-          this.carbonTotal = 0;
-          this.energyUsage = 0;
-          this.waterUsage = 0;
-          this.renewablePercentage = 0;
-        } else {
-          this.carbonTotal = this.carbonLogs.reduce((sum, log) => sum + (log.emission || 0), 0);
-          this.energyUsage = this.carbonLogs
-            .filter((l) => l.type === 'Electricity')
-            .reduce((sum, l) => sum + (l.amount || 0), 0);
-          this.waterUsage = this.carbonLogs
-            .filter((l) => l.type === 'Water')
-            .reduce((sum, l) => sum + (l.amount || 0), 0);
-
-          const totalEnergy = this.energyUsage;
-          const renewable = this.carbonLogs
-            .filter((l) => l.type === 'RenewableEnergy' || l.type === 'Solar')
-            .reduce((sum, l) => sum + (l.amount || 0), 0);
-          this.renewablePercentage =
-            totalEnergy > 0 ? Math.round((renewable / totalEnergy) * 100) : 0;
-
-          const wasteLogs = this.carbonLogs.filter((l) => l.type === 'Waste');
-          this.wasteRecycled =
-            wasteLogs.length > 0
-              ? wasteLogs.reduce((sum, l) => sum + ((l as any).recycled_percent || 0), 0) /
-                wasteLogs.length
-              : 0;
-        }
-
-        // Hide loader when main data is fetched
-        setTimeout(() => {
-          this.isLoading = false;
+    this.carbonService
+      .getLogs()
+      .pipe(
+        timeout(8000),
+        catchError((err) => {
+          console.error('Could not fetch logs for dashboard', err);
+          return of([] as CarbonLog[]);
+        }),
+        finalize(() => {
+          this.isLoading.set(false);
           this.cdr.markForCheck();
-
-          // Render charts after the *ngIf="!isLoading" DOM elements are created
           setTimeout(() => {
             if (this.chartsRendered) {
               this.renderAllCharts();
             }
-          }, 100);
-        }, 300);
+          }, 50);
+        }),
+      )
+      .subscribe((logs) => {
+        this.allCarbonLogs = logs || [];
+        this.applyCarbonUnitFilter(false);
 
         // Fetch AI Recommendations based on data
         this.fetchAIRecommendations();
-      },
-      error: () => {
-        console.error('Could not fetch logs for dashboard');
-        this.isLoading = false;
-        this.isGeneratingAI = false;
-        this.cdr.markForCheck();
-      },
-    });
+      });
+  }
+
+  onUnitFilterChange() {
+    this.applyCarbonUnitFilter(true);
+  }
+
+  get selectedUnitLabel(): string {
+    if (this.selectedUnitId === 'ALL') return 'ภาพรวมทั้งองค์กร';
+    const found = this.orgBranches.find(
+      (b) => String(b.id) === String(this.selectedUnitId),
+    );
+    return found ? found.unit_name : 'ภาพรวมทั้งองค์กร';
+  }
+
+  private applyCarbonUnitFilter(reRenderCharts: boolean) {
+    if (this.selectedUnitId === 'ALL') {
+      this.carbonLogs = [...this.allCarbonLogs];
+    } else {
+      const targetId = Number(this.selectedUnitId);
+      this.carbonLogs = this.allCarbonLogs.filter(
+        (l: any) => Number(l.org_unit_id ?? l.orgUnitId) === targetId,
+      );
+    }
+
+    this.carbonLogCount = this.carbonLogs.length;
+    if (this.carbonLogs.length === 0) {
+      this.carbonTotal = 0;
+      this.energyUsage = 0;
+      this.waterUsage = 0;
+      this.wasteTotal = 0;
+      this.wasteRecycled = 0;
+      this.renewablePercentage = 0;
+      this.energyLogCount = 0;
+      this.waterLogCount = 0;
+      this.wasteLogCount = 0;
+    } else {
+      // Backend stores total_emission in kgCO2e; convert to tCO2e (/ 1000) for dashboard display
+      this.carbonTotal =
+        this.carbonLogs.reduce((sum, log) => sum + (log.emission || 0), 0) / 1000;
+      const energyLogs = this.carbonLogs.filter((l) => l.type === 'Electricity');
+      const waterLogs = this.carbonLogs.filter((l) => l.type === 'Water');
+      const wasteLogs = this.carbonLogs.filter((l) => l.type === 'Waste');
+
+      this.energyLogCount = energyLogs.length;
+      this.waterLogCount = waterLogs.length;
+      this.wasteLogCount = wasteLogs.length;
+
+      this.energyUsage = energyLogs.reduce((sum, l) => sum + (l.amount || 0), 0);
+      this.waterUsage = waterLogs.reduce((sum, l) => sum + (l.amount || 0), 0);
+      this.wasteTotal = wasteLogs.reduce((sum, l) => sum + (l.amount || 0), 0);
+
+      const totalEnergy = this.energyUsage;
+      const renewable = this.carbonLogs
+        .filter((l) => l.type === 'RenewableEnergy' || l.type === 'Solar')
+        .reduce((sum, l) => sum + (l.amount || 0), 0);
+      this.renewablePercentage =
+        totalEnergy > 0 ? Math.round((renewable / totalEnergy) * 100) : 0;
+
+      this.wasteRecycled =
+        wasteLogs.length > 0
+          ? wasteLogs.reduce((sum, l) => sum + ((l as any).recycled_percent || 0), 0) /
+            wasteLogs.length
+          : 0;
+    }
+
+    this.cdr.detectChanges();
+    if (reRenderCharts && this.chartsRendered) {
+      setTimeout(() => this.renderAllCharts(), 30);
+    }
   }
 
   private fetchAIRecommendations() {
@@ -311,24 +458,25 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       ],
     };
-    this.insightsService.getRecommendations(data).subscribe({
-      next: (res) => {
-        this.aiRecommendations = res.recommendations || [];
-        this.isGeneratingAI = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.aiRecommendations = [];
-        this.isGeneratingAI = false;
-        this.cdr.markForCheck();
-      },
-    });
+    this.insightsService
+      .getRecommendations(data)
+      .pipe(
+        timeout(8000),
+        catchError(() => of({ recommendations: [] })),
+        finalize(() => {
+          this.isGeneratingAI.set(false);
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe((res) => {
+        this.aiRecommendations = res?.recommendations || [];
+      });
   }
 
   ngAfterViewInit() {
     this.chartsRendered = true;
     setTimeout(() => {
-      if (!this.isLoading) {
+      if (!this.isLoading()) {
         this.renderAllCharts();
       }
     }, 100);
@@ -336,13 +484,71 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private renderAllCharts() {
     if (!isPlatformBrowser(this.platformId)) return;
-    this.loadApexCharts().then((ApexCharts) => {
-      this.renderMainChart(ApexCharts);
-      this.renderSustainabilityGauge(ApexCharts);
-      this.renderGreenEnergyGauge(ApexCharts);
-      this.renderCarbonDonut(ApexCharts);
-      this.renderEnergyBar(ApexCharts);
-    });
+    this.loadApexCharts()
+      .then((ApexCharts) => {
+        try {
+          if (document.querySelector('#apexMainChart')) {
+            this.renderMainChart(ApexCharts);
+          }
+          if (document.querySelector('#apexSustainabilityGauge')) {
+            this.renderSustainabilityGauge(ApexCharts);
+          }
+          if (document.querySelector('#apexGreenEnergyGauge')) {
+            this.renderGreenEnergyGauge(ApexCharts);
+          }
+          if (document.querySelector('#apexCarbonDonut')) {
+            this.renderCarbonDonut(ApexCharts);
+          }
+          if (document.querySelector('#apexEnergyBar')) {
+            this.renderEnergyBar(ApexCharts);
+          }
+        } catch (err) {
+          console.error('Dashboard chart render error:', err);
+        }
+      })
+      .catch((err) => console.error('Failed to load ApexCharts:', err));
+  }
+
+  formatActivityLabel(log: any): string {
+    if (log?.comment) return String(log.comment);
+    if (log?.description) return String(log.description);
+    const actionMap: Record<string, string> = {
+      UPDATE_SCORE: 'อัปเดตคะแนนประเมินตนเอง',
+      UPLOAD_EVIDENCE: 'อัปโหลดไฟล์หลักฐาน',
+      LOG_CARBON: 'บันทึกข้อมูลคาร์บอน',
+      SUBMIT_ASSESSMENT: 'ส่งคำขอรับรองสำนักงานสีเขียว',
+      APPROVE: 'อนุมัติผลการประเมิน',
+      REJECT: 'ตีกลับให้แก้ไขข้อมูล',
+    };
+    const action = String(log?.action || 'ACTIVITY').toUpperCase();
+    return actionMap[action] || action;
+  }
+
+  formatImpactLabel(impact: any): string {
+    const v = String(impact || '').trim().toUpperCase();
+    if (v === 'HIGH' || v === 'สูง') return 'สูง';
+    if (v === 'MEDIUM' || v === 'ปานกลาง') return 'ปานกลาง';
+    if (v === 'LOW' || v === 'ต่ำ') return 'ต่ำ';
+    return String(impact || '-');
+  }
+
+  formatActivityDate(value: any): string {
+    if (!value) return '';
+    try {
+      const d = Array.isArray(value)
+        ? new Date(value[0], (value[1] || 1) - 1, value[2] || 1, value[3] || 0, value[4] || 0)
+        : new Date(value);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleString('th-TH', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return '';
+    }
   }
 
   setMainChartType(type: 'area' | 'bar' | 'donut') {
@@ -407,32 +613,33 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (this.mainChartType === 'donut') {
       // Donut/Pie Mode
-      const scope1Total = scope1Data.reduce((a, b) => a + b, 0);
-      const scope3Total = scope3Data.reduce((a, b) => a + b, 0);
+      const scope1Total = Number(scope1Data.reduce((a, b) => a + b, 0).toFixed(2));
+      const indirectTotal = Number(combinedIndirect.reduce((a, b) => a + b, 0).toFixed(2));
+      const grandTotal = scope1Total + indirectTotal;
       options = {
-        chart: { type: 'donut', height: 350, fontFamily: 'Inter, sans-serif' },
-        series: [scope1Total, scope3Total],
-        labels: ['ทางตรง (Scope 1)', 'ทางอ้อมอื่นๆ (Scope 3)'],
-        colors: ['#0ea5e9', '#10b981'],
+        chart: { type: 'donut', height: 350, fontFamily: "'IBM Plex Sans Thai', sans-serif" },
+        series: [scope1Total, indirectTotal],
+        labels: ['ทางตรง (Scope 1)', 'ทางอ้อม (Scope 2 & 3)'],
+        colors: ['#0284c7', '#059669'],
         plotOptions: {
           pie: {
             donut: {
               size: '70%',
               labels: {
                 show: true,
-                name: { show: true, fontSize: '14px', color: '#6b7280' },
+                name: { show: true, fontSize: '13px', color: '#6b7280' },
                 value: {
                   show: true,
-                  fontSize: '24px',
+                  fontSize: '20px',
                   fontWeight: 600,
                   color: '#111827',
-                  formatter: (val: any) => val + ' tCO₂e',
+                  formatter: (val: any) => `${Number(val).toFixed(1)} tCO₂e`,
                 },
                 total: {
                   show: true,
                   showAlways: true,
                   label: 'รวมทั้งหมด',
-                  formatter: () => scope1Total + scope3Total + ' tCO₂e',
+                  formatter: () => `${grandTotal.toFixed(1)} tCO₂e`,
                 },
               },
             },
@@ -447,7 +654,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
           markers: { radius: 12 },
         },
         stroke: { show: true, colors: ['#ffffff'], width: 2 },
-        tooltip: { theme: 'light', style: { fontSize: '12px', fontFamily: 'Inter' } },
+        tooltip: { theme: 'light', style: { fontSize: '12px', fontFamily: "'IBM Plex Sans Thai', sans-serif" } },
       };
     } else {
       // Area or Bar Mode
@@ -456,7 +663,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
           type: this.mainChartType,
           height: 350,
           toolbar: { show: false },
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: "'IBM Plex Sans Thai', sans-serif",
           stacked: this.mainChartType === 'bar',
         },
         series: [
@@ -490,8 +697,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         },
         yaxis: {
           min: 0,
-          // Removed tickAmount to let ApexCharts auto-calculate it based on stacked values vs area values
-          labels: { style: { colors: '#9ca3af', fontSize: '11px', fontWeight: 500 }, offsetX: -10 },
+          labels: {
+            style: { colors: '#9ca3af', fontSize: '11px', fontWeight: 500 },
+            offsetX: -10,
+            formatter: (val: number) => Number(val).toFixed(1),
+          },
         },
         grid: {
           borderColor: '#f3f4f6',
@@ -508,7 +718,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
           fontWeight: 500,
           labels: { colors: '#4b5563' },
         },
-        tooltip: { theme: 'light', style: { fontSize: '12px', fontFamily: 'Inter' } },
+        tooltip: { theme: 'light', style: { fontSize: '12px', fontFamily: "'IBM Plex Sans Thai', sans-serif" } },
       };
     }
 
@@ -532,7 +742,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         else belongsTo = 'Scope3';
 
         if (belongsTo === scopeType) {
-          monthlyValues[month] += log.emission || 0;
+          monthlyValues[month] += (log.emission || 0) / 1000;
         }
       }
     });
@@ -565,7 +775,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.sustainabilityGauge) this.sustainabilityGauge.destroy();
     const score = this.greenScore || 0;
     const options = {
-      chart: { type: 'radialBar', height: 260, fontFamily: 'Inter, sans-serif' },
+      chart: { type: 'radialBar', height: 260, fontFamily: "'IBM Plex Sans Thai', sans-serif" },
       series: [score],
       colors: ['#059669'], // Deeper Emerald
       plotOptions: {
@@ -640,45 +850,56 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private renderCarbonDonut(ApexCharts: any) {
     if (this.carbonDonut) this.carbonDonut.destroy();
-    const scope1 = this.carbonLogs
-      .filter((l) => (l.type || '').toLowerCase().includes('gasoline'))
-      .reduce((s, l) => s + l.emission, 0);
-    const scope2 = this.carbonLogs
-      .filter((l) => (l.type || '').toLowerCase().includes('electric'))
-      .reduce((s, l) => s + l.emission, 0);
-    const scope3 = this.carbonLogs
-      .filter(
-        (l) =>
-          !(
-            (l.type || '').toLowerCase().includes('electric') ||
-            (l.type || '').toLowerCase().includes('gasoline')
-          ),
-      )
-      .reduce((s, l) => s + l.emission, 0);
+    const scope1 =
+      this.carbonLogs
+        .filter((l) => {
+          const t = (l.type || '').toLowerCase();
+          return t.includes('gasoline') || t.includes('diesel');
+        })
+        .reduce((s, l) => s + (l.emission || 0), 0) / 1000;
+    const scope2 =
+      this.carbonLogs
+        .filter((l) => (l.type || '').toLowerCase().includes('electric'))
+        .reduce((s, l) => s + (l.emission || 0), 0) / 1000;
+    const scope3 =
+      this.carbonLogs
+        .filter((l) => {
+          const t = (l.type || '').toLowerCase();
+          return !(t.includes('electric') || t.includes('gasoline') || t.includes('diesel'));
+        })
+        .reduce((s, l) => s + (l.emission || 0), 0) / 1000;
 
     const options = {
-      chart: { type: 'donut', height: 250, fontFamily: 'Inter, sans-serif' },
+      chart: { type: 'donut', height: 250, fontFamily: "'IBM Plex Sans Thai', sans-serif" },
       series: [scope1, scope2, scope3],
-      labels: ['Scope 1 (ตรง)', 'Scope 2 (พลังงาน)', 'Scope 3 (อื่นๆ)'],
-      colors: ['#0f766e', '#0d9488', '#14b8a6'], // Teal spectrum
+      labels: ['Scope 1', 'Scope 2', 'Scope 3'],
+      colors: ['#0284c7', '#059669', '#14b8a6'],
       plotOptions: {
         pie: {
           donut: {
-            size: '75%',
+            size: '72%',
             labels: {
               show: true,
-              name: { show: false },
+              name: {
+                show: true,
+                fontSize: '12px',
+                color: '#64748b',
+                offsetY: -6,
+              },
               value: {
                 show: true,
-                fontSize: '24px',
+                fontSize: '22px',
                 fontWeight: 600,
                 color: '#111827',
-                formatter: (val: any) => val.toFixed(1) + ' t',
+                offsetY: 6,
+                formatter: (val: any) => Number(val).toFixed(1) + ' t',
               },
               total: {
                 show: true,
                 showAlways: true,
-                label: '',
+                label: 'รวมทั้งหมด',
+                fontSize: '12px',
+                color: '#64748b',
                 formatter: () => this.carbonTotal.toFixed(1) + ' t',
               },
             },
@@ -714,8 +935,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         { name: 'พลังงานหมุนเวียน (Renewable)', data: renewable },
         { name: 'ไฟฟ้าจากสายส่ง (Grid)', data: grid },
       ],
-      colors: ['#0ea5e9', '#93c5fd'], // Blue palette
-      plotOptions: { bar: { columnWidth: '45%', borderRadius: 2 } },
+      colors: ['#059669', '#0d9488'], // Emerald (Renewable) & Teal (Grid)
+      plotOptions: { bar: { columnWidth: '45%', borderRadius: 4 } },
       dataLabels: { enabled: false },
       xaxis: {
         categories: [
@@ -738,7 +959,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       yaxis: {
         min: 0,
-        labels: { style: { colors: '#9ca3af', fontSize: '11px', fontWeight: 500 } },
+        labels: {
+          style: { colors: '#9ca3af', fontSize: '11px', fontWeight: 500 },
+          formatter: (val: number) => Math.round(val).toLocaleString(),
+        },
       },
       grid: {
         borderColor: '#f3f4f6',
@@ -760,26 +984,30 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.energyBar.render();
   }
 
-  isDownloadingPdf = false;
-
-  /** Server-rendered PDF (JasperReports) — real green-score/carbon numbers from the backend,
-   * not a screenshot of whatever happens to be rendered on screen at the time. */
-  exportPDF() {
-    if (!isPlatformBrowser(this.platformId) || this.isDownloadingPdf) return;
-    this.isDownloadingPdf = true;
-    this.http
-      .get(`${environment.apiUrl}/reports/dashboard-summary`, { responseType: 'blob' })
-      .subscribe({
-        next: (blob) => {
-          openPdfBlob(blob);
-          this.isDownloadingPdf = false;
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.error('Failed to generate dashboard PDF', err);
-          this.isDownloadingPdf = false;
-          this.cdr.markForCheck();
-        },
-      });
+  async exportPDF() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const element = document.getElementById('dashboard-wrapper');
+    if (!element) return;
+    const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
+      import('jspdf'),
+      import('html2canvas'),
+    ]);
+    const canvas = await html2canvas(element, { scale: 2 });
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const imgWidth = 210;
+    const pageHeight = 295;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight;
+    let position = 0;
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+    while (heightLeft >= 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+    pdf.save(`GreenSync_Report_Dashboard.pdf`);
   }
 }

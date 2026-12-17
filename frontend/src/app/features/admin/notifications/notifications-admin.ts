@@ -34,14 +34,68 @@ export class NotificationsAdminComponent implements OnInit {
   history: any[] = [];
   isLoadingHistory = false;
 
-  activeAdminTab = 'APPROVALS'; // 'APPROVALS' | 'SEND' | 'HISTORY'
+  readonly showAcademicApprovalsTab = false;
+  activeAdminTab = 'SEND'; // 'APPROVALS' | 'SEND' | 'HISTORY'
+
+  // Tab 1: Approvals Filters
+  proposalStatusFilter: 'ALL' | 'PENDING' | 'HANDLED' = 'ALL';
+  proposalSearch = '';
+
+  // Tab 3: History Filters & Pagination
+  historyTypeFilter = 'ALL';
+  historySearch = '';
+  historyPage = 1;
+  historyPageSize = 10;
+  readonly pageSizeOptions = [10, 20, 50];
 
   get announcementsHistory(): any[] {
     return this.history.filter((item) => !this.isRequestProposal(item));
   }
 
+  get filteredAnnouncementsHistory(): any[] {
+    const q = this.historySearch.trim().toLowerCase();
+    return this.announcementsHistory.filter((item) => {
+      if (this.historyTypeFilter !== 'ALL' && item.type !== this.historyTypeFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        String(item.title || '').toLowerCase().includes(q) ||
+        String(item.message || '').toLowerCase().includes(q)
+      );
+    });
+  }
+
+  get historyTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredAnnouncementsHistory.length / this.historyPageSize));
+  }
+
+  get paginatedAnnouncementsHistory(): any[] {
+    const page = Math.min(this.historyPage, this.historyTotalPages);
+    const start = (page - 1) * this.historyPageSize;
+    return this.filteredAnnouncementsHistory.slice(start, start + this.historyPageSize);
+  }
+
+  get historyPageNumbers(): number[] {
+    const total = this.historyTotalPages;
+    const cur = Math.min(this.historyPage, total);
+    const start = Math.max(1, cur - 2);
+    const end = Math.min(total, start + 4);
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  }
+
   get proposalsHistory(): any[] {
-    return this.history.filter((item) => this.isRequestProposal(item));
+    const q = this.proposalSearch.trim().toLowerCase();
+    return this.history.filter((item) => {
+      if (!this.isRequestProposal(item)) return false;
+      if (!q) return true;
+      const parsed = this.parseRequestProposal(item);
+      const name = String(parsed?.name || item.title || '').toLowerCase();
+      const reason = String(parsed?.reason || '').toLowerCase();
+      return name.includes(q) || reason.includes(q);
+    });
   }
 
   getPendingProposalsCount(): number {
@@ -53,8 +107,10 @@ export class NotificationsAdminComponent implements OnInit {
 
   selectedFactor: any = null;
   notificationToDelete: any | null = null;
+  approvingItem: any | null = null;
   rejectingItem: any | null = null;
   rejectReason = '';
+  confirmDiscardReject = false;
 
   targetType: TargetType = 'ALL_SYSTEM';
   selectedOrgId: number | null = null;
@@ -84,9 +140,24 @@ export class NotificationsAdminComponent implements OnInit {
   }
 
   loadInitialData() {
-    this.orgService.getAll().subscribe((orgs) => (this.organizations = orgs));
-    this.usersService.getUsers().subscribe((users) => (this.allUsers = users));
+    this.orgService.getAll().subscribe((orgs) => {
+      this.organizations = orgs;
+      this.cdr.markForCheck();
+    });
+    this.usersService.getUsers().subscribe((users) => {
+      this.allUsers = users;
+      this.cdr.markForCheck();
+    });
     this.loadHistory();
+  }
+
+  onHistoryFilterChange() {
+    this.historyPage = 1;
+  }
+
+  goToHistoryPage(page: number) {
+    if (page < 1 || page > this.historyTotalPages) return;
+    this.historyPage = page;
   }
 
   loadHistory(silent = false) {
@@ -116,6 +187,7 @@ export class NotificationsAdminComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load notification history:', err);
+        this.toast.error('ไม่สามารถโหลดประวัติการแจ้งเตือนได้');
         this.isLoadingHistory = false;
         this.cdr.markForCheck();
       },
@@ -132,6 +204,7 @@ export class NotificationsAdminComponent implements OnInit {
     } else {
       this.filteredUsers = [];
     }
+    this.cdr.markForCheck();
   }
 
   getRecipientCount(): number {
@@ -168,7 +241,7 @@ export class NotificationsAdminComponent implements OnInit {
           this.successMessage = `ส่งการแจ้งเตือนสำเร็จแล้ว (${recipientIds.length} ผู้รับ)`;
           this.resetForm();
           this.isSending = false;
-          this.loadHistory(true); // Refresh history silently
+          this.loadHistory(true);
           this.cdr.markForCheck();
         },
         error: (err) => {
@@ -200,7 +273,6 @@ export class NotificationsAdminComponent implements OnInit {
   confirmDeleteNotification() {
     if (!this.notificationToDelete) return;
 
-    // We could delete them one by one or if there's a bulk delete, but let's do loop for now
     const ids: number[] = this.notificationToDelete.grouped_ids;
     let completed = 0;
 
@@ -211,15 +283,18 @@ export class NotificationsAdminComponent implements OnInit {
           if (completed === ids.length) {
             this.toast.success('ลบประวัติการแจ้งเตือนสำเร็จ');
             this.notificationToDelete = null;
-            this.loadHistory(true); // Refresh silently
+            this.loadHistory(true);
+            this.cdr.markForCheck();
           }
         },
         error: (err) => {
           console.error('Failed to delete notification:', err);
           completed++;
           if (completed === ids.length) {
+            this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการลบประวัติ');
             this.notificationToDelete = null;
-            this.loadHistory(true); // Refresh silently
+            this.loadHistory(true);
+            this.cdr.markForCheck();
           }
         },
       });
@@ -308,17 +383,29 @@ export class NotificationsAdminComponent implements OnInit {
   }
 
   approveProposal(item: any) {
+    this.approvingItem = item;
+    this.cdr.markForCheck();
+  }
+
+  confirmApproveProposal() {
+    if (!this.approvingItem) return;
+    const item = this.approvingItem;
+    this.approvingItem = null;
     this.toast.info('กำลังดำเนินการบันทึกข้อมูลและอนุมัติ...');
+    this.cdr.markForCheck();
+
     this.http
       .post(`${environment.apiUrl}/notifications/${item.id}/approve-academic`, {})
       .subscribe({
         next: () => {
           this.toast.success('อนุมัติเกณฑ์/สูตรคาร์บอนและบันทึกสู่ระบบสำเร็จเรียบร้อยแล้วครับ!');
-          this.loadHistory(true); // Refresh silently
+          this.loadHistory(true);
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error(err);
-          this.toast.error('เกิดข้อผิดพลาดในการทำรายการอนุมัติ');
+          this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการทำรายการอนุมัติ');
+          this.cdr.markForCheck();
         },
       });
   }
@@ -326,6 +413,24 @@ export class NotificationsAdminComponent implements OnInit {
   openRejectModal(item: any) {
     this.rejectingItem = item;
     this.rejectReason = '';
+    this.cdr.markForCheck();
+  }
+
+  requestCloseRejectModal() {
+    if (this.rejectReason.trim()) {
+      this.confirmDiscardReject = true;
+      this.cdr.markForCheck();
+      return;
+    }
+    this.rejectingItem = null;
+    this.cdr.markForCheck();
+  }
+
+  confirmDiscardRejectChanges() {
+    this.confirmDiscardReject = false;
+    this.rejectingItem = null;
+    this.rejectReason = '';
+    this.cdr.markForCheck();
   }
 
   confirmRejectProposal() {
@@ -342,11 +447,14 @@ export class NotificationsAdminComponent implements OnInit {
         next: () => {
           this.toast.success('ปฏิเสธคำร้องข้อเสนอ และตอบกลับผู้ยื่นขอสำเร็จแล้ว');
           this.rejectingItem = null;
-          this.loadHistory(true); // Refresh silently
+          this.rejectReason = '';
+          this.loadHistory(true);
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error(err);
-          this.toast.error('เกิดข้อผิดพลาดในการทำรายการปฏิเสธ');
+          this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการทำรายการปฏิเสธ');
+          this.cdr.markForCheck();
         },
       });
   }

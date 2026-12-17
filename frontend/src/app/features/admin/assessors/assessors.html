@@ -1,53 +1,84 @@
 <div class="container-fluid p-4 animate-in">
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">ตรวจสอบและอนุมัติผู้ตรวจประเมิน</h2>
+      <h2 class="page-title">จัดการผู้ตรวจประเมิน</h2>
       <p class="page-subtitle mb-0">
-        รายชื่อผู้ที่มีบัญชีประเภท ASSESSOR ในระบบ พร้อมสถานะการอนุมัติ
+        ตรวจสอบอนุมัติบัญชีผู้ตรวจประเมิน มอบหมายงาน และติดตามภาพรวมการประเมิน
       </p>
     </div>
     <div class="page-actions">
-      <button class="btn btn-outline-secondary rounded-pill px-4" (click)="loadAssessors()">
-        <i class="fa-solid fa-rotate-right me-2"></i> รีเฟรช
-      </button>
+      @if (activeTab === 'accounts') {
+        <button class="btn btn-outline-secondary rounded-pill px-4" (click)="loadAssessors()">
+          <i class="fa-solid fa-rotate-right me-2"></i> รีเฟรช
+        </button>
+      }
     </div>
   </div>
 
-  <!-- Filters Section -->
-  <div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-body p-3">
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="input-group">
-            <span class="input-group-text bg-light border-end-0"
-              ><i class="fa-solid fa-search text-muted"></i
-            ></span>
-            <input
-              type="text"
-              class="form-control bg-light border-start-0"
-              placeholder="ค้นหาชื่อผู้ใช้งาน หรือ อีเมล..."
-              [(ngModel)]="searchText"
-              (ngModelChange)="applyFilters()"
-            />
-          </div>
-        </div>
-        <div class="col-md-6">
-          <select
-            class="form-select bg-light"
-            [(ngModel)]="filterStatus"
+  <!-- Tabs -->
+  <ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link rounded-pill px-4"
+        [class.active]="activeTab === 'accounts'"
+        (click)="setTab('accounts')"
+      >
+        <i class="fa-solid fa-user-check me-2"></i>ยืนยันและจัดการบัญชี
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link rounded-pill px-4"
+        [class.active]="activeTab === 'assignments'"
+        (click)="setTab('assignments')"
+      >
+        <i class="fa-solid fa-list-check me-2"></i>มอบหมายงาน & ภาพรวม
+      </button>
+    </li>
+  </ul>
+
+  @if (activeTab === 'accounts') {
+  <div class="card border-0 shadow-sm rounded-4">
+    <div
+      class="card-header bg-white border-bottom px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+    >
+      <!-- Status Filter Dropdown -->
+      <div class="d-flex align-items-center gap-2">
+        <label class="text-muted small fw-bold text-nowrap mb-0" for="assessorStatusFilter">
+          <i class="fa-solid fa-filter me-1"></i> สถานะ:
+        </label>
+        <select
+          id="assessorStatusFilter"
+          class="form-select bg-light border-0 shadow-sm rounded-pill px-3"
+          style="min-width: 200px; width: auto"
+          [(ngModel)]="filterStatus"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="ALL">ทั้งหมด</option>
+          <option value="PENDING">รอการอนุมัติ</option>
+          <option value="APPROVED">อนุมัติแล้ว</option>
+          <option value="SUSPENDED">ถูกระงับ</option>
+        </select>
+      </div>
+
+      <div class="ms-auto" style="min-width: 260px; max-width: 340px; width: 100%">
+        <div class="input-group shadow-sm rounded-pill overflow-hidden">
+          <span class="input-group-text bg-light border-0"
+            ><i class="fa-solid fa-magnifying-glass text-muted"></i
+          ></span>
+          <input
+            type="text"
+            class="form-control bg-light border-0 shadow-none ps-0"
+            placeholder="ค้นหาชื่อผู้ใช้งาน หรือ อีเมล..."
+            [(ngModel)]="searchText"
             (ngModelChange)="applyFilters()"
-          >
-            <option value="ALL">สถานะทั้งหมด</option>
-            <option value="PENDING">รอการอนุมัติ</option>
-            <option value="APPROVED">อนุมัติแล้ว</option>
-            <option value="SUSPENDED">ถูกระงับ</option>
-          </select>
+          />
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="card border-0 shadow-sm rounded-4">
     <div class="card-body p-0">
       @if (isLoading) {
         <div class="text-center py-5">
@@ -68,7 +99,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (assessor of filteredData; track assessor) {
+              @for (assessor of filteredData; track assessor.id) {
                 <tr>
                   <td class="px-4 py-3 fw-semibold">{{ assessor.username }}</td>
                   <td class="px-4 py-3 text-muted">{{ assessor.email }}</td>
@@ -92,7 +123,7 @@
                       {{ assessor.assessor_verified ? 'อนุมัติแล้ว' : 'รอการอนุมัติ' }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-end">
+                  <td class="px-4 py-3 text-end text-nowrap">
                     <button
                       class="btn btn-sm btn-outline-info me-2 shadow-sm"
                       (click)="openModal(assessor)"
@@ -118,7 +149,11 @@
               @if (filteredData.length === 0) {
                 <tr>
                   <td colspan="6" class="text-center py-5 text-muted">
-                    ไม่พบบัญชี ASSESSOR ในระบบ
+                    {{
+                      assessors.length === 0
+                        ? 'ไม่พบบัญชีผู้ตรวจประเมินในระบบ'
+                        : 'ไม่พบข้อมูลผู้ตรวจประเมินที่ตรงกับเงื่อนไขการค้นหา'
+                    }}
                   </td>
                 </tr>
               }
@@ -128,6 +163,11 @@
       }
     </div>
   </div>
+  }
+
+  @if (activeTab === 'assignments') {
+    <app-assessor-admin-dashboard [embedded]="true" />
+  }
 </div>
 
 <!-- Assessor Details Modal -->
@@ -267,6 +307,7 @@
                             <a
                               [href]="selectedAssessor.assessor_profile?.qualification_file_url"
                               target="_blank"
+                              rel="noopener noreferrer"
                               class="btn btn-xs btn-primary py-0 px-2 small"
                             >
                               <i class="fa-solid fa-file-pdf me-1"></i> เปิดดูไฟล์หลักฐาน
@@ -276,6 +317,43 @@
                       }
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Performance Info -->
+            <div class="col-12">
+              <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                  <h6 class="fw-bold text-muted mb-3">
+                    <i class="fa-solid fa-chart-line me-2"></i>ผลการทำงานรายบุคคล (Performance)
+                  </h6>
+                  @if (isLoadingPerformance) {
+                    <div class="text-muted small">กำลังโหลดข้อมูลผลการทำงาน...</div>
+                  } @else if (selectedPerformance) {
+                    <div class="row g-3 text-center">
+                      <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3">
+                          <div class="small text-muted">ตรวจเสร็จแล้ว</div>
+                          <div class="h4 fw-bold text-primary mb-0">{{ selectedPerformance.completed }}</div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3">
+                          <div class="small text-muted">กำลังดำเนินการ</div>
+                          <div class="h4 fw-bold text-warning mb-0">{{ selectedPerformance.pending }}</div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3">
+                          <div class="small text-muted">อัตราการอนุมัติ</div>
+                          <div class="h4 fw-bold text-success mb-0">{{ selectedPerformance.approvalRate }}%</div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="text-muted small">ไม่สามารถโหลดข้อมูลผลการทำงานได้</div>
+                  }
                 </div>
               </div>
             </div>
@@ -336,10 +414,31 @@
           </div>
         </div>
 
-      <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
-        <button type="button" class="btn btn-light px-4 border rounded-pill" (click)="closeModal()">
-          ปิดหน้าต่าง
-        </button>
+      <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center flex-wrap gap-2">
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-light px-4 border rounded-pill" (click)="closeModal()">
+            ปิดหน้าต่าง
+          </button>
+          <button
+            type="button"
+            class="btn px-4 rounded-pill"
+            [ngClass]="selectedAssessor.is_active ? 'btn-outline-secondary' : 'btn-outline-success'"
+            (click)="suspendFromModal()"
+          >
+            <i
+              class="fa-solid me-1"
+              [ngClass]="selectedAssessor.is_active ? 'fa-ban' : 'fa-circle-check'"
+            ></i>
+            {{ selectedAssessor.is_active ? 'ระงับบัญชี' : 'เปิดใช้งาน' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-danger px-4 rounded-pill"
+            (click)="deleteFromModal()"
+          >
+            <i class="fa-solid fa-trash me-1"></i>ลบผู้ตรวจ
+          </button>
+        </div>
         <div class="d-flex gap-2">
           @if (!selectedAssessor.assessor_verified) {
             <button
@@ -393,6 +492,26 @@
   cancelLabel="ยกเลิก"
   (confirm)="confirmVerify()"
   (cancel)="assessorToVerify = null"
+/>
+
+<!-- Delete Confirm Modal -->
+<app-confirm-dialog
+  [open]="assessorToDelete !== null"
+  title="ยืนยันการลบผู้ตรวจประเมิน"
+  [message]="
+    assessorToDelete
+      ? 'คุณต้องการลบบัญชีผู้ตรวจประเมิน ' +
+        assessorToDelete.username +
+        ' (' +
+        assessorToDelete.email +
+        ') ออกจากระบบใช่หรือไม่?'
+      : ''
+  "
+  variant="danger"
+  confirmLabel="ลบบัญชี"
+  cancelLabel="ยกเลิก"
+  (confirm)="confirmDelete()"
+  (cancel)="assessorToDelete = null"
 />
 
 <!-- Suspend Confirm Modal -->

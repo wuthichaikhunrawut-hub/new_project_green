@@ -26,11 +26,6 @@ export class AssessorAssignmentsComponent implements OnInit {
   yearFilter = '';
   viewMode: 'list' | 'grid' = 'list';
 
-  // Pagination
-  page = 1;
-  pageSize = 10;
-  readonly pageSizeOptions = [5, 10, 20, 50];
-
   get availableYears(): number[] {
     const years = new Set(this.assignments.map((a) => a.assessmentYear));
     return Array.from(years).sort((a, b) => b - a);
@@ -44,29 +39,6 @@ export class AssessorAssignmentsComponent implements OnInit {
       const matchYear = !this.yearFilter || String(item.assessmentYear) === this.yearFilter;
       return matchSearch && matchStatus && matchYear;
     });
-  }
-
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredAssignments.length / this.pageSize));
-  }
-
-  get paginatedAssignments(): AssessorAssignmentItem[] {
-    const start = (this.page - 1) * this.pageSize;
-    return this.filteredAssignments.slice(start, start + this.pageSize);
-  }
-
-  onFilterChange(): void {
-    this.page = 1;
-  }
-
-  onPageSizeChange(): void {
-    this.page = 1;
-  }
-
-  goToPage(p: number): void {
-    if (p >= 1 && p <= this.totalPages) {
-      this.page = p;
-    }
   }
 
   get countByStatus(): Record<string, number> {
@@ -83,16 +55,17 @@ export class AssessorAssignmentsComponent implements OnInit {
 
   load(): void {
     this.isLoading = true;
+    this.cdr.detectChanges();
     this.assessorService.getAssignments().subscribe({
       next: (data) => {
         this.assignments = data;
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading = false;
         this.toast.error('โหลดรายการไม่สำเร็จ');
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
     });
   }
@@ -101,7 +74,6 @@ export class AssessorAssignmentsComponent implements OnInit {
     this.searchTerm = '';
     this.statusFilter = '';
     this.yearFilter = '';
-    this.page = 1;
   }
 
   statusLabel(status: string): string {
@@ -129,7 +101,16 @@ export class AssessorAssignmentsComponent implements OnInit {
   }
 
   getScopeColor(scope: number): string {
-    return ['', '#0ea5e9', '#059669', '#8b5cf6'][scope] ?? '#6b7280';
+    return ['', '#059669', '#0d9488', '#0284c7'][scope] ?? '#6b7280';
+  }
+
+  toTonnes(kg?: number | null): number {
+    return (Number(kg) || 0) / 1000;
+  }
+
+  formatYearBE(year?: number | null): number {
+    const y = Number(year) || new Date().getFullYear();
+    return y < 2400 ? y + 543 : y;
   }
 
   scopeBarWidth(value: number, total: number): string {
@@ -153,8 +134,8 @@ export class AssessorAssignmentsComponent implements OnInit {
 
   getCertLevel(score: number): string {
     if (score >= 90) return 'ระดับทอง';
-    if (score >= 70) return 'ระดับเงิน';
-    if (score >= 50) return 'ระดับทองแดง';
+    if (score >= 80) return 'ระดับเงิน';
+    if (score >= 60) return 'ระดับทองแดง';
     return '-';
   }
 }

@@ -1,89 +1,142 @@
 <div class="container-fluid p-4 animate-in">
-  <!-- Header Banner -->
-  <header class="page-header mb-4">
+  <!-- Standard Page Header -->
+  <div class="page-header mb-4">
     <div class="page-header-left">
-      <h1 class="page-title">สถานะประเมินสำนักงานสีเขียว</h1>
-      <p class="page-subtitle">
-        ติดตามและวิเคราะห์ความคืบหน้าของคะแนนประเมินตนเองตามข้อกำหนด Green Office ทั้ง 6
-        หมวดหมู่ของแต่ละสาขา/หน่วยงานย่อยอย่างรอบด้าน
-        เพื่อช่วยค้นหาจุดอ่อนและพัฒนายกระดับสิ่งแวดล้อมอย่างมีระบบ
+      <h2 class="page-title">ประเมิน Green Office รายหมวด</h2>
+      <p class="page-subtitle mb-0">
+        สรุปคะแนนความพร้อมตามเกณฑ์สำนักงานสีเขียวทั้ง 6 หมวดของ {{ orgName || 'องค์กร' }} เพื่อวางแผนยกระดับและปิดจุดอ่อน
       </p>
     </div>
-    <div class="page-actions flex gap-2">
-      <div
-        class="inline-flex items-center rounded-full border border-emerald-600/25 bg-emerald-600/10 px-3 py-2 font-bold text-emerald-700"
-      >
-        <i class="fa-solid fa-shield-halved mr-2 text-emerald-600"></i>
-        องค์กร: {{ orgName || 'ดาวน์โหลดข้อมูล...' }}
-      </div>
+    <div class="page-actions d-flex align-items-center gap-2">
       <button
-        class="inline-flex items-center rounded-full bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
         (click)="loadAuditSummary()"
+        [disabled]="isLoading"
       >
-        <i class="fa-solid fa-arrows-rotate mr-1"></i> อัปเดตข้อมูล
+        <i class="fa-solid fa-rotate-right me-2" [class.fa-spin]="isLoading"></i>รีเฟรช
       </button>
     </div>
-  </header>
+  </div>
 
+  <!-- Loading State -->
   @if (isLoading) {
-    <div class="panel flex justify-center items-center py-12">
-      <div class="text-center text-teal-600 font-bold">
-        <i class="fa-solid fa-spinner fa-spin text-4xl mb-3"></i>
-        <p>กำลังวิเคราะห์ผลคะแนนของแต่ละหน่วยงาน...</p>
-      </div>
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+      <div class="spinner-border text-success mx-auto mb-3" role="status"></div>
+      <div class="small">กำลังประมวลผลคะแนน Green Office รายหมวด...</div>
     </div>
   }
 
-  @if (!isLoading && auditData.length === 0) {
-    <div class="panel text-center py-12 text-gray-500">ไม่พบข้อมูลประเมินในระบบ</div>
+  @if (!isLoading && categories.length === 0) {
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+      <i class="fa-solid fa-clipboard-list fs-2 d-block mb-2 opacity-25"></i>
+      ยังไม่มีข้อมูลคะแนนประเมินรายหมวดในระบบ
+    </div>
   }
 
-  <!-- Main Audit Grid when Loaded -->
-  @if (!isLoading && auditData.length > 0) {
-    <div class="audit-grid fade-in-up">
-      <!-- Loop through each branch/unit -->
-      @for (branch of auditData; track branch) {
-        <div class="panel branch-audit-card">
-          <div class="branch-card-header">
-            <div>
-              <h2>{{ branch.unitName }}</h2>
-              <span class="status-indicator-badge" [ngClass]="branch.statusClass">
-                {{ branch.overallStatus }}
-              </span>
-            </div>
-            <div class="overall-progress-circle">
-              <div class="progress-percent">{{ branch.overallProgress }}%</div>
-              <div class="progress-label">คะแนนเฉลี่ย</div>
+  @if (!isLoading && categories.length > 0) {
+    <!-- Overall Summary Card -->
+    <div
+      class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4"
+      style="border-top: 4px solid #059669 !important"
+    >
+      <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-4">
+        <div>
+          <div class="small text-muted fw-semibold mb-1">คะแนนความพร้อม Green Office รวมทุกหมวด</div>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h2 fw-bold text-dark mb-0">{{ overallPercent }}%</span>
+            <span class="text-muted small">
+              ({{ totalGotScore | number: '1.0-1' }} / {{ totalMaxScore | number: '1.0-1' }} คะแนน)
+            </span>
+          </div>
+          <div class="mt-2">
+            <span
+              class="badge rounded-pill px-3 py-1.5 fw-semibold"
+              [style.background]="overallBadgeStyle.bg"
+              [style.color]="overallBadgeStyle.color"
+              [style.border]="'1px solid ' + overallBadgeStyle.border"
+            >
+              {{ overallLevelLabel }}
+            </span>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3">
+          <div
+            class="px-4 py-3 rounded-3 text-center"
+            style="background: #f8fafc; border: 1px solid #e2e8f0; min-width: 140px"
+          >
+            <div class="text-muted" style="font-size: 11.5px">ประเมินแล้ว</div>
+            <div class="h5 fw-bold text-dark mb-0 mt-1">
+              {{ totalCompletedItems }} / {{ totalItems }}
+              <span class="small fw-normal text-muted">ข้อ</span>
             </div>
           </div>
-
-          <!-- Overall Progress Bar -->
-          <div class="overall-progress-bar-container">
-            <div
-              class="overall-progress-bar"
-              [style.width.%]="branch.overallProgress"
-              [ngClass]="branch.statusClass"
-            ></div>
+          <div
+            class="px-4 py-3 rounded-3 text-center"
+            style="background: #ecfdf5; border: 1px solid #d1fae5; min-width: 140px"
+          >
+            <div style="font-size: 11.5px; color: #047857">เกณฑ์ผ่านขั้นต่ำ</div>
+            <div class="h5 fw-bold mb-0 mt-1" style="color: #059669">60%</div>
           </div>
+        </div>
+      </div>
+    </div>
 
-          <!-- Detailed Categories Grid inside each Branch Card -->
-          <div class="categories-list">
-            @for (cat of branch.categories; track cat) {
-              <div class="category-item">
-                <div class="category-info">
-                  <span class="cat-name">{{ cat.name }}</span>
-                  <span class="cat-score font-bold text-teal-700">{{ cat.score }}%</span>
+    <!-- 6-Category Cards Grid -->
+    <div class="row g-4">
+      @for (cat of categories; track cat.categoryNumber) {
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
+              <div class="d-flex align-items-start justify-content-between gap-3">
+                <div class="d-flex align-items-start gap-3 min-w-0">
+                  <div
+                    class="d-flex align-items-center justify-content-center rounded-3 fw-bold text-white flex-shrink-0"
+                    style="width: 38px; height: 38px; background: #059669"
+                  >
+                    {{ cat.categoryNumber }}
+                  </div>
+                  <div class="min-w-0">
+                    <h6 class="fw-bold text-dark mb-1" style="line-height: 1.4">
+                      {{ cat.name }}
+                    </h6>
+                    <div class="text-muted" style="font-size: 12px">
+                      ดำเนินการแล้ว {{ cat.completedItems }} / {{ cat.totalItems }} ข้อ
+                    </div>
+                  </div>
                 </div>
-                <div class="cat-bar-container">
-                  <div class="cat-bar" [style.width.%]="cat.score"></div>
+                <span
+                  class="badge rounded-pill px-2.5 py-1 fw-semibold flex-shrink-0"
+                  style="font-size: 11px"
+                  [ngClass]="
+                    cat.percent >= 80
+                      ? 'bg-success-subtle text-success'
+                      : cat.percent >= 60
+                        ? 'bg-info-subtle text-info-emphasis'
+                        : 'bg-warning-subtle text-warning-emphasis'
+                  "
+                >
+                  {{ cat.statusLabel }}
+                </span>
+              </div>
+
+              <div>
+                <div class="d-flex justify-content-between align-items-baseline mb-1.5 small">
+                  <span class="text-muted">
+                    คะแนน {{ cat.gotScore | number: '1.0-1' }} / {{ cat.maxScore | number: '1.0-1' }}
+                  </span>
+                  <span class="fw-bold text-dark">{{ cat.percent }}%</span>
+                </div>
+                <div class="progress rounded-pill" style="height: 8px; background: #f1f5f9">
+                  <div
+                    class="progress-bar rounded-pill"
+                    [style.width.%]="cat.percent"
+                    [style.background]="cat.barColor"
+                  ></div>
                 </div>
               </div>
-            }
-            @if (branch.categories.length === 0) {
-              <p class="text-sm text-slate-500">
-                API ปัจจุบันยังไม่มีคะแนนแยกรายหมวด จึงแสดงเฉพาะคะแนนรวมที่บันทึกจริง
-              </p>
-            }
+            </div>
           </div>
         </div>
       }

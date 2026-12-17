@@ -25,6 +25,9 @@ export class AdminInvoicesComponent implements OnInit {
   isLoading = true;
   searchQuery = '';
   statusFilter = 'ALL';
+  currentPage = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [10, 20, 50];
 
   confirmDialogOpen = false;
   confirmDialogTitle = '';
@@ -61,6 +64,7 @@ export class AdminInvoicesComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load invoices:', err);
+        this.toast.error('ไม่สามารถโหลดข้อมูลใบแจ้งหนี้ได้');
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -102,8 +106,8 @@ export class AdminInvoicesComponent implements OnInit {
         );
         this.loadInvoices();
       },
-      error: () => {
-        this.toast.error('ไม่สามารถอัปเดตสถานะใบแจ้งหนี้ได้');
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถอัปเดตสถานะใบแจ้งหนี้ได้');
       },
     });
   }
@@ -112,6 +116,15 @@ export class AdminInvoicesComponent implements OnInit {
     this.confirmDialogOpen = false;
     this.pendingInvoiceAction = null;
     this.cdr.markForCheck();
+  }
+
+  onFilterChange() {
+    this.currentPage = 1;
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
   }
 
   get filteredInvoices(): Invoice[] {
@@ -124,6 +137,26 @@ export class AdminInvoicesComponent implements OnInit {
       const planName = (inv.plan?.plan_name || '').toLowerCase();
       return ref.includes(q) || orgName.includes(q) || planName.includes(q);
     });
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredInvoices.length / this.pageSize));
+  }
+
+  get paginatedInvoices(): Invoice[] {
+    const page = Math.min(this.currentPage, this.totalPages);
+    const start = (page - 1) * this.pageSize;
+    return this.filteredInvoices.slice(start, start + this.pageSize);
+  }
+
+  get pageNumbers(): number[] {
+    const total = this.totalPages;
+    const cur = Math.min(this.currentPage, total);
+    const start = Math.max(1, cur - 2);
+    const end = Math.min(total, start + 4);
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
   }
 
   exportToCsv() {
