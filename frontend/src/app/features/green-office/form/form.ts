@@ -13,6 +13,7 @@ import { AssessmentDataService } from '../services/assessment-data.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { clampNumber, escapeHtml } from '../../../shared/security/html-escape';
+import { CATEGORY_WEIGHTS } from '../../../core/utils/category-scoring';
 
 interface Category {
   id: number;
@@ -334,8 +335,19 @@ export class GreenOfficeFormComponent implements OnInit {
     return this.categories.find((c) => c.id === this.activeCategory) ?? this.categories[0];
   }
 
+  // Category 7 (renewal/upgrade applicants only) is excluded here: per the official ปี 2569
+  // criteria document it is a separate 100-point score (7.1=40 + 7.2=60) deciding the "Green
+  // Office plus"/"platinum" upgrade tier, not part of the 1-6 core total shown here. It still
+  // appears as its own category card above (categoryWeights[7] is display-only), it just isn't
+  // summed into the Gold/Silver/Bronze total. Must stay in sync with the backend's
+  // CategoryScoring.CATEGORY_WEIGHTS (greensync-backend-quarkus), which is the source of truth.
   get totalScore(): number {
-    return Number(this.categories.reduce((acc, cat) => acc + cat.currentScore, 0).toFixed(2));
+    return Number(
+      this.categories
+        .filter((cat) => CATEGORY_WEIGHTS[cat.id] !== undefined)
+        .reduce((acc, cat) => acc + cat.currentScore, 0)
+        .toFixed(2),
+    );
   }
 
   get assessmentLevel(): string {

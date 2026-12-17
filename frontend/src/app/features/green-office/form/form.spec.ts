@@ -67,3 +67,60 @@ describe('GreenOfficeFormComponent — filteredQuestions', () => {
     expect(component.filteredQuestions.map((q) => q.id)).toEqual(['1.1.1', '1.1.2']);
   });
 });
+
+// Regression test: a merge (unify-all-roles) silently dropped the CATEGORY_WEIGHTS filter here,
+// making totalScore sum category 7's currentScore in too. Per the official ปี 2569 criteria
+// document (see CategoryScoring.java on the backend, the source of truth), category 7 is a
+// separate 100-point renewal/upgrade score and must never be summed into the 1-6 core total.
+describe('GreenOfficeFormComponent — totalScore', () => {
+  let component: GreenOfficeFormComponent;
+  let fixture: ComponentFixture<GreenOfficeFormComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GreenOfficeFormComponent],
+      providers: [
+        { provide: AssessmentDataService, useValue: {} },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        { provide: HttpClient, useValue: {} },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(GreenOfficeFormComponent);
+    component = fixture.componentInstance;
+  });
+
+  function category(id: number, currentScore: number): any {
+    return { id, title: `หมวดที่ ${id}`, progress: 100, status: 'completed', totalWeight: 10, currentScore };
+  }
+
+  it('excludes category 7 from the total regardless of its score', () => {
+    component.categories = [
+      category(1, 25),
+      category(2, 15),
+      category(3, 15),
+      category(4, 15),
+      category(5, 15),
+      category(6, 15),
+      category(7, 0),
+    ];
+    expect(component.totalScore).toBe(100);
+
+    component.categories[6].currentScore = 10; // category 7 maxed out
+    expect(component.totalScore).toBe(100); // must not change
+  });
+
+  it('matches the backend CategoryScoring weighted-sum formula for the same category data', () => {
+    // Mirrors CategoryScoring.weightedTotal: only categories 1-6 contribute, each weighted.
+    component.categories = [
+      category(1, 20), // 25 * 0.8
+      category(2, 7.5), // 15 * 0.5
+      category(3, 15),
+      category(4, 0),
+      category(5, 12),
+      category(6, 9),
+      category(7, 60), // must be ignored
+    ];
+    expect(component.totalScore).toBe(63.5);
+  });
+});
