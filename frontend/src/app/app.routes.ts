@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { CanDeactivateFn, Routes } from '@angular/router';
+import { Observable } from 'rxjs';
 import { LoginComponent } from './features/auth/login/login';
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
 import { RegisterComponent } from './features/auth/register/register';
@@ -6,6 +7,10 @@ import { AssessorRegisterComponent } from './features/auth/assessor-register/ass
 import { HomeComponent } from './features/home/home';
 import { RoleGuard } from './core/guards/role.guard';
 import { authGuard } from './core/guards/auth.guard';
+
+const unsavedChangesGuard: CanDeactivateFn<{
+  canDeactivate?: () => boolean | Promise<boolean> | Observable<boolean>;
+}> = (component) => (component?.canDeactivate ? component.canDeactivate() : true);
 
 export const routes: Routes = [
   // 1. หน้าแรกสุด ถ้ายังไม่ login ให้ดีดไปหน้า login
@@ -285,6 +290,7 @@ export const routes: Routes = [
           import('./features/green-office/form/form').then((m) => m.GreenOfficeFormComponent),
         title: 'แบบประเมินตนเอง - Green Sync',
         canActivate: [RoleGuard],
+        canDeactivate: [unsavedChangesGuard],
         data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {

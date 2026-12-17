@@ -41,6 +41,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
   searchTerm = '';
   selectedCategory = '';
   filterCategory = '';
+  viewMode: 'list' | 'grid' = 'list';
   hasCategory7 = false;
   showDeleteConfirm = false;
   fileToDeleteId: number | null = null;
@@ -92,11 +93,58 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       const search = this.searchTerm ? this.searchTerm.toLowerCase().trim() : '';
       const nameMatch = !search || (f.name && f.name.toLowerCase().includes(search));
 
-      // If category filter is empty, always match category
-      const categoryMatch = !this.filterCategory || f.category === this.filterCategory;
+      // Match either exact category or prefix (e.g. 'หมวดที่ 1' matches 'หมวดที่ 1 นโยบายและการวางแผน')
+      const cat = String(f.category || '');
+      const categoryMatch =
+        !this.filterCategory ||
+        cat === this.filterCategory ||
+        cat.startsWith(this.filterCategory + ' ');
 
       return nameMatch && categoryMatch;
     });
+  }
+
+  get categoryFolders(): Array<{ key: string; shortName: string; fullName: string; count: number }> {
+    const defs = [
+      { key: 'หมวดที่ 1', shortName: 'หมวด 1', fullName: 'หมวดที่ 1 การกำหนดนโยบายและการวางแผน' },
+      { key: 'หมวดที่ 2', shortName: 'หมวด 2', fullName: 'หมวดที่ 2 การสื่อสารและสร้างจิตสำนึก' },
+      { key: 'หมวดที่ 3', shortName: 'หมวด 3', fullName: 'หมวดที่ 3 การใช้ทรัพยากรและพลังงาน' },
+      { key: 'หมวดที่ 4', shortName: 'หมวด 4', fullName: 'หมวดที่ 4 การจัดการของเสีย' },
+      { key: 'หมวดที่ 5', shortName: 'หมวด 5', fullName: 'หมวดที่ 5 สภาพแวดล้อมและความปลอดภัย' },
+      { key: 'หมวดที่ 6', shortName: 'หมวด 6', fullName: 'หมวดที่ 6 การจัดซื้อจัดจ้างที่เป็นมิตรกับสิ่งแวดล้อม' },
+    ];
+    if (this.hasCategory7) {
+      defs.push({
+        key: 'หมวดที่ 7',
+        shortName: 'หมวด 7',
+        fullName: 'หมวดที่ 7 การดำเนินงานเพื่อความต่อเนื่อง',
+      });
+    }
+    return defs.map((d) => ({
+      ...d,
+      count: this.files.filter((f) => {
+        const cat = String(f.category || '');
+        return cat === d.key || cat.startsWith(d.key + ' ');
+      }).length,
+    }));
+  }
+
+  get activeFolderFullName(): string {
+    if (!this.filterCategory) return '';
+    return (
+      this.categoryFolders.find((f) => f.key === this.filterCategory)?.fullName ||
+      this.filterCategory
+    );
+  }
+
+  selectFolder(categoryKey: string) {
+    this.filterCategory = this.filterCategory === categoryKey ? '' : categoryKey;
+    this.cdr.markForCheck();
+  }
+
+  getShortCategoryLabel(category: string): string {
+    const match = String(category || '').match(/หมวดที่\s*\d+/);
+    return match ? match[0] : category || 'ไม่ระบุหมวด';
   }
 
   onDragOver(event: DragEvent) {

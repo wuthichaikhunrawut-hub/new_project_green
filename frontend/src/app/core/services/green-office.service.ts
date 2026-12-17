@@ -37,12 +37,12 @@ export class GreenOfficeService {
       map((criteria: any[]) =>
         (Array.isArray(criteria) ? criteria : []).map((item: any) => ({
           id: item.id,
-          category_number: item.category_number,
-          criteria_code: item.criteria_code,
-          criteria_name: item.criteria_name,
-          max_score: item.max_score,
-          current_score: item.current_score || 0,
-          status: 'Pending' as const,
+          category_number: item.category_number ?? item.category,
+          criteria_code: item.criteria_code ?? item.code,
+          criteria_name: item.criteria_name ?? item.name,
+          max_score: item.max_score ?? item.maxScore,
+          current_score: item.current_score ?? item.currentScore ?? 0,
+          status: (item.current_score ?? item.currentScore ?? 0) > 0 ? ('Completed' as const) : ('Pending' as const),
         })),
       ),
       // If backend is not available, we throw error so caller can handle

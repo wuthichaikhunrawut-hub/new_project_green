@@ -20,148 +20,8 @@ import { ToastService } from '../../../../core/services/toast.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ScoreSelectorComponent, EvidenceUploadComponent, ConfirmDialogComponent],
-  template: `
-    <div
-      class="card border-0 shadow-sm rounded-4 overflow-hidden transition-all"
-    >
-      <!-- Card Header (No-wrap right badges) -->
-      <div
-        class="px-4 py-3.5 border-bottom d-flex flex-wrap flex-sm-nowrap align-items-start justify-content-between gap-3 bg-slate-50/70"
-      >
-        <div class="d-flex gap-3 min-w-0 flex-grow-1">
-          <div
-            class="shrink-0 px-2.5 h-9 rounded-3 bg-emerald-600 d-flex align-items-center justify-content-center shadow-sm"
-            style="min-width: 44px"
-          >
-            <span class="text-xs fw-bold text-white whitespace-nowrap tabular-nums">{{ questionId() }}</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-base fw-bold text-slate-900 leading-snug mb-1">{{ title() }}</h3>
-            @if (description()) {
-              <p class="text-xs text-slate-500 leading-relaxed mb-0">{{ description() }}</p>
-            }
-          </div>
-        </div>
-
-        <div class="d-flex flex-sm-column align-items-center align-items-sm-end gap-2 shrink-0">
-          <span
-            class="px-3 py-1 rounded-pill text-xs fw-bold whitespace-nowrap"
-            [class]="statusClass"
-          >
-            {{ statusLabel }}
-          </span>
-          <div class="text-xs fw-semibold text-slate-500 whitespace-nowrap tabular-nums">
-            คะแนนที่ได้:
-            <span class="text-emerald-700 fw-bold fs-6 ms-0.5">{{ score() || 0 }}</span>
-            <span class="text-slate-400">/5</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card Body -->
-      <div class="p-4 flex flex-col gap-4">
-        <!-- Row 1: Balanced 2-Column Controls (Status + Score Side-by-Side) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-end">
-          <!-- Implementation Status -->
-          <div class="xl:col-span-7 flex flex-col gap-2">
-            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
-              >สถานะการดำเนินการ</label
-            >
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              @for (state of implementationStates; track state) {
-                <button
-                  type="button"
-                  (click)="onStateChange(state.value)"
-                  class="px-3 h-10 rounded-lg border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
-                  [class.border-emerald-600]="implementationStatus() === state.value"
-                  [class.bg-emerald-50]="implementationStatus() === state.value"
-                  [class.text-emerald-700]="implementationStatus() === state.value"
-                  [class.border-slate-200]="implementationStatus() !== state.value"
-                  [class.bg-white]="implementationStatus() !== state.value"
-                  [class.text-slate-600]="implementationStatus() !== state.value"
-                  [class.hover:border-emerald-200]="implementationStatus() !== state.value"
-                >
-                  <i [class]="state.icon"></i>
-                  <span>{{ state.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Score Selector -->
-          <div class="xl:col-span-5">
-            <app-score-selector
-              [score]="score()"
-              (scoreChange)="onScoreChange($event)"
-            ></app-score-selector>
-          </div>
-        </div>
-
-        <!-- Row 2: Description Textarea -->
-        <div class="flex flex-col gap-1.5">
-          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
-            >คำอธิบาย / วิธีดำเนินการ</label
-          >
-          <textarea
-            (input)="onDetailsChange($event)"
-            [value]="details() || ''"
-            rows="2"
-            placeholder="โปรดระบุรายละเอียดการดำเนินการที่สอดคล้องกับหัวข้อนี้..."
-            class="w-full rounded-lg border border-slate-200 p-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
-          ></textarea>
-        </div>
-
-        <!-- Evidence Upload with loading spinner overlay -->
-        <div class="relative">
-          <app-evidence-upload
-            [fileCount]="fileCount()"
-            (filesSelected)="onFilesSelected($event)"
-            (filesCleared)="onFilesCleared()"
-          ></app-evidence-upload>
-
-          <!-- Glassmorphic loading spinner overlay -->
-          @if (isUploading) {
-            <div
-              class="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center gap-3 px-4 rounded-xl border border-slate-100 animate-in fade-in duration-200"
-            >
-              <div
-                class="w-5 h-5 rounded-full border-2 border-emerald-200 border-t-emerald-600 animate-spin shrink-0"
-              ></div>
-              <span class="text-xs font-bold text-slate-600">กำลังประมวลผลไฟล์หลักฐาน...</span>
-            </div>
-          }
-        </div>
-      </div>
-
-      <!-- Footer Info -->
-      @if (score() === 5 && fileCount() === 0) {
-        <div class="px-5 py-3 bg-amber-50 border-t border-amber-100 flex items-center gap-2">
-          <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
-          <span class="text-xs font-semibold text-amber-700"
-            >คำเตือน: ต้องแนบหลักฐานอย่างน้อย 1 ไฟล์ สำหรับระดับคะแนนเต็ม (5)</span
-          >
-        </div>
-      }
-
-      <app-confirm-dialog
-        [open]="showClearFilesConfirm"
-        title="ยืนยันการลบไฟล์หลักฐาน"
-        message="คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานทั้งหมดในข้อนี้?"
-        variant="danger"
-        confirmLabel="ลบทั้งหมด"
-        cancelLabel="ยกเลิก"
-        (confirm)="confirmClearFiles()"
-        (cancel)="showClearFilesConfirm = false"
-      ></app-confirm-dialog>
-    </div>
-  `,
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-    `,
-  ],
+  templateUrl: './assessment-card.html',
+  styleUrl: './assessment-card.css',
 })
 export class AssessmentCardComponent {
   private uploadService = inject(UploadService);
@@ -175,6 +35,7 @@ export class AssessmentCardComponent {
   readonly description = input<string>('');
   readonly implementationStatus = model<string>('none');
   readonly score = model<number | null>(null);
+  readonly maxScore = input<number>(4);
   readonly details = model<string>('');
   readonly fileCount = model<number>(0);
 
@@ -186,7 +47,7 @@ export class AssessmentCardComponent {
   implementationStates = [
     {
       value: 'none',
-      label: 'ยังไม่มีการดำเนินการ',
+      label: 'ยังไม่ดำเนินการ',
       icon: 'fa-solid fa-circle-xmark',
       color: 'slate',
     },
@@ -221,25 +82,25 @@ export class AssessmentCardComponent {
   onStateChange(value: string) {
     this.implementationStatus.set(value);
     const current = this.score();
+    const max = this.maxScore() > 0 ? this.maxScore() : 4;
     if (value === 'none') {
       this.score.set(0);
     } else if (value === 'partial') {
-      if (current === null || current < 1 || current > 3) {
-        this.score.set(2);
+      if (current === null || current <= 0 || current >= max) {
+        this.score.set(Number((max / 2).toFixed(4)));
       }
     } else if (value === 'complete') {
-      if (current === null || current < 4) {
-        this.score.set(4);
-      }
+      this.score.set(max);
     }
     this.emitChange();
   }
 
   onScoreChange(value: number) {
     this.score.set(value);
+    const max = this.maxScore() > 0 ? this.maxScore() : 4;
     if (value <= 0) {
       this.implementationStatus.set('none');
-    } else if (value <= 3) {
+    } else if (value < max) {
       this.implementationStatus.set('partial');
     } else {
       this.implementationStatus.set('complete');

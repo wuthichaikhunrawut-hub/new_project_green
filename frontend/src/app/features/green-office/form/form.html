@@ -1,4 +1,4 @@
-<div class="container-fluid p-4 animate-in">
+<div class="go-page animate-in">
   <!-- Loading State -->
   @if (isLoading) {
     <div class="d-flex flex-column align-items-center justify-content-center py-5 gap-3" style="min-height: 45vh">
@@ -12,262 +12,195 @@
     <div class="d-flex flex-column align-items-center justify-content-center py-5 gap-3" style="min-height: 45vh">
       <i class="fa-solid fa-circle-exclamation text-danger fs-1"></i>
       <p class="text-dark fw-bold mb-0">{{ errorMsg }}</p>
-      <button type="button" (click)="loadCriteria()" class="btn btn-primary rounded-pill px-4">
-        <i class="fa-solid fa-rotate-right me-2"></i>ลองใหม่
+      <button type="button" (click)="loadCriteria()" class="go-btn go-btn-primary">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>ลองใหม่</span>
       </button>
     </div>
   }
 
   @if (!isLoading && !errorMsg) {
-    <!-- ── Standard Page Header ── -->
+    <!-- ── Standard Page Header (Global CSS from _layouts.css) ── -->
     <div class="page-header mb-4">
       <div class="page-header-left">
         <h2 class="page-title">แบบประเมินตนเอง</h2>
         <p class="page-subtitle mb-0">
-          ประเมินความพร้อมขององค์กรตามเกณฑ์ Green Office ประจำปี 2569 ทั้ง {{ categories.length || 6 }} หมวดหลัก
+          เกณฑ์สำนักงานสีเขียว (Green Office) ประจำปี 2569 • {{ categories.length || 6 }} หมวดหลัก
         </p>
       </div>
 
-      <div class="page-actions d-flex flex-wrap gap-2 align-items-center">
-        <button
-          type="button"
-          (click)="saveProgress()"
-          class="btn btn-outline-secondary rounded-pill px-3"
-        >
-          <i class="fa-regular fa-floppy-disk me-2"></i>บันทึกฉบับร่าง
+      <div class="page-actions">
+        <button type="button" (click)="analyzeAI()" class="go-btn go-btn-ai">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>วิเคราะห์จุดอ่อน AI</span>
         </button>
 
-        <button
-          type="button"
-          (click)="downloadPDF()"
-          class="btn btn-outline-secondary rounded-pill px-3"
-        >
-          <i class="fa-regular fa-file-pdf me-2 text-danger"></i>ส่งออก PDF
+        <button type="button" (click)="downloadPDF()" class="go-btn">
+          <i class="fa-regular fa-file-pdf text-danger"></i>
+          <span>ส่งออก PDF</span>
         </button>
 
-        <button
-          type="button"
-          (click)="submitAssessment()"
-          class="btn btn-primary shadow-sm rounded-pill px-4"
-        >
-          <i class="fa-solid fa-paper-plane me-2"></i>ส่งแบบประเมิน
+        <button type="button" (click)="saveProgress()" class="go-btn">
+          <i class="fa-regular fa-floppy-disk"></i>
+          <span>บันทึกฉบับร่าง</span>
+          @if (hasUnsavedChanges()) {
+            <span class="go-unsaved-dot" title="มีการแก้ไขที่ยังไม่บันทึก"></span>
+          }
         </button>
-      </div>
-    </div>
 
-    <!-- ── Compact Top Score & AI Summary Strip ── -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-      <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <div
-            class="w-12 h-12 rounded-circle border-2 border-emerald-200 bg-emerald-50 d-flex align-items-center justify-content-center shrink-0"
-          >
-            <span class="fw-bold text-emerald-700 fs-5 tabular-nums">{{ totalScore }}</span>
-          </div>
-          <div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <span class="fw-bold text-dark text-sm">คะแนนประเมินรวมทั้งหมด</span>
-              <span [class]="'px-2.5 py-0.5 rounded-pill text-xs fw-bold border ' + levelClass">
-                ระดับ: {{ assessmentLevel }}
-              </span>
-            </div>
-            <div class="text-xs text-muted mt-0.5">
-              คะแนนเต็ม 100 คะแนน (เกณฑ์ผ่านขั้นต่ำ 60 คะแนน)
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          (click)="analyzeAI()"
-          class="btn btn-outline-success btn-sm rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2"
-        >
-          <i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI ช่วยวิเคราะห์จุดอ่อน
+        <button type="button" (click)="submitAssessment()" class="go-btn go-btn-primary">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>ส่งแบบประเมิน</span>
         </button>
       </div>
     </div>
 
-    <!-- ── Main Layout Grid (Sticky Compact Category Nav + Wide Question Area) ── -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- ── LEFT CATEGORY NAV (Compact & Sticky — all 6 categories visible at once) ── -->
-      <div
-        class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-4"
-        style="max-height: calc(100vh - 100px); overflow-y: auto"
-      >
-        <!-- Category Navigation -->
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div class="card-header bg-white border-bottom px-4 py-3">
-            <span class="text-xs fw-bold text-uppercase tracking-wider text-muted">
-              หมวดการประเมิน ({{ categories.length }})
-            </span>
-          </div>
-          <div class="p-2 flex flex-col gap-1">
-            @for (cat of categories; track cat) {
-              <button
-                type="button"
-                (click)="selectCategory(cat.id)"
-                class="w-full text-left px-3 py-2.5 rounded-3 transition-all group flex flex-col gap-1.5 border-0"
-                [class.bg-emerald-50]="activeCategory === cat.id"
-                [class.bg-transparent]="activeCategory !== cat.id"
-                [class.hover:bg-slate-50]="activeCategory !== cat.id"
-                [style.border-left]="activeCategory === cat.id ? '3px solid var(--color-primary)' : '3px solid transparent'"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span
-                    class="text-xs fw-semibold leading-snug"
-                    [class.text-emerald-700]="activeCategory === cat.id"
-                    [class.text-slate-700]="activeCategory !== cat.id"
-                  >
-                    {{ cat.title }}
-                  </span>
-                  @if (cat.status === 'completed') {
-                    <i class="fa-solid fa-circle-check text-emerald-600 text-xs shrink-0"></i>
-                  }
-                  @if (cat.status === 'in-progress') {
-                    <span class="w-2 h-2 rounded-circle bg-amber-400 shrink-0"></span>
-                  }
-                </div>
+    <!-- ── Single-Column Focused Assessment Workspace ── -->
+    <div class="go-main">
+      <!-- Unified Control Header: Category Dropdown + Inline Score + Sub-Category Tabs -->
+      <div class="go-category-header">
+        <div class="go-category-top">
+          <!-- Category Dropdown Selector -->
+          <div class="go-dropdown-wrap" (click)="$event.stopPropagation()">
+            <button
+              type="button"
+              class="go-dropdown-trigger"
+              [class.open]="categoryDropdownOpen()"
+              (click)="toggleCategoryDropdown($event)"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="categoryDropdownOpen()"
+            >
+              <span class="go-dropdown-badge">{{ activeCategory }}</span>
+              <div class="go-dropdown-text">
+                <span class="go-dropdown-label">
+                  หมวดที่ {{ activeCategory }} จาก {{ categories.length }} • คืบหน้า {{ activeCategoryData.progress }}%
+                </span>
+                <span class="go-dropdown-value">{{ getShortCategoryTitle(activeCategoryTitle) }}</span>
+              </div>
+              <i
+                class="fa-solid fa-chevron-down go-dropdown-caret"
+                [class.rotated]="categoryDropdownOpen()"
+              ></i>
+            </button>
 
-                <div class="flex items-center gap-2">
-                  <div class="flex-1 bg-slate-100 rounded-pill overflow-hidden" style="height: 5px">
-                    <div
-                      class="h-full transition-all duration-500 rounded-pill"
-                      [class.bg-emerald-600]="cat.progress === 100"
-                      [class.bg-amber-400]="cat.progress > 0 && cat.progress < 100"
-                      [class.bg-slate-200]="cat.progress === 0"
-                      [style.width.%]="cat.progress"
-                    ></div>
-                  </div>
-                  <span
-                    class="text-[11px] fw-bold tabular-nums"
-                    [class.text-emerald-700]="cat.progress === 100"
-                    [class.text-amber-600]="cat.progress > 0 && cat.progress < 100"
-                    [class.text-slate-400]="cat.progress === 0"
+            @if (categoryDropdownOpen()) {
+              <div class="go-dropdown-menu" role="listbox" aria-label="เลือกหมวดการประเมิน">
+                @for (cat of categories; track cat.id) {
+                  <button
+                    type="button"
+                    role="option"
+                    [attr.aria-selected]="activeCategory === cat.id"
+                    (click)="selectCategoryFromDropdown(cat.id)"
+                    class="go-nav-item"
+                    [class.active]="activeCategory === cat.id"
+                    [class.completed]="cat.status === 'completed'"
                   >
-                    {{ cat.progress }}%
-                  </span>
-                </div>
-              </button>
+                    <span class="go-nav-index">
+                      @if (cat.status === 'completed' && activeCategory !== cat.id) {
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                      } @else {
+                        {{ cat.id }}
+                      }
+                    </span>
+                    <span class="go-nav-title">{{ getShortCategoryTitle(cat.title) }}</span>
+                    <span class="go-nav-pct">{{ cat.progress }}%</span>
+                  </button>
+                }
+              </div>
             }
           </div>
-        </div>
-      </div>
 
-      <!-- ── RIGHT CONTENT AREA ── -->
-      <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
-        <!-- Current Category Header -->
-        <div
-          class="bg-white rounded-2xl shadow-sm border border-slate-200 px-8 py-6 flex items-center justify-between"
-        >
-          <div class="flex items-center gap-5">
-            <div
-              class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm"
-            >
-              <i class="fa-solid fa-list-check text-2xl"></i>
+          <!-- Inline Compact Score Summary -->
+          <div class="go-score-summary">
+            <div class="go-score-metric">
+              <span class="go-metric-label">คะแนนหมวดนี้</span>
+              <span class="go-metric-val">
+                {{ activeCategoryData.currentScore }}
+                <span class="go-metric-max">/ {{ activeCategoryData.totalWeight }}</span>
+              </span>
             </div>
-            <div>
-              <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
-                หมวดที่กำลังประเมิน
-              </p>
-              <h2 class="text-xl font-black text-slate-900 leading-tight">
-                {{ activeCategoryTitle }}
-              </h2>
-            </div>
-          </div>
 
-          <div class="text-right hidden sm:block">
-            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
-              คะแนนหมวดนี้
-            </p>
-            <p class="text-2xl font-black text-emerald-600">
-              {{ activeCategoryData.currentScore }}
-              <span class="text-slate-300 text-sm font-bold"
-                >/ {{ activeCategoryData.totalWeight }}</span
-              >
-            </p>
+            <div class="go-score-divider"></div>
+
+            <div class="go-score-metric">
+              <span class="go-metric-label">คะแนนรวม (ผ่าน 60)</span>
+              <span class="go-metric-val go-metric-total">
+                {{ totalScore }}
+                <span class="go-metric-max">/ 100</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        <!-- Sub-Category Tabs -->
-        <div class="d-flex flex-wrap align-items-center gap-2">
+        <!-- Clean Underline Sub-Category Tabs -->
+        <div class="go-tabs" role="tablist" aria-label="หัวข้อย่อย">
           @for (sub of subCategories; track sub) {
             <button
               type="button"
+              role="tab"
+              [attr.aria-selected]="activeSubCategory === sub"
               (click)="selectSubCategory(sub)"
-              class="btn btn-sm rounded-pill px-4"
-              [class.btn-primary]="activeSubCategory === sub"
-              [class.shadow-sm]="activeSubCategory === sub"
-              [class.btn-outline-secondary]="activeSubCategory !== sub"
+              class="go-tab"
+              [class.active]="activeSubCategory === sub"
             >
-              หัวข้อที่ {{ sub }}
+              หัวข้อ {{ sub }}
             </button>
           }
         </div>
+      </div>
 
-        <!-- Assessment Question Cards -->
-        <div class="flex flex-col gap-6">
-          @for (q of filteredQuestions; track q; let i = $index) {
-            <app-assessment-card
-              [questionId]="q.id"
-              [detailId]="q.detailId"
-              [title]="q.title"
-              [description]="q.description"
-              [implementationStatus]="q.implementationStatus"
-              [score]="q.score"
-              [details]="q.details"
-              [fileCount]="q.fileCount"
-              (changed)="onCardChanged(i, $event)"
-            ></app-assessment-card>
+      <!-- Assessment Question Cards -->
+      <div class="go-questions">
+        @for (q of filteredQuestions; track q; let i = $index) {
+          <app-assessment-card
+            [questionId]="q.id"
+            [detailId]="q.detailId"
+            [title]="q.title"
+            [description]="q.description"
+            [implementationStatus]="q.implementationStatus"
+            [score]="q.score"
+            [maxScore]="q.max_score"
+            [details]="q.details"
+            [fileCount]="q.fileCount"
+            (changed)="onCardChanged(i, $event)"
+          ></app-assessment-card>
+        }
+      </div>
+
+      <!-- Minimal Bottom Stepper -->
+      <div class="go-footer-nav">
+        <button
+          type="button"
+          (click)="prevSubCategory()"
+          [disabled]="activeCategory === 1 && subCategories.indexOf(activeSubCategory) === 0"
+          class="go-btn"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>ย้อนกลับ</span>
+        </button>
+
+        <div class="go-footer-progress hidden sm:flex">
+          @for (cat of categories; track cat) {
+            <span
+              class="go-step-dot"
+              [class.active]="activeCategory === cat.id"
+              [class.completed]="cat.status === 'completed' && activeCategory !== cat.id"
+            ></span>
           }
         </div>
 
-        <!-- Pagination Navigation -->
-        <div
-          class="card border-0 shadow-sm rounded-4 px-4 py-3 d-flex flex-row align-items-center justify-content-between mt-2"
+        <button
+          type="button"
+          (click)="nextSubCategory()"
+          [disabled]="
+            activeCategory === categories.length &&
+            subCategories.indexOf(activeSubCategory) === subCategories.length - 1
+          "
+          class="go-btn go-btn-primary"
         >
-          <button
-            type="button"
-            (click)="prevSubCategory()"
-            [disabled]="activeCategory === 1 && subCategories.indexOf(activeSubCategory) === 0"
-            class="btn btn-outline-secondary rounded-pill px-4"
-          >
-            <i class="fa-solid fa-arrow-left me-2"></i>ย้อนกลับ
-          </button>
-
-          <div class="hidden xl:flex items-center gap-4">
-            <div class="flex flex-col items-center">
-              <span class="text-[11px] fw-bold text-uppercase tracking-wider text-muted mb-1"
-                >ความคืบหน้าภาพรวม</span
-              >
-              <div class="flex items-center gap-2">
-                @for (cat of categories; track cat) {
-                  <div
-                    [class]="
-                      'w-2 h-2 rounded-full transition-all ' +
-                      (activeCategory === cat.id
-                        ? 'w-6 bg-emerald-600'
-                        : cat.status === 'completed'
-                          ? 'bg-emerald-200'
-                          : 'bg-slate-200')
-                    "
-                  ></div>
-                }
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            (click)="nextSubCategory()"
-            [disabled]="
-              activeCategory === categories.length &&
-              subCategories.indexOf(activeSubCategory) === subCategories.length - 1
-            "
-            class="btn btn-primary rounded-pill px-4 shadow-sm"
-          >
-            ถัดไป<i class="fa-solid fa-arrow-right ms-2"></i>
-          </button>
-        </div>
+          <span>ถัดไป</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
       </div>
     </div>
 
@@ -363,11 +296,48 @@
           </div>
 
           <!-- Modal Footer -->
-          <div class="px-5 py-3 border-top bg-light d-flex justify-content-end">
+          <div
+            class="px-5 py-3 border-top bg-light d-flex align-items-center justify-content-between flex-wrap gap-2"
+          >
+            <div class="d-flex align-items-center gap-2">
+              @if (!aiLoading && aiResult) {
+                <button
+                  type="button"
+                  (click)="copyAIAnalysis()"
+                  class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2"
+                >
+                  @if (aiCopied) {
+                    <i class="fa-solid fa-check text-success"></i>
+                    <span>คัดลอกแล้ว</span>
+                  } @else {
+                    <i class="fa-regular fa-copy"></i>
+                    <span>คัดลอกข้อความ</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  (click)="downloadAIAnalysisPDF()"
+                  [disabled]="aiExporting"
+                  class="btn btn-outline-success btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2"
+                >
+                  @if (aiExporting) {
+                    <span
+                      class="spinner-border spinner-border-sm"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    <span>กำลังสร้าง PDF...</span>
+                  } @else {
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>ส่งออก PDF</span>
+                  }
+                </button>
+              }
+            </div>
             <button
               type="button"
               (click)="showAIModal = false"
-              class="btn btn-primary rounded-pill px-4"
+              class="btn btn-primary rounded-pill px-4 ms-auto"
             >
               เข้าใจแล้ว
             </button>
@@ -377,3 +347,81 @@
     }
   }
 </div>
+
+<!-- Unsaved Changes Confirmation Modal -->
+@if (showUnsavedModal()) {
+  <div class="go-unsaved-backdrop" (click)="cancelLeave()">
+    <div
+      class="go-unsaved-panel"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="unsaved-modal-title"
+    >
+      <button
+        type="button"
+        class="go-unsaved-close"
+        (click)="cancelLeave()"
+        [disabled]="isSavingBeforeLeave()"
+        aria-label="ปิดหน้าต่าง"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="go-unsaved-content">
+        <div class="go-unsaved-icon">
+          <i class="fa-solid fa-floppy-disk"></i>
+        </div>
+
+        <h5 id="unsaved-modal-title" class="go-unsaved-title">
+          ยังไม่ได้บันทึกคะแนนประเมิน
+        </h5>
+
+        <p class="go-unsaved-body">
+          คะแนนหรือรายละเอียดที่แก้ไขไว้จะไม่ถูกเก็บหากออกจากหน้านี้
+          ต้องการบันทึกฉบับร่างก่อนหรือไม่?
+        </p>
+
+        <div class="go-unsaved-actions">
+          <button
+            type="button"
+            (click)="confirmSaveAndLeave()"
+            [disabled]="isSavingBeforeLeave()"
+            class="go-unsaved-btn-primary"
+          >
+            @if (isSavingBeforeLeave()) {
+              <span
+                class="spinner-border spinner-border-sm"
+                role="status"
+                aria-hidden="true"
+              ></span>
+              <span>กำลังบันทึก...</span>
+            } @else {
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>บันทึกฉบับร่างแล้วออก</span>
+            }
+          </button>
+
+          <div class="go-unsaved-secondary-row">
+            <button
+              type="button"
+              (click)="cancelLeave()"
+              [disabled]="isSavingBeforeLeave()"
+              class="go-unsaved-btn-ghost"
+            >
+              อยู่หน้านี้ต่อ
+            </button>
+            <button
+              type="button"
+              (click)="confirmLeaveWithoutSaving()"
+              [disabled]="isSavingBeforeLeave()"
+              class="go-unsaved-btn-discard"
+            >
+              ออกโดยไม่บันทึก
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
