@@ -173,7 +173,10 @@ export class GreenOfficeFormComponent implements OnInit {
         description: item.description || '',
         implementationStatus:
           detail.self_score >= 4 ? 'complete' : detail.self_score >= 1 ? 'partial' : 'none',
-        score: detail.self_score || null,
+        // 0 is a legitimately-answered score (e.g. "not done" or an unselected 7.2 activity),
+        // not "unanswered" — must stay null only when truly absent, same bug class as
+        // recalculateProgress() below.
+        score: detail.self_score ?? null,
         details: detail.applicant_comment || '',
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
         status: detail.self_score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
@@ -443,7 +446,10 @@ export class GreenOfficeFormComponent implements OnInit {
       const cat = this.categories[catIndex];
       const questions = this.allQuestions[cat.id] ?? [];
 
-      const answeredCount = questions.filter((q) => q.score !== null && q.score > 0).length;
+      // score !== null only — 0 is a legitimately answered value (e.g. "ยังไม่มีการดำเนินการ" on
+      // 7.1, or an explicitly-unselected 7.2 activity), not "unanswered"; must match
+      // recalculateAllCategoriesProgress() above, which already gets this right.
+      const answeredCount = questions.filter((q) => q.score !== null).length;
       cat.progress =
         questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 

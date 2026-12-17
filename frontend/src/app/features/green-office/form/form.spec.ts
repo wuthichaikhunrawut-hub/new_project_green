@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
 
 import { GreenOfficeFormComponent } from './form';
 import { AssessmentDataService } from '../services/assessment-data.service';
@@ -214,5 +215,78 @@ describe('GreenOfficeFormComponent — show72IncompleteWarning', () => {
     component.category7MinRequired = 3;
     component.allQuestions = { 7: [activity('7.2.1', null)] };
     expect(component.show72IncompleteWarning).toBe(false);
+  });
+});
+
+// Regression test for an E2E-discovered bug: recalculateProgress() required "score !== null &&
+// score > 0" to count a question as answered, so a criterion legitimately scored 0 (e.g.
+// "ยังไม่มีการดำเนินการ" on 7.1, or a 7.2 activity explicitly unselected via the checkbox toggle,
+// which the backend requires to be an explicit 0 rather than left null) could never push a
+// category's progress to 100%, permanently blocking submitAssessment() for any applicant whose
+// answers legitimately include a 0. recalculateAllCategoriesProgress() already used the correct
+// "score !== null" check; recalculateProgress() (run on every live edit) must match it.
+describe('GreenOfficeFormComponent — 0 is a legitimately-answered score', () => {
+  let component: GreenOfficeFormComponent;
+  let fixture: ComponentFixture<GreenOfficeFormComponent>;
+  let updateDraft: ReturnType<typeof vi.fn>;
+
+  beforeEach(async () => {
+    updateDraft = vi.fn().mockReturnValue(of({}));
+    await TestBed.configureTestingModule({
+      imports: [GreenOfficeFormComponent],
+      providers: [
+        { provide: AssessmentDataService, useValue: { updateDraft } },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } },
+        { provide: HttpClient, useValue: {} },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(GreenOfficeFormComponent);
+    component = fixture.componentInstance;
+  });
+
+  function activity(code: string, score: number | null): any {
+    return {
+      detailId: 1,
+      id: code,
+      title: code,
+      description: '',
+      implementationStatus: 'none',
+      score,
+      details: '',
+      fileCount: 0,
+      status: '',
+      max_score: 12,
+      scoreType: 'ACTIVITY_PICK',
+      allowedValues: [0, 3, 6, 9, 12],
+    };
+  }
+
+  it('reaches 100% progress when every question in the category is explicitly scored 0', () => {
+    component.allQuestions = {
+      7: [activity('7.1', 0), activity('7.2.1', 0), activity('7.2.2', 0), activity('7.2.3', 0)],
+    };
+    component.categories = [
+      { id: 7, title: 'หมวดที่ 7', progress: 0, status: 'pending', totalWeight: 0, currentScore: 0 } as any,
+    ];
+    component.activeCategory = 7;
+
+    component.recalculateProgress();
+
+    expect(component.categories[0].progress).toBe(100);
+    expect(component.categories[0].status).toBe('completed');
+  });
+
+  it('allows submitAssessment() to go through when every category is complete with all-zero scores', () => {
+    component.assessmentId = 14;
+    component.categories = [
+      { id: 1, title: 'หมวดที่ 1', progress: 100, status: 'completed', totalWeight: 25, currentScore: 0 } as any,
+      { id: 7, title: 'หมวดที่ 7', progress: 100, status: 'completed', totalWeight: 0, currentScore: 0 } as any,
+    ];
+    component.allQuestions = { 1: [], 7: [] };
+
+    component.submitAssessment();
+
+    expect(updateDraft).toHaveBeenCalledWith(14, expect.objectContaining({ status: 'SUBMITTED' }));
   });
 });
