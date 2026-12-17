@@ -326,6 +326,22 @@ export class GreenOfficeFormComponent implements OnInit {
     return !!q71 && q71.score !== null && q71.score < 30;
   }
 
+  // Page 69's requirement box: how many of 7.2's 5 activities are currently selected (score > 0)
+  // — same "score > 0 counts as selected" rule as the backend's Category7Breakdown.activitiesSelected().
+  get category7ActivitiesSelected(): number {
+    return (this.allQuestions[7] ?? []).filter(
+      (q) => q.id.startsWith('7.2.') && q.score !== null && q.score > 0,
+    ).length;
+  }
+
+  // RENEWAL applicants who submit with fewer than category7MinRequired activities selected will
+  // score NONE for category 7 (backend's determineCategory7Level, page 69) — warn, don't block,
+  // same non-blocking pattern as showUpgradeWarning above.
+  get show72IncompleteWarning(): boolean {
+    if (this.certificationType !== 'RENEWAL') return false;
+    return this.category7ActivitiesSelected < this.category7MinRequired;
+  }
+
   get activeCategoryTitle(): string {
     const category = this.categories.find((c) => c.id === this.activeCategory);
     return category ? category.title : '';

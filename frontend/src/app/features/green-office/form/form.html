@@ -215,6 +215,19 @@
           </div>
         }
 
+        <!-- 7.2 incomplete-selection warning: non-blocking, shown only when applying for RENEWAL
+             and fewer than category7MinRequired activities are selected -->
+        @if (show72IncompleteWarning) {
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <p class="text-sm text-amber-800 font-medium">
+              เลือกดำเนินการกิจกรรม 7.2 แล้ว {{ category7ActivitiesSelected }} จาก
+              {{ category7MinRequired }} ข้อที่ต้องการขั้นต่ำ — หากยื่นด้วยจำนวนนี้จะยังไม่ได้ระดับ
+              plus/platinum สามารถกรอกและส่งแบบประเมินต่อได้ตามปกติ
+            </p>
+          </div>
+        }
+
         <!-- Assessment Question Cards -->
         @if (isActivityPickGroup) {
           <app-activity-score-picker

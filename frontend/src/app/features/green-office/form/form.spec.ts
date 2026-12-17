@@ -124,3 +124,95 @@ describe('GreenOfficeFormComponent — totalScore', () => {
     expect(component.totalScore).toBe(63.5);
   });
 });
+
+// Non-blocking warning for page 69's 7.2 minimum-selection rule, mirroring showUpgradeWarning's
+// pattern. Submitting below the minimum must still be allowed (backend scores it NONE) — this
+// getter only decides whether to show a warning banner, never whether submit is enabled.
+describe('GreenOfficeFormComponent — show72IncompleteWarning', () => {
+  let component: GreenOfficeFormComponent;
+  let fixture: ComponentFixture<GreenOfficeFormComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GreenOfficeFormComponent],
+      providers: [
+        { provide: AssessmentDataService, useValue: {} },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        { provide: HttpClient, useValue: {} },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(GreenOfficeFormComponent);
+    component = fixture.componentInstance;
+  });
+
+  function activity(code: string, score: number | null): any {
+    return {
+      detailId: 1,
+      id: code,
+      title: code,
+      description: '',
+      implementationStatus: score ? 'implemented' : 'none',
+      score,
+      details: '',
+      fileCount: 0,
+      status: '',
+      max_score: 12,
+      scoreType: 'ACTIVITY_PICK',
+      allowedValues: [0, 3, 6, 9, 12],
+    };
+  }
+
+  it('warns when renewal ครั้งที่ 1 (min 3) has only 2 activities selected', () => {
+    component.certificationType = 'RENEWAL';
+    component.category7MinRequired = 3;
+    component.allQuestions = {
+      7: [
+        activity('7.2.1', 12),
+        activity('7.2.2', 12),
+        activity('7.2.3', null),
+        activity('7.2.4', null),
+        activity('7.2.5', null),
+      ],
+    };
+    expect(component.category7ActivitiesSelected).toBe(2);
+    expect(component.show72IncompleteWarning).toBe(true);
+  });
+
+  it('does not warn when renewal ครั้งที่ 1 (min 3) has exactly 3 activities selected', () => {
+    component.certificationType = 'RENEWAL';
+    component.category7MinRequired = 3;
+    component.allQuestions = {
+      7: [
+        activity('7.2.1', 12),
+        activity('7.2.2', 6),
+        activity('7.2.3', 3),
+        activity('7.2.4', null),
+        activity('7.2.5', null),
+      ],
+    };
+    expect(component.show72IncompleteWarning).toBe(false);
+  });
+
+  it('warns when renewal ครั้งที่ 2 (min 4) has only 3 activities selected', () => {
+    component.certificationType = 'RENEWAL';
+    component.category7MinRequired = 4;
+    component.allQuestions = {
+      7: [
+        activity('7.2.1', 12),
+        activity('7.2.2', 6),
+        activity('7.2.3', 3),
+        activity('7.2.4', null),
+        activity('7.2.5', null),
+      ],
+    };
+    expect(component.show72IncompleteWarning).toBe(true);
+  });
+
+  it('never warns for UPGRADE applicants (they never do 7.2 at all)', () => {
+    component.certificationType = 'UPGRADE';
+    component.category7MinRequired = 3;
+    component.allQuestions = { 7: [activity('7.2.1', null)] };
+    expect(component.show72IncompleteWarning).toBe(false);
+  });
+});
