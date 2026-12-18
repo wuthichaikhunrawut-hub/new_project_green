@@ -34,10 +34,11 @@ pipeline {
                     // `git rev-parse --abbrev-ref HEAD` จะได้ literal "HEAD" ไม่ใช่ชื่อ branch
                     // ต้องอ่านจาก env.GIT_BRANCH ที่ Git SCM step ตั้งให้แทน (รูปแบบปกติคือ
                     // "origin/dev" จึงต้องตัด prefix ก่อนเทียบ)
+                    echo "env.GIT_BRANCH = '${env.GIT_BRANCH}'"
                     def branch = (env.GIT_BRANCH ?: '').replaceFirst('^origin/', '')
                     if (branch && branch != 'dev') {
                         currentBuild.result = 'ABORTED'
-                        error("ข้าม build: อยู่ branch '${branch}' ไม่ใช่ 'dev'")
+                        error("ข้าม build: env.GIT_BRANCH = '${env.GIT_BRANCH}' (ตัด prefix แล้วได้ '${branch}') ไม่ใช่ 'dev'")
                     }
                     env.GIT_COMMIT_SHORT = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
                     env.GIT_COMMIT_MSG   = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
