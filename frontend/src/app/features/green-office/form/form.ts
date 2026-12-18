@@ -203,8 +203,12 @@ export class GreenOfficeFormComponent implements OnInit {
         // recalculateProgress() below. unify-all-roles's snapToValidTier() was dropped here on
         // merge: it returns null for any score <= 0, which collapses a real "0" answer back into
         // "unanswered" — the exact regression this session's fixes (4de4c61/7fa481d/5a/5c/5d) hunt
-        // down. The backend already rejects any self_score outside the valid tier set on save
-        // (ScoreTiers.validateDetailUpdates), so there is no legacy off-tier data left to snap.
+        // down. Re-checked on request: every criterion (1-6, 7.1, each 7.2.x) is already
+        // tier-restricted on save by the backend's single shared dispatcher
+        // (ScoreTiers.validateDetailScoreUpdates -> validateScoreForCriteria, see
+        // ScoreTiers.allowedValuesFor's own doc), so there is no off-tier legacy data for a
+        // frontend-side snap to usefully correct — it would only ever fire on data this system
+        // cannot currently produce.
         score: detail.self_score ?? null,
         details: detail.applicant_comment || '',
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
