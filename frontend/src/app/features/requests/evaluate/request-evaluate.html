@@ -102,7 +102,7 @@
             <div class="info-row">
               <span class="info-label">จำนวนพนักงาน</span>
               <span class="info-val"
-                >{{ request.organization?.number_of_employees ?? '-' | number }} คน</span
+                >{{ (request.organization?.number_of_employees | number) ?? '-' }} คน</span
               >
             </div>
             <div class="info-row">
