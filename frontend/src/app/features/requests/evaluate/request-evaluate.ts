@@ -96,12 +96,18 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
 
   get progressPercent(): number {
     if (!this.request?.details?.length) return 0;
-    const scored = this.request.details.filter((d: any) => Number(d.assessor_score) > 0).length;
+    const scored = this.request.details.filter(
+      (d: any) => d.assessor_score !== null && d.assessor_score !== undefined,
+    ).length;
     return Math.round((scored / this.request.details.length) * 100);
   }
 
   get scoredCount(): number {
-    return this.request?.details?.filter((d: any) => Number(d.assessor_score) > 0).length ?? 0;
+    return (
+      this.request?.details?.filter(
+        (d: any) => d.assessor_score !== null && d.assessor_score !== undefined,
+      ).length ?? 0
+    );
   }
 
   get totalCount(): number {
@@ -376,7 +382,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
       certified_level: finalStatus === 'APPROVED' ? this.getCertificationLevel().level : undefined,
       details: (this.request.details ?? []).map((d: any) => ({
         assessment_detail_id: d.id,
-        assessor_score: d.assessor_score ?? 0,
+        assessor_score: d.assessor_score === null || d.assessor_score === undefined ? null : d.assessor_score,
         auditor_comment: d.auditor_comment,
       })) as any[],
     };

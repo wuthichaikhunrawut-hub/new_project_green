@@ -93,7 +93,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
           criteria_code: d.criteria?.criteria_code,
           criteria_name: d.criteria?.criteria_name ?? 'เกณฑ์',
           category_number: d.criteria?.category_number,
-          assessor_score: d.assessor_score ?? 0,
+          assessor_score: d.assessor_score ?? null,
           max_score: d.criteria?.max_score ?? 5,
           auditor_comment: d.auditor_comment ?? '',
         }));
@@ -265,7 +265,12 @@ export class AssessorCertificationDecisionComponent implements OnInit {
       .saveEvidenceReview(this.requestId, {
         details: this.scoreItems.map((item) => ({
           assessment_detail_id: item.assessment_detail_id,
-          result: item.assessor_score >= item.max_score * 0.5 ? 'PASS' : 'FAIL',
+          result:
+            item.assessor_score === null || item.assessor_score === undefined
+              ? null
+              : item.assessor_score >= item.max_score * 0.5
+                ? 'PASS'
+                : 'FAIL',
           auditor_comment: item.auditor_comment,
           assessor_score: item.assessor_score,
         })),

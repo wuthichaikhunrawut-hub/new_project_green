@@ -63,7 +63,7 @@ export class AssessorEvidenceReviewComponent implements OnInit {
           })),
           comment: d.auditor_comment ?? '',
           result:
-            d.assessor_score > 0
+            d.assessor_score != null && d.assessor_score > 0
               ? 'PASS'
               : d.assessor_score === 0 && d.auditor_comment
                 ? 'FAIL'

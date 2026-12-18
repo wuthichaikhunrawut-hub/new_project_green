@@ -63,7 +63,7 @@ export interface ScoreReviewItem {
   criteria_code?: string;
   criteria_name?: string;
   category_number?: number;
-  assessor_score: number;
+  assessor_score: number | null;
   max_score: number;
   auditor_comment: string;
 }
@@ -71,9 +71,9 @@ export interface ScoreReviewItem {
 export interface SaveEvidenceReviewPayload {
   details: {
     assessment_detail_id: number;
-    result: 'PASS' | 'FAIL';
+    result: 'PASS' | 'FAIL' | null;
     auditor_comment?: string;
-    assessor_score?: number;
+    assessor_score?: number | null;
   }[];
 }
 
@@ -83,7 +83,7 @@ export interface ApproveAssessmentPayload {
   certified_level?: string;
   details?: {
     assessment_detail_id: number;
-    assessor_score: number;
+    assessor_score: number | null;
     auditor_comment?: string;
   }[];
 }

@@ -44,8 +44,8 @@ export interface AssessmentDetail {
   id: number;
   assessment_id: number;
   criteria_id: number;
-  self_score: number;
-  assessor_score: number;
+  self_score: number | null;
+  assessor_score: number | null;
   applicant_comment?: string;
   auditor_comment?: string;
   criteria?: AssessmentCriteria;
