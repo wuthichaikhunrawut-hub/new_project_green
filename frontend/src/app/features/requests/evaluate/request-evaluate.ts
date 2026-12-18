@@ -294,6 +294,16 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
 
   setPassFail(item: any, pass: boolean) {
     const max = Number(item.criteria?.max_score) || 5;
+    const scoreType = item.criteria?.score_type;
+    if (pass && (scoreType === 'NUMERIC_MAX' || scoreType === 'ACTIVITY_PICK')) {
+      // These are org-entered values (7.1's audit score, 7.2.x's activity score), not a
+      // 0-vs-max pass/fail toggle like LEVEL_0_5 — defaulting to max here silently inflated a
+      // real self_score of 0 (e.g. an unselected 7.2 activity) into full marks. Mirror the
+      // organization's own self_score instead; null (never answered) stays untouched.
+      if (item.self_score === null || item.self_score === undefined) return;
+      item.assessor_score = Number(item.self_score);
+      return;
+    }
     item.assessor_score = pass ? max : 0;
   }
 

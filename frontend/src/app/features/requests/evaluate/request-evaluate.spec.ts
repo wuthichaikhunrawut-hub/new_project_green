@@ -114,3 +114,60 @@ describe('RequestEvaluateComponent — assessor-side completeness & null-safety 
     ]);
   });
 });
+
+// Regression tests for the "ผ่าน" quick-button bug found in this session's post-merge E2E: it
+// unconditionally set assessor_score = max_score, which silently inflated a genuinely-0 7.2
+// activity (never selected by the org) to full marks the instant an assessor clicked "ผ่าน" to
+// move fast through the list — a category-7-miscalculation-class bug, confirmed present on
+// origin/dev too. NUMERIC_MAX (7.1) and ACTIVITY_PICK (7.2.x) must mirror the org's own self_score
+// instead of defaulting to max; LEVEL_0_5 (categories 1-6) keeps the original pass=max/fail=0
+// behavior since it has no org-entered self_score of its own to disagree with at this granularity.
+describe('RequestEvaluateComponent.setPassFail — must not inflate a real self_score of 0 (ทาง A)', () => {
+  let component: RequestEvaluateComponent;
+
+  function item(score_type: string, max_score: number, self_score: number | null): any {
+    return { self_score, assessor_score: null, criteria: { score_type, max_score } };
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RequestEvaluateComponent],
+      providers: [
+        { provide: RequestsService, useValue: { getRequestById: vi.fn() } },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        { provide: AuthService, useValue: {} },
+        { provide: HttpClient, useValue: { get: vi.fn().mockReturnValue(of({})) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } },
+      ],
+    }).compileComponents();
+    component = TestBed.createComponent(RequestEvaluateComponent).componentInstance;
+  });
+
+  it('ACTIVITY_PICK (7.2.x): self_score=0 (unselected activity), click ผ่าน → assessor_score stays 0, not 12', () => {
+    const it0 = item('ACTIVITY_PICK', 12, 0);
+    component.setPassFail(it0, true);
+    expect(it0.assessor_score).toBe(0);
+  });
+
+  it('ACTIVITY_PICK (7.2.x): self_score=12, click ผ่าน → assessor_score = 12', () => {
+    const it12 = item('ACTIVITY_PICK', 12, 12);
+    component.setPassFail(it12, true);
+    expect(it12.assessor_score).toBe(12);
+  });
+
+  it('NUMERIC_MAX (7.1): self_score=null (never answered), click ผ่าน → assessor_score left untouched (null)', () => {
+    const it = item('NUMERIC_MAX', 40, null);
+    component.setPassFail(it, true);
+    expect(it.assessor_score).toBeNull();
+  });
+
+  it('LEVEL_0_5 (categories 1-6): click ผ่าน/ไม่ผ่าน still uses max/0 regardless of self_score', () => {
+    const pass = item('LEVEL_0_5', 4, 0);
+    component.setPassFail(pass, true);
+    expect(pass.assessor_score).toBe(4);
+
+    const fail = item('LEVEL_0_5', 4, 4);
+    component.setPassFail(fail, false);
+    expect(fail.assessor_score).toBe(0);
+  });
+});
