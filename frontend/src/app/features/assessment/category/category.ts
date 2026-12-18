@@ -27,7 +27,7 @@ interface Question {
   description?: string;
   status: 'pending' | 'uploaded' | 'rejected' | 'approved';
   files: UploadedFile[];
-  selfScore: number;
+  selfScore: number | null;
   applicantComment: string;
   maxScore: number;
 }
@@ -164,7 +164,7 @@ export class CategoryPageComponent implements OnInit {
         description: criteria.description,
         status: status,
         files: files,
-        selfScore: detail?.self_score || 0,
+        selfScore: detail?.self_score ?? null,
         applicantComment: detail?.applicant_comment || '',
         maxScore: criteria.max_score || 0,
       };
