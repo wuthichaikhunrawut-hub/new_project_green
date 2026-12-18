@@ -4,8 +4,11 @@ pipeline {
     parameters {
         booleanParam(
             name: 'DRY_RUN',
-            defaultValue: false,
-            description: 'true = รันทุก stage ยกเว้น Deploy / Health check / Rollback / ติด tag :latest (ทดสอบ pipeline โดยไม่แตะ production)'
+            defaultValue: true,
+            // default true เพราะ build แรกหลัง Jenkins ยังไม่รู้จัก parameter นี้ (ก่อนรันครั้งแรก)
+            // จะใช้ค่า default เสมอ — ถ้า default เป็น false จะ deploy จริงทันทีโดยไม่มีใครกดยืนยัน
+            // ต้องเข้า "Build with Parameters" แล้วปลดติ๊กเองถึงจะ deploy จริง
+            description: 'true = รันทุก stage ยกเว้น Deploy / Health check / Rollback / ติด tag :latest (ทดสอบ pipeline โดยไม่แตะ production) — default true โดยตั้งใจ ต้องเข้า Build with Parameters แล้วปลดติ๊กเองถึงจะ deploy จริง'
         )
     }
 
@@ -95,6 +98,24 @@ pipeline {
                             script: "docker inspect --format '{{.Image}}' ${CONTAINER_NAME} 2>/dev/null || true",
                             returnStdout: true
                         ).trim()
+
+                        // อ่าน sha tag เดิม (ของ image ที่รันอยู่ก่อนรอบนี้) ไว้ใช้โชว์ในคำสั่งกู้
+                        // ด้วยมือตอน rollback ล้ม — ดีกว่าชี้ไปที่ :latest เฉยๆ เพราะ sha นี้คือ
+                        // "เวอร์ชันที่รันอยู่จริงก่อน deploy รอบนี้" ตรงตัว ถ้าอ่านไม่ได้ (image เดิม
+                        // ถูกลบไปแล้ว ไม่เหลือ RepoTags) ค่อย fallback เป็น latest ตอนใช้งานจริง
+                        env.PREVIOUS_SHA_TAG = currentImageId ? sh(
+                            script: """
+                                docker inspect --format '{{range .RepoTags}}{{println .}}{{end}}' ${currentImageId} 2>/dev/null \
+                                  | grep -v ':latest\$' \
+                                  | grep -v ':pre-pipeline\$' \
+                                  | grep '^${IMAGE_NAME}:' \
+                                  | head -1 \
+                                  | cut -d: -f2 \
+                                  || true
+                            """,
+                            returnStdout: true
+                        ).trim() : ''
+
                         def tagResult = currentImageId
                             ? sh(script: "docker tag ${currentImageId} ${IMAGE_NAME}:pre-pipeline", returnStatus: true)
                             : 1
@@ -210,7 +231,8 @@ pipeline {
             script {
                 if (env.DEPLOY_STARTED == 'true') {
                     sh "docker logs --tail 100 ${CONTAINER_NAME} || true"
-                    def manualRecoveryCmd = "IMAGE_TAG=latest docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}"
+                    def recoveryTag = env.PREVIOUS_SHA_TAG ? env.PREVIOUS_SHA_TAG : 'latest'
+                    def manualRecoveryCmd = "IMAGE_TAG=${recoveryTag} docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}"
                     if (env.PREVIOUS_TAG) {
                         echo "Rollback image กลับไปที่ ${IMAGE_NAME}:${env.PREVIOUS_TAG}"
                         def rollbackStatus = sh(
