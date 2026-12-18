@@ -8,6 +8,9 @@ RUN npm ci --legacy-peer-deps
 
 COPY . .
 
+# จำกัด heap ของ node ตอน build กัน ng build โดน OOM-kill บน VPS ที่แรมแชร์กับ
+# Jenkins/postgres/servants ตัวอื่นอยู่ด้วย (ค่าเริ่มต้นของ node ไม่ตั้งเพดานไว้)
+ENV NODE_OPTIONS=--max-old-space-size=1536
 RUN npm run build -- --configuration production
 
 # Stage 2: Serve with Nginx

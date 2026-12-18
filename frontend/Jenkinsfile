@@ -71,13 +71,16 @@ pipeline {
                 // test runner จริงคือ @angular/build:unit-test (Vitest + jsdom) ไม่ใช่
                 // Karma/Chrome — ยืนยันแล้วว่าไม่มี test ไหนยิง network/XHR จริง รันบน
                 // node:20-alpine เปล่าๆ ได้เลย ไม่ต้องติดตั้งเบราว์เซอร์ใดๆ
+                // ตัด ng build ออกจาก stage นี้ (เคยมีไว้เผื่อดักปัญหา build แต่ซ้ำกับ build
+                // จริงที่เกิดในขั้น Build image อยู่แล้ว ผ่าน Dockerfile) — เจอจริงบน VPS ว่า
+                // รันซ้อนกันสองรอบ (ที่นี่ + ใน Dockerfile) ทำให้ RAM ไม่พอ ng build โดน SIGKILL
                 sh """
                     docker run --rm \
                       --volumes-from ${JENKINS_CONTAINER_NAME} \
                       -v ${NPM_CACHE_VOLUME}:/root/.npm \
                       -w '${WORKSPACE}/frontend' \
                       node:20-alpine \
-                      sh -c 'npm ci --legacy-peer-deps && npx ng test --watch=false && npx ng build --configuration production'
+                      sh -c 'npm ci --legacy-peer-deps && npx ng test --watch=false'
                 """
             }
         }
