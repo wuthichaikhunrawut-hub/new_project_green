@@ -30,8 +30,12 @@ pipeline {
             steps {
                 checkout scm
                 script {
-                    def branch = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
-                    if (branch != 'dev') {
+                    // checkout scm ทำ `git checkout -f <sha>` (detached HEAD) เสมอ —
+                    // `git rev-parse --abbrev-ref HEAD` จะได้ literal "HEAD" ไม่ใช่ชื่อ branch
+                    // ต้องอ่านจาก env.GIT_BRANCH ที่ Git SCM step ตั้งให้แทน (รูปแบบปกติคือ
+                    // "origin/dev" จึงต้องตัด prefix ก่อนเทียบ)
+                    def branch = (env.GIT_BRANCH ?: '').replaceFirst('^origin/', '')
+                    if (branch && branch != 'dev') {
                         currentBuild.result = 'ABORTED'
                         error("ข้าม build: อยู่ branch '${branch}' ไม่ใช่ 'dev'")
                     }
