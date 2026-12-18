@@ -65,34 +65,79 @@ pipeline {
             }
         }
 
-        stage('Build image') {
-            steps {
-                script { env.LAST_STAGE = 'Build image' }
-                dir('frontend') {
-                    sh "docker build -t ${IMAGE_NAME}:${GIT_COMMIT_SHORT} -t ${IMAGE_NAME}:latest ."
-                }
-            }
-        }
-
         stage('Pre-deploy snapshot') {
             steps {
                 script {
                     env.LAST_STAGE = 'Pre-deploy snapshot'
-                    // container เดิมอาจไม่มี sha tag เลย (เช่น deploy ครั้งแรกสุด หรือ deploy
-                    // มือก่อนมี pipeline) — อ้างด้วย tag ตรงๆ ไม่ได้ จึงต้อง tag image ID ปัจจุบัน
-                    // เป็นชื่อคงที่ ":pre-pipeline" ไว้เสมอ ใช้เป็น rollback target ที่แน่นอน
-                    def currentImageId = sh(
-                        script: "docker inspect --format '{{.Image}}' ${CONTAINER_NAME} 2>/dev/null || true",
+                    // อยู่ก่อน Build image เสมอ: snapshot container เดิมไว้ก่อนมี image ใหม่
+                    // เกิดขึ้นในเครื่อง — ให้ snapshot นี้สะท้อนสถานะที่ "รันอยู่จริง" ล้วนๆ
+                    env.PREVIOUS_TAG = ''
+                    def containerId = sh(
+                        script: "docker inspect --format '{{.Id}}' ${CONTAINER_NAME} 2>/dev/null || true",
                         returnStdout: true
                     ).trim()
-                    if (currentImageId) {
-                        sh "docker tag ${currentImageId} ${IMAGE_NAME}:pre-pipeline"
-                        env.PREVIOUS_TAG = 'pre-pipeline'
-                        echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline (ใช้ rollback ถ้า deploy รอบนี้พัง)"
+                    if (containerId) {
+                        def currentImageId = sh(
+                            script: "docker inspect --format '{{.Image}}' ${CONTAINER_NAME} 2>/dev/null || true",
+                            returnStdout: true
+                        ).trim()
+                        def tagResult = currentImageId
+                            ? sh(script: "docker tag ${currentImageId} ${IMAGE_NAME}:pre-pipeline", returnStatus: true)
+                            : 1
+                        if (tagResult == 0) {
+                            env.PREVIOUS_TAG = 'pre-pipeline'
+                            echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline (tag จาก image ID เดิม) ใช้ rollback ถ้า deploy รอบนี้พัง"
+                        } else {
+                            // image ID เดิมถูกลบ/แทนที่ไปแล้ว (เช่นโดน prune มือก่อนมี pipeline)
+                            // แต่ container ยังรันอยู่จริง — commit สถานะปัจจุบันของ container ตรงๆ แทน
+                            echo "image เดิม (${currentImageId ?: 'ไม่พบ'}) ไม่มีอยู่ในเครื่องแล้ว — ลอง docker commit จาก container ที่รันอยู่จริงแทน"
+                            def commitResult = sh(
+                                script: "docker commit --pause=false ${CONTAINER_NAME} ${IMAGE_NAME}:pre-pipeline",
+                                returnStatus: true
+                            )
+                            if (commitResult == 0) {
+                                env.PREVIOUS_TAG = 'pre-pipeline'
+                                echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline ด้วย docker commit ใช้ rollback ถ้า deploy รอบนี้พัง"
+                            } else {
+                                // commit ก็ล้มเหมือนกันถ้า layer เดิมของ image หายไปจริง (ไม่ใช่แค่ unlink
+                                // tag) — ยืนยันแล้วว่าเกิดได้จริงด้วยการจำลองในเครื่อง (commit error:
+                                // "content digest ... not found") ทางออกสุดท้ายที่ไม่ต้องพึ่ง layer เดิม
+                                // เลยคือ export/import ตรงจาก filesystem ของ container ที่รันอยู่ตอนนี้
+                                echo "docker commit ก็ไม่สำเร็จ (layer เดิมหายไปจริง) — ลอง docker export/import แทน (ไม่ต้องพึ่ง image เดิมเลย)"
+                                def exportImportScript = """#!/bin/bash
+set -e
+CMD_JSON=\$(docker inspect --format '{{json .Config.Cmd}}' ${CONTAINER_NAME})
+ENTRYPOINT_JSON=\$(docker inspect --format '{{json .Config.Entrypoint}}' ${CONTAINER_NAME})
+WORKDIR=\$(docker inspect --format '{{.Config.WorkingDir}}' ${CONTAINER_NAME})
+ARGS=()
+[ -n "\$WORKDIR" ] && ARGS+=(--change "WORKDIR \$WORKDIR")
+[ "\$ENTRYPOINT_JSON" != "null" ] && ARGS+=(--change "ENTRYPOINT \$ENTRYPOINT_JSON")
+[ "\$CMD_JSON" != "null" ] && ARGS+=(--change "CMD \$CMD_JSON")
+docker export ${CONTAINER_NAME} | docker import "\${ARGS[@]}" - ${IMAGE_NAME}:pre-pipeline
+"""
+                                def exportResult = sh(script: exportImportScript, returnStatus: true)
+                                if (exportResult == 0) {
+                                    env.PREVIOUS_TAG = 'pre-pipeline'
+                                    echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline ด้วย docker export/import (ใช้ rollback ถ้า deploy รอบนี้พัง)"
+                                } else {
+                                    echo "เตือน: snapshot container เดิมไม่สำเร็จทั้ง 3 วิธี (tag/commit/export) — จะ deploy ต่อแต่ไม่มี image ให้ rollback กลับถ้าพัง"
+                                }
+                            }
+                        }
                     } else {
-                        env.PREVIOUS_TAG = ''
                         echo "ไม่พบ container เดิมที่รันอยู่ (deploy ครั้งแรก?) — ไม่มี image ให้ rollback กลับ"
                     }
+                }
+            }
+        }
+
+        stage('Build image') {
+            steps {
+                script { env.LAST_STAGE = 'Build image' }
+                // ติด tag :<sha> อย่างเดียว — :latest จะขยับให้หลัง Health check ผ่านเท่านั้น
+                // (ไม่งั้น build ที่ยัง deploy ไม่สำเร็จจะกลายเป็น "เวอร์ชันล่าสุด" ผิดๆ)
+                dir('frontend') {
+                    sh "docker build -t ${IMAGE_NAME}:${GIT_COMMIT_SHORT} ."
                 }
             }
         }
@@ -128,6 +173,8 @@ pipeline {
                     if (!healthy) {
                         error("Health check ไม่ผ่านหลัง retry ~90 วินาที")
                     }
+                    // ผ่าน health check แล้วเท่านั้นที่ถือว่าเป็นเวอร์ชัน "ล่าสุดที่ใช้งานได้จริง"
+                    sh "docker tag ${IMAGE_NAME}:${GIT_COMMIT_SHORT} ${IMAGE_NAME}:latest"
                 }
             }
         }
