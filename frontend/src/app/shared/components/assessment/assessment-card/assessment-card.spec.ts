@@ -94,4 +94,47 @@ describe('AssessmentCardComponent — onStateChange / onScoreChange', () => {
       expect(component.score()).toBe(10);
     });
   });
+
+  // statusLabel (the badge shown to the user) used to short-circuit to "เสร็จสมบูรณ์" for ANY
+  // non-null score once a status button had been touched, regardless of maxScore — e.g. 7.1
+  // score=10/40 displayed as complete. It must track the same none/partial/complete thresholds
+  // as onScoreChange above, not just "score !== null && status !== 'none'".
+  describe('statusLabel — must reflect score vs the real maxScore, not just "status !== none"', () => {
+    describe('LEVEL_0_5 (categories 1-6, max_score=4)', () => {
+      beforeEach(() => {
+        fixture.componentRef.setInput('scoreType', 'LEVEL_0_5');
+        fixture.componentRef.setInput('maxScore', 4);
+      });
+
+      it.each([
+        [0, 'ยังไม่เริ่ม'],
+        [1, 'กำลังดำเนินการ'],
+        [2, 'กำลังดำเนินการ'],
+        [3, 'กำลังดำเนินการ'],
+        [4, 'เสร็จสมบูรณ์'],
+      ])('score=%i shows label %s', (v, expected) => {
+        component.onScoreChange(v);
+        expect(component.statusLabel).toBe(expected);
+      });
+    });
+
+    describe('NUMERIC_MAX (7.1, max_score=40)', () => {
+      beforeEach(() => {
+        fixture.componentRef.setInput('scoreType', 'NUMERIC_MAX');
+        fixture.componentRef.setInput('maxScore', 40);
+      });
+
+      it.each([
+        [0, 'ยังไม่เริ่ม'],
+        [10, 'กำลังดำเนินการ'],
+        [40, 'เสร็จสมบูรณ์'],
+      ])(
+        'score=%i shows label %s (previously showed "เสร็จสมบูรณ์" for any non-null score)',
+        (v, expected) => {
+          component.onScoreChange(v);
+          expect(component.statusLabel).toBe(expected);
+        },
+      );
+    });
+  });
 });

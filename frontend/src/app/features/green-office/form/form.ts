@@ -166,13 +166,21 @@ export class GreenOfficeFormComponent implements OnInit {
           `[GreenOfficeForm] criteria ${item.criteria_code ?? item.id} is missing max_score from the API`,
         );
       }
+      // Same none/partial/complete thresholds as assessment-card's onScoreChange/statusLabel —
+      // hardcoded ">=4"/">=1" here used to assume every criterion is LEVEL_0_5 (max=4), which
+      // made 7.1 (max=40) show "complete" on initial load for any self_score >= 4.
+      const implMax = item.max_score ?? (item.score_type === 'LEVEL_0_5' || item.score_type == null ? 4 : null);
       grouped[catNum].push({
         detailId: detail.id,
         id: item.criteria_code || String(item.id),
         title: item.criteria_name,
         description: item.description || '',
         implementationStatus:
-          detail.self_score >= 4 ? 'complete' : detail.self_score >= 1 ? 'partial' : 'none',
+          detail.self_score == null || detail.self_score <= 0
+            ? 'none'
+            : implMax != null && detail.self_score >= implMax
+              ? 'complete'
+              : 'partial',
         // 0 is a legitimately-answered score (e.g. "not done" or an unselected 7.2 activity),
         // not "unanswered" — must stay null only when truly absent, same bug class as
         // recalculateProgress() below.

@@ -202,10 +202,18 @@ export class AssessmentCardComponent {
     },
   ];
 
+  // Must mirror onScoreChange's own none/partial/complete thresholds exactly — this previously
+  // used "score !== null && status !== 'none' => complete" which marked anything short of
+  // maxScore "complete" the moment a status button was touched (e.g. 7.1 score=10 of 40).
   get statusLabel(): string {
+    const score = this.score();
     const implementationStatus = this.implementationStatus();
-    if (this.score() !== null && implementationStatus !== 'none') return 'เสร็จสมบูรณ์';
-    if (implementationStatus !== 'none' || this.details()) return 'กำลังดำเนินการ';
+    const max =
+      this.maxScore() ?? (this.scoreType() === 'LEVEL_0_5' || this.scoreType() === null ? 4 : null);
+    if (score !== null && score > 0 && max != null && score >= max) return 'เสร็จสมบูรณ์';
+    if ((score !== null && score > 0) || implementationStatus !== 'none' || this.details()) {
+      return 'กำลังดำเนินการ';
+    }
     return 'ยังไม่เริ่ม';
   }
 
