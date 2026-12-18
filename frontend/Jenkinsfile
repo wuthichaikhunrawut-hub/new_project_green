@@ -16,13 +16,15 @@ pipeline {
         COMPOSE_FILE    = 'docker-compose.prod.yml'
         HEALTH_URL      = 'http://localhost:3001/'
 
-        // Jenkins' own /var/jenkins_home is a NAMED VOLUME (jenkins_green_office), not a host
-        // bind-mount. `docker` commands here run via the host's docker.sock (sibling
-        // containers, confirmed via `docker inspect jenkins-green-office`), so any -v mount we
-        // add ourselves (below) must use the real HOST path, not the Jenkins-container path.
-        JENKINS_HOME_ON_HOST = '/var/lib/docker/volumes/jenkins_green_office/_data'
-        NPM_CACHE_ON_HOST    = '/var/lib/docker/volumes/jenkins_green_office/_data/caches/greensync-frontend-npm'
-        LAST_GOOD_TAG_FILE   = '/var/lib/docker/volumes/jenkins_green_office/_data/caches/greensync-frontend-last-good-tag'
+        // Jenkins itself runs as the container `jenkins-green-office`, and `sh` steps here run
+        // INSIDE that container. `docker run`/`docker compose`, by contrast, go through the
+        // host's docker.sock to sibling containers managed by the HOST daemon — a brand new
+        // container with none of this container's filesystem. `--volumes-from
+        // jenkins-green-office` fixes that: it attaches the same jenkins_green_office volume
+        // (confirmed via `docker inspect jenkins-green-office`), so $WORKSPACE resolves to the
+        // identical path in both places — no path translation needed at all.
+        JENKINS_CONTAINER_NAME = 'jenkins-green-office'
+        NPM_CACHE_VOLUME       = 'greensync-frontend-npm-cache'
     }
 
     stages {
@@ -30,10 +32,9 @@ pipeline {
             steps {
                 checkout scm
                 script {
-                    // checkout scm ทำ `git checkout -f <sha>` (detached HEAD) เสมอ —
-                    // `git rev-parse --abbrev-ref HEAD` จะได้ literal "HEAD" ไม่ใช่ชื่อ branch
-                    // ต้องอ่านจาก env.GIT_BRANCH ที่ Git SCM step ตั้งให้แทน (รูปแบบปกติคือ
-                    // "origin/dev" จึงต้องตัด prefix ก่อนเทียบ)
+                    env.LAST_STAGE = 'Checkout'
+                    // checkout scm ทำ `git checkout -f <sha>` (detached HEAD) เสมอ — ต้องอ่าน
+                    // branch จาก env.GIT_BRANCH ที่ Git SCM step ตั้งให้ (ปกติเป็น "origin/dev")
                     echo "env.GIT_BRANCH = '${env.GIT_BRANCH}'"
                     def branch = (env.GIT_BRANCH ?: '').replaceFirst('^origin/', '')
                     if (branch && branch != 'dev') {
@@ -42,7 +43,6 @@ pipeline {
                     }
                     env.GIT_COMMIT_SHORT = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
                     env.GIT_COMMIT_MSG   = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
-                    env.HOST_WORKSPACE   = env.WORKSPACE.replaceFirst('^/var/jenkins_home', env.JENKINS_HOME_ON_HOST)
                     echo "Commit: ${env.GIT_COMMIT_SHORT} — ${env.GIT_COMMIT_MSG}"
                 }
             }
@@ -50,15 +50,15 @@ pipeline {
 
         stage('Test') {
             steps {
+                script { env.LAST_STAGE = 'Test' }
                 // test runner จริงคือ @angular/build:unit-test (Vitest + jsdom) ไม่ใช่
                 // Karma/Chrome — ยืนยันแล้วว่าไม่มี test ไหนยิง network/XHR จริง รันบน
                 // node:20-alpine เปล่าๆ ได้เลย ไม่ต้องติดตั้งเบราว์เซอร์ใดๆ
                 sh """
-                    mkdir -p '${NPM_CACHE_ON_HOST}'
                     docker run --rm \
-                      -v '${HOST_WORKSPACE}/frontend:/app' \
-                      -v '${NPM_CACHE_ON_HOST}:/root/.npm' \
-                      -w /app \
+                      --volumes-from ${JENKINS_CONTAINER_NAME} \
+                      -v ${NPM_CACHE_VOLUME}:/root/.npm \
+                      -w '${WORKSPACE}/frontend' \
                       node:20-alpine \
                       sh -c 'npm ci --legacy-peer-deps && npx ng test --watch=false && npx ng build --configuration production'
                 """
@@ -67,6 +67,7 @@ pipeline {
 
         stage('Build image') {
             steps {
+                script { env.LAST_STAGE = 'Build image' }
                 dir('frontend') {
                     sh "docker build -t ${IMAGE_NAME}:${GIT_COMMIT_SHORT} -t ${IMAGE_NAME}:latest ."
                 }
@@ -76,14 +77,21 @@ pipeline {
         stage('Pre-deploy snapshot') {
             steps {
                 script {
-                    env.PREVIOUS_TAG = sh(
-                        script: "docker inspect --format '{{.Config.Image}}' ${CONTAINER_NAME} 2>/dev/null | sed 's/^.*://' || true",
+                    env.LAST_STAGE = 'Pre-deploy snapshot'
+                    // container เดิมอาจไม่มี sha tag เลย (เช่น deploy ครั้งแรกสุด หรือ deploy
+                    // มือก่อนมี pipeline) — อ้างด้วย tag ตรงๆ ไม่ได้ จึงต้อง tag image ID ปัจจุบัน
+                    // เป็นชื่อคงที่ ":pre-pipeline" ไว้เสมอ ใช้เป็น rollback target ที่แน่นอน
+                    def currentImageId = sh(
+                        script: "docker inspect --format '{{.Image}}' ${CONTAINER_NAME} 2>/dev/null || true",
                         returnStdout: true
                     ).trim()
-                    if (env.PREVIOUS_TAG) {
-                        echo "image เดิมที่กำลังรันอยู่: ${IMAGE_NAME}:${env.PREVIOUS_TAG} (เก็บไว้ rollback)"
+                    if (currentImageId) {
+                        sh "docker tag ${currentImageId} ${IMAGE_NAME}:pre-pipeline"
+                        env.PREVIOUS_TAG = 'pre-pipeline'
+                        echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline (ใช้ rollback ถ้า deploy รอบนี้พัง)"
                     } else {
-                        echo "ไม่พบ container เดิมที่รันอยู่ (deploy ครั้งแรก?) — ไม่มี tag ให้ rollback กลับ"
+                        env.PREVIOUS_TAG = ''
+                        echo "ไม่พบ container เดิมที่รันอยู่ (deploy ครั้งแรก?) — ไม่มี image ให้ rollback กลับ"
                     }
                 }
             }
@@ -94,6 +102,12 @@ pipeline {
                 IMAGE_TAG = "${GIT_COMMIT_SHORT}"
             }
             steps {
+                script {
+                    env.LAST_STAGE = 'Deploy'
+                    // ตั้งแต่บรรทัดนี้เป็นต้นไป container production ตัวเดิมถูกแทนที่แล้ว —
+                    // ถ้า build ล้มหลังจุดนี้ต้อง rollback, ถ้าล้มก่อนหน้านี้ production ไม่ถูกแตะ
+                    env.DEPLOY_STARTED = 'true'
+                }
                 sh "docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}"
             }
         }
@@ -101,6 +115,7 @@ pipeline {
         stage('Health check') {
             steps {
                 script {
+                    env.LAST_STAGE = 'Health check'
                     def healthy = false
                     for (int i = 0; i < 18; i++) {
                         def code = sh(
@@ -121,9 +136,8 @@ pipeline {
     post {
         success {
             sh """
-                echo '${GIT_COMMIT_SHORT}' > '${LAST_GOOD_TAG_FILE}'
                 docker images '${IMAGE_NAME}' --format '{{.Tag}}\\t{{.CreatedAt}}' \
-                  | grep -v -e '^latest\\s' \
+                  | grep -v -e '^latest\\s' -e '^pre-pipeline\\s' \
                   | sort -k2 -r \
                   | tail -n +4 \
                   | cut -f1 \
@@ -132,12 +146,16 @@ pipeline {
         }
         failure {
             script {
-                sh "docker logs --tail 100 ${CONTAINER_NAME} || true"
-                if (env.PREVIOUS_TAG) {
-                    echo "Rollback image กลับไปที่ ${IMAGE_NAME}:${env.PREVIOUS_TAG}"
-                    sh(script: "IMAGE_TAG=${env.PREVIOUS_TAG} docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}", returnStatus: true)
+                if (env.DEPLOY_STARTED == 'true') {
+                    sh "docker logs --tail 100 ${CONTAINER_NAME} || true"
+                    if (env.PREVIOUS_TAG) {
+                        echo "Rollback image กลับไปที่ ${IMAGE_NAME}:${env.PREVIOUS_TAG}"
+                        sh(script: "IMAGE_TAG=${env.PREVIOUS_TAG} docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}", returnStatus: true)
+                    } else {
+                        echo "ไม่มี image เดิมให้ rollback (deploy ครั้งแรกสุด) — ต้องแก้ไขเอง (manual intervention)"
+                    }
                 } else {
-                    echo "ไม่มี tag เดิมให้ rollback — ต้องแก้ไขเอง (manual intervention)"
+                    echo "ล้มที่ stage '${env.LAST_STAGE}' ก่อนถึงขั้น Deploy — container production เดิมไม่ถูกแตะเลย ไม่ต้อง rollback"
                 }
             }
         }
