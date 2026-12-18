@@ -1,5 +1,6 @@
 services:
   frontend:
+    image: greensync-frontend-frontend:${IMAGE_TAG:-latest}
     build:
       context: ./frontend
       dockerfile: Dockerfile

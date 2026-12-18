@@ -1,20 +1,139 @@
 pipeline {
     agent any
+
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+        timestamps()
+    }
+
+    environment {
+        COMPOSE_PROJECT = 'greensync-frontend'
+        SERVICE         = 'frontend'
+        CONTAINER_NAME  = 'greensync-frontend-frontend-1'
+        IMAGE_NAME      = 'greensync-frontend-frontend'
+        COMPOSE_FILE    = 'docker-compose.prod.yml'
+        HEALTH_URL      = 'http://localhost:3001/'
+
+        // Jenkins' own /var/jenkins_home is a NAMED VOLUME (jenkins_green_office), not a host
+        // bind-mount. `docker` commands here run via the host's docker.sock (sibling
+        // containers, confirmed via `docker inspect jenkins-green-office`), so any -v mount we
+        // add ourselves (below) must use the real HOST path, not the Jenkins-container path.
+        JENKINS_HOME_ON_HOST = '/var/lib/docker/volumes/jenkins_green_office/_data'
+        NPM_CACHE_ON_HOST    = '/var/lib/docker/volumes/jenkins_green_office/_data/caches/greensync-frontend-npm'
+        LAST_GOOD_TAG_FILE   = '/var/lib/docker/volumes/jenkins_green_office/_data/caches/greensync-frontend-last-good-tag'
+    }
+
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+                script {
+                    def branch = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+                    if (branch != 'dev') {
+                        currentBuild.result = 'ABORTED'
+                        error("ข้าม build: อยู่ branch '${branch}' ไม่ใช่ 'dev'")
+                    }
+                    env.GIT_COMMIT_SHORT = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+                    env.GIT_COMMIT_MSG   = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
+                    env.HOST_WORKSPACE   = env.WORKSPACE.replaceFirst('^/var/jenkins_home', env.JENKINS_HOME_ON_HOST)
+                    echo "Commit: ${env.GIT_COMMIT_SHORT} — ${env.GIT_COMMIT_MSG}"
+                }
             }
         }
-        stage('Docker Build') {
+
+        stage('Test') {
             steps {
-                sh 'docker compose -f docker-compose.prod.yml build --no-cache'
+                // test runner จริงคือ @angular/build:unit-test (Vitest + jsdom) ไม่ใช่
+                // Karma/Chrome — ยืนยันแล้วว่าไม่มี test ไหนยิง network/XHR จริง รันบน
+                // node:20-alpine เปล่าๆ ได้เลย ไม่ต้องติดตั้งเบราว์เซอร์ใดๆ
+                sh """
+                    mkdir -p '${NPM_CACHE_ON_HOST}'
+                    docker run --rm \
+                      -v '${HOST_WORKSPACE}/frontend:/app' \
+                      -v '${NPM_CACHE_ON_HOST}:/root/.npm' \
+                      -w /app \
+                      node:20-alpine \
+                      sh -c 'npm ci --legacy-peer-deps && npx ng test --watch=false && npx ng build --configuration production'
+                """
             }
         }
+
+        stage('Build image') {
+            steps {
+                dir('frontend') {
+                    sh "docker build -t ${IMAGE_NAME}:${GIT_COMMIT_SHORT} -t ${IMAGE_NAME}:latest ."
+                }
+            }
+        }
+
+        stage('Pre-deploy snapshot') {
+            steps {
+                script {
+                    env.PREVIOUS_TAG = sh(
+                        script: "docker inspect --format '{{.Config.Image}}' ${CONTAINER_NAME} 2>/dev/null | sed 's/^.*://' || true",
+                        returnStdout: true
+                    ).trim()
+                    if (env.PREVIOUS_TAG) {
+                        echo "image เดิมที่กำลังรันอยู่: ${IMAGE_NAME}:${env.PREVIOUS_TAG} (เก็บไว้ rollback)"
+                    } else {
+                        echo "ไม่พบ container เดิมที่รันอยู่ (deploy ครั้งแรก?) — ไม่มี tag ให้ rollback กลับ"
+                    }
+                }
+            }
+        }
+
         stage('Deploy') {
+            environment {
+                IMAGE_TAG = "${GIT_COMMIT_SHORT}"
+            }
             steps {
-                sh 'docker compose -f docker-compose.prod.yml down'
-                sh 'docker compose -f docker-compose.prod.yml up -d'
+                sh "docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}"
+            }
+        }
+
+        stage('Health check') {
+            steps {
+                script {
+                    def healthy = false
+                    for (int i = 0; i < 18; i++) {
+                        def code = sh(
+                            script: "curl -s -o /dev/null -w '%{http_code}' ${HEALTH_URL} || true",
+                            returnStdout: true
+                        ).trim()
+                        if (code == '200') { healthy = true; break }
+                        sleep(time: 5, unit: 'SECONDS')
+                    }
+                    if (!healthy) {
+                        error("Health check ไม่ผ่านหลัง retry ~90 วินาที")
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            sh """
+                echo '${GIT_COMMIT_SHORT}' > '${LAST_GOOD_TAG_FILE}'
+                docker images '${IMAGE_NAME}' --format '{{.Tag}}\\t{{.CreatedAt}}' \
+                  | grep -v -e '^latest\\s' \
+                  | sort -k2 -r \
+                  | tail -n +4 \
+                  | cut -f1 \
+                  | xargs -r -I{} docker rmi '${IMAGE_NAME}:{}' || true
+            """
+        }
+        failure {
+            script {
+                sh "docker logs --tail 100 ${CONTAINER_NAME} || true"
+                if (env.PREVIOUS_TAG) {
+                    echo "Rollback image กลับไปที่ ${IMAGE_NAME}:${env.PREVIOUS_TAG}"
+                    sh(script: "IMAGE_TAG=${env.PREVIOUS_TAG} docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}", returnStatus: true)
+                } else {
+                    echo "ไม่มี tag เดิมให้ rollback — ต้องแก้ไขเอง (manual intervention)"
+                }
             }
         }
     }
