@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -29,6 +37,7 @@ export class SubscriptionComponent implements OnInit {
   private authService = inject(AuthService);
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   activeTab: 'plans' | 'quotas' | 'billing' = 'plans';
   billingCycle: 'monthly' | 'yearly' = 'monthly';
@@ -60,6 +69,23 @@ export class SubscriptionComponent implements OnInit {
 
   ngOnInit() {
     this.loadData();
+    this.userSubService.quotaUpdated$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.refreshQuotas();
+      });
+  }
+
+  refreshQuotas() {
+    this.userSubService
+      .getMyQuotas()
+      .pipe(catchError(() => of(null)))
+      .subscribe((quotas) => {
+        if (Array.isArray(quotas)) {
+          this.quotas = quotas;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   loadData() {

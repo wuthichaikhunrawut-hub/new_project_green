@@ -121,6 +121,12 @@ export class HeaderComponent implements OnInit {
       .subscribe((count) => {
         this.unreadNotifications.set(count);
       });
+
+    this.userSubscriptionsService.quotaUpdated$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.fetchAiQuota();
+      });
   }
 
   private updateCurrentPageTitle(): void {
@@ -145,12 +151,23 @@ export class HeaderComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (quotas) => {
-          const aiQuota = (quotas || []).find(
-            (q: any) => String(q.feature_code || '').toUpperCase() === 'AI_SCAN',
+          const list = quotas || [];
+          const aiQuotas = list.filter((q: any) =>
+            ['AI_SCAN', 'AI_ASSISTANCE'].includes(String(q.feature_code || '').toUpperCase()),
           );
-          if (aiQuota) {
-            this.aiQuotaUsed.set(Number(aiQuota.used ?? 0));
-            this.aiQuotaLimit.set(Number(aiQuota.limit ?? 0));
+          if (aiQuotas.length > 0) {
+            const isUnlimited = (limit: number) => limit === 0 || limit >= 999999;
+            const totalUsed = aiQuotas.reduce((sum: number, q: any) => sum + Number(q.used ?? 0), 0);
+            const allUnlimited = aiQuotas.every((q: any) => isUnlimited(Number(q.limit ?? 0)));
+            const totalLimit = allUnlimited
+              ? 0
+              : aiQuotas.reduce(
+                  (sum: number, q: any) =>
+                    sum + (isUnlimited(Number(q.limit ?? 0)) ? 0 : Number(q.limit ?? 0)),
+                  0,
+                );
+            this.aiQuotaUsed.set(totalUsed);
+            this.aiQuotaLimit.set(totalLimit);
           } else {
             this.aiQuotaUsed.set(null);
             this.aiQuotaLimit.set(null);
