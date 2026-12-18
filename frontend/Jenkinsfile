@@ -1,6 +1,14 @@
 pipeline {
     agent any
 
+    parameters {
+        booleanParam(
+            name: 'DRY_RUN',
+            defaultValue: false,
+            description: 'true = รันทุก stage ยกเว้น Deploy / Health check / Rollback / ติด tag :latest (ทดสอบ pipeline โดยไม่แตะ production)'
+        )
+    }
+
     options {
         disableConcurrentBuilds()
         timeout(time: 30, unit: 'MINUTES')
@@ -14,7 +22,12 @@ pipeline {
         CONTAINER_NAME  = 'greensync-frontend-frontend-1'
         IMAGE_NAME      = 'greensync-frontend-frontend'
         COMPOSE_FILE    = 'docker-compose.prod.yml'
-        HEALTH_URL      = 'http://localhost:3001/'
+        // health check รันผ่าน --network container:<ชื่อ> (แชร์ network namespace ตรงกับ
+        // container) ไม่ใช่ผ่าน port ที่ publish ออก host (3001) — ต้องใช้พอร์ตภายในจริงของ
+        // nginx ในคอนเทนเนอร์ (8080) ตามที่ VPS inspect ยืนยันไว้ (mapping คือ 3001:8080)
+        HEALTH_URL      = 'http://localhost:8080/'
+        // pin เวอร์ชันเพื่อไม่ให้ :latest ของ image นี้เปลี่ยนพฤติกรรมเองโดยไม่รู้ตัว
+        CURL_IMAGE      = 'curlimages/curl:8.24.0'
 
         // Jenkins itself runs as the container `jenkins-green-office`, and `sh` steps here run
         // INSIDE that container. `docker run`/`docker compose`, by contrast, go through the
@@ -33,6 +46,7 @@ pipeline {
                 checkout scm
                 script {
                     env.LAST_STAGE = 'Checkout'
+                    echo "DRY_RUN = ${params.DRY_RUN}"
                     // checkout scm ทำ `git checkout -f <sha>` (detached HEAD) เสมอ — ต้องอ่าน
                     // branch จาก env.GIT_BRANCH ที่ Git SCM step ตั้งให้ (ปกติเป็น "origin/dev")
                     echo "env.GIT_BRANCH = '${env.GIT_BRANCH}'"
@@ -99,31 +113,23 @@ pipeline {
                                 env.PREVIOUS_TAG = 'pre-pipeline'
                                 echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline ด้วย docker commit ใช้ rollback ถ้า deploy รอบนี้พัง"
                             } else {
-                                // commit ก็ล้มเหมือนกันถ้า layer เดิมของ image หายไปจริง (ไม่ใช่แค่ unlink
-                                // tag) — ยืนยันแล้วว่าเกิดได้จริงด้วยการจำลองในเครื่อง (commit error:
-                                // "content digest ... not found") ทางออกสุดท้ายที่ไม่ต้องพึ่ง layer เดิม
-                                // เลยคือ export/import ตรงจาก filesystem ของ container ที่รันอยู่ตอนนี้
-                                echo "docker commit ก็ไม่สำเร็จ (layer เดิมหายไปจริง) — ลอง docker export/import แทน (ไม่ต้องพึ่ง image เดิมเลย)"
-                                def exportImportScript = """#!/bin/bash
-set -e
-CMD_JSON=\$(docker inspect --format '{{json .Config.Cmd}}' ${CONTAINER_NAME})
-ENTRYPOINT_JSON=\$(docker inspect --format '{{json .Config.Entrypoint}}' ${CONTAINER_NAME})
-WORKDIR=\$(docker inspect --format '{{.Config.WorkingDir}}' ${CONTAINER_NAME})
-ARGS=()
-[ -n "\$WORKDIR" ] && ARGS+=(--change "WORKDIR \$WORKDIR")
-[ "\$ENTRYPOINT_JSON" != "null" ] && ARGS+=(--change "ENTRYPOINT \$ENTRYPOINT_JSON")
-[ "\$CMD_JSON" != "null" ] && ARGS+=(--change "CMD \$CMD_JSON")
-docker export ${CONTAINER_NAME} | docker import "\${ARGS[@]}" - ${IMAGE_NAME}:pre-pipeline
-"""
-                                def exportResult = sh(script: exportImportScript, returnStatus: true)
-                                if (exportResult == 0) {
-                                    env.PREVIOUS_TAG = 'pre-pipeline'
-                                    echo "เก็บ image เดิมไว้ที่ ${IMAGE_NAME}:pre-pipeline ด้วย docker export/import (ใช้ rollback ถ้า deploy รอบนี้พัง)"
-                                } else {
-                                    echo "เตือน: snapshot container เดิมไม่สำเร็จทั้ง 3 วิธี (tag/commit/export) — จะ deploy ต่อแต่ไม่มี image ให้ rollback กลับถ้าพัง"
-                                }
+                                // ทั้ง tag และ commit ล้ม (เคยเกิดจริงบน VPS: layer เดิมหายไปจริง ไม่ใช่
+                                // แค่ unlink tag — เคยลองแก้ด้วย docker export/import แต่ภาพที่ได้ไม่มี
+                                // ENV เดิม ทำให้ rollback พังซ้ำตอนใช้งานจริง จึงตัดทางนี้ออก) ไม่มีจุด
+                                // rollback ที่เชื่อถือได้เหลือแล้ว หยุดก่อน Deploy ให้คนตัดสินใจเอง
+                                error("snapshot container เดิมไม่สำเร็จทั้ง tag และ commit — ไม่มีจุด rollback ที่เชื่อถือได้ หยุดก่อนถึง Deploy (container ${CONTAINER_NAME} เดิมยังรันอยู่ตามปกติ ไม่ถูกแตะ) กรุณาตรวจสอบสาเหตุแล้ว deploy เวอร์ชันนี้ด้วยมือถ้าต้องการ")
                             }
                         }
+
+                        // snapshot สำเร็จแล้วไม่ได้แปลว่าใช้งานได้จริงเสมอไป ตรวจก่อนไว้ใจเป็นจุด rollback
+                        def verifyResult = sh(
+                            script: "docker run --rm --entrypoint sh ${IMAGE_NAME}:pre-pipeline -c 'command -v nginx'",
+                            returnStatus: true
+                        )
+                        if (verifyResult != 0) {
+                            error("image snapshot (${IMAGE_NAME}:pre-pipeline) ตรวจสอบแล้วใช้งานไม่ได้จริง (หา nginx ไม่เจอ) — หยุดก่อนถึง Deploy (container ${CONTAINER_NAME} เดิมยังรันอยู่ตามปกติ ไม่ถูกแตะ) กรุณาตรวจสอบสาเหตุแล้ว deploy เวอร์ชันนี้ด้วยมือถ้าต้องการ")
+                        }
+                        echo "ตรวจสอบ ${IMAGE_NAME}:pre-pipeline แล้ว ใช้งานได้จริง (มี nginx)"
                     } else {
                         echo "ไม่พบ container เดิมที่รันอยู่ (deploy ครั้งแรก?) — ไม่มี image ให้ rollback กลับ"
                     }
@@ -143,6 +149,7 @@ docker export ${CONTAINER_NAME} | docker import "\${ARGS[@]}" - ${IMAGE_NAME}:pr
         }
 
         stage('Deploy') {
+            when { expression { return !params.DRY_RUN } }
             environment {
                 IMAGE_TAG = "${GIT_COMMIT_SHORT}"
             }
@@ -158,15 +165,23 @@ docker export ${CONTAINER_NAME} | docker import "\${ARGS[@]}" - ${IMAGE_NAME}:pr
         }
 
         stage('Health check') {
+            when { expression { return !params.DRY_RUN } }
             steps {
                 script {
                     env.LAST_STAGE = 'Health check'
+                    // curl รันจาก sh step จะอยู่ใน network namespace ของ container
+                    // jenkins-green-office เอง ไม่ใช่ของ frontend container — "localhost" ตรงนั้น
+                    // จึงไม่ใช่ frontend เลย ไม่ว่าจะใช้พอร์ตไหน (ยืนยันแล้วหลัง incident จริงบน
+                    // VPS) แก้โดยรัน curl ผ่าน sibling container ที่ใช้ --network container:<ชื่อ>
+                    // แชร์ network namespace เดียวกับ frontend ตรงๆ ไม่ต้องสนใจว่า Jenkins เองอยู่
+                    // network ไหน — คำสั่งนี้ทดสอบจริงบน VPS แล้วได้ 200 (ห้ามเปลี่ยนวิธี/port/path)
                     def healthy = false
                     for (int i = 0; i < 18; i++) {
                         def code = sh(
-                            script: "curl -s -o /dev/null -w '%{http_code}' ${HEALTH_URL} || true",
+                            script: "docker run --rm --network container:${CONTAINER_NAME} ${CURL_IMAGE} -s -o /dev/null -w '%{http_code}' ${HEALTH_URL} 2>/dev/null || echo 000",
                             returnStdout: true
                         ).trim()
+                        echo "health check attempt ${i + 1}/18: http_code=${code}"
                         if (code == '200') { healthy = true; break }
                         sleep(time: 5, unit: 'SECONDS')
                     }
@@ -195,11 +210,20 @@ docker export ${CONTAINER_NAME} | docker import "\${ARGS[@]}" - ${IMAGE_NAME}:pr
             script {
                 if (env.DEPLOY_STARTED == 'true') {
                     sh "docker logs --tail 100 ${CONTAINER_NAME} || true"
+                    def manualRecoveryCmd = "IMAGE_TAG=latest docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}"
                     if (env.PREVIOUS_TAG) {
                         echo "Rollback image กลับไปที่ ${IMAGE_NAME}:${env.PREVIOUS_TAG}"
-                        sh(script: "IMAGE_TAG=${env.PREVIOUS_TAG} docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}", returnStatus: true)
+                        def rollbackStatus = sh(
+                            script: "IMAGE_TAG=${env.PREVIOUS_TAG} docker compose -p ${COMPOSE_PROJECT} -f ${COMPOSE_FILE} up -d --no-deps ${SERVICE}",
+                            returnStatus: true
+                        )
+                        if (rollbackStatus != 0) {
+                            echo "เตือน: คำสั่ง rollback อัตโนมัติล้มเหลว (exit ${rollbackStatus}) — container อาจอยู่ในสถานะไม่สมบูรณ์ ต้องกู้ด้วยมือทันทีบน VPS ด้วยคำสั่งนี้:"
+                            echo manualRecoveryCmd
+                        }
                     } else {
-                        echo "ไม่มี image เดิมให้ rollback (deploy ครั้งแรกสุด) — ต้องแก้ไขเอง (manual intervention)"
+                        echo "ไม่มี image เดิมให้ rollback (deploy ครั้งแรกสุด หรือ snapshot ไม่สำเร็จ) — ต้องกู้ด้วยมือบน VPS ด้วยคำสั่งนี้ (ใช้เวอร์ชันล่าสุดที่เคยผ่าน health check):"
+                        echo manualRecoveryCmd
                     }
                 } else {
                     echo "ล้มที่ stage '${env.LAST_STAGE}' ก่อนถึงขั้น Deploy — container production เดิมไม่ถูกแตะเลย ไม่ต้อง rollback"
