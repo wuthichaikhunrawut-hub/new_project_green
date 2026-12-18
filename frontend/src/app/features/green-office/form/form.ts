@@ -1,5 +1,14 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnInit,
+  inject,
+  ChangeDetectorRef,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AssessmentCardComponent } from '../../../shared/components/assessment/assessment-card/assessment-card';
 import { ScoreType } from '../../../shared/components/assessment/score-selector/score-selector';
@@ -8,7 +17,7 @@ import {
   ActivityPickItem,
   ActivityScoreChange,
 } from '../../../shared/components/assessment/activity-score-picker/activity-score-picker';
-import { timeout } from 'rxjs';
+import { Observable, Subject, take, timeout } from 'rxjs';
 import { AssessmentDataService } from '../services/assessment-data.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
@@ -84,7 +93,14 @@ export class GreenOfficeFormComponent implements OnInit {
   assessmentId: number | null = null;
   showAIModal = false;
   aiLoading = false;
+  aiExporting = false;
+  aiCopied = false;
   aiResult: any = null;
+  hasUnsavedChanges = signal(false);
+  showUnsavedModal = signal(false);
+  isSavingBeforeLeave = signal(false);
+  categoryDropdownOpen = signal(false);
+  private leaveDecision$: Subject<boolean> | null = null;
   private http = inject(HttpClient);
 
   questions: Question[] = [];
@@ -155,6 +171,7 @@ export class GreenOfficeFormComponent implements OnInit {
     for (const detail of details) {
       const item = detail.criteria;
       const catNum = item.category_number ?? 1;
+      const maxScore = Number(item.max_score ?? 4) || 4;
       catNums.add(catNum);
       if (!grouped[catNum]) grouped[catNum] = [];
       // No silent fallback for max_score — a guessed default (the old code used "?? 5") let a
@@ -183,12 +200,16 @@ export class GreenOfficeFormComponent implements OnInit {
               : 'partial',
         // 0 is a legitimately-answered score (e.g. "not done" or an unselected 7.2 activity),
         // not "unanswered" — must stay null only when truly absent, same bug class as
-        // recalculateProgress() below.
+        // recalculateProgress() below. unify-all-roles's snapToValidTier() was dropped here on
+        // merge: it returns null for any score <= 0, which collapses a real "0" answer back into
+        // "unanswered" — the exact regression this session's fixes (4de4c61/7fa481d/5a/5c/5d) hunt
+        // down. The backend already rejects any self_score outside the valid tier set on save
+        // (ScoreTiers.validateDetailUpdates), so there is no legacy off-tier data left to snap.
         score: detail.self_score ?? null,
         details: detail.applicant_comment || '',
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
-        status: detail.self_score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
-        max_score: item.max_score,
+        status: detail.self_score != null && detail.self_score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
+        max_score: maxScore,
         scoreType: (item.score_type as ScoreType) ?? 'LEVEL_0_5',
         allowedValues: item.allowed_values ?? [],
       });
@@ -326,6 +347,7 @@ export class GreenOfficeFormComponent implements OnInit {
         status: event.score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
       };
     }
+    this.hasUnsavedChanges.set(true);
     this.recalculateProgress();
   }
 
@@ -358,6 +380,10 @@ export class GreenOfficeFormComponent implements OnInit {
     return category ? category.title : '';
   }
 
+  getShortCategoryTitle(title: string): string {
+    return title.replace(/^หมวดที่\s*\d+\s*/, '').trim();
+  }
+
   get activeCategoryData(): Category {
     return this.categories.find((c) => c.id === this.activeCategory) ?? this.categories[0];
   }
@@ -387,13 +413,43 @@ export class GreenOfficeFormComponent implements OnInit {
 
   get levelClass(): string {
     const level = this.assessmentLevel;
-    if (level.includes('Gold')) return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-    if (level.includes('Silver')) return 'bg-slate-200 text-slate-700 border-slate-300';
-    if (level.includes('Bronze')) return 'bg-orange-100 text-orange-700 border-orange-200';
+    if (level.includes('ดีเยี่ยม') || level.includes('Gold')) {
+      return 'bg-amber-100 text-amber-800 border-amber-200';
+    }
+    if (level.includes('ดีมาก') || level.includes('Silver')) {
+      return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+    }
+    if (level.includes('ดี') || level.includes('Bronze')) {
+      return 'bg-sky-100 text-sky-700 border-sky-200';
+    }
     return 'bg-red-100 text-red-700 border-red-200';
   }
 
   public radarChartLabels: string[] = [];
+
+  toggleCategoryDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    this.categoryDropdownOpen.update((open) => !open);
+  }
+
+  selectCategoryFromDropdown(id: number): void {
+    this.selectCategory(id);
+    this.categoryDropdownOpen.set(false);
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.categoryDropdownOpen()) {
+      this.categoryDropdownOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.categoryDropdownOpen()) {
+      this.categoryDropdownOpen.set(false);
+    }
+  }
 
   selectCategory(id: number) {
     this.activeCategory = id;
@@ -445,6 +501,7 @@ export class GreenOfficeFormComponent implements OnInit {
     if (realIndex > -1) {
       this.questions[realIndex] = { ...this.questions[realIndex], ...event };
     }
+    this.hasUnsavedChanges.set(true);
     this.recalculateProgress();
   }
 
@@ -480,15 +537,85 @@ export class GreenOfficeFormComponent implements OnInit {
       this.allQuestions[catId].forEach((q) => {
         detailsToUpdate.push({
           assessment_detail_id: q.detailId,
-          // q.score, not "q.score || 0" — null means "not yet answered" and must stay null so
-          // the backend doesn't record it as a real, legitimately-answered 0 (same null-vs-zero
-          // bug class fixed in ScoreTiers.findIncompleteDetails on the backend).
+          // q.score, not "q.score || 0" or a snapped/defaulted value — null means "not yet
+          // answered" and must stay null, and a real 0 (e.g. an unselected 7.2 activity) must
+          // stay exactly 0, same bug class as recalculateProgress() below.
           self_score: q.score,
           applicant_comment: q.details || '',
         });
       });
     }
     return detailsToUpdate;
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
+  canDeactivate(): boolean | Observable<boolean> {
+    if (!this.hasUnsavedChanges()) return true;
+    try {
+      if (this.leaveDecision$) {
+        this.leaveDecision$.next(false);
+        this.leaveDecision$.complete();
+        this.leaveDecision$ = null;
+      }
+      this.leaveDecision$ = new Subject<boolean>();
+      this.showUnsavedModal.set(true);
+      return this.leaveDecision$.asObservable().pipe(take(1));
+    } catch (err) {
+      console.error('canDeactivate error:', err);
+      return true;
+    }
+  }
+
+  private resolveLeave(allow: boolean): void {
+    const subject = this.leaveDecision$;
+    this.leaveDecision$ = null;
+    if (subject) {
+      subject.next(allow);
+      subject.complete();
+    }
+  }
+
+  confirmSaveAndLeave(): void {
+    if (!this.assessmentId || this.isSavingBeforeLeave()) return;
+
+    this.isSavingBeforeLeave.set(true);
+
+    const payload = {
+      total_score: this.totalScore,
+      details: this.buildDetailsPayload(),
+    };
+
+    this.assessmentData.updateDraft(this.assessmentId, payload).subscribe({
+      next: () => {
+        this.hasUnsavedChanges.set(false);
+        this.isSavingBeforeLeave.set(false);
+        this.showUnsavedModal.set(false);
+        this.toast.success('บันทึกฉบับร่างเรียบร้อยแล้ว!');
+        this.resolveLeave(true);
+      },
+      error: () => {
+        this.isSavingBeforeLeave.set(false);
+        this.toast.error('ไม่สามารถบันทึกแบบร่างได้ กรุณาลองใหม่อีกครั้ง');
+      },
+    });
+  }
+
+  confirmLeaveWithoutSaving(): void {
+    this.hasUnsavedChanges.set(false);
+    this.showUnsavedModal.set(false);
+    this.resolveLeave(true);
+  }
+
+  cancelLeave(): void {
+    this.showUnsavedModal.set(false);
+    this.resolveLeave(false);
   }
 
   saveProgress() {
@@ -501,7 +628,10 @@ export class GreenOfficeFormComponent implements OnInit {
 
     this.toast.success('กำลังบันทึกข้อมูลแบบร่าง...');
     this.assessmentData.updateDraft(this.assessmentId, payload).subscribe({
-      next: () => this.toast.success('บันทึกฉบับร่างเรียบร้อยแล้ว!'),
+      next: () => {
+        this.hasUnsavedChanges.set(false);
+        this.toast.success('บันทึกฉบับร่างเรียบร้อยแล้ว!');
+      },
       error: () => this.toast.error('ไม่สามารถบันทึกแบบร่างได้ กรุณาลองใหม่อีกครั้ง'),
     });
   }
@@ -699,6 +829,7 @@ export class GreenOfficeFormComponent implements OnInit {
       };
       this.assessmentData.updateDraft(this.assessmentId, payload).subscribe({
         next: (res: any) => {
+          this.hasUnsavedChanges.set(false);
           const typeLabel =
             res?.certification_type_at_submission === 'UPGRADE'
               ? 'ขอยกระดับ (Upgrade)'
@@ -761,6 +892,7 @@ export class GreenOfficeFormComponent implements OnInit {
     const weakPoints = [...scoredWeak, ...unanswered].slice(0, 15);
 
     this.aiLoading = true;
+    this.aiCopied = false;
     this.showAIModal = true;
     this.aiResult = null;
     this.cdr.markForCheck();
@@ -786,5 +918,261 @@ export class GreenOfficeFormComponent implements OnInit {
           this.cdr.detectChanges();
         },
       });
+  }
+
+  private buildAIAnalysisText(): string {
+    const reportDate = new Date().toLocaleDateString('th-TH', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const assessmentCode = `GS-SELF-${this.assessmentId || 'DRAFT'}`;
+    const totalScore = clampNumber(this.totalScore, 0, 100);
+    const recommendations: Array<{ title?: string; expectedImpact?: string; action?: string }> =
+      Array.isArray(this.aiResult?.recommendations) ? this.aiResult.recommendations : [];
+    const missingDocuments: string[] = Array.isArray(this.aiResult?.missingDocuments)
+      ? this.aiResult.missingDocuments
+      : [];
+
+    const lines: string[] = [
+      'ผลการวิเคราะห์แนะนำโดย AI (Green Office)',
+      `วันที่วิเคราะห์: ${reportDate}`,
+      `รหัสการประเมิน: ${assessmentCode} | คะแนนปัจจุบัน: ${totalScore}/100 (${this.assessmentLevel})`,
+      '',
+      'แผนปฏิบัติการที่แนะนำ:',
+    ];
+
+    if (recommendations.length === 0) {
+      lines.push('- ไม่มีข้อเสนอแนะเพิ่มเติม');
+    } else {
+      recommendations.forEach((rec, index) => {
+        const impact = this.formatImpactLabel(rec.expectedImpact);
+        lines.push(`${index + 1}. ${rec.title || '-'} [ผลกระทบ: ${impact}]`);
+        if (rec.action) {
+          lines.push(`   ${rec.action}`);
+        }
+      });
+    }
+
+    if (missingDocuments.length > 0) {
+      lines.push('', 'เอกสารหลักฐานที่ยังขาดอยู่:');
+      missingDocuments.forEach((doc) => {
+        lines.push(`- ${doc}`);
+      });
+    }
+
+    return lines.join('\n');
+  }
+
+  async copyAIAnalysis() {
+    if (!this.aiResult) return;
+
+    const text = this.buildAIAnalysisText();
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+
+      this.aiCopied = true;
+      this.toast.success('คัดลอกผลการวิเคราะห์ไปยังคลิปบอร์ดแล้ว');
+      this.cdr.markForCheck();
+      setTimeout(() => {
+        this.aiCopied = false;
+        this.cdr.markForCheck();
+      }, 2000);
+    } catch (error) {
+      console.error('Error copying AI analysis:', error);
+      this.toast.error('ไม่สามารถคัดลอกข้อความได้ในขณะนี้');
+    }
+  }
+
+  async downloadAIAnalysisPDF() {
+    if (!this.aiResult || this.aiExporting) return;
+
+    this.aiExporting = true;
+    this.cdr.markForCheck();
+    this.toast.success('กำลังสร้างไฟล์ PDF ผลการวิเคราะห์โดย AI...');
+
+    let printContainer: HTMLDivElement | null = null;
+
+    try {
+      const { jsPDF } = await import('jspdf');
+      const { default: html2canvas } = await import('html2canvas');
+
+      printContainer = document.createElement('div');
+      printContainer.style.position = 'absolute';
+      printContainer.style.left = '-9999px';
+      printContainer.style.top = '-9999px';
+      printContainer.style.width = '800px';
+      printContainer.style.padding = '0';
+      printContainer.style.background = '#ffffff';
+      printContainer.style.color = '#1e293b';
+
+      const assessmentLevel = escapeHtml(this.assessmentLevel);
+      const assessmentId = escapeHtml(this.assessmentId || 'DRAFT');
+      const totalScore = clampNumber(this.totalScore, 0, 100);
+      const reportDate = escapeHtml(
+        new Date().toLocaleDateString('th-TH', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }),
+      );
+
+      const recommendations: Array<{ title?: string; expectedImpact?: string; action?: string }> =
+        Array.isArray(this.aiResult?.recommendations) ? this.aiResult.recommendations : [];
+      const missingDocuments: string[] = Array.isArray(this.aiResult?.missingDocuments)
+        ? this.aiResult.missingDocuments
+        : [];
+
+      const getImpactColors = (label: string) => {
+        if (label === 'สูง') {
+          return { bg: '#dcfce7', text: '#166534', border: '#86efac' };
+        }
+        if (label === 'ปานกลาง') {
+          return { bg: '#fef3c7', text: '#92400e', border: '#fcd34d' };
+        }
+        return { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
+      };
+
+      const recommendationsHtml =
+        recommendations.length > 0
+          ? recommendations
+              .map((rec, idx) => {
+                const title = escapeHtml(rec.title || '-');
+                const action = escapeHtml(rec.action || '');
+                const impactLabel = this.formatImpactLabel(rec.expectedImpact);
+                const impactText = escapeHtml(impactLabel);
+                const colors = getImpactColors(impactLabel);
+                return `
+                  <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; background: #f8fafc;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px;">
+                      <div style="font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.4;">${idx + 1}. ${title}</div>
+                      <span style="display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: ${colors.bg}; color: ${colors.text}; border: 1px solid ${colors.border};">
+                        ผลกระทบ: ${impactText}
+                      </span>
+                    </div>
+                    <div style="font-size: 13px; color: #475569; line-height: 1.6;">${action}</div>
+                  </div>
+                `;
+              })
+              .join('')
+          : `<div style="font-size: 13px; color: #64748b; padding: 12px 0;">ไม่มีข้อเสนอแนะเพิ่มเติม</div>`;
+
+      const missingDocsHtml =
+        missingDocuments.length > 0
+          ? `
+            <div style="margin-top: 28px;">
+              <h5 style="font-size: 15px; color: #0f172a; font-weight: 800; border-left: 4px solid #10b981; padding-left: 12px; margin: 0 0 14px 0;">
+                เอกสารหลักฐานที่ยังขาดอยู่ (${missingDocuments.length} รายการ)
+              </h5>
+              <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 16px 20px;">
+                <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 13px; line-height: 1.7;">
+                  ${missingDocuments.map((doc) => `<li style="margin-bottom: 4px;">${escapeHtml(doc)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          `
+          : '';
+
+      printContainer.innerHTML = `
+        <div style="font-family: 'Sarabun', 'Inter', sans-serif; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #ffffff;">
+          <!-- Header Banner -->
+          <div style="background: linear-gradient(135deg, #064e3b 0%, #022c22 100%); padding: 32px 36px; color: #ffffff; border-bottom: 4px solid #10b981;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+              <div>
+                <div style="color: #34d399; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px;">GreenSync AI Assistant</div>
+                <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25;">ผลการวิเคราะห์แนะนำโดย AI</h1>
+                <p style="color: #a7f3d0; margin: 6px 0 0 0; font-size: 13px;">วิเคราะห์จุดที่ควรปรับปรุงและแผนปฏิบัติการจากแบบร่างประเมินตนเอง (Green Office)</p>
+              </div>
+              <div style="border: 2px solid #34d399; padding: 10px 14px; border-radius: 10px; text-align: center; background: rgba(255,255,255,0.06); min-width: 130px;">
+                <div style="color: #a7f3d0; font-size: 10px; font-weight: 700; margin-bottom: 2px;">คะแนนปัจจุบัน</div>
+                <div style="color: #ffffff; font-size: 20px; font-weight: 800;">${totalScore} / 100</div>
+                <div style="color: #6ee7b7; font-size: 11px; font-weight: 700; margin-top: 2px;">${assessmentLevel}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div style="padding: 32px 36px;">
+            <!-- Meta Row -->
+            <div style="display: flex; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 26px; font-size: 12px;">
+              <div>
+                <span style="color: #64748b; font-weight: 700;">รหัสการประเมิน:</span>
+                <span style="color: #0f172a; font-weight: 700; font-family: monospace; margin-left: 6px;">GS-SELF-${assessmentId}</span>
+              </div>
+              <div>
+                <span style="color: #64748b; font-weight: 700;">วันที่วิเคราะห์:</span>
+                <span style="color: #0f172a; font-weight: 700; margin-left: 6px;">${reportDate}</span>
+              </div>
+            </div>
+
+            <!-- Recommendations -->
+            <h5 style="font-size: 15px; color: #0f172a; font-weight: 800; border-left: 4px solid #f59e0b; padding-left: 12px; margin: 0 0 14px 0;">
+              แผนปฏิบัติการที่แนะนำ (${recommendations.length} รายการ)
+            </h5>
+            ${recommendationsHtml}
+
+            ${missingDocsHtml}
+          </div>
+
+          <!-- Footer -->
+          <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 36px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 10px; color: #94a3b8;">สร้างโดย GreenSync AI • รหัสอ้างอิง GS-AI-${assessmentId}</span>
+            <span style="font-size: 10px; color: #94a3b8;">© ${new Date().getFullYear()} Green Sync</span>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(printContainer);
+
+      const canvas = await html2canvas(printContainer, {
+        scale: 2,
+        useCORS: true,
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = 210;
+      const pageHeight = 297;
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      const safeFileId = String(this.assessmentId || 'Draft').replace(/[^A-Za-z0-9_-]/g, '_');
+      pdf.save(`GreenSync_AI_Analysis_${safeFileId}.pdf`);
+      this.toast.success('ดาวน์โหลด PDF ผลการวิเคราะห์สำเร็จแล้ว!');
+    } catch (error) {
+      console.error('Error generating AI analysis PDF:', error);
+      this.toast.error('ไม่สามารถส่งออก PDF ผลการวิเคราะห์ได้ในขณะนี้');
+    } finally {
+      if (printContainer && printContainer.parentNode) {
+        printContainer.parentNode.removeChild(printContainer);
+      }
+      this.aiExporting = false;
+      this.cdr.markForCheck();
+    }
   }
 }

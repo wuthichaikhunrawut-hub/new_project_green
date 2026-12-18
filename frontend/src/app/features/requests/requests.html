@@ -173,19 +173,25 @@
                   <!-- Status -->
                   <td class="py-3 col-status">
                     <span class="badge" [ngClass]="getStatusBadgeClass(req.status)">
+                      <span class="status-dot"></span>
                       {{ getStatusLabel(req.status) }}
                     </span>
                     @if (req.status === 'REVISION_REQUESTED' && req.notes) {
-                      <div class="revision-note-preview small text-danger mt-2" [title]="req.notes">
-                        <i class="fa-solid fa-circle-exclamation me-1"></i>{{ req.notes }}
+                      <div class="revision-callout mt-2">
+                        <p class="revision-note-preview mb-1" [title]="req.notes">
+                          {{ req.notes }}
+                        </p>
+                        @if (isOrgAdmin) {
+                          <a routerLink="/org-admin/revision-center" class="revision-link">
+                            <span>ไปที่ศูนย์แก้ไขข้อมูล</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                          </a>
+                        }
                       </div>
-                    }
-                    @if (isOrgAdmin && req.status === 'REVISION_REQUESTED') {
-                      <a
-                        routerLink="/org-admin/revision-center"
-                        class="small text-primary d-block mt-1"
-                      >
-                        ไปที่ศูนย์แก้ไขข้อมูล
+                    } @else if (isOrgAdmin && req.status === 'REVISION_REQUESTED') {
+                      <a routerLink="/org-admin/revision-center" class="revision-link mt-2">
+                        <span>ไปที่ศูนย์แก้ไขข้อมูล</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                       </a>
                     }
                   </td>
@@ -193,13 +199,14 @@
                   <!-- Score -->
                   <td class="py-3 text-center">
                     <span
-                      class="fw-bold fs-6"
+                      class="req-score-num"
                       [ngClass]="{
-                        'text-success': (req.total_score || 0) >= 60,
-                        'text-muted': !req.total_score,
+                        'is-pass': (req.total_score || 0) >= 60,
+                        'is-low': req.total_score && req.total_score < 60,
+                        'is-empty': !req.total_score,
                       }"
                     >
-                      {{ req.total_score ? (req.total_score | number: '1.2-2') : '-' }}
+                      {{ req.total_score ? (req.total_score | number: '1.2-2') : '–' }}
                     </span>
                   </td>
 
@@ -232,32 +239,32 @@
 
                   <!-- Actions -->
                   @if (userRoleKey !== 'USER' && userRoleKey !== 'EMPLOYEE') {
-                    <td class="py-3 text-end pe-4">
-                      @if (isOrgAdmin && req.status === 'DRAFT') {
-                        <a
-                          routerLink="/assessment"
-                          class="btn btn-sm btn-outline-success rounded-pill px-3 me-2"
-                        >
-                          <i class="fa-solid fa-pen-to-square me-1"></i>ทำแบบประเมินต่อ
-                        </a>
-                      }
-                      <button
-                        type="button"
-                        [routerLink]="['/assessor/report', req.id]"
-                        class="btn btn-sm btn-light btn-icon"
-                        title="รายละเอียดรายงานการประเมิน"
-                      >
-                        <i class="fa-solid fa-eye text-primary"></i>
-                      </button>
-                      @if (userRoleKey === 'ASSESSOR') {
+                    <td class="py-3 text-end pe-4 col-actions">
+                      <div class="req-actions-cell">
+                        @if (isOrgAdmin && req.status === 'DRAFT') {
+                          <a routerLink="/assessment" class="req-btn-resume">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>ทำแบบประเมินต่อ</span>
+                          </a>
+                        }
                         <button
                           type="button"
-                          [routerLink]="['/requests/evaluate', req.id]"
-                          class="btn btn-sm btn-primary rounded-pill px-3 ms-2"
+                          [routerLink]="['/assessor/report', req.id]"
+                          class="btn btn-sm btn-icon"
+                          title="รายละเอียดรายงานการประเมิน"
                         >
-                          <i class="fa-solid fa-clipboard-check me-1"></i>ประเมิน
+                          <i class="fa-solid fa-eye"></i>
                         </button>
-                      }
+                        @if (userRoleKey === 'ASSESSOR') {
+                          <button
+                            type="button"
+                            [routerLink]="['/requests/evaluate', req.id]"
+                            class="btn btn-sm btn-primary rounded-pill px-3"
+                          >
+                            <i class="fa-solid fa-clipboard-check me-1"></i>ประเมิน
+                          </button>
+                        }
+                      </div>
                     </td>
                   }
                 </tr>

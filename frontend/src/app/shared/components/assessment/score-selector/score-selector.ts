@@ -15,40 +15,8 @@ export type ScoreType = 'LEVEL_0_5' | 'NUMERIC_MAX' | 'ACTIVITY_PICK';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
-  template: `
-    <div class="flex flex-col gap-2">
-      <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{
-        label()
-      }}</label>
-      <div class="flex gap-1.5 flex-wrap">
-        @for (s of values(); track s) {
-          <button
-            type="button"
-            (click)="selectScore(s)"
-            class="h-10 rounded-lg border-2 font-bold text-sm transition-all flex items-center justify-center tabular-nums px-3"
-            [class.w-10]="scoreType() !== 'NUMERIC_MAX'"
-            [class.bg-emerald-600]="score() === s"
-            [class.border-emerald-600]="score() === s"
-            [class.text-white]="score() === s"
-            [class.bg-white]="score() !== s"
-            [class.border-slate-200]="score() !== s"
-            [class.text-slate-500]="score() !== s"
-            [class.hover:border-emerald-300]="score() !== s"
-            [class.hover:text-emerald-700]="score() !== s"
-          >
-            {{ s }}
-          </button>
-        }
-      </div>
-    </div>
-  `,
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-    `,
-  ],
+  templateUrl: './score-selector.html',
+  styleUrl: './score-selector.css',
 })
 export class ScoreSelectorComponent {
   readonly score = input<number | null>(null);
@@ -72,9 +40,12 @@ export class ScoreSelectorComponent {
   });
 
   readonly label = computed<string>(() => {
-    const max = this.maxScore() ?? (this.values().length ? this.values()[this.values().length - 1] : null);
+    const max =
+      this.maxScore() ?? (this.values().length ? this.values()[this.values().length - 1] : null);
     const maxLabel = max ?? '?';
-    return this.scoreType() === 'NUMERIC_MAX' ? `คะแนน (0-${maxLabel})` : `ระดับคะแนน (0-${maxLabel})`;
+    return this.scoreType() === 'NUMERIC_MAX'
+      ? `คะแนน (0-${maxLabel})`
+      : `ระดับคะแนน (0-${maxLabel})`;
   });
 
   selectScore(s: number) {

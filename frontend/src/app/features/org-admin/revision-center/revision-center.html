@@ -1,4 +1,4 @@
-<div class="container-fluid p-4 animate-in">
+<div class="container-fluid p-4 animate-in" style="max-width: 1080px; margin: 0 auto">
   <!-- Standard Page Header -->
   <div class="page-header mb-4">
     <div class="page-header-left">
@@ -45,118 +45,127 @@
       </div>
     </div>
   } @else {
-    <div class="row g-4 mb-4">
-      <!-- Revision List -->
-      <div class="col-xl-8">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+    <div class="d-flex flex-column gap-4">
+      <!-- 1. Revision List (Full-Width Compact Selector) -->
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div
+          class="px-4 py-3 border-bottom d-flex align-items-center justify-content-between bg-white"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-success"></i>
+            <h6 class="fw-bold mb-0 text-dark">รายการคำขอที่ถูกส่งกลับแก้ไข</h6>
+          </div>
+          <span
+            class="badge rounded-pill px-3 py-1.5"
+            style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a"
+          >
+            {{ revisions.length }} รายการ
+          </span>
+        </div>
+
+        <div class="list-group list-group-flush">
+          @for (item of revisions; track item.id) {
+            <button
+              type="button"
+              (click)="selectRevision(item)"
+              class="list-group-item list-group-item-action px-4 py-3 border-0 border-bottom text-start"
+              [style.background]="activeRevision?.id === item.id ? '#ecfdf5' : '#ffffff'"
+              [style.border-left]="activeRevision?.id === item.id ? '3px solid #059669' : '3px solid transparent'"
+            >
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <span class="fw-bold text-dark">
+                  คำขอ Req-{{ item.id }} · ปี พ.ศ. {{ (item.assessment_year || 0) + 543 }}
+                </span>
+                <span
+                  class="badge rounded-pill"
+                  style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a"
+                >
+                  รอแก้ไข
+                </span>
+              </div>
+              <p class="text-muted small mb-0 mt-1">
+                หัวข้อ/เหตุผลจากผู้ตรวจ: {{ item.notes || '-' }}
+              </p>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- 2. Action Panel (Single-Column Full Width) -->
+      @if (activeRevision) {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
           <div
-            class="px-4 py-3 border-bottom d-flex align-items-center justify-content-between bg-white"
+            class="px-4 py-3 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2"
           >
             <div class="d-flex align-items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-success"></i>
-              <h6 class="fw-bold mb-0 text-dark">รายการคำขอที่ถูกส่งกลับแก้ไข</h6>
+              <i class="fa-solid fa-wrench text-success"></i>
+              <h6 class="fw-bold mb-0 text-dark">
+                ดำเนินการแก้ไข (คำขอ Req-{{ activeRevision.id }} · ปี พ.ศ.
+                {{ (activeRevision.assessment_year || 0) + 543 }})
+              </h6>
             </div>
-            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
-              {{ revisions.length }} รายการ
-            </span>
+            <div class="d-flex flex-wrap gap-2">
+              <a
+                routerLink="/assessment"
+                class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+              >
+                <i class="fa-solid fa-clipboard-check me-1"></i>ตรวจแบบประเมิน
+              </a>
+              <a
+                routerLink="/green-office/evidence"
+                class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+              >
+                <i class="fa-solid fa-folder-open me-1"></i>จัดการไฟล์หลักฐาน
+              </a>
+            </div>
           </div>
 
-          <div class="list-group list-group-flush">
-            @for (item of revisions; track item.id) {
+          <div class="card-body p-4 d-flex flex-column gap-3">
+            <div>
+              <div class="small fw-semibold text-secondary mb-1">ข้อความจากผู้ตรวจประเมิน</div>
+              <div
+                class="p-3 rounded-3 small"
+                style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; white-space: pre-line"
+              >
+                {{ activeRevision.notes || '-' }}
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label small fw-semibold text-secondary mb-1">
+                ระบุหมายเหตุ (สำหรับพนักงานหรือผู้ตรวจ)
+              </label>
+              <textarea
+                [(ngModel)]="actionNote"
+                placeholder="พิมพ์ข้อความแจ้งรายละเอียดที่ต้องแก้ไข หรือชี้แจงสิ่งที่ปรับปรุงแล้ว..."
+                rows="3"
+                class="form-control rounded-3 small"
+              ></textarea>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
               <button
                 type="button"
-                (click)="selectRevision(item)"
-                class="list-group-item list-group-item-action px-4 py-3 border-0 border-bottom text-start"
-                [style.background]="activeRevision?.id === item.id ? '#ecfdf5' : '#ffffff'"
+                (click)="openSendToUser()"
+                [disabled]="isSaving || !actionNote.trim()"
+                class="btn btn-outline-warning rounded-pill px-4 fw-semibold"
               >
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                  <span class="fw-bold text-dark">
-                    คำขอ Req-{{ item.id }} · ปี พ.ศ. {{ (item.assessment_year || 0) + 543 }}
-                  </span>
-                  <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                    รอแก้ไข
-                  </span>
-                </div>
-                <p class="text-muted small mb-0 mt-1">
-                  หัวข้อ/เหตุผลจากผู้ตรวจ: {{ item.notes || '-' }}
-                </p>
+                <i class="fa-solid fa-share me-2"></i>ส่งต่อให้พนักงานแก้ไข
               </button>
-            }
+              <button
+                type="button"
+                (click)="openResubmit()"
+                [disabled]="isSaving"
+                class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm"
+              >
+                <i class="fa-solid fa-paper-plane me-2"></i>ส่งกลับให้ผู้ตรวจประเมิน
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      }
 
-      <!-- Action Panel -->
-      <div class="col-xl-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-          <div class="px-4 py-3 border-bottom bg-white">
-            <h6 class="fw-bold mb-0 text-dark">ดำเนินการแก้ไข</h6>
-          </div>
-          <div class="card-body p-4 d-flex flex-column gap-3">
-            @if (activeRevision) {
-              <div>
-                <div class="small fw-semibold text-secondary mb-1">ข้อความจากผู้ตรวจประเมิน</div>
-                <div
-                  class="p-3 rounded-3 small"
-                  style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; white-space: pre-line"
-                >
-                  {{ activeRevision.notes || '-' }}
-                </div>
-              </div>
-
-              <!-- Quick Links to Assessment & Evidence -->
-              <div class="d-flex flex-wrap gap-2">
-                <a
-                  routerLink="/assessment"
-                  class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
-                >
-                  <i class="fa-solid fa-clipboard-check me-1"></i>ตรวจแบบประเมิน
-                </a>
-                <a
-                  routerLink="/green-office/evidence"
-                  class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
-                >
-                  <i class="fa-solid fa-folder-open me-1"></i>จัดการไฟล์หลักฐาน
-                </a>
-              </div>
-
-              <div>
-                <label class="form-label small fw-semibold text-secondary mb-1">
-                  ระบุหมายเหตุ (สำหรับพนักงานหรือผู้ตรวจ)
-                </label>
-                <textarea
-                  [(ngModel)]="actionNote"
-                  placeholder="พิมพ์ข้อความแจ้งรายละเอียดที่ต้องแก้ไข หรือชี้แจงสิ่งที่ปรับปรุงแล้ว..."
-                  rows="3"
-                  class="form-control rounded-3 small"
-                ></textarea>
-              </div>
-
-              <div class="d-grid gap-2 mt-auto">
-                <button
-                  type="button"
-                  (click)="openSendToUser()"
-                  [disabled]="isSaving || !actionNote.trim()"
-                  class="btn btn-outline-warning rounded-pill fw-semibold"
-                >
-                  <i class="fa-solid fa-share me-2"></i>ส่งต่อให้พนักงานแก้ไข
-                </button>
-                <button
-                  type="button"
-                  (click)="openResubmit()"
-                  [disabled]="isSaving"
-                  class="btn btn-primary rounded-pill fw-semibold shadow-sm"
-                >
-                  <i class="fa-solid fa-paper-plane me-2"></i>ส่งกลับให้ผู้ตรวจประเมิน
-                </button>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Collapsible Carbon Revision Table (only shown on demand for the selected revision year) -->
+      <!-- 3. Collapsible Carbon Revision Table -->
     @if (activeRevision) {
       <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div
@@ -284,6 +293,7 @@
         }
       </div>
     }
+    </div>
   }
 
   <app-confirm-dialog

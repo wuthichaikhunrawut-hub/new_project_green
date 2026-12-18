@@ -1,0 +1,104 @@
+<div class="ac-card">
+  <!-- Clean Card Header -->
+  <div class="ac-header">
+    <div class="ac-title-row">
+      <span class="ac-code">{{ questionId() }}</span>
+      <div class="ac-title-wrap">
+        <h3 class="ac-title">{{ title() }}</h3>
+        @if (description()) {
+          <p class="ac-desc">{{ description() }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="ac-meta">
+      <div class="ac-score-pill">
+        <span class="ac-score-val">{{ score() || 0 }}</span>
+        <span class="ac-score-max">/ {{ maxScore() }}</span>
+      </div>
+      <span class="ac-status-badge" [class]="statusClass">
+        {{ statusLabel }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Card Body -->
+  <div class="ac-body">
+    <!-- Row 1: Status + Score -->
+    <div class="ac-controls">
+      <div class="ac-field">
+        <label class="ac-label">สถานะการดำเนินการ</label>
+        <div class="ac-status-group">
+          @for (state of implementationStates; track state.value) {
+            <button
+              type="button"
+              (click)="onStateChange(state.value)"
+              class="ac-status-btn"
+              [class.active]="implementationStatus() === state.value"
+            >
+              <i [class]="state.icon"></i>
+              <span>{{ state.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="ac-score-col">
+        <app-score-selector
+          [score]="score()"
+          [scoreType]="scoreType()"
+          [allowedValues]="allowedValues()"
+          [maxScore]="maxScore() ?? 4"
+          (scoreChange)="onScoreChange($event)"
+        ></app-score-selector>
+      </div>
+    </div>
+
+    <!-- Row 2: Description Textarea -->
+    <div class="ac-field">
+      <label class="ac-label">คำอธิบาย / วิธีดำเนินการ</label>
+      <textarea
+        (input)="onDetailsChange($event)"
+        [value]="details() || ''"
+        rows="2"
+        placeholder="ระบุรายละเอียดการดำเนินการที่สอดคล้องกับหัวข้อนี้..."
+        class="ac-textarea"
+      ></textarea>
+    </div>
+
+    <!-- Evidence Upload with loading spinner overlay -->
+    <div class="position-relative">
+      <app-evidence-upload
+        [fileCount]="fileCount()"
+        (filesSelected)="onFilesSelected($event)"
+        (filesCleared)="onFilesCleared()"
+      ></app-evidence-upload>
+
+      @if (isUploading) {
+        <div class="ac-upload-overlay">
+          <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+          <span>กำลังประมวลผลไฟล์หลักฐาน...</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Footer Info -->
+  @if (score() === maxScore() && fileCount() === 0) {
+    <div class="ac-warning">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>ต้องแนบหลักฐานอย่างน้อย 1 ไฟล์ สำหรับระดับคะแนนเต็ม ({{ maxScore() }})</span>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="showClearFilesConfirm"
+    title="ยืนยันการลบไฟล์หลักฐาน"
+    message="คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์หลักฐานทั้งหมดในข้อนี้?"
+    variant="danger"
+    confirmLabel="ลบทั้งหมด"
+    cancelLabel="ยกเลิก"
+    (confirm)="confirmClearFiles()"
+    (cancel)="showClearFilesConfirm = false"
+  ></app-confirm-dialog>
+</div>

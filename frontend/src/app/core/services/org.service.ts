@@ -28,6 +28,10 @@ export class OrgService {
     return this.http.post<Organization>(this.apiUrl, data);
   }
 
+  getAnnualReport(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}/annual-report`);
+  }
+
   /** The 3-vs-4 minimum-activities threshold must come from the backend
    * (Category7Scoring.minActivitiesRequired) — never hardcoded here. */
   getCategory7ActivityRequirement(renewalCount: number | null): Observable<{ activity_min_required: number }> {
@@ -37,9 +41,5 @@ export class OrgService {
       `${this.apiUrl}/category7-activity-requirement`,
       params ? { params } : {},
     );
-  }
-
-  getAnnualReport(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}/annual-report`);
   }
 }
