@@ -135,6 +135,9 @@ export class LoginComponent {
             this.errorMessage = 'เซิร์ฟเวอร์ตอบสนองช้าเกินไป กรุณาลองใหม่อีกครั้ง';
           } else if (err.status === 401) {
             this.errorMessage = 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
+          } else if (err.status === 403) {
+            // บัญชีถูกระงับ (users.is_active = false) — แสดงข้อความจาก server ตรงๆ
+            this.errorMessage = err.error?.message || 'บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
           } else if (err.status === 0) {
             this.errorMessage = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่อ';
           } else {
