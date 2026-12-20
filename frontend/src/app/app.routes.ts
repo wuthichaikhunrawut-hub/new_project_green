@@ -273,14 +273,16 @@ export const routes: Routes = [
           import('./features/carbon-logs/carbon-logs').then((m) => m.CarbonLogsComponent),
         title: 'บันทึกข้อมูลคาร์บอน - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        // FR-26..28: ผู้ปฏิบัติงานและผู้ดูแลองค์กรบันทึกคาร์บอน ตรงกับ POST/PATCH/DELETE /carbon-logs (T-02)
+        data: { roles: ['EMPLOYEE', 'ORG_ADMIN'] },
       },
       {
         path: 'ai-scan',
         loadComponent: () => import('./features/ai-scan/ai-scan').then((m) => m.AiScanComponent),
         title: 'สแกนบิลด้วย AI - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        // FR-26..28: ผู้ปฏิบัติงานและผู้ดูแลองค์กรบันทึกคาร์บอน ตรงกับ POST/PATCH/DELETE /carbon-logs (T-02)
+        data: { roles: ['EMPLOYEE', 'ORG_ADMIN'] },
       },
 
       // GROUP 2: GREEN OFFICE ASSESSMENTS

@@ -268,6 +268,22 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
+          label: 'คาร์บอนฟุตพริ้นท์',
+          collapsible: true,
+          defaultOpen: true,
+          categoryIcon: 'bolt',
+          items: [
+            { label: 'บันทึกข้อมูลคาร์บอน', link: '/carbon/logs', icon: 'bolt' },
+            {
+              label: 'สแกนบิลด้วย AI',
+              link: '/ai-scan',
+              icon: 'ai-spark',
+              badgeText: 'AI',
+              badgeVariant: 'ai',
+            },
+          ],
+        },
+        {
           label: 'จัดการข้อมูลองค์กร',
           collapsible: true,
           defaultOpen: false,
