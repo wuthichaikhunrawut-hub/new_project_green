@@ -161,7 +161,7 @@ export class AssessorRegisterComponent {
         this.isUploading = true;
         try {
           const uploadRes: any = await this.uploadService
-            .uploadFile(this.selectedQualificationFile, 'assessors')
+            .uploadFile(this.selectedQualificationFile, 'certificates')
             .toPromise();
           const fileUrl = uploadRes.url || uploadRes.file_url;
           await this.assessorService.updateQualificationFile(fileUrl).toPromise();

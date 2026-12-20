@@ -434,7 +434,7 @@ export class CarbonLogsComponent implements OnInit {
       this.carbonService.uploadFile(file, 'evidence').subscribe({
         next: (res) => {
           this.isUploading = false;
-          this.newEntry.evidence_url = res.url;
+          this.newEntry.evidence_url = res.file_url;
         },
         error: () => {
           this.isUploading = false;

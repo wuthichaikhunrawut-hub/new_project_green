@@ -1,7 +1,38 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+
+/** โฟลเดอร์ที่ backend ยอมรับ (`UploadsService.ALLOWED_FOLDERS`) */
+export type UploadFolder = 'evidence' | 'certificates' | 'avatars' | 'reports' | 'general';
+
+export interface UploadMetadata {
+  assessmentDetailId?: number;
+  userId?: number;
+  carbonLogId?: number;
+  category?: string;
+}
+
+/**
+ * สร้าง multipart body สำหรับ `POST /uploads` — backend อ่านทุกค่าด้วย `@RestForm`
+ * (`UploadsResource.uploadFile`) ซึ่งอ่านเฉพาะ form field ไม่อ่าน query string
+ * เดิมส่งเป็น query parameter ทำให้ไฟล์หลักฐานไม่ผูกกับเกณฑ์ (docs/ch3/todo.md T-13)
+ */
+export function buildUploadFormData(
+  file: File,
+  folder: UploadFolder,
+  metadata?: UploadMetadata,
+): FormData {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('folder', folder);
+  if (metadata?.assessmentDetailId != null)
+    formData.append('assessmentDetailId', String(metadata.assessmentDetailId));
+  if (metadata?.userId != null) formData.append('userId', String(metadata.userId));
+  if (metadata?.carbonLogId != null) formData.append('carbonLogId', String(metadata.carbonLogId));
+  if (metadata?.category) formData.append('category', metadata.category);
+  return formData;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -12,25 +43,10 @@ export class UploadService {
 
   uploadFile(
     file: File,
-    folder: string = 'evidence',
-    metadata?: {
-      assessmentDetailId?: number;
-      userId?: number;
-      carbonLogId?: number;
-      category?: string;
-    },
+    folder: UploadFolder = 'evidence',
+    metadata?: UploadMetadata,
   ): Observable<any> {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    let params = new HttpParams().set('folder', folder);
-    if (metadata?.assessmentDetailId)
-      params = params.set('assessmentDetailId', metadata.assessmentDetailId.toString());
-    if (metadata?.userId) params = params.set('userId', metadata.userId.toString());
-    if (metadata?.carbonLogId) params = params.set('carbonLogId', metadata.carbonLogId.toString());
-    if (metadata?.category) params = params.set('category', metadata.category);
-
-    return this.http.post<any>(this.apiUrl, formData, { params }).pipe(
+    return this.http.post<any>(this.apiUrl, buildUploadFormData(file, folder, metadata)).pipe(
       catchError((err) => {
         console.error('❌ Upload service error:', err);
         throw err;

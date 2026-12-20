@@ -234,7 +234,7 @@ export class CategoryPageComponent implements OnInit {
 
     // Upload each file (could use forkJoin for parallel but let's keep it simple for now)
     const uploadObservables = files.map((file) =>
-      this.uploadService.uploadFile(file, 'assessment', {
+      this.uploadService.uploadFile(file, 'evidence', {
         assessmentDetailId: question.detailId,
         userId,
       }),
@@ -258,7 +258,7 @@ export class CategoryPageComponent implements OnInit {
     const userId = this.authService.getUser()?.id;
 
     this.uploadService
-      .uploadFile(file, 'assessment', {
+      .uploadFile(file, 'evidence', {
         assessmentDetailId: question?.detailId,
         userId,
       })

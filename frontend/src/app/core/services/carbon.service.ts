@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
+import { UploadFolder, buildUploadFormData } from './upload.service';
 
 export interface CarbonLog {
   id?: string;
@@ -123,18 +124,17 @@ export class CarbonService {
     });
   }
 
-  // อัพโหลดไฟล์ไปที่ Supabase ผ่าน Backend
+  // อัปโหลดไฟล์ผ่าน backend (POST /uploads) — ส่ง folder/category เป็น form field และ
+  // backend ตอบเป็นข้อมูล evidence_files ที่มี file_url (ไม่มี url) ดู docs/ch3/todo.md T-13
   uploadFile(
     file: File,
-    folder: string = 'evidence',
+    folder: UploadFolder = 'evidence',
     category?: string,
-  ): Observable<{ url: string }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    let uploadUrl = `${environment.apiUrl}/uploads?folder=${folder}`;
-    if (category) {
-      uploadUrl += `&category=${encodeURIComponent(category)}`;
-    }
-    return this.http.post<{ url: string }>(uploadUrl, formData, { headers: this.getHeaders() });
+  ): Observable<{ id: number; file_url: string }> {
+    return this.http.post<{ id: number; file_url: string }>(
+      `${environment.apiUrl}/uploads`,
+      buildUploadFormData(file, folder, { category }),
+      { headers: this.getHeaders() },
+    );
   }
 }
