@@ -284,6 +284,17 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
+          label: 'ภาพรวมผู้บริหาร',
+          collapsible: true,
+          defaultOpen: false,
+          categoryIcon: 'chart-line',
+          items: [
+            { label: 'แดชบอร์ดผู้บริหาร', link: '/executive/dashboard', icon: 'chart-line' },
+            { label: 'ทำเนียบผลงานรายสาขา', link: '/executive/leaderboard', icon: 'trophy' },
+            { label: 'ผลประเมินรายหมวด', link: '/executive/audit-summary', icon: 'checklist' },
+          ],
+        },
+        {
           label: 'จัดการข้อมูลองค์กร',
           collapsible: true,
           defaultOpen: false,

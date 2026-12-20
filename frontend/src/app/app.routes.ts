@@ -331,6 +331,7 @@ export const routes: Routes = [
         canActivate: [RoleGuard],
         data: { roles: ['ORG_ADMIN', 'SYSTEM_ADMIN', 'EXECUTIVE'] },
       },
+      // FR-30..32: /executive/* also for ORG_ADMIN (agreement item 10; ExecutiveResource already allows it) — T-12
       {
         path: 'executive/dashboard',
         loadComponent: () =>
@@ -339,7 +340,7 @@ export const routes: Routes = [
           ),
         title: 'แดชบอร์ดผู้บริหาร - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN'] },
+        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
         path: 'executive/leaderboard',
@@ -349,7 +350,7 @@ export const routes: Routes = [
           ),
         title: 'ทำเนียบผลงานรายสาขา - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN'] },
+        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
         path: 'executive/goal-setting',
@@ -357,7 +358,7 @@ export const routes: Routes = [
           import('./features/executive/goal-setting/goal-setting').then((m) => m.GoalSetting),
         title: 'ตั้งเป้าหมาย - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN'] },
+        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
         path: 'executive/audit-summary',
@@ -367,7 +368,7 @@ export const routes: Routes = [
           ),
         title: 'ประเมิน Green Office รายหมวด - Green Sync',
         canActivate: [RoleGuard],
-        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN'] },
+        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
 
       // GROUP 1: ORGANIZATION

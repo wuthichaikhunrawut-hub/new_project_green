@@ -21,4 +21,14 @@ describe('route roles', () => {
   it.each(['carbon/logs', 'ai-scan'])('%s is for EMPLOYEE and ORG_ADMIN', (path) => {
     expect(rolesOf(path)).toEqual(['EMPLOYEE', 'ORG_ADMIN']);
   });
+
+  // T-12 — FR-30..32: ORG_ADMIN sees the executive pages too (ExecutiveResource already allows it).
+  it.each([
+    'executive/dashboard',
+    'executive/leaderboard',
+    'executive/goal-setting',
+    'executive/audit-summary',
+  ])('%s is for EXECUTIVE, SYSTEM_ADMIN and ORG_ADMIN', (path) => {
+    expect(rolesOf(path)).toEqual(['EXECUTIVE', 'ORG_ADMIN', 'SYSTEM_ADMIN']);
+  });
 });
