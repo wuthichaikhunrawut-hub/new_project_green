@@ -13,7 +13,6 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { OrgService } from '../../../core/services/org.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { UsersService } from '../../../core/services/users.service';
-import { OrgBranchesService, OrgBranch } from '../../../core/services/org-branches.service';
 import { User } from '../../../core/models/user.model';
 import { forkJoin } from 'rxjs';
 
@@ -31,7 +30,6 @@ export class OrgProfileComponent implements OnInit {
   private orgService = inject(OrgService);
   private authService = inject(AuthService);
   private usersService = inject(UsersService);
-  private branchesService = inject(OrgBranchesService);
   private uploadService = inject(UploadService);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
@@ -48,8 +46,6 @@ export class OrgProfileComponent implements OnInit {
   userId: number | null = null;
   currentUser: User | null = null;
   orgLogoUrl: string | null = null;
-
-  branches: OrgBranch[] = [];
   isLoading = true;
 
   // Additive (Phase 3). "ครั้งที่ 1" is the first renewal, matching the document's own wording
@@ -154,7 +150,6 @@ export class OrgProfileComponent implements OnInit {
       first_name: ['', Validators.required],
       last_name: ['', Validators.required],
       email: [{ value: '', disabled: true }],
-      org_unit_id: [null],
     });
   }
 
@@ -181,7 +176,6 @@ export class OrgProfileComponent implements OnInit {
     forkJoin({
       org: this.orgService.getOrganization(this.orgId!),
       user: this.usersService.getUser(this.userId!),
-      branches: this.branchesService.getBranches(this.orgId!),
     }).subscribe({
       next: (res) => {
         this.savedOrgData = {
@@ -197,11 +191,8 @@ export class OrgProfileComponent implements OnInit {
           first_name: res.user.user_profile?.first_name || '',
           last_name: res.user.user_profile?.last_name || '',
           email: res.user.email,
-          org_unit_id: res.user.org_unit_id || '',
         });
         this.userForm.disable();
-
-        this.branches = res.branches || [];
 
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -233,14 +224,10 @@ export class OrgProfileComponent implements OnInit {
     if (this.isEditingUser) {
       this.userForm.enable();
       this.userForm.get('email')?.disable();
-      if (!this.isOrgAdmin) {
-        this.userForm.get('org_unit_id')?.disable();
-      }
     } else {
       this.userForm.patchValue({
         first_name: this.savedUserData?.user_profile?.first_name || '',
         last_name: this.savedUserData?.user_profile?.last_name || '',
-        org_unit_id: this.savedUserData?.org_unit_id || '',
       });
       this.userForm.disable();
     }
@@ -291,7 +278,6 @@ export class OrgProfileComponent implements OnInit {
     this.cdr.detectChanges();
     const val = this.userForm.getRawValue();
     const payload: any = {
-      org_unit_id: val.org_unit_id ? Number(val.org_unit_id) : null,
       user_profile: {
         first_name: val.first_name,
         last_name: val.last_name,

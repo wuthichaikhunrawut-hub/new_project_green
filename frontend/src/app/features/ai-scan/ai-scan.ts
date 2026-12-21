@@ -20,8 +20,6 @@ import {
   EmissionFactorsService,
   EmissionFactor,
 } from '../../core/services/emission-factors.service';
-import { OrgBranchesService, OrgBranch } from '../../core/services/org-branches.service';
-import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-ai-scan',
   standalone: true,
@@ -39,18 +37,9 @@ export class AiScanComponent implements OnInit, OnDestroy {
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
   private factorsService = inject(EmissionFactorsService);
-  private branchService = inject(OrgBranchesService);
-  private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
 
   factors: EmissionFactor[] = [];
-  branches: OrgBranch[] = [];
-  selectedUnitId: number | null = null;
-  lockedUnitId: number | null = null;
-
-  get isBranchLocked(): boolean {
-    return this.lockedUnitId !== null;
-  }
   selectedFile: File | null = null;
   previewUrl: string | null = null;
   isDragging = false;
@@ -93,30 +82,6 @@ export class AiScanComponent implements OnInit, OnDestroy {
           console.error('Failed to load emission factors:', err);
         },
       });
-
-    const orgId = this.authService.getOrganizationId();
-    if (orgId) {
-      const currentUser: any = this.authService.getUser();
-      const roleKey = String(currentUser?.role || '').trim().toUpperCase().replace(/\s+/g, '_');
-      const myUnitId = currentUser?.org_unit_id ?? currentUser?.orgUnitId ?? null;
-      if ((roleKey === 'USER' || roleKey === 'EMPLOYEE') && myUnitId) {
-        this.lockedUnitId = Number(myUnitId);
-        this.selectedUnitId = this.lockedUnitId;
-      }
-
-      this.branchService
-        .getBranches(orgId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (list) => {
-            this.branches = list || [];
-            this.cdr.markForCheck();
-          },
-          error: () => {
-            /* optional */
-          },
-        });
-    }
   }
 
   ngOnDestroy() {
@@ -558,7 +523,6 @@ export class AiScanComponent implements OnInit, OnDestroy {
       emission: calculatedEmission,
       source: 'AI_OCR',
       evidence_url: evidenceUrl,
-      org_unit_id: this.selectedUnitId ?? undefined,
       emission_factor_id: matchedFactor?.id ? Number(matchedFactor.id) : undefined,
     };
 

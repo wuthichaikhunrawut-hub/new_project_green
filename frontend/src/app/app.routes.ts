@@ -231,16 +231,6 @@ export const routes: Routes = [
         data: { roles: ['SYSTEM_ADMIN', 'ASSESSOR'] },
       },
       {
-        path: 'org/branches',
-        loadComponent: () =>
-          import('./features/org-admin/org-branches/org-branches').then(
-            (m) => m.OrgBranchesComponent,
-          ),
-        title: 'จัดการสาขาและแผนก - Green Sync',
-        canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN'] },
-      },
-      {
         path: 'chatbot',
         loadComponent: () => import('./features/chatbot/chatbot').then((m) => m.ChatbotComponent),
         title: 'แชทบอท AI - Green Sync',
@@ -339,16 +329,6 @@ export const routes: Routes = [
             (m) => m.ExecutiveDashboardComponent,
           ),
         title: 'แดชบอร์ดผู้บริหาร - Green Sync',
-        canActivate: [RoleGuard],
-        data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
-      },
-      {
-        path: 'executive/leaderboard',
-        loadComponent: () =>
-          import('./features/executive/leaderboard/leaderboard').then(
-            (m) => m.ExecutiveLeaderboardComponent,
-          ),
-        title: 'ทำเนียบผลงานรายสาขา - Green Sync',
         canActivate: [RoleGuard],
         data: { roles: ['EXECUTIVE', 'SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },

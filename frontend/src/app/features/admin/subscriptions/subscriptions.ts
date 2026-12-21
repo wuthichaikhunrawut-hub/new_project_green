@@ -193,7 +193,6 @@ export class AdminSubscriptionsComponent implements OnInit {
           description: '',
           price_per_month: 0,
           max_users: 5,
-          max_locations: 1,
           is_active: true,
         };
     this.selectedFeatureIds = plan?.features?.map((f) => f.id) || [];

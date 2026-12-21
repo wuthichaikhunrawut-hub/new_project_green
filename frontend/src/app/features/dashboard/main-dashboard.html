@@ -36,33 +36,12 @@
     <!-- Standard Page Header -->
     <div class="page-header mb-4">
       <div class="page-header-left">
-        <h2 class="page-title">{{ isStandardUser ? 'แดชบอร์ดสาขา' : 'แดชบอร์ดองค์กร' }}</h2>
+        <h2 class="page-title">แดชบอร์ดองค์กร</h2>
         <p class="page-subtitle mb-0">
-          @if (isStandardUser) {
-            {{ selectedUnitLabel }} · {{ orgData?.name || orgData?.org_name || 'Green Sync' }}
-          } @else {
-            {{ orgData?.name || orgData?.org_name || 'ภาพรวมการดำเนินงานสำนักงานสีเขียวและคาร์บอนฟุตพริ้นท์' }}
-          }
+          {{ orgData?.name || orgData?.org_name || 'ภาพรวมการดำเนินงานสำนักงานสีเขียวและคาร์บอนฟุตพริ้นท์' }}
         </p>
       </div>
       <div class="page-actions d-flex flex-wrap gap-2 align-items-center">
-        @if (isOrgAdminOrExecutive && orgBranches.length > 0) {
-          <div class="d-inline-flex align-items-center bg-white border rounded-pill px-3 shadow-sm" style="height: 38px">
-            <i class="fa-solid fa-building-user text-success me-2 small"></i>
-            <select
-              class="border-0 bg-transparent small fw-semibold text-dark outline-none"
-              style="cursor: pointer; min-width: 150px"
-              [(ngModel)]="selectedUnitId"
-              (ngModelChange)="onUnitFilterChange()"
-              aria-label="กรองตามสาขาหรือหน่วยงาน"
-            >
-              <option value="ALL">ภาพรวมทั้งองค์กร ({{ orgBranches.length }} หน่วยงาน)</option>
-              @for (branch of orgBranches; track branch.id) {
-                <option [value]="branch.id">{{ branch.unit_name }}</option>
-              }
-            </select>
-          </div>
-        }
         <button
           type="button"
           class="btn btn-outline-secondary rounded-pill px-4"

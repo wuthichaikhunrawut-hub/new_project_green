@@ -14,7 +14,6 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { OrgService } from '../../core/services/org.service';
-import { OrgBranchesService } from '../../core/services/org-branches.service';
 import { UsersService } from '../../core/services/users.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -32,7 +31,6 @@ export class SubscriptionComponent implements OnInit {
   private userSubService = inject(UserSubscriptionsService);
   private settingsService = inject(SettingsService);
   private orgService = inject(OrgService);
-  private branchesService = inject(OrgBranchesService);
   private usersService = inject(UsersService);
   private authService = inject(AuthService);
   private toast = inject(ToastService);
@@ -47,7 +45,6 @@ export class SubscriptionComponent implements OnInit {
   plans: any[] = [];
   quotas: any[] = [];
   orgUsersCount = 0;
-  orgBranchesCount = 0;
   permissionSettings: Record<string, string> = {};
   payments: any[] = [];
   isLoading = true;
@@ -103,7 +100,6 @@ export class SubscriptionComponent implements OnInit {
       invoices: this.userSubService.getMyInvoices().pipe(catchError(() => of([]))),
       org: orgId ? this.orgService.getOrganization(orgId).pipe(catchError(() => of(null))) : of(null),
       users: this.usersService.getUsers().pipe(catchError(() => of([]))),
-      branches: orgId ? this.branchesService.getBranches(orgId).pipe(catchError(() => of([]))) : of([]),
     }).subscribe({
       next: (data) => {
         this.plans = (Array.isArray(data.plans) ? data.plans : []).sort(
@@ -127,7 +123,6 @@ export class SubscriptionComponent implements OnInit {
               ? data.payments
               : [];
         this.orgUsersCount = Array.isArray(data.users) ? data.users.length : 0;
-        this.orgBranchesCount = Array.isArray(data.branches) ? data.branches.length : 0;
 
         if (data.subscription && (data.subscription as any).plan) {
           this.currentPlan = (data.subscription as any).plan;
@@ -184,7 +179,7 @@ export class SubscriptionComponent implements OnInit {
 
   get freePlanConfirmMessage(): string {
     if (!this.pendingFreePlan) return '';
-    return `ยืนยันการเปลี่ยนเป็นแพ็กเกจ ${this.pendingFreePlan.plan_name} (ฟรีไม่มีค่าใช้จ่าย) สิทธิ์การใช้งานสูงสุด ${this.pendingFreePlan.max_users || 5} ผู้ใช้งาน และ ${this.pendingFreePlan.max_locations || 1} สาขา หรือไม่?`;
+    return `ยืนยันการเปลี่ยนเป็นแพ็กเกจ ${this.pendingFreePlan.plan_name} (ฟรีไม่มีค่าใช้จ่าย) สิทธิ์การใช้งานสูงสุด ${this.pendingFreePlan.max_users || 5} ผู้ใช้งาน หรือไม่?`;
   }
 
   confirmSubscribeFreePlan() {
@@ -291,10 +286,6 @@ export class SubscriptionComponent implements OnInit {
 
   get remainingUsers(): number {
     return Math.max(0, Number(this.currentPlan?.max_users || 0) - this.orgUsersCount);
-  }
-
-  get remainingBranches(): number {
-    return Math.max(0, Number(this.currentPlan?.max_locations || 0) - this.orgBranchesCount);
   }
 
   getResourcePercent(used: number, max?: number): number {

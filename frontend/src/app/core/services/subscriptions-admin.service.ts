@@ -17,7 +17,6 @@ export interface SubscriptionPlan {
   price_per_month: number;
   stripe_price_id?: string | null;
   max_users: number;
-  max_locations: number;
   is_active: boolean;
   badge?: 'recommended' | 'popular' | 'enterprise';
   features?: Feature[];

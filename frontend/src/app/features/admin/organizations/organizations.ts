@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { OrgService } from '../../../core/services/org.service';
-import { OrgBranchesService, OrgBranch } from '../../../core/services/org-branches.service';
 import { Organization, OrgType } from '../../../core/models/organization.model';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { ModalComponent } from '../../../shared/components/ui/modal';
@@ -20,7 +19,6 @@ export class AdminOrganizationsComponent implements OnInit {
   toast = inject(ToastService);
 
   private orgService = inject(OrgService);
-  private orgBranchesService = inject(OrgBranchesService);
 
   organizations = signal<Organization[]>([]);
   isLoading = signal(true);
@@ -45,36 +43,8 @@ export class AdminOrganizationsComponent implements OnInit {
   // For Confirm Modal
   orgToSuspend = signal<any>(null);
 
-  // For Organization Detail View (Units & Annual Report)
+  // For Organization Detail View (Annual Report)
   unitsModalOrg = signal<any>(null);
-  detailTab = signal<'UNITS' | 'REPORT'>('UNITS');
-  unitsList = signal<OrgBranch[]>([]);
-  isUnitsLoading = signal(false);
-  isSavingUnit = signal(false);
-  showUnitForm = signal(false);
-  editingUnitId = signal<number | null>(null);
-  private initialUnitSnapshot = '';
-  confirmDiscardUnit = signal(false);
-  private pendingDetailAction: (() => void) | null = null;
-  unitForm = signal<{
-    unit_name: string;
-    unit_type: string;
-    area: number | null;
-    parent_unit_id: number | null;
-  }>({
-    unit_name: '',
-    unit_type: 'DEPARTMENT',
-    area: null,
-    parent_unit_id: null,
-  });
-  unitToDelete = signal<OrgBranch | null>(null);
-  unitTypes = [
-    { value: 'HEADQUARTERS', label: 'สำนักงานใหญ่' },
-    { value: 'BRANCH', label: 'สาขา' },
-    { value: 'DEPARTMENT', label: 'แผนก / ฝ่าย' },
-    { value: 'BUILDING', label: 'อาคาร' },
-    { value: 'OTHER', label: 'อื่นๆ' },
-  ];
 
   // For Annual Report Modal
   reportModalOrg = signal<Organization | null>(null);
@@ -361,283 +331,20 @@ export class AdminOrganizationsComponent implements OnInit {
     return active ? 'เปิดใช้งาน' : 'ระงับการใช้งาน';
   }
 
-  // --- Organization Units Management ---
+  // --- Organization Detail & Annual Report ---
 
-  openUnitsModal(org: Organization, tab: 'UNITS' | 'REPORT' = 'UNITS') {
+  openUnitsModal(org: Organization) {
     this.unitsModalOrg.set(org);
-    this.detailTab.set(tab);
-    this.showUnitForm.set(false);
-    this.resetUnitForm();
-    this.loadUnits(org.id);
-    if (tab === 'REPORT') {
-      this.loadAnnualReport(org.id);
-    }
-  }
-
-  setDetailTab(tab: 'UNITS' | 'REPORT') {
-    if (tab !== this.detailTab() && this.isUnitFormDirty()) {
-      this.requestCancelUnitForm(() => this.applyDetailTab(tab));
-      return;
-    }
-    this.applyDetailTab(tab);
-  }
-
-  private applyDetailTab(tab: 'UNITS' | 'REPORT') {
-    this.detailTab.set(tab);
-    const org = this.unitsModalOrg();
-    if (tab === 'REPORT' && org && !this.annualReport()) {
-      this.loadAnnualReport(org.id);
-    }
+    this.loadAnnualReport(org.id);
   }
 
   closeUnitsModal() {
-    if (this.isUnitFormDirty()) {
-      this.requestCancelUnitForm(() => this.forceCloseUnitsModal());
-      return;
-    }
-    this.forceCloseUnitsModal();
-  }
-
-  private forceCloseUnitsModal() {
     this.unitsModalOrg.set(null);
-    this.unitsList.set([]);
     this.annualReport.set(null);
-    this.showUnitForm.set(false);
-    this.resetUnitForm();
   }
-
-  loadUnits(orgId: number) {
-    this.isUnitsLoading.set(true);
-    this.orgBranchesService.getBranches(orgId).subscribe({
-      next: (data) => {
-        this.unitsList.set(data);
-        this.isUnitsLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load units:', err);
-        this.toast.error('ไม่สามารถโหลดรายชื่อหน่วยงานย่อยได้');
-        this.isUnitsLoading.set(false);
-      },
-    });
-  }
-
-  resetUnitForm() {
-    this.editingUnitId.set(null);
-    this.unitForm.set({
-      unit_name: '',
-      unit_type: 'DEPARTMENT',
-      area: null,
-      parent_unit_id: null,
-    });
-  }
-
-  openAddUnitForm() {
-    this.resetUnitForm();
-    this.initialUnitSnapshot = JSON.stringify(this.unitForm());
-    this.showUnitForm.set(true);
-  }
-
-  isUnitFormDirty(): boolean {
-    if (!this.showUnitForm()) return false;
-    return JSON.stringify(this.unitForm()) !== this.initialUnitSnapshot;
-  }
-
-  requestCancelUnitForm(afterDiscard?: () => void) {
-    if (this.isSavingUnit()) return;
-    if (this.isUnitFormDirty()) {
-      this.pendingDetailAction = afterDiscard || null;
-      this.confirmDiscardUnit.set(true);
-      return;
-    }
-    this.cancelUnitForm();
-    if (afterDiscard) afterDiscard();
-  }
-
-  confirmDiscardUnitChanges() {
-    this.confirmDiscardUnit.set(false);
-    this.cancelUnitForm();
-    const action = this.pendingDetailAction;
-    this.pendingDetailAction = null;
-    if (action) action();
-  }
-
-  cancelUnitForm() {
-    this.resetUnitForm();
-    this.initialUnitSnapshot = '';
-    this.showUnitForm.set(false);
-  }
-
-  editUnit(unit: OrgBranch) {
-    this.editingUnitId.set(unit.id ?? null);
-    this.unitForm.set({
-      unit_name: unit.unit_name || '',
-      unit_type: unit.unit_type || 'DEPARTMENT',
-      area: unit.area ?? null,
-      parent_unit_id: unit.parent_unit_id ?? null,
-    });
-    this.initialUnitSnapshot = JSON.stringify(this.unitForm());
-    this.showUnitForm.set(true);
-  }
-
-  saveUnit() {
-    const org = this.unitsModalOrg();
-    if (!org) return;
-    const form = this.unitForm();
-    const unitName = (form.unit_name || '').trim();
-    if (!unitName) {
-      this.toast.error('กรุณาระบุชื่อหน่วยงานย่อย');
-      return;
-    }
-
-    const payload: Partial<OrgBranch> = {
-      unit_name: unitName,
-      unit_type: form.unit_type || 'DEPARTMENT',
-      area: form.area !== null && form.area !== undefined ? Number(form.area) : undefined,
-      parent_unit_id: form.parent_unit_id ?? null,
-    };
-
-    this.isSavingUnit.set(true);
-    const editId = this.editingUnitId();
-    if (editId) {
-      this.orgBranchesService.updateBranch(editId, payload).subscribe({
-        next: () => {
-          this.toast.success('แก้ไขหน่วยงานย่อยเรียบร้อยแล้ว');
-          this.isSavingUnit.set(false);
-          this.cancelUnitForm();
-          this.loadUnits(org.id);
-        },
-        error: (err) => {
-          console.error('Failed to update unit:', err);
-          this.toast.error('เกิดข้อผิดพลาดในการแก้ไขหน่วยงานย่อย');
-          this.isSavingUnit.set(false);
-        },
-      });
-    } else {
-      this.orgBranchesService.createBranch(org.id, payload).subscribe({
-        next: () => {
-          this.toast.success('เพิ่มหน่วยงานย่อยเรียบร้อยแล้ว');
-          this.isSavingUnit.set(false);
-          this.cancelUnitForm();
-          this.loadUnits(org.id);
-        },
-        error: (err) => {
-          console.error('Failed to create unit:', err);
-          this.toast.error('เกิดข้อผิดพลาดในการเพิ่มหน่วยงานย่อย');
-          this.isSavingUnit.set(false);
-        },
-      });
-    }
-  }
-
-  requestDeleteUnit(unit: OrgBranch) {
-    this.unitToDelete.set(unit);
-  }
-
-  confirmDeleteUnit() {
-    const unit = this.unitToDelete();
-    const org = this.unitsModalOrg();
-    if (!unit?.id || !org) return;
-    this.isSavingUnit.set(true);
-    this.orgBranchesService.deleteBranch(unit.id).subscribe({
-      next: () => {
-        this.toast.success('ลบหน่วยงานย่อยเรียบร้อยแล้ว');
-        this.unitToDelete.set(null);
-        this.isSavingUnit.set(false);
-        if (this.editingUnitId() === unit.id) {
-          this.resetUnitForm();
-        }
-        this.loadUnits(org.id);
-      },
-      error: (err) => {
-        console.error('Failed to delete unit:', err);
-        this.toast.error('ไม่สามารถลบหน่วยงานย่อยได้');
-        this.isSavingUnit.set(false);
-      },
-    });
-  }
-
-  getUnitTypeLabel(type?: string): string {
-    const found = this.unitTypes.find((t) => t.value === type);
-    return found ? found.label : type || '-';
-  }
-
-  getParentUnitName(parentId?: number | null): string {
-    if (!parentId) return '-';
-    const found = this.unitsList().find((u) => u.id === parentId);
-    return found ? found.unit_name : '-';
-  }
-
-  availableParentUnits(): OrgBranch[] {
-    const editId = this.editingUnitId();
-    return this.unitsList().filter((u) => u.id !== editId);
-  }
-
-  totalUnitsArea(): number {
-    return this.unitsList().reduce((sum, u) => sum + (Number(u.area) || 0), 0);
-  }
-
-  isAreaOverOrgLimit(): boolean {
-    const orgArea = Number(this.unitsModalOrg()?.total_floor_area || 0);
-    return orgArea > 0 && this.totalUnitsArea() > orgArea;
-  }
-
-  isUnitExceedingParent(unit: OrgBranch): boolean {
-    if (!unit.parent_unit_id || unit.area === null || unit.area === undefined) return false;
-    const parent = this.unitsList().find((u) => u.id === unit.parent_unit_id);
-    if (!parent || parent.area === null || parent.area === undefined) return false;
-    return Number(unit.area) > Number(parent.area);
-  }
-
-  addChildUnit(parent: OrgBranch) {
-    this.editingUnitId.set(null);
-    this.unitForm.set({
-      unit_name: '',
-      unit_type: 'DEPARTMENT',
-      area: null,
-      parent_unit_id: parent.id ?? null,
-    });
-    this.initialUnitSnapshot = JSON.stringify(this.unitForm());
-    this.showUnitForm.set(true);
-  }
-
-  hierarchicalUnits(): { unit: OrgBranch; depth: number }[] {
-    const all = this.unitsList();
-    const byId = new Map<number, OrgBranch>();
-    for (const u of all) {
-      if (u.id !== undefined) byId.set(u.id, u);
-    }
-
-    const result: { unit: OrgBranch; depth: number }[] = [];
-    const visited = new Set<number>();
-
-    const visit = (unit: OrgBranch, depth: number) => {
-      if (unit.id !== undefined) {
-        if (visited.has(unit.id)) return;
-        visited.add(unit.id);
-      }
-      result.push({ unit, depth });
-      const children = all.filter((c) => c.parent_unit_id === unit.id);
-      for (const child of children) {
-        visit(child, depth + 1);
-      }
-    };
-
-    const roots = all.filter((u) => !u.parent_unit_id || !byId.has(u.parent_unit_id));
-    for (const root of roots) {
-      visit(root, 0);
-    }
-    for (const u of all) {
-      if (u.id === undefined || !visited.has(u.id)) {
-        visit(u, 0);
-      }
-    }
-    return result;
-  }
-
-  // --- Annual Report ---
 
   openAnnualReportModal(org: Organization) {
-    this.openUnitsModal(org, 'REPORT');
+    this.openUnitsModal(org);
   }
 
   loadAnnualReport(orgId: number) {

@@ -7,7 +7,6 @@ import { ToastService } from '../../../core/services/toast.service';
 import { OrgService } from '../../../core/services/org.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { UsersService } from '../../../core/services/users.service';
-import { OrgBranchesService } from '../../../core/services/org-branches.service';
 
 describe('OrgProfileComponent — certification_type/renewal_count conditional validation', () => {
   let component: OrgProfileComponent;
@@ -29,7 +28,6 @@ describe('OrgProfileComponent — certification_type/renewal_count conditional v
         { provide: OrgService, useValue: orgService },
         { provide: AuthService, useValue: { getUser: vi.fn(() => null), getOrganizationId: vi.fn(() => null) } },
         { provide: UsersService, useValue: {} },
-        { provide: OrgBranchesService, useValue: {} },
         { provide: UploadService, useValue: {} },
       ],
     }).compileComponents();

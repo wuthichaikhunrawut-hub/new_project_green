@@ -6,7 +6,6 @@ import { UsersService, Role } from '../../../core/services/users.service';
 import { User } from '../../../core/models/user.model';
 import { OrgService } from '../../../core/services/org.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { OrgBranchesService, OrgBranch } from '../../../core/services/org-branches.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { ModalComponent } from '../../../shared/components/ui/modal';
@@ -26,7 +25,6 @@ export class AdminUsersComponent implements OnInit {
   private orgService = inject(OrgService);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
-  private branchService = inject(OrgBranchesService);
   private destroyRef = inject(DestroyRef);
 
   isSystemAdmin = false;
@@ -98,8 +96,6 @@ export class AdminUsersComponent implements OnInit {
   selectedOrgId: number | null = null;
   orgDropdownOpen = false;
   orgSearchText = '';
-  branches: OrgBranch[] = [];
-  selectedBranchId: number | null = null;
 
   ngOnInit() {
     this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
@@ -135,30 +131,8 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  loadBranches(orgId: number) {
-    this.branchService.getBranches(orgId).subscribe({
-      next: (data) => {
-        this.branches = data;
-        if (!this.selectedBranchId && this.branches.length > 0) {
-          const central =
-            this.branches.find((b) => b.unit_name === 'หน่วยงานกลาง') || this.branches[0];
-          if (central) {
-            this.selectedBranchId = central.id!;
-          }
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error('Failed to load branches:', err),
-    });
-  }
-
   onOrgChange() {
-    this.selectedBranchId = null;
-    if (this.selectedOrgId) {
-      this.loadBranches(this.selectedOrgId);
-    } else {
-      this.branches = [];
-    }
+    // Organization selection changed
   }
 
   onOrgSearchInput(value: string) {
@@ -237,22 +211,13 @@ export class AdminUsersComponent implements OnInit {
       if (this.selectedUser.organization) {
         this.selectedOrgId = this.selectedUser.organization.id;
         this.orgSearchText = this.selectedUser.organization.name || '';
-        this.onOrgChange();
       } else {
         this.selectedOrgId = null;
         this.orgSearchText = '';
-        this.branches = [];
       }
-      this.selectedBranchId = this.selectedUser.org_unit_id || null;
     } else {
       // Setup empty user for creation
       this.selectedOrgId = this.isOrgAdmin ? this.currentOrgId : null;
-      if (this.selectedOrgId) {
-        this.onOrgChange();
-      } else {
-        this.branches = [];
-      }
-      this.selectedBranchId = null;
       this.orgSearchText = '';
       this.orgDropdownOpen = false;
       this.selectedUser = {
@@ -270,7 +235,6 @@ export class AdminUsersComponent implements OnInit {
     return JSON.stringify({
       user: this.selectedUser,
       orgId: this.selectedOrgId,
-      branchId: this.selectedBranchId,
     });
   }
 
@@ -361,17 +325,6 @@ export class AdminUsersComponent implements OnInit {
       payload.organization = { id: Number(this.selectedOrgId) };
     } else if (this.selectedUser.id && this.isSystemAdmin) {
       payload.organization = { id: null };
-    }
-
-    if (!this.selectedBranchId && this.branches.length > 0) {
-      const central = this.branches.find((b) => b.unit_name === 'หน่วยงานกลาง') || this.branches[0];
-      if (central) {
-        this.selectedBranchId = central.id!;
-      }
-    }
-
-    if (this.selectedBranchId) {
-      payload.org_unit_id = Number(this.selectedBranchId);
     }
 
     if (this.selectedUser.id) {
@@ -733,7 +686,7 @@ export class AdminUsersComponent implements OnInit {
         return 'ผู้บริหาร';
       case 'EMPLOYEE':
       case 'USER':
-        return 'พนักงานประจำสาขา';
+        return 'พนักงานองค์กร';
       default:
         return String(role || '-');
     }

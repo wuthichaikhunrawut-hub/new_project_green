@@ -171,12 +171,6 @@
                           </button>
                         </li>
                         <li>
-                          <button class="dropdown-item" (click)="openUnitsModal(org)">
-                            <i class="fa-solid fa-sitemap text-emerald-600 me-2"></i>
-                            จัดการหน่วยงานย่อย
-                          </button>
-                        </li>
-                        <li>
                           <button class="dropdown-item" (click)="openAnnualReportModal(org)">
                             <i class="fa-solid fa-file-lines text-success me-2"></i>
                             รายงานประจำปี
@@ -309,245 +303,18 @@
         </div>
       </div>
 
-      <!-- Detail Tabs Card -->
+      <!-- Detail Card (Annual Report) -->
       <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-header bg-white border-bottom px-4 pt-3 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <ul class="nav nav-tabs border-bottom-0">
-            <li class="nav-item">
-              <button
-                type="button"
-                class="nav-link"
-                [class.active]="detailTab() === 'UNITS'"
-                [class.fw-bold]="detailTab() === 'UNITS'"
-                (click)="setDetailTab('UNITS')"
-              >
-                <i class="fa-solid fa-sitemap me-2"></i>โครงสร้างหน่วยงานย่อย ({{ unitsList().length }})
-              </button>
-            </li>
-            <li class="nav-item">
-              <button
-                type="button"
-                class="nav-link"
-                [class.active]="detailTab() === 'REPORT'"
-                [class.fw-bold]="detailTab() === 'REPORT'"
-                (click)="setDetailTab('REPORT')"
-              >
-                <i class="fa-solid fa-file-lines me-2"></i>รายงานประจำปี
-              </button>
-            </li>
-          </ul>
-
-          @if (detailTab() === 'UNITS' && !showUnitForm()) {
-            <button
-              type="button"
-              class="btn btn-sm btn-primary rounded-pill px-3 fw-bold mb-2"
-              (click)="openAddUnitForm()"
-            >
-              <i class="fa-solid fa-plus me-1"></i> เพิ่มหน่วยงานย่อย
-            </button>
-          }
+        <div class="card-header bg-white border-bottom px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="fw-bold text-dark">
+            <i class="fa-solid fa-file-lines me-2 text-success"></i>รายงานประจำปี
+          </div>
         </div>
 
         <div class="card-body p-4">
-          @if (detailTab() === 'UNITS') {
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-normal">
-                  รวมพื้นที่หน่วยย่อย:
-                  <strong>{{ totalUnitsArea() | number }}</strong>
-                  @if (uOrg.total_floor_area) {
-                    / {{ uOrg.total_floor_area | number }}
-                  }
-                  ตร.ม.
-                </span>
-                @if (uOrg.total_floor_area) {
-                  <div class="progress" style="width: 110px; height: 6px">
-                    <div
-                      class="progress-bar"
-                      [class.bg-success]="!isAreaOverOrgLimit()"
-                      [class.bg-warning]="isAreaOverOrgLimit()"
-                      [style.width.%]="
-                        totalUnitsArea() / uOrg.total_floor_area * 100 > 100
-                          ? 100
-                          : totalUnitsArea() / uOrg.total_floor_area * 100
-                      "
-                    ></div>
-                  </div>
-                }
-                @if (isAreaOverOrgLimit()) {
-                  <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
-                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                    ผลรวมพื้นที่หน่วยย่อยเกินพื้นที่องค์กรหลัก
-                  </span>
-                }
-              </div>
-            </div>
-
-            @if (showUnitForm()) {
-              <div class="card border bg-light rounded-3 mb-4">
-                <div class="card-body p-3">
-                  <div class="fw-bold small text-dark mb-2">
-                    {{ editingUnitId() ? 'แก้ไขหน่วยงานย่อย' : 'เพิ่มหน่วยงานย่อยใหม่' }}
-                  </div>
-                  <div class="row g-2 align-items-end">
-                    <div class="col-md-4">
-                      <label class="form-label text-muted small fw-bold mb-1">
-                        ชื่อหน่วยงานย่อย <span class="text-danger">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        class="form-control form-control-sm rounded-3"
-                        placeholder="ระบุชื่อหน่วยงานย่อย"
-                        [(ngModel)]="unitForm().unit_name"
-                      />
-                    </div>
-                    <div class="col-md-3">
-                      <label class="form-label text-muted small fw-bold mb-1">ประเภท</label>
-                      <select
-                        class="form-select form-select-sm rounded-3"
-                        [(ngModel)]="unitForm().unit_type"
-                      >
-                        @for (ut of unitTypes; track ut.value) {
-                          <option [value]="ut.value">{{ ut.label }}</option>
-                        }
-                      </select>
-                    </div>
-                    <div class="col-md-2">
-                      <label class="form-label text-muted small fw-bold mb-1">พื้นที่ (ตร.ม.)</label>
-                      <input
-                        type="number"
-                        class="form-control form-control-sm rounded-3"
-                        min="0"
-                        [(ngModel)]="unitForm().area"
-                      />
-                    </div>
-                    <div class="col-md-3">
-                      <label class="form-label text-muted small fw-bold mb-1">สังกัดหน่วยงานแม่</label>
-                      <select
-                        class="form-select form-select-sm rounded-3"
-                        [(ngModel)]="unitForm().parent_unit_id"
-                      >
-                        <option [ngValue]="null">ไม่มี (ระดับบนสุด)</option>
-                        @for (pu of availableParentUnits(); track pu.id) {
-                          <option [ngValue]="pu.id">{{ pu.unit_name }}</option>
-                        }
-                      </select>
-                    </div>
-                  </div>
-                  <div class="d-flex justify-content-end gap-2 mt-3">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-light border rounded-pill px-3"
-                      (click)="requestCancelUnitForm()"
-                      [disabled]="isSavingUnit()"
-                    >
-                      ยกเลิก
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-primary rounded-pill px-4 fw-bold"
-                      (click)="saveUnit()"
-                      [disabled]="isSavingUnit() || !unitForm().unit_name.trim()"
-                    >
-                      <i class="fa-solid fa-floppy-disk me-1"></i>
-                      {{ editingUnitId() ? 'บันทึกการแก้ไข' : 'บันทึกหน่วยงานย่อย' }}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            }
-
-            @if (isUnitsLoading()) {
-              <div class="text-center py-5">
-                <div class="spinner-border text-primary"></div>
-                <p class="mt-2 text-muted mb-0">กำลังโหลดโครงสร้างหน่วยงานย่อย...</p>
-              </div>
-            } @else if (unitsList().length === 0) {
-              <div class="text-center py-5 text-muted bg-light rounded-3 border">
-                <i class="fa-solid fa-sitemap fs-2 mb-2 d-block text-secondary"></i>
-                <div class="fw-medium">องค์กรนี้ยังไม่มีหน่วยงานย่อย</div>
-                <div class="small mt-1">กดปุ่ม "+ เพิ่มหน่วยงานย่อย" ด้านขวาบนเพื่อเริ่มต้นสร้างโครงสร้าง</div>
-              </div>
-            } @else {
-              <div class="table-responsive border rounded-3">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="bg-light">
-                    <tr>
-                      <th class="py-2 px-3 small">ชื่อหน่วยงานย่อย</th>
-                      <th class="py-2 px-3 small">ประเภท</th>
-                      <th class="py-2 px-3 small text-center">พื้นที่ (ตร.ม.)</th>
-                      <th class="py-2 px-3 small">หน่วยงานแม่</th>
-                      <th class="py-2 px-3 small text-end">จัดการ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of hierarchicalUnits(); track item.unit.id) {
-                      <tr>
-                        <td class="py-2 pe-3 fw-medium" [style.paddingLeft.px]="12 + item.depth * 24">
-                          @if (item.depth > 0) {
-                            <span class="text-muted me-2">↳</span>
-                          } @else {
-                            <i class="fa-solid fa-building text-emerald-600 me-2 small"></i>
-                          }
-                          {{ item.unit.unit_name }}
-                        </td>
-                        <td class="px-3 py-2">
-                          <span class="badge bg-light text-dark border rounded-pill">
-                            {{ getUnitTypeLabel(item.unit.unit_type) }}
-                          </span>
-                        </td>
-                        <td class="px-3 py-2 text-center">
-                          {{
-                            item.unit.area !== null && item.unit.area !== undefined
-                              ? (item.unit.area | number)
-                              : '-'
-                          }}
-                          @if (isUnitExceedingParent(item.unit)) {
-                            <i
-                              class="fa-solid fa-triangle-exclamation text-warning ms-1"
-                              title="พื้นที่มากกว่าหน่วยงานแม่"
-                            ></i>
-                          }
-                        </td>
-                        <td class="px-3 py-2 text-muted small">
-                          {{ getParentUnitName(item.unit.parent_unit_id) }}
-                        </td>
-                        <td class="px-3 py-2 text-end">
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-light border rounded-pill px-2 text-success fw-medium me-1"
-                            (click)="addChildUnit(item.unit)"
-                            title="เพิ่มหน่วยย่อยภายใต้หน่วยงานนี้"
-                          >
-                            <i class="fa-solid fa-plus me-1"></i>หน่วยย่อย
-                          </button>
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-light border rounded-3 me-1"
-                            (click)="editUnit(item.unit)"
-                            title="แก้ไข"
-                          >
-                            <i class="fa-solid fa-pen text-primary"></i>
-                          </button>
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-light border rounded-3"
-                            (click)="requestDeleteUnit(item.unit)"
-                            title="ลบ"
-                          >
-                            <i class="fa-solid fa-trash text-danger"></i>
-                          </button>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          } @else {
-            @if (isReportLoading()) {
-              <div class="text-center py-5">
-                <div class="spinner-border text-primary"></div>
+          @if (isReportLoading()) {
+            <div class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
                 <p class="mt-2 text-muted mb-0">กำลังโหลดรายงานประจำปี...</p>
               </div>
             } @else if (annualReport(); as report) {
@@ -592,7 +359,6 @@
             } @else {
               <div class="text-center py-5 text-muted">ไม่พบข้อมูลรายงานประจำปี</div>
             }
-          }
         </div>
       </div>
     }
@@ -774,22 +540,6 @@
   (cancel)="orgToSuspend.set(null)"
 />
 
-<!-- Delete Unit Confirm Dialog -->
-<app-confirm-dialog
-  [open]="unitToDelete() !== null"
-  title="ยืนยันการลบหน่วยงานย่อย"
-  [message]="
-    unitToDelete()
-      ? 'คุณต้องการลบหน่วยงานย่อย ' + unitToDelete()!.unit_name + ' ใช่หรือไม่?'
-      : ''
-  "
-  variant="danger"
-  confirmLabel="ยืนยันการลบ"
-  cancelLabel="ยกเลิก"
-  (confirm)="confirmDeleteUnit()"
-  (cancel)="unitToDelete.set(null)"
-/>
-
 <!-- Unsaved Changes Confirm (Org Modal) -->
 <app-confirm-dialog
   [open]="confirmDiscardOrg()"
@@ -800,16 +550,4 @@
   cancelLabel="กลับไปแก้ไข"
   (confirm)="confirmDiscardOrgChanges()"
   (cancel)="confirmDiscardOrg.set(false)"
-/>
-
-<!-- Unsaved Changes Confirm (Unit Form) -->
-<app-confirm-dialog
-  [open]="confirmDiscardUnit()"
-  title="ยืนยันการยกเลิก"
-  message="คุณมีการกรอกข้อมูลหน่วยงานย่อยที่ยังไม่ได้บันทึก ต้องการยกเลิกหรือไม่?"
-  variant="danger"
-  confirmLabel="ละทิ้งข้อมูล"
-  cancelLabel="กลับไปแก้ไข"
-  (confirm)="confirmDiscardUnitChanges()"
-  (cancel)="confirmDiscardUnit.set(false)"
 />

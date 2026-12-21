@@ -171,12 +171,6 @@
                               >สูงสุด <strong>{{ plan.max_users }}</strong> ผู้ใช้งาน</span
                             >
                           </div>
-                          <div class="pricing-feature-item primary-feature">
-                            <i class="fa-solid fa-map-location-dot"></i>
-                            <span
-                              >สูงสุด <strong>{{ plan.max_locations }}</strong> สาขา</span
-                            >
-                          </div>
 
                           <!-- Other Features -->
                           @for (f of plan.features; track f.id) {
@@ -377,23 +371,13 @@
               <section>
                 <span class="section-label">โควตาพื้นฐาน</span>
                 <div class="row g-3">
-                  <div class="col-6">
+                  <div class="col-12">
                     <div class="p-3 bg-white border border-subtle rounded-3 text-center">
-                      <label class="input-label">ผู้ใช้</label>
+                      <label class="input-label">ผู้ใช้สูงสุด</label>
                       <input
                         type="number"
                         class="w-100 border-0 text-center fw-bold"
                         [(ngModel)]="selectedPlan.max_users"
-                      />
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="p-3 bg-white border border-subtle rounded-3 text-center">
-                      <label class="input-label">สาขา</label>
-                      <input
-                        type="number"
-                        class="w-100 border-0 text-center fw-bold"
-                        [(ngModel)]="selectedPlan.max_locations"
                       />
                     </div>
                   </div>

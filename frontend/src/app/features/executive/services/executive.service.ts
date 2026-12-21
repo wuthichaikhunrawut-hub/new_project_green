@@ -37,11 +37,4 @@ export class ExecutiveService {
       },
     );
   }
-
-  getLeaderboard(year?: number): Observable<any[]> {
-    const url = year ? `${this.apiUrl}/leaderboard?year=${year}` : `${this.apiUrl}/leaderboard`;
-    return this.http.get<any[]>(url, {
-      headers: this.getHeaders(),
-    });
-  }
 }

@@ -6,7 +6,7 @@
       <p class="page-subtitle mb-0">
         {{
           isOrgAdmin
-            ? 'จัดการข้อมูลส่วนตัว สังกัดสาขา และข้อมูลองค์กรสำหรับระบบ Green Sync'
+            ? 'จัดการข้อมูลส่วนตัวและข้อมูลองค์กรสำหรับระบบ Green Sync'
             : 'ตรวจสอบและแก้ไขข้อมูลส่วนตัวของบัญชีผู้ใช้งาน'
         }}
       </p>
@@ -131,7 +131,7 @@
                 </div>
                 <div>
                   <h6 class="fw-bold text-dark mb-0">ข้อมูลส่วนตัว</h6>
-                  <div class="text-muted" style="font-size: 12px">บัญชีผู้ใช้งานและสังกัดสาขา</div>
+                  <div class="text-muted" style="font-size: 12px">บัญชีผู้ใช้งาน</div>
                 </div>
               </div>
               <div class="d-flex gap-2">
@@ -193,20 +193,6 @@
                   style="height: 42px; border-color: #e2e8f0"
                   readonly
                 />
-              </div>
-
-              <div class="col-12">
-                <label class="form-label small fw-semibold text-secondary mb-1">สาขา / แผนกที่สังกัด</label>
-                <select
-                  formControlName="org_unit_id"
-                  class="form-select rounded-3"
-                  style="height: 42px; border-color: #cbd5e1"
-                >
-                  <option value="">-- สำนักงานใหญ่ --</option>
-                  @for (b of branches; track b.id) {
-                    <option [value]="b.id">{{ b.unit_name }} ({{ b.unit_type }})</option>
-                  }
-                </select>
               </div>
             </div>
 

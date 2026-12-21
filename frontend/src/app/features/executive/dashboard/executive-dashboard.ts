@@ -48,7 +48,6 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
   isUpdatingRecommendations = false;
 
   // Chart References
-  private unitChart: any | null = null;
   private scopeChart: any | null = null;
   private spark1: any | null = null;
   private spark2: any | null = null;
@@ -59,7 +58,6 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.unitChart?.destroy();
     this.scopeChart?.destroy();
     this.spark1?.destroy();
     this.spark2?.destroy();
@@ -109,20 +107,6 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private getAggregatedUnits(): { unitName: string; totalEmissionT: number }[] {
-    const map = new Map<string, number>();
-    for (const u of this.dashboardData?.carbonByUnit || []) {
-      const name = (u.unitName || 'หน่วยงานกลาง').trim();
-      map.set(name, (map.get(name) || 0) + Number(u.totalEmission || 0));
-    }
-    return Array.from(map.entries())
-      .map(([unitName, kg]) => ({
-        unitName,
-        totalEmissionT: Math.round((kg / 1000) * 100) / 100,
-      }))
-      .sort((a, b) => b.totalEmissionT - a.totalEmissionT);
-  }
-
   get scoreTrendLabel(): string {
     if (this.greenScore >= 90) return 'ผ่านเกณฑ์ดีเยี่ยม (ทอง)';
     if (this.greenScore >= 80) return 'ผ่านเกณฑ์ดีมาก (เงิน)';
@@ -147,14 +131,13 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
         extra: {
           industryAvg: 75,
           netZeroProgressPercent: this.netZeroProgressPercent,
-          unitCount: this.getAggregatedUnits().length,
         },
       })
       .pipe(
         timeout(25000),
         catchError(() =>
           of({
-            summary: `ปัจจุบันองค์กร ${this.dashboardData?.orgName || ''} ปล่อยคาร์บอนรวมสะสม ${this.carbonTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} tCO₂e จากทั้งหมด ${this.getAggregatedUnits().length} หน่วยงาน โดยมีเป้าหมายลดคาร์บอน ${this.orgTarget}% และคะแนนเฉลี่ยที่ได้รับอนุมัติ ${this.greenScore} คะแนน`,
+            summary: `ปัจจุบันองค์กร ${this.dashboardData?.orgName || ''} ปล่อยคาร์บอนรวมสะสม ${this.carbonTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} tCO₂e โดยมีเป้าหมายลดคาร์บอน ${this.orgTarget}% และคะแนนเฉลี่ยที่ได้รับอนุมัติ ${this.greenScore} คะแนน`,
           }),
         ),
       )
@@ -170,7 +153,7 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     // Fetch AI Recommendations (with 25s timeout)
     this.insightsService
       .getRecommendations({
-        weakPoints: ['Energy Consumption in Units', 'Scope 2 indirect emissions'],
+        weakPoints: ['Energy Consumption', 'Scope 2 indirect emissions'],
       })
       .pipe(
         timeout(25000),
@@ -205,71 +188,9 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     import('apexcharts').then((module) => {
       const ApexCharts = module.default;
 
-      this.renderUnitComparison(ApexCharts);
       this.renderScopeBreakdown(ApexCharts);
       this.renderSparklines(ApexCharts);
     });
-  }
-
-  private renderUnitComparison(ApexCharts: any) {
-    if (this.unitChart) this.unitChart.destroy();
-    if (!this.dashboardData) return;
-
-    const unitData = this.getAggregatedUnits();
-    const categories = unitData.map((u) => u.unitName);
-    const seriesData = unitData.map((u) => u.totalEmissionT);
-
-    const options = {
-      chart: {
-        type: 'bar',
-        height: 260,
-        toolbar: { show: false },
-        fontFamily: 'IBM Plex Sans Thai, sans-serif',
-      },
-      series: [{ name: 'การปล่อยคาร์บอน (tCO₂e)', data: seriesData }],
-      colors: ['#059669'],
-      plotOptions: {
-        bar: {
-          horizontal: true,
-          barHeight: '60%',
-          borderRadius: 8,
-          dataLabels: { position: 'end' },
-        },
-      },
-      fill: {
-        type: 'gradient',
-        gradient: {
-          shade: 'dark',
-          type: 'vertical', // specular highlight down the center of horizontal bar
-          shadeIntensity: 0.45,
-          gradientToColors: ['#14b8a6'],
-          inverseColors: false,
-          opacityFrom: 0.95,
-          opacityTo: 0.8,
-          stops: [0, 50, 100], // Creates a shiny 3D cylinder effect!
-        },
-      },
-      dataLabels: {
-        enabled: true,
-        formatter: (val: any) => `${val.toLocaleString()} tCO₂e`,
-        style: { colors: ['#ffffff'], fontSize: '11px', fontWeight: 600 },
-      },
-      xaxis: {
-        categories: categories,
-        labels: { style: { colors: '#64748b', fontWeight: 500 } },
-      },
-      yaxis: {
-        labels: { style: { colors: '#0f172a', fontWeight: 600, fontSize: '12px' } },
-      },
-      grid: { borderColor: 'rgba(203, 213, 225, 0.4)', strokeDashArray: 4 },
-      tooltip: {
-        theme: 'light',
-        y: { formatter: (val: any) => `${val.toLocaleString()} tCO₂e` },
-      },
-    };
-
-    this.unitChart = new ApexCharts(document.querySelector('#apexUnitComparison'), options);
-    this.unitChart.render();
   }
 
   private renderScopeBreakdown(ApexCharts: any) {

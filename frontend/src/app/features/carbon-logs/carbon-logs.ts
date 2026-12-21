@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CarbonService, CarbonLog } from '../../core/services/carbon.service';
 import { ThaiDatePipe } from '../../shared/pipes/thai-date-pipe';
-import { OrgBranchesService, OrgBranch } from '../../core/services/org-branches.service';
 import { AuthService } from '../../core/services/auth.service';
 import {
   EmissionFactorsService,
@@ -27,7 +26,6 @@ export class CarbonLogsComponent implements OnInit {
   private toast = inject(ToastService);
   private carbonService = inject(CarbonService);
   private cdr = inject(ChangeDetectorRef);
-  private branchService = inject(OrgBranchesService);
   private authService = inject(AuthService);
   private factorsService = inject(EmissionFactorsService);
   private subscriptionService = inject(UserSubscriptionsService);
@@ -35,13 +33,6 @@ export class CarbonLogsComponent implements OnInit {
   logs: CarbonLog[] = [];
   isLoading = false;
   lastUpdatedAt: Date | null = null;
-  branches: OrgBranch[] = [];
-  selectedUnitId: number | null = null;
-  lockedUnitId: number | null = null;
-
-  get isBranchLocked(): boolean {
-    return this.lockedUnitId !== null;
-  }
 
   factors: EmissionFactor[] = [];
   selectedFactorId: number | null = null;
@@ -62,7 +53,6 @@ export class CarbonLogsComponent implements OnInit {
   searchQuery = '';
   filterType: 'ALL' | 'Electricity' | 'Water' | 'Diesel' | 'Gasoline' | 'Waste' = 'ALL';
   filterSource: 'ALL' | 'AI_OCR' | 'MANUAL' = 'ALL';
-  filterBranchId: number | 'ALL' = 'ALL';
 
   page = 1;
   pageSize = 8;
@@ -103,27 +93,8 @@ export class CarbonLogsComponent implements OnInit {
 
   ngOnInit() {
     this.fetchLogs();
-    const orgId = this.authService.getOrganizationId();
     const user: any = this.authService.getUser();
     const roleKey = String(user?.role || '').trim().toUpperCase().replace(/\s+/g, '_');
-    const myUnitId = user?.org_unit_id ?? user?.orgUnitId ?? null;
-    if ((roleKey === 'USER' || roleKey === 'EMPLOYEE') && myUnitId) {
-      this.lockedUnitId = Number(myUnitId);
-      this.filterBranchId = this.lockedUnitId;
-      this.selectedUnitId = this.lockedUnitId;
-    }
-
-    if (orgId) {
-      this.branchService.getBranches(orgId).subscribe({
-        next: (res) => {
-          this.branches = res;
-          this.cdr.detectChanges();
-        },
-        error: () => {
-          /* ไม่บังคับ */
-        },
-      });
-    }
 
     this.factorsService.getFactors().subscribe({
       next: (res) => {
@@ -273,7 +244,6 @@ export class CarbonLogsComponent implements OnInit {
 
       if (this.filterType !== 'ALL' && type !== this.filterType) return false;
       if (this.filterSource !== 'ALL' && source !== this.filterSource) return false;
-      if (this.filterBranchId !== 'ALL' && l.org_unit_id !== this.filterBranchId) return false;
 
       if (!q) return true;
       const hay = `${type} ${l.unit} ${source} ${l.amount} ${l.emission} ${l.date}`.toLowerCase();
@@ -299,12 +269,6 @@ export class CarbonLogsComponent implements OnInit {
     this.page = 1;
   }
 
-  getBranchName(branchId?: number | null): string {
-    if (!branchId) return 'สำนักงานใหญ่';
-    const found = (this.branches || []).find((b) => b.id === branchId);
-    return found ? found.unit_name : `สาขา #${branchId}`;
-  }
-
   exportToCsv() {
     if (!this.filteredLogs || this.filteredLogs.length === 0) {
       this.toast.error('ไม่พบรายการข้อมูลสำหรับส่งออก');
@@ -318,7 +282,6 @@ export class CarbonLogsComponent implements OnInit {
       'หน่วย',
       'การปล่อยก๊าซ (kgCO2e)',
       'แหล่งข้อมูล',
-      'สาขา/หน่วยงาน',
     ];
     const rows = this.filteredLogs.map((log, index) => [
       index + 1,
@@ -328,7 +291,6 @@ export class CarbonLogsComponent implements OnInit {
       log.unit || '',
       log.emission || 0,
       log.source === 'AI_OCR' ? 'AI สแกน' : 'กรอกด้วยตนเอง',
-      this.getBranchName(log.org_unit_id),
     ]);
 
     const csvContent =
@@ -481,7 +443,6 @@ export class CarbonLogsComponent implements OnInit {
       emission: calculatedEmission,
       source: 'MANUAL',
       evidence_url: this.newEntry.evidence_url,
-      org_unit_id: this.selectedUnitId ?? undefined,
       emission_factor_id: this.selectedFactorId ?? undefined,
     };
 
@@ -497,7 +458,6 @@ export class CarbonLogsComponent implements OnInit {
           evidence_file: null,
           evidence_url: '',
         };
-        this.selectedUnitId = this.lockedUnitId;
         this.selectedFactorId = null;
         this.closeManualModal();
       },

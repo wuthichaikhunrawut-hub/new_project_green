@@ -25,7 +25,6 @@ describe('route roles', () => {
   // T-12 — FR-30..32: ORG_ADMIN sees the executive pages too (ExecutiveResource already allows it).
   it.each([
     'executive/dashboard',
-    'executive/leaderboard',
     'executive/goal-setting',
     'executive/audit-summary',
   ])('%s is for EXECUTIVE, SYSTEM_ADMIN and ORG_ADMIN', (path) => {

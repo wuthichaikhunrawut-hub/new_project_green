@@ -88,7 +88,9 @@
               <tr>
                 <th scope="col" class="py-3 px-4">ชื่อ-นามสกุล / อีเมล</th>
                 <th scope="col" class="py-3 px-4">เบอร์โทรศัพท์</th>
-                <th scope="col" class="py-3 px-4">{{ isOrgAdmin ? 'สาขา / หน่วยงาน' : 'องค์กรสังกัด' }}</th>
+                @if (!isOrgAdmin) {
+                  <th scope="col" class="py-3 px-4">องค์กรสังกัด</th>
+                }
                 <th scope="col" class="py-3 px-4 text-center">สิทธิ์</th>
                 <th scope="col" class="py-3 px-4 text-center">สถานะ</th>
                 <th scope="col" class="py-3 px-4 text-end">จัดการ</th>
@@ -119,25 +121,16 @@
                     </div>
                   </td>
                   <td class="px-4 py-3 text-muted">{{ user.user_profile?.phone || '-' }}</td>
-                  <td class="px-4 py-3">
-                    @if (isOrgAdmin) {
-                      <div class="fw-medium text-primary">
-                        {{ user.organization_unit?.unit_name || 'สำนักงานใหญ่ / ไม่ระบุสาขา' }}
-                      </div>
-                    } @else {
+                  @if (!isOrgAdmin) {
+                    <td class="px-4 py-3">
                       <div class="fw-medium text-primary">
                         {{ user.organization?.name || '-' }}
-                        @if (user.organization_unit) {
-                          <span class="text-muted small"
-                            >({{ user.organization_unit.unit_name }})</span
-                          >
-                        }
                       </div>
-                    }
-                    <div class="text-muted smallest">
-                      ลงทะเบียน: {{ user.created_at | date: 'dd/MM/yyyy' }}
-                    </div>
-                  </td>
+                      <div class="text-muted smallest">
+                        ลงทะเบียน: {{ user.created_at | date: 'dd/MM/yyyy' }}
+                      </div>
+                    </td>
+                  }
                   <td class="px-4 py-3 text-center">
                     <span
                       class="badge rounded-pill px-3 py-2 fw-medium"
@@ -424,16 +417,6 @@
                     </div>
                   }
                 </div>
-              </div>
-            }
-            @if (branches.length > 0) {
-              <div class="col-md-6">
-                <label class="form-label text-muted small fw-bold">สังกัดสาขา/แผนก</label>
-                <select class="form-select rounded-3" [(ngModel)]="selectedBranchId">
-                  @for (b of branches; track b.id) {
-                    <option [ngValue]="b.id">{{ b.unit_name }}</option>
-                  }
-                </select>
               </div>
             }
           </div>

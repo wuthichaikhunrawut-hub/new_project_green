@@ -16,7 +16,6 @@ export interface CarbonLog {
   emission: number;
   source: string;
   evidence_url?: string;
-  org_unit_id?: number | null;
   emission_factor_id?: number | null;
 }
 
@@ -69,7 +68,6 @@ export class CarbonService {
           emission: item.total_emission,
           source: item.data_source,
           evidence_url: item.evidence_url,
-          org_unit_id: item.org_unit_id,
           emission_factor_id: item.emission_factor_id,
         })),
       ),
@@ -87,7 +85,6 @@ export class CarbonService {
       total_emission: log.emission,
       data_source: log.source,
       evidence_url: log.evidence_url,
-      org_unit_id: log.org_unit_id,
       emission_factor_id: log.emission_factor_id,
     };
     return this.http.post<CarbonLog>(this.apiUrl, payload, { headers: this.getHeaders() });

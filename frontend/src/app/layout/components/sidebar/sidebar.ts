@@ -290,7 +290,6 @@ export class SidebarComponent implements OnInit {
           categoryIcon: 'chart-line',
           items: [
             { label: 'แดชบอร์ดผู้บริหาร', link: '/executive/dashboard', icon: 'chart-line' },
-            { label: 'ทำเนียบผลงานรายสาขา', link: '/executive/leaderboard', icon: 'trophy' },
             { label: 'ผลประเมินรายหมวด', link: '/executive/audit-summary', icon: 'checklist' },
           ],
         },
@@ -302,7 +301,6 @@ export class SidebarComponent implements OnInit {
           categoryIcon: 'building',
           items: [
             { label: 'โปรไฟล์องค์กร', link: '/org/profile', icon: 'id-card' },
-            { label: 'จัดการสาขาและแผนก', link: '/org/branches', icon: 'sitemap' },
             { label: 'จัดการผู้ใช้งาน', link: '/admin/users', icon: 'users' },
           ],
         },
@@ -328,11 +326,6 @@ export class SidebarComponent implements OnInit {
         {
           label: 'วิเคราะห์และติดตามผล',
           items: [
-            {
-              label: 'ทำเนียบผลงานรายสาขา',
-              link: '/executive/leaderboard',
-              icon: 'trophy',
-            },
             {
               label: 'ผลประเมินรายหมวด',
               link: '/executive/audit-summary',
@@ -376,12 +369,12 @@ export class SidebarComponent implements OnInit {
         {
           label: 'ภาพรวมและ AI',
           items: [
-            { label: 'แดชบอร์ดสาขา', link: '/dashboard', icon: 'dashboard' },
+            { label: 'แดชบอร์ดองค์กร', link: '/dashboard', icon: 'dashboard' },
             COMMON_AI_ASSISTANT_ITEM,
           ],
         },
         {
-          label: 'งานคาร์บอนประจำสาขา',
+          label: 'งานคาร์บอนองค์กร',
           items: [
             { label: 'บันทึกข้อมูลคาร์บอน', link: '/carbon/logs', icon: 'bolt' },
             {

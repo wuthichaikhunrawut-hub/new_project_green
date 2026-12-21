@@ -64,26 +64,6 @@
             </select>
             <div class="form-text">เลือกรอบปีที่ต้องการยื่นขอรับรองสำนักงานสีเขียว</div>
           </div>
-
-          <!-- Scope / Branch -->
-          <div class="col-md-6">
-            <label for="scope" class="form-label fw-semibold text-dark small">
-              ขอบเขตพื้นที่ / หน่วยงานที่ยื่นขอ
-            </label>
-            <select
-              id="scope"
-              class="form-select rounded-3"
-              style="height: 44px"
-              [(ngModel)]="selectedScope"
-              name="selectedScope"
-            >
-              <option value="ALL">ทั้งองค์กร (ทุกสาขา/หน่วยงาน)</option>
-              @for (branch of orgBranches; track branch.id) {
-                <option [value]="branch.id">{{ branch.unit_name }}</option>
-              }
-            </select>
-            <div class="form-text">ระบุว่ายื่นประเมินทั้งองค์กรหรือเฉพาะสาขา/คณะ</div>
-          </div>
         </div>
 
         <!-- Notes / Scope Details -->

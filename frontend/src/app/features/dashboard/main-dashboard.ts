@@ -17,7 +17,6 @@ import { catchError, finalize, of, timeout } from 'rxjs';
 import { GreenOfficeService } from '../../core/services/green-office.service';
 import { CarbonService, CarbonLog } from '../../core/services/carbon.service';
 import { OrgService } from '../../core/services/org.service';
-import { OrgBranchesService, OrgBranch } from '../../core/services/org-branches.service';
 import { AuthService } from '../../core/services/auth.service';
 import { RequestsService } from '../../core/services/requests.service';
 import { InsightsService } from '../../core/services/insights.service';
@@ -38,7 +37,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   private greenService = inject(GreenOfficeService);
   private carbonService = inject(CarbonService);
   private orgService = inject(OrgService);
-  private orgBranchesService = inject(OrgBranchesService);
   private authService = inject(AuthService);
   private requestsService = inject(RequestsService);
   private insightsService = inject(InsightsService);
@@ -112,8 +110,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private allCarbonLogs: CarbonLog[] = [];
   private carbonLogs: CarbonLog[] = [];
-  orgBranches: OrgBranch[] = [];
-  selectedUnitId: string = 'ALL';
   private chartsRendered = false;
 
   scoreIndicators: ScoreIndicatorInput[] = [];
@@ -217,23 +213,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const orgId = this.authService.getOrganizationId();
-    const currentUser: any = this.authService.getUser();
-    const myUnitId = currentUser?.org_unit_id ?? currentUser?.orgUnitId ?? null;
-    if (this.isStandardUser && myUnitId) {
-      this.selectedUnitId = String(myUnitId);
-    }
 
     if (orgId) {
-      this.orgBranchesService.getBranches(orgId).subscribe({
-        next: (branches) => {
-          this.orgBranches = Array.isArray(branches) ? branches : [];
-          this.cdr.detectChanges();
-        },
-        error: () => {
-          this.orgBranches = [];
-        },
-      });
-
       this.orgService.getOrganization(orgId).subscribe({
         next: (data: any) => {
           this.orgData = data;
@@ -370,34 +351,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((logs) => {
         this.allCarbonLogs = logs || [];
-        this.applyCarbonUnitFilter(false);
+        this.computeCarbonStats(false);
 
         // Fetch AI Recommendations based on data
         this.fetchAIRecommendations();
       });
   }
 
-  onUnitFilterChange() {
-    this.applyCarbonUnitFilter(true);
-  }
-
-  get selectedUnitLabel(): string {
-    if (this.selectedUnitId === 'ALL') return 'ภาพรวมทั้งองค์กร';
-    const found = this.orgBranches.find(
-      (b) => String(b.id) === String(this.selectedUnitId),
-    );
-    return found ? found.unit_name : 'ภาพรวมทั้งองค์กร';
-  }
-
-  private applyCarbonUnitFilter(reRenderCharts: boolean) {
-    if (this.selectedUnitId === 'ALL') {
-      this.carbonLogs = [...this.allCarbonLogs];
-    } else {
-      const targetId = Number(this.selectedUnitId);
-      this.carbonLogs = this.allCarbonLogs.filter(
-        (l: any) => Number(l.org_unit_id ?? l.orgUnitId) === targetId,
-      );
-    }
+  private computeCarbonStats(reRenderCharts: boolean) {
+    this.carbonLogs = [...this.allCarbonLogs];
 
     this.carbonLogCount = this.carbonLogs.length;
     if (this.carbonLogs.length === 0) {

@@ -686,7 +686,7 @@
         แพ็กเกจการใช้งานสำหรับทุกขนาดองค์กร
       </h2>
       <p class="text-slate-500 text-base md:text-lg lg:text-xl max-w-2xl mx-auto">
-        ไม่ว่าคุณจะเป็นสตาร์ทอัพ หรือองค์กรขนาดใหญ่ที่มีหลายพันสาขา
+        ไม่ว่าคุณจะเป็นสตาร์ทอัพ หรือองค์กรขนาดใหญ่
         เลือกแผนที่สอดคล้องกับความยั่งยืนของธุรกิจคุณ
       </p>
 
@@ -808,25 +808,7 @@
               [class.border-emerald-800]="plan.badge === 'popular' || plan.badge === 'recommended'"
               [class.text-slate-300]="plan.badge === 'popular' || plan.badge === 'recommended'"
             >
-              <!-- Standard dynamic locs and users specs -->
-              @if (plan.max_locations) {
-                <li>
-                  <i
-                    class="fa-solid fa-circle-check mr-2"
-                    [class.text-emerald-500]="
-                      plan.badge !== 'popular' && plan.badge !== 'recommended'
-                    "
-                    [class.text-emerald-400]="
-                      plan.badge === 'popular' || plan.badge === 'recommended'
-                    "
-                  ></i>
-                  รองรับ
-                  {{
-                    plan.max_locations === 999 ? 'ไม่จำกัด' : plan.max_locations
-                  }}
-                  สาขา/หน่วยงานย่อย
-                </li>
-              }
+              <!-- Standard dynamic users specs -->
               @if (plan.max_users) {
                 <li>
                   <i

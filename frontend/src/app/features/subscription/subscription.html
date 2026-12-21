@@ -232,11 +232,6 @@
                       <i class="fa-solid fa-users text-success me-1.5"></i>
                       <strong>{{ plan.max_users }}</strong> ผู้ใช้
                     </span>
-                    <span style="color: #cbd5e1">|</span>
-                    <span class="text-secondary">
-                      <i class="fa-solid fa-building text-success me-1.5"></i>
-                      <strong>{{ plan.max_locations }}</strong> สาขา
-                    </span>
                   </div>
 
                   <!-- Clean Feature Checklist -->
@@ -268,9 +263,9 @@
 
     <!-- ════════════ TAB 2: QUOTA USAGE ════════════ -->
     @if (activeTab === 'quotas') {
-      <!-- Top Row: Real Organization Capacity Quotas (Users & Branches) -->
+      <!-- Top Row: Real Organization Capacity Quotas (Users) -->
       <div class="row g-4 mb-4">
-        <div class="col-md-6">
+        <div class="col-12">
           <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
               <div class="d-flex align-items-center justify-content-between mb-3">
@@ -311,53 +306,6 @@
                   class="progress-bar rounded-pill"
                   [style.width.%]="getResourcePercent(orgUsersCount, currentPlan?.max_users)"
                   style="background: #059669"
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-body p-4">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <div class="d-flex align-items-center gap-3">
-                  <div
-                    class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-                    style="width: 42px; height: 42px; background: #f0f9ff; color: #0284c7"
-                  >
-                    <i class="fa-solid fa-sitemap"></i>
-                  </div>
-                  <div>
-                    <div class="fw-bold text-dark">โควตาสาขาและหน่วยงาน</div>
-                    <div class="text-muted" style="font-size: 12px">
-                      ตามสิทธิ์แพ็กเกจ {{ currentPlan?.plan_name || '-' }}
-                    </div>
-                  </div>
-                </div>
-                <span
-                  class="badge rounded-pill px-3 py-1 fw-semibold"
-                  style="background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd"
-                >
-                  {{ getResourcePercent(orgBranchesCount, currentPlan?.max_locations) }}%
-                </span>
-              </div>
-              <div class="d-flex align-items-baseline justify-content-between mb-2">
-                <div class="h4 fw-bold text-dark mb-0">
-                  {{ orgBranchesCount | number }}
-                  <span class="fs-6 fw-normal text-muted">
-                    / {{ currentPlan?.max_locations || 0 | number }} แห่ง
-                  </span>
-                </div>
-                <span class="small text-muted">
-                  คงเหลือ {{ remainingBranches | number }} แห่ง
-                </span>
-              </div>
-              <div class="progress rounded-pill" style="height: 8px; background: #f1f5f9">
-                <div
-                  class="progress-bar rounded-pill"
-                  [style.width.%]="getResourcePercent(orgBranchesCount, currentPlan?.max_locations)"
-                  style="background: #0284c7"
                 ></div>
               </div>
             </div>
