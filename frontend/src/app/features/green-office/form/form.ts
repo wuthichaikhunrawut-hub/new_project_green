@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { AssessmentCardComponent } from '../../../shared/components/assessment/assessment-card/assessment-card';
 import { ScoreType } from '../../../shared/components/assessment/score-selector/score-selector';
 import {
@@ -19,6 +20,7 @@ import {
 } from '../../../shared/components/assessment/activity-score-picker/activity-score-picker';
 import { Observable, Subject, take, timeout } from 'rxjs';
 import { AssessmentDataService } from '../services/assessment-data.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { clampNumber, escapeHtml } from '../../../shared/security/html-escape';
@@ -59,9 +61,18 @@ interface Question {
 })
 export class GreenOfficeFormComponent implements OnInit {
   private assessmentData = inject(AssessmentDataService);
+  private authService = inject(AuthService);
 
   private toast = inject(ToastService);
   private platformId = inject(PLATFORM_ID);
+
+  /** EMPLOYEE views criteria and attaches evidence, while ORG_ADMIN/SYSTEM_ADMIN score and submit. */
+  get isReadOnly(): boolean {
+    const raw = (this.authService.getUser()?.role ?? '')
+      .toUpperCase()
+      .replace(/\s+/g, '_');
+    return raw === 'EMPLOYEE' || raw === 'USER';
+  }
 
   // ชื่อหมวด (title) hardcode ไว้เพราะ DB ไม่มีเก็บ
   private categoryTitles: { [key: number]: string } = {
@@ -113,6 +124,7 @@ export class GreenOfficeFormComponent implements OnInit {
   category7MaxCount = 0;
 
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute, { optional: true });
 
   ngOnInit(): void {
     this.loadCriteria();
@@ -121,8 +133,12 @@ export class GreenOfficeFormComponent implements OnInit {
   loadCriteria(): void {
     this.isLoading = true;
     this.errorMsg = '';
-    this.assessmentData
-      .getDraft()
+    const requestedId = Number(this.route?.snapshot?.queryParamMap?.get('assessmentId') || 0);
+    const load$ =
+      requestedId > 0
+        ? this.assessmentData.getAssessmentById(requestedId)
+        : this.assessmentData.getDraft();
+    load$
       .pipe(timeout(8000))
       .subscribe({
         next: (data: any) => {
@@ -212,7 +228,7 @@ export class GreenOfficeFormComponent implements OnInit {
         score: detail.self_score ?? null,
         details: detail.applicant_comment || '',
         fileCount: detail.evidence_files ? detail.evidence_files.length : 0,
-        status: detail.self_score != null && detail.self_score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
+        status: detail.self_score != null ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
         max_score: maxScore,
         scoreType: (item.score_type as ScoreType) ?? 'LEVEL_0_5',
         allowedValues: item.allowed_values ?? [],
@@ -341,6 +357,7 @@ export class GreenOfficeFormComponent implements OnInit {
   }
 
   onActivityChanged(event: ActivityScoreChange): void {
+    if (this.isReadOnly) return;
     const changedQ = this.filteredQuestions[event.index];
     const realIndex = this.questions.findIndex((q) => q.id === changedQ.id);
     if (realIndex > -1) {
@@ -348,7 +365,7 @@ export class GreenOfficeFormComponent implements OnInit {
         ...this.questions[realIndex],
         score: event.score,
         implementationStatus: event.score > 0 ? 'implemented' : 'none',
-        status: event.score > 0 ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
+        status: event.score != null ? 'ดำเนินการแล้ว' : 'ยังไม่เริ่ม',
       };
     }
     this.hasUnsavedChanges.set(true);
@@ -505,7 +522,9 @@ export class GreenOfficeFormComponent implements OnInit {
     if (realIndex > -1) {
       this.questions[realIndex] = { ...this.questions[realIndex], ...event };
     }
-    this.hasUnsavedChanges.set(true);
+    if (!this.isReadOnly) {
+      this.hasUnsavedChanges.set(true);
+    }
     this.recalculateProgress();
   }
 
@@ -623,7 +642,7 @@ export class GreenOfficeFormComponent implements OnInit {
   }
 
   saveProgress() {
-    if (!this.assessmentId) return;
+    if (this.isReadOnly || !this.assessmentId) return;
 
     const payload = {
       total_score: this.totalScore,
@@ -822,6 +841,7 @@ export class GreenOfficeFormComponent implements OnInit {
   }
 
   submitAssessment() {
+    if (this.isReadOnly) return;
     const isAllComplete = this.categories.every((c) => c.progress === 100);
 
     if (isAllComplete) {

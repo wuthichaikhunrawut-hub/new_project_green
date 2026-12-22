@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { RequestsService } from '../../../core/services/requests.service';
+import { AssessmentDataService } from '../../green-office/services/assessment-data.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { OrgService } from '../../../core/services/org.service';
 import { Assessment } from '../../../core/models/assessment.model';
@@ -19,11 +20,16 @@ export class CreateRequestComponent implements OnInit {
   private toast = inject(ToastService);
   private authService = inject(AuthService);
   private requestsService = inject(RequestsService);
+  private assessmentData = inject(AssessmentDataService);
   private orgService = inject(OrgService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
   isSubmitting = false;
+  isLoadingDraft = true;
+  draftId: number | null = null;
+  draftAnsweredCount = 0;
+  draftTotalCount = 0;
   currentYear = new Date().getFullYear();
   yearOptions: number[] = [];
 
@@ -66,6 +72,24 @@ export class CreateRequestComponent implements OnInit {
     } else if (this.organizationName === 'กำลังโหลดข้อมูลองค์กร...') {
       this.organizationName = 'องค์กรของคุณ';
     }
+
+    this.assessmentData.getDraft().subscribe({
+      next: (draft: any) => {
+        this.draftId = draft?.id ?? null;
+        const details: any[] = Array.isArray(draft?.details) ? draft.details : [];
+        this.draftTotalCount = details.length;
+        this.draftAnsweredCount = details.filter((d) => d?.self_score !== null && d?.self_score !== undefined).length;
+        if (draft?.assessment_year) {
+          this.request.assessment_year = Number(draft.assessment_year);
+        }
+        this.isLoadingDraft = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingDraft = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   onSubmit() {
@@ -84,9 +108,13 @@ export class CreateRequestComponent implements OnInit {
       notes: trimmedNotes,
     };
 
-    this.requestsService.createRequest(newRequest).subscribe({
+    const submit$ = this.draftId
+      ? this.assessmentData.updateDraft(this.draftId, newRequest)
+      : this.requestsService.createRequest(newRequest);
+
+    submit$.subscribe({
       next: () => {
-        this.toast.success('สร้างคำขอรับรองเรียบร้อยแล้ว!');
+        this.toast.success('ยื่นคำขอรับรองเรียบร้อยแล้ว!');
         this.isSubmitting = false;
         this.cdr.detectChanges();
         this.router.navigate(['/requests']);

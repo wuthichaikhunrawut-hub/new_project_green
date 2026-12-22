@@ -35,6 +35,10 @@ export class AssessmentDataService {
     return this.http.get<any>(`${this.apiUrl}/draft`, { headers: this.getHeaders() });
   }
 
+  getAssessmentById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
+  }
+
   updateDraft(id: number, data: any): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/${id}`, data, { headers: this.getHeaders() });
   }

@@ -5,6 +5,7 @@
       <button
         type="button"
         (click)="selectScore(s)"
+        [disabled]="disabled()"
         class="ss-btn"
         [class.active]="score() === s"
       >

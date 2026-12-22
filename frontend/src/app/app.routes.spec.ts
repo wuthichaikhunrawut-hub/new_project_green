@@ -30,4 +30,20 @@ describe('route roles', () => {
   ])('%s is for EXECUTIVE, SYSTEM_ADMIN and ORG_ADMIN', (path) => {
     expect(rolesOf(path)).toEqual(['EXECUTIVE', 'ORG_ADMIN', 'SYSTEM_ADMIN']);
   });
+
+  // EMPLOYEE may view /assessment (read-only + evidence upload), while org/billing routes stay admin/executive only.
+  it('assessment allows EMPLOYEE (read-only + evidence), ORG_ADMIN and SYSTEM_ADMIN', () => {
+    expect(rolesOf('assessment')).toEqual(['EMPLOYEE', 'ORG_ADMIN', 'SYSTEM_ADMIN']);
+  });
+
+  it.each(['assessment/category/:id', 'org/profile', 'subscription', 'subscription/billing'])(
+    '%s excludes EMPLOYEE',
+    (path) => {
+      expect(rolesOf(path)).not.toContain('EMPLOYEE');
+    },
+  );
+
+  it('green-office/evidence excludes EXECUTIVE', () => {
+    expect(rolesOf('green-office/evidence')).toEqual(['EMPLOYEE', 'ORG_ADMIN', 'SYSTEM_ADMIN']);
+  });
 });

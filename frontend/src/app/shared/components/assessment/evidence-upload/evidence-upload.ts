@@ -35,12 +35,16 @@ import { ToastService } from '../../../../core/services/toast.service';
           >
             <i class="fa-solid fa-file-circle-check text-emerald-600 text-sm"></i>
             <span class="text-sm font-bold text-emerald-700">{{ fileCount() }} ไฟล์ที่แนบแล้ว</span>
-            <button
-              (click)="clearFiles()"
-              class="ml-1 text-slate-400 hover:text-red-500 transition-colors"
-            >
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
+            @if (allowClear()) {
+              <button
+                type="button"
+                (click)="clearFiles()"
+                class="ml-1 text-slate-400 hover:text-red-500 transition-colors"
+                title="ลบไฟล์ทั้งหมดในข้อนี้"
+              >
+                <i class="fa-solid fa-circle-xmark"></i>
+              </button>
+            }
           </div>
         }
 
@@ -62,6 +66,7 @@ export class EvidenceUploadComponent {
   private toast = inject(ToastService);
 
   readonly fileCount = input<number>(0);
+  readonly allowClear = input<boolean>(true);
   readonly filesSelected = output<FileList>();
   readonly filesCleared = output<void>();
 

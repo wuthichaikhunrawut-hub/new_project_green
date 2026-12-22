@@ -23,6 +23,7 @@ export class ScoreSelectorComponent {
   readonly scoreType = input<ScoreType | null>(null);
   readonly allowedValues = input<number[] | null>(null);
   readonly maxScore = input<number | null>(null);
+  readonly disabled = input<boolean>(false);
   readonly scoreChange = output<number>();
 
   // No fallback: a missing/empty allowedValues must never silently render the wrong tier set
@@ -49,6 +50,7 @@ export class ScoreSelectorComponent {
   });
 
   selectScore(s: number) {
+    if (this.disabled()) return;
     this.scoreChange.emit(s);
   }
 }

@@ -283,7 +283,7 @@ export const routes: Routes = [
         title: 'แบบประเมินตนเอง - GreenSync',
         canActivate: [RoleGuard],
         canDeactivate: [unsavedChangesGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE'] },
       },
       {
         path: 'assessment/category/:id',
@@ -291,7 +291,7 @@ export const routes: Routes = [
           import('./features/assessment/category/category').then((m) => m.CategoryPageComponent),
         title: 'แบบประเมินตนเอง - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
       },
       {
         path: 'green-office/evidence',
@@ -301,7 +301,7 @@ export const routes: Routes = [
           ),
         title: 'จัดการไฟล์หลักฐาน - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE'] },
       },
       {
         path: 'org-admin/revision-center',
@@ -358,7 +358,7 @@ export const routes: Routes = [
           import('./features/org/profile/org-profile').then((m) => m.OrgProfileComponent),
         title: 'โปรไฟล์องค์กร - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
       },
 
       {
@@ -403,7 +403,7 @@ export const routes: Routes = [
           import('./features/subscription/subscription').then((m) => m.SubscriptionComponent),
         title: 'แพ็กเกจและการเงิน - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
       },
       {
         path: 'subscription/billing',
@@ -411,7 +411,7 @@ export const routes: Routes = [
           import('./features/subscription/billing/billing').then((m) => m.BillingComponent),
         title: 'จัดการการชำระเงิน - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EMPLOYEE', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
       },
       {
         path: 'notifications',

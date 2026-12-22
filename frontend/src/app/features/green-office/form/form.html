@@ -23,37 +23,50 @@
     <!-- ── Standard Page Header (Global CSS from _layouts.css) ── -->
     <div class="page-header mb-4">
       <div class="page-header-left">
-        <h2 class="page-title">แบบประเมินตนเอง</h2>
+        <h2 class="page-title">{{ isReadOnly ? 'เกณฑ์ประเมินตนเอง' : 'แบบประเมินตนเอง' }}</h2>
         <p class="page-subtitle mb-0">
           เกณฑ์สำนักงานสีเขียว ประจำปี 2569 • {{ categories.length || 6 }} หมวดหลัก
         </p>
       </div>
 
       <div class="page-actions">
-        <button type="button" (click)="analyzeAI()" class="go-btn go-btn-ai">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span>วิเคราะห์จุดอ่อน AI</span>
-        </button>
+        @if (!isReadOnly) {
+          <button type="button" (click)="analyzeAI()" class="go-btn go-btn-ai">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>วิเคราะห์จุดอ่อน AI</span>
+          </button>
+        }
 
         <button type="button" (click)="downloadPDF()" class="go-btn">
           <i class="fa-regular fa-file-pdf text-danger"></i>
           <span>ส่งออก PDF</span>
         </button>
 
-        <button type="button" (click)="saveProgress()" class="go-btn">
-          <i class="fa-regular fa-floppy-disk"></i>
-          <span>บันทึกฉบับร่าง</span>
-          @if (hasUnsavedChanges()) {
-            <span class="go-unsaved-dot" title="มีการแก้ไขที่ยังไม่บันทึก"></span>
-          }
-        </button>
+        @if (!isReadOnly) {
+          <button type="button" (click)="saveProgress()" class="go-btn">
+            <i class="fa-regular fa-floppy-disk"></i>
+            <span>บันทึกฉบับร่าง</span>
+            @if (hasUnsavedChanges()) {
+              <span class="go-unsaved-dot" title="มีการแก้ไขที่ยังไม่บันทึก"></span>
+            }
+          </button>
 
-        <button type="button" (click)="submitAssessment()" class="go-btn go-btn-primary">
-          <i class="fa-solid fa-paper-plane"></i>
-          <span>ส่งแบบประเมิน</span>
-        </button>
+          <button type="button" (click)="submitAssessment()" class="go-btn go-btn-primary">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>ส่งแบบประเมิน</span>
+          </button>
+        }
       </div>
     </div>
+
+    @if (isReadOnly) {
+      <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="status">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+          <strong>โหมดดูเกณฑ์และแนบหลักฐาน (สำหรับผู้ปฏิบัติงาน)</strong> — คุณสามารถดูรายละเอียดเกณฑ์และแนบไฟล์หลักฐานในแต่ละข้อได้ การให้คะแนนและส่งแบบประเมินดำเนินการโดยผู้ดูแลองค์กร
+        </span>
+      </div>
+    }
 
     <!-- ── Single-Column Focused Assessment Workspace ── -->
     <div class="go-main">
@@ -179,6 +192,7 @@
           [items]="activityPickItems"
           [minRequired]="category7MinRequired"
           [maxCount]="category7MaxCount"
+          [readOnly]="isReadOnly"
           (itemChange)="onActivityChanged($event)"
         ></app-activity-score-picker>
       } @else {
@@ -196,6 +210,7 @@
               [maxScore]="q.max_score"
               [details]="q.details"
               [fileCount]="q.fileCount"
+              [readOnly]="isReadOnly"
               (changed)="onCardChanged(i, $event)"
             ></app-assessment-card>
           }

@@ -44,7 +44,7 @@ export interface ActivityScoreChange {
               type="checkbox"
               class="mt-1 h-4 w-4"
               [checked]="isSelected(item)"
-              [disabled]="!isSelected(item) && atMax()"
+              [disabled]="readOnly() || (!isSelected(item) && atMax())"
               (change)="toggle(item, i)"
             />
             <div class="flex-1">
@@ -65,6 +65,7 @@ export interface ActivityScoreChange {
                   <button
                     type="button"
                     (click)="selectScore(item, i, v)"
+                    [disabled]="readOnly()"
                     class="h-10 px-3 rounded-lg border-2 font-bold transition-all flex items-center justify-center"
                     [class.bg-green-600]="item.score === v"
                     [class.border-green-600]="item.score === v"
@@ -95,6 +96,7 @@ export class ActivityScorePickerComponent {
   readonly items = input<ActivityPickItem[]>([]);
   readonly minRequired = input<number>(3);
   readonly maxCount = input<number>(0);
+  readonly readOnly = input<boolean>(false);
   readonly itemChange = output<ActivityScoreChange>();
 
   readonly selectedCount = computed(() => this.items().filter((i) => this.isSelected(i)).length);
@@ -110,6 +112,7 @@ export class ActivityScorePickerComponent {
   }
 
   toggle(item: ActivityPickItem, index: number): void {
+    if (this.readOnly()) return;
     if (this.isSelected(item)) {
       this.itemChange.emit({ detailId: item.detailId, index, score: 0 });
       return;
@@ -121,6 +124,7 @@ export class ActivityScorePickerComponent {
   }
 
   selectScore(item: ActivityPickItem, index: number, score: number): void {
+    if (this.readOnly()) return;
     this.itemChange.emit({ detailId: item.detailId, index, score });
   }
 }

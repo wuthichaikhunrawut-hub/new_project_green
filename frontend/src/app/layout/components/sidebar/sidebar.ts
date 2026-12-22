@@ -389,6 +389,7 @@ export class SidebarComponent implements OnInit {
         {
           label: 'หลักฐานและสถานะรับรอง',
           items: [
+            { label: 'เกณฑ์ประเมินตนเอง', link: '/assessment', icon: 'checklist' },
             { label: 'จัดการไฟล์หลักฐาน', link: '/green-office/evidence', icon: 'folder' },
             { label: 'ติดตามผลประเมิน', link: '/requests', icon: 'certificate', exact: true },
           ],

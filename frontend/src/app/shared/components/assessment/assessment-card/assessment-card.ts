@@ -40,6 +40,7 @@ export class AssessmentCardComponent {
   readonly scoreType = input<ScoreType | null>(null);
   readonly allowedValues = input<number[] | null>(null);
   readonly maxScore = input<number | null>(null);
+  readonly readOnly = input<boolean>(false);
 
   readonly changed = output<any>();
 
@@ -95,6 +96,7 @@ export class AssessmentCardComponent {
   // from these buttons — the real score there comes from a numeric input or the activity picker,
   // not a coarse 3-state button, so forcing it to a fixed value would silently corrupt it.
   onStateChange(value: string) {
+    if (this.readOnly()) return;
     this.implementationStatus.set(value);
     if (this.scoreType() === 'LEVEL_0_5' || this.scoreType() === null) {
       const max = this.maxScore() ?? 4;
@@ -115,6 +117,7 @@ export class AssessmentCardComponent {
   }
 
   onScoreChange(value: number) {
+    if (this.readOnly()) return;
     this.score.set(value);
     const max =
       this.maxScore() ?? (this.scoreType() === 'LEVEL_0_5' || this.scoreType() === null ? 4 : null);
@@ -131,6 +134,7 @@ export class AssessmentCardComponent {
   }
 
   onDetailsChange(event: any) {
+    if (this.readOnly()) return;
     this.details.set(event.target.value);
     this.emitChange();
   }
@@ -178,7 +182,7 @@ export class AssessmentCardComponent {
   }
 
   onFilesCleared() {
-    if (!this.detailId()) return;
+    if (this.readOnly() || !this.detailId()) return;
     this.showClearFilesConfirm = true;
     this.cdr.markForCheck();
   }

@@ -82,6 +82,36 @@
           ></textarea>
         </div>
 
+        <!-- Draft Progress Strip -->
+        @if (!isLoadingDraft && draftTotalCount > 0) {
+          <div
+            class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-4 mb-4 small"
+            [style.background]="draftAnsweredCount === draftTotalCount ? '#ecfdf5' : '#fffbeb'"
+            [style.border]="draftAnsweredCount === draftTotalCount ? '1px solid #a7f3d0' : '1px solid #fde68a'"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <i
+                class="fa-solid"
+                [ngClass]="
+                  draftAnsweredCount === draftTotalCount
+                    ? 'fa-circle-check text-success'
+                    : 'fa-triangle-exclamation text-warning'
+                "
+              ></i>
+              <span>
+                ความคืบหน้าแบบประเมินตนเองฉบับร่าง:
+                <strong class="text-dark">{{ draftAnsweredCount }} / {{ draftTotalCount }} ข้อ</strong>
+                @if (draftAnsweredCount < draftTotalCount) {
+                  <span class="text-muted ms-1">(ควรกรอกให้ครบก่อนยืนยันส่งคำขอ)</span>
+                }
+              </span>
+            </div>
+            <a routerLink="/assessment" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+              <i class="fa-solid fa-clipboard-check me-1"></i>ไปหน้าแบบประเมินตนเอง
+            </a>
+          </div>
+        }
+
         <!-- Info Strip -->
         <div
           class="d-flex align-items-start gap-2.5 p-3 rounded-4 mb-4 small"
@@ -89,8 +119,8 @@
         >
           <i class="fa-solid fa-circle-info mt-1" style="color: #059669"></i>
           <div>
-            หลังจากยืนยันส่งคำขอแล้ว สถานะคำขอจะเป็น <strong class="text-dark">"ส่งคำขอแล้ว"</strong>
-            และระบบจะสร้างชุดเกณฑ์การประเมินประจำปีให้โดยอัตโนมัติเพื่อให้ผู้ตรวจประเมินดำเนินการต่อ
+            หลังจากยืนยันส่งคำขอแล้ว ระบบจะส่งแบบประเมินตนเองและหลักฐานทั้งหมดที่บันทึกไว้ในฉบับร่าง
+            เข้าสู่สถานะ <strong class="text-dark">"ส่งคำขอแล้ว"</strong> เพื่อให้ผู้ตรวจประเมินดำเนินการต่อ
           </div>
         </div>
 

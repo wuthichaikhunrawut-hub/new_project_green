@@ -33,6 +33,7 @@
             <button
               type="button"
               (click)="onStateChange(state.value)"
+              [disabled]="readOnly()"
               class="ac-status-btn"
               [class.active]="implementationStatus() === state.value"
             >
@@ -49,6 +50,7 @@
           [scoreType]="scoreType()"
           [allowedValues]="allowedValues()"
           [maxScore]="maxScore() ?? 4"
+          [disabled]="readOnly()"
           (scoreChange)="onScoreChange($event)"
         ></app-score-selector>
       </div>
@@ -60,6 +62,7 @@
       <textarea
         (input)="onDetailsChange($event)"
         [value]="details() || ''"
+        [disabled]="readOnly()"
         rows="2"
         placeholder="ระบุรายละเอียดการดำเนินการที่สอดคล้องกับหัวข้อนี้..."
         class="ac-textarea"
@@ -70,6 +73,7 @@
     <div class="position-relative">
       <app-evidence-upload
         [fileCount]="fileCount()"
+        [allowClear]="!readOnly()"
         (filesSelected)="onFilesSelected($event)"
         (filesCleared)="onFilesCleared()"
       ></app-evidence-upload>
