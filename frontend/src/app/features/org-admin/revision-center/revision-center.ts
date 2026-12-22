@@ -119,9 +119,14 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
     }
   }
 
+  formatYearBE(year?: number | null): string {
+    if (!year) return '-';
+    return String(year > 2400 ? year : year + 543);
+  }
+
   formatThaiPeriod(year?: number, month?: number): string {
     const m = month && month >= 1 && month <= 12 ? THAI_MONTHS[month] : '-';
-    const y = year ? year + 543 : '-';
+    const y = this.formatYearBE(year);
     return `${m} ${y}`;
   }
 
@@ -207,8 +212,12 @@ export class OrgAdminRevisionCenterComponent implements OnInit {
   }
 
   saveCarbon(log: CarbonLog): void {
-    if (this.editingUsageAmount === null || this.editingUsageAmount < 0) {
-      this.toast.error('ค่าปริมาณการใช้งานไม่ถูกต้อง');
+    if (
+      this.editingUsageAmount === null ||
+      !Number.isFinite(this.editingUsageAmount) ||
+      this.editingUsageAmount <= 0
+    ) {
+      this.toast.error('ปริมาณการใช้งานต้องมากกว่า 0');
       return;
     }
     this.isSaving = true;

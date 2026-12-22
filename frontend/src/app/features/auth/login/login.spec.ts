@@ -48,6 +48,6 @@ describe('LoginComponent error messages', () => {
 
     component.onLogin();
 
-    expect(component.errorMessage).toBe('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');
+    expect(component.errorMessage).toBe('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
   });
 });

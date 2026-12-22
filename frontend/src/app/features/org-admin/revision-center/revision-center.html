@@ -74,7 +74,7 @@
             >
               <div class="d-flex align-items-center justify-content-between gap-2">
                 <span class="fw-bold text-dark">
-                  คำขอ Req-{{ item.id }} · ปี พ.ศ. {{ (item.assessment_year || 0) + 543 }}
+                  คำขอ Req-{{ item.id }} · ปี พ.ศ. {{ formatYearBE(item.assessment_year) }}
                 </span>
                 <span
                   class="badge rounded-pill"
@@ -101,7 +101,7 @@
               <i class="fa-solid fa-wrench text-success"></i>
               <h6 class="fw-bold mb-0 text-dark">
                 ดำเนินการแก้ไข (คำขอ Req-{{ activeRevision.id }} · ปี พ.ศ.
-                {{ (activeRevision.assessment_year || 0) + 543 }})
+                {{ formatYearBE(activeRevision.assessment_year) }})
               </h6>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -174,7 +174,7 @@
         >
           <div>
             <h6 class="fw-bold mb-0 text-dark">
-              ข้อมูลคาร์บอนประกอบคำขอ ปี พ.ศ. {{ (activeRevision.assessment_year || 0) + 543 }}
+              ข้อมูลคาร์บอนประกอบคำขอ ปี พ.ศ. {{ formatYearBE(activeRevision.assessment_year) }}
             </h6>
             <p class="text-muted small mb-0">
               เปิดดูหรือปรับแก้ตัวเลขเฉพาะกรณีผู้ตรวจประเมินแจ้งพบข้อคลาดเคลื่อน ({{ filteredCarbonLogs.length }} รายการ)

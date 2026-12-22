@@ -75,7 +75,7 @@
         </div>
       </div>
       <div class="kpi-trend neutral">
-        <i class="fa-solid fa-shield-halved"></i> ผ่านรับรอง {{ approvedCount }} รอบ (พ.ศ. {{ latestDataYear + 543 }})
+        <i class="fa-solid fa-shield-halved"></i> ผ่านรับรอง {{ approvedCount }} รอบ (พ.ศ. {{ formatYearBE(latestDataYear) }})
       </div>
     </div>
   </div>
@@ -139,7 +139,7 @@
         </div>
         <div class="hero-stat-item">
           <span class="stat-label">ปีข้อมูลล่าสุด</span>
-          <span class="stat-val blue">พ.ศ. {{ latestDataYear + 543 }}</span>
+          <span class="stat-val blue">พ.ศ. {{ formatYearBE(latestDataYear) }}</span>
         </div>
       </div>
     </div>

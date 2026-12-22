@@ -426,8 +426,9 @@ export class CarbonLogsComponent implements OnInit {
   }
 
   saveLog() {
-    if (!this.newEntry.activity_type || !this.newEntry.usage_amount) {
-      this.toast.warning('กรุณากรอกข้อมูลให้ครบถ้วน');
+    const amount = Number(this.newEntry.usage_amount);
+    if (!this.newEntry.activity_type || !Number.isFinite(amount) || amount <= 0) {
+      this.toast.warning('กรุณากรอกข้อมูลให้ครบถ้วนและระบุปริมาณการใช้งานมากกว่า 0');
       return;
     }
 
