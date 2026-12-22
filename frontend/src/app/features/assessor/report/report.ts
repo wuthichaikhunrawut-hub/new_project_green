@@ -122,13 +122,14 @@ export class AssessorReportComponent implements OnInit {
     if (this.assessment?.certified_level) {
       return this.assessment.certified_level;
     }
-    // Thresholds match certification-decision.ts / AssessorService.resolveCertificationLevel —
-    // this is only a fallback for an assessment that has no certified_level yet.
+    // Fallback for an assessment that has no certified_level yet. Thresholds and wording match
+    // CategoryScoring.resolveCertifiedLevel on the backend, which is what ApprovalEngine stores —
+    // the value already starts with "ระดับ", so the template must not add its own prefix.
     const score = this.assessment?.total_score || 0;
-    if (score >= 90) return '🥇 ผ่านเกณฑ์ระดับทอง';
-    if (score >= 80) return '🥈 ผ่านเกณฑ์ระดับเงิน';
-    if (score >= 60) return '🥉 ผ่านเกณฑ์ระดับทองแดง';
-    return '— ไม่ผ่านเกณฑ์';
+    if (score >= 90) return 'ระดับ ทอง (Gold)';
+    if (score >= 80) return 'ระดับ เงิน (Silver)';
+    if (score >= 60) return 'ระดับ ทองแดง (Bronze)';
+    return 'ไม่ผ่านการรับรอง';
   }
 
   /** backward compatibility */
