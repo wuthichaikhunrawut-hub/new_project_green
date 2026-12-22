@@ -6,7 +6,7 @@
       <p class="page-subtitle mb-0">
         {{
           isOrgAdmin
-            ? 'จัดการข้อมูลส่วนตัวและข้อมูลองค์กรสำหรับระบบ Green Sync'
+            ? 'จัดการข้อมูลส่วนตัวและข้อมูลองค์กรสำหรับระบบ GreenSync'
             : 'ตรวจสอบและแก้ไขข้อมูลส่วนตัวของบัญชีผู้ใช้งาน'
         }}
       </p>
@@ -17,7 +17,7 @@
   @if (isLoading) {
     <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
       <div class="spinner-border text-success mx-auto mb-3" role="status"></div>
-      <div class="small">กำลังโหลดข้อมูลโปรไฟล์องค์กร...</div>
+      <div class="small">กำลังโหลดข้อมูลโปรไฟล์...</div>
     </div>
   }
 
@@ -212,7 +212,15 @@
                   class="badge rounded-pill px-3 py-1 fw-semibold"
                   style="background: #ecfdf5; color: #047857; border: 1px solid #d1fae5"
                 >
-                  {{ isOrgAdmin ? 'ผู้ดูแลองค์กร (ORG_ADMIN)' : (currentUser?.role || 'ผู้ใช้งาน') }}
+                  {{
+                    isOrgAdmin
+                      ? 'ผู้ดูแลองค์กร'
+                      : currentUser?.role === 'EXECUTIVE'
+                        ? 'ผู้บริหาร'
+                        : currentUser?.role === 'SYSTEM_ADMIN'
+                          ? 'ผู้ดูแลระบบ'
+                          : 'พนักงาน'
+                  }}
                 </span>
               </div>
             </div>
@@ -236,7 +244,7 @@
                 <div>
                   <h6 class="fw-bold text-dark mb-0">ข้อมูลองค์กรและสิ่งแวดล้อม</h6>
                   <div class="text-muted" style="font-size: 12px">
-                    ใช้ประกอบการคำนวณ Carbon Footprint และการประเมิน Green Office
+                    ใช้ประกอบการคำนวณคาร์บอนฟุตพรินต์และประเมินสำนักงานสีเขียว
                   </div>
                 </div>
               </div>

@@ -59,15 +59,15 @@ export class HeaderComponent implements OnInit {
   readonly portalLabel = computed<string>(() => {
     switch (this.roleKey()) {
       case 'SYSTEM_ADMIN':
-        return 'System Admin Portal';
+        return 'ผู้ดูแลระบบ';
       case 'ASSESSOR':
-        return 'Assessor Portal';
+        return 'ผู้ตรวจประเมิน';
       case 'ORG_ADMIN':
-        return 'Organization Admin Portal';
+        return 'ผู้ดูแลองค์กร';
       case 'EXECUTIVE':
-        return 'Executive Portal';
+        return 'ผู้บริหาร';
       default:
-        return 'Applicant Portal';
+        return 'พนักงาน';
     }
   });
 
@@ -136,7 +136,7 @@ export class HeaderComponent implements OnInit {
       .replace(/^Green\s*Sync\s*-\s*/i, '')
       .trim();
     this.currentPageTitle.set(
-      cleaned && cleaned.toLowerCase() !== 'green sync' ? cleaned : '',
+      cleaned && cleaned.replace(/\s+/g, '').toLowerCase() !== 'greensync' ? cleaned : '',
     );
   }
 

@@ -79,7 +79,7 @@ export class AdminInvoicesComponent implements OnInit {
   markAsPaid(id: number) {
     this.pendingInvoiceAction = { id, status: 'PAID' };
     this.confirmDialogTitle = 'ยืนยันการชำระเงิน';
-    this.confirmDialogMessage = 'ยืนยันการตั้งค่าสถานะใบแจ้งหนี้นี้เป็น "ชำระแล้ว"?';
+    this.confirmDialogMessage = 'ยืนยันเปลี่ยนสถานะใบแจ้งหนี้เป็น "ชำระแล้ว"?';
     this.confirmDialogVariant = 'primary';
     this.confirmDialogOpen = true;
     this.cdr.markForCheck();

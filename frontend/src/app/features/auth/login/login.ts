@@ -75,7 +75,7 @@ export class LoginComponent {
   onLogin() {
     const email = this.username.trim();
     if (!email || !this.password) {
-      this.errorMessage = 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านให้ครบถ้วน';
+      this.errorMessage = 'กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน';
       this.cdr.markForCheck();
       return;
     }
@@ -134,7 +134,7 @@ export class LoginComponent {
           if (err.name === 'TimeoutError') {
             this.errorMessage = 'เซิร์ฟเวอร์ตอบสนองช้าเกินไป กรุณาลองใหม่อีกครั้ง';
           } else if (err.status === 401) {
-            this.errorMessage = 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
+            this.errorMessage = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
           } else if (err.status === 403) {
             // บัญชีถูกระงับ (users.is_active = false) — แสดงข้อความจาก server ตรงๆ
             this.errorMessage = err.error?.message || 'บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';

@@ -37,10 +37,10 @@ export class NotFoundComponent {
   get dashboardLabel(): string {
     if (!this.isLoggedIn) return 'ไปยังหน้าเข้าสู่ระบบ';
     if (this.userRole === 'SYSTEM_ADMIN') {
-      return 'กลับสู่ Admin Dashboard';
+      return 'กลับสู่แดชบอร์ดผู้ดูแลระบบ';
     }
     if (this.userRole === 'ASSESSOR') {
-      return 'กลับสู่ Assessor Dashboard';
+      return 'กลับสู่แดชบอร์ดผู้ตรวจประเมิน';
     }
     return 'กลับสู่แดชบอร์ดหลัก';
   }

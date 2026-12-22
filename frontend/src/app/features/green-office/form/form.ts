@@ -676,7 +676,7 @@ export class GreenOfficeFormComponent implements OnInit {
           <div style="background: linear-gradient(135deg, #064e3b 0%, #022c22 100%); padding: 40px; color: #ffffff; border-bottom: 4px solid #10b981; position: relative;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <div>
-                <h4 style="color: #34d399; margin: 0 0 5px 0; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;">Green Sync Platform</h4>
+                <h4 style="color: #34d399; margin: 0 0 5px 0; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;">GreenSync Platform</h4>
                 <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2;">รายงานผลการประเมินตนเองอย่างเป็นทางการ</h1>
                 <p style="color: #a7f3d0; margin: 8px 0 0 0; font-size: 14px;">โครงการประเมินสำนักงานสีเขียวที่เป็นมิตรกับสิ่งแวดล้อม (Green Office)</p>
               </div>
@@ -719,8 +719,8 @@ export class GreenOfficeFormComponent implements OnInit {
               <!-- Status Grade Card -->
               <div style="flex: 1; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 24px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);">
                 <span style="display: block; font-size: 12px; font-weight: 700; color: #1e40af; text-transform: uppercase; margin-bottom: 8px;">เกณฑ์ประเมินเบื้องต้น</span>
-                <span style="display: block; font-size: 26px; font-weight: 900; color: #1d4ed8; margin: 10px 0 5px 0;">ผ่านเกณฑ์มาตรฐาน</span>
-                <span style="display: block; font-size: 12px; color: #1e40af; opacity: 0.8;">พร้อมสำหรับการยื่นขอรับตรวจประเมินจริง</span>
+                <span style="display: block; font-size: 26px; font-weight: 900; color: ${Number(totalScore) >= 60 ? '#1d4ed8' : '#b45309'}; margin: 10px 0 5px 0;">${Number(totalScore) >= 60 ? 'ผ่านเกณฑ์มาตรฐาน' : 'ยังไม่ผ่านเกณฑ์'}</span>
+                <span style="display: block; font-size: 12px; color: #1e40af; opacity: 0.8;">${Number(totalScore) >= 60 ? 'พร้อมยื่นขอรับการตรวจประเมิน' : 'ควรปรับปรุงคะแนนให้ถึง 60 คะแนนขึ้นไป'}</span>
               </div>
             </div>
 
@@ -773,7 +773,7 @@ export class GreenOfficeFormComponent implements OnInit {
               <!-- Official Stamp (Left) -->
               <div style="text-align: left; flex: 1;">
                 <div style="border: 3px double #059669; padding: 12px 18px; color: #059669; font-weight: 900; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; border-radius: 8px; transform: rotate(-4deg); display: inline-block; background: #f0fdf4; border-style: double;">
-                  <i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i> GREEN SYNC CERTIFIED
+                  <i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i> GREENSYNC CERTIFIED
                   <div style="font-size: 9px; font-weight: bold; margin-top: 4px; letter-spacing: 0px; text-align: center; color: #047857;">DIGITAL SUBMISSION SEAL</div>
                 </div>
               </div>
@@ -782,7 +782,7 @@ export class GreenOfficeFormComponent implements OnInit {
               <div style="text-align: right; min-width: 250px;">
                 <div style="margin-bottom: 45px; border-bottom: 1px dashed #94a3b8; width: 100%; height: 20px;"></div>
                 <div style="font-size: 13px; font-weight: bold; color: #334155;">ผู้รับผิดชอบการประเมินตนเอง</div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">แอดมินผู้ดูแลระบบความยั่งยืนขององค์กร</div>
+                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">ผู้ดูแลระบบความยั่งยืนขององค์กร</div>
               </div>
             </div>
 
@@ -791,7 +791,7 @@ export class GreenOfficeFormComponent implements OnInit {
           <!-- Premium Corporate Footer -->
           <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 10px; color: #94a3b8;">เอกสารรายงานประเมินอย่างเป็นทางการเลขที่: GS-REP-${assessmentId}</span>
-            <span style="font-size: 10px; color: #94a3b8;">ลิขสิทธิ์ © ${new Date().getFullYear()} Green Sync. All Rights Reserved.</span>
+            <span style="font-size: 10px; color: #94a3b8;">ลิขสิทธิ์ © ${new Date().getFullYear()} GreenSync. All Rights Reserved.</span>
           </div>
         </div>
       `;
@@ -1133,7 +1133,7 @@ export class GreenOfficeFormComponent implements OnInit {
           <!-- Footer -->
           <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 36px; display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 10px; color: #94a3b8;">สร้างโดย GreenSync AI • รหัสอ้างอิง GS-AI-${assessmentId}</span>
-            <span style="font-size: 10px; color: #94a3b8;">© ${new Date().getFullYear()} Green Sync</span>
+            <span style="font-size: 10px; color: #94a3b8;">© ${new Date().getFullYear()} GreenSync</span>
           </div>
         </div>
       `;

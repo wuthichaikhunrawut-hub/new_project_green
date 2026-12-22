@@ -14,12 +14,13 @@ import { catchError, of, timeout } from 'rxjs';
 import { ExecutiveService } from '../services/executive.service';
 import { InsightsService } from '../../../core/services/insights.service';
 import { ExecutiveDashboardResponse } from '../models/executive.model';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-executive-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, ThaiDatePipe],
   templateUrl: './executive-dashboard.html',
   styleUrls: ['./executive-dashboard.css'],
 })
@@ -32,6 +33,22 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
 
   dashboardData: ExecutiveDashboardResponse | null = null;
   isLoading = true;
+
+  getCertLevelLabel(level?: string | null): string {
+    const map: Record<string, string> = {
+      PLATINUM: 'ระดับแพลทินัม',
+      PLUS: 'ระดับพลัส',
+      GOLD: 'ระดับทอง',
+      SILVER: 'ระดับเงิน',
+      BRONZE: 'ระดับทองแดง',
+    };
+    return map[(level || '').toUpperCase()] || level || '-';
+  }
+
+  formatYearBE(year?: number | null): string {
+    if (!year) return '-';
+    return String(year > 2400 ? year : year + 543);
+  }
 
   greenScore = 0;
   carbonTotal = 0;

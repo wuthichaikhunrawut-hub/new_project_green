@@ -1,7 +1,7 @@
 <div class="container-fluid p-4 animate-in">
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">จัดการเกณฑ์ประเมิน Green Office</h2>
+      <h2 class="page-title">เกณฑ์ประเมิน Green Office</h2>
       <p class="page-subtitle mb-0">ตั้งค่าและจัดการหมวดหมู่ หัวข้อการประเมิน และคะแนนสูงสุด</p>
     </div>
     <div class="page-actions d-flex flex-wrap gap-2">
@@ -13,7 +13,7 @@
         <i class="fa-solid fa-file-export me-2"></i> ส่งออก CSV
       </button>
       <button class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openModal()">
-        <i class="fa-solid fa-plus me-2"></i> เพิ่มเกณฑ์ประเมินใหม่
+        <i class="fa-solid fa-plus me-2"></i> เพิ่มเกณฑ์ใหม่
       </button>
     </div>
   </div>
@@ -45,7 +45,7 @@
 
           <div class="d-flex align-items-center gap-2">
             <label class="text-muted small fw-bold text-nowrap mb-0" for="criteriaYearFilter">
-              <i class="fa-solid fa-calendar me-1"></i> เวอร์ชั่น:
+              <i class="fa-solid fa-calendar me-1"></i> เวอร์ชัน:
             </label>
             <select
               id="criteriaYearFilter"
@@ -107,7 +107,7 @@
                     <th scope="col" class="py-3 px-4 text-nowrap" style="width: 90px">รหัสข้อ</th>
                     <th scope="col" class="py-3 px-4">ชื่อเกณฑ์การประเมิน</th>
                     <th scope="col" class="py-3 px-4 text-center text-nowrap" style="width: 100px">คะแนนเต็ม</th>
-                    <th scope="col" class="py-3 px-4 text-center text-nowrap" style="width: 110px">เวอร์ชั่น (ปี)</th>
+                    <th scope="col" class="py-3 px-4 text-center text-nowrap" style="width: 110px">ปีเวอร์ชัน</th>
                     <th scope="col" class="py-3 px-4 text-end text-nowrap" style="width: 150px">จัดการ</th>
                   </tr>
                 </thead>
@@ -248,11 +248,11 @@
         />
       </div>
       <div class="col-md-4">
-        <label class="form-label text-muted small fw-bold">เวอร์ชั่น (ปี)</label>
+        <label class="form-label text-muted small fw-bold">ปีเวอร์ชัน</label>
         <input
           type="number"
           class="form-control"
-          placeholder="เช่น 2026"
+          placeholder="เช่น 2569"
           [(ngModel)]="selectedCriteria.year_version"
         />
       </div>

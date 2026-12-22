@@ -269,6 +269,17 @@ export class CarbonLogsComponent implements OnInit {
     this.page = 1;
   }
 
+  getActivityTypeLabel(type?: string): string {
+    const map: Record<string, string> = {
+      Electricity: 'ไฟฟ้า',
+      Water: 'น้ำประปา',
+      Gasoline: 'น้ำมันเบนซิน',
+      Diesel: 'น้ำมันดีเซล',
+      Waste: 'ของเสีย',
+    };
+    return map[type || ''] || type || '-';
+  }
+
   exportToCsv() {
     if (!this.filteredLogs || this.filteredLogs.length === 0) {
       this.toast.error('ไม่พบรายการข้อมูลสำหรับส่งออก');
@@ -280,13 +291,13 @@ export class CarbonLogsComponent implements OnInit {
       'ประเภทกิจกรรม',
       'ปริมาณการใช้',
       'หน่วย',
-      'การปล่อยก๊าซ (kgCO2e)',
+      'การปล่อยก๊าซ (kgCO₂e)',
       'แหล่งข้อมูล',
     ];
     const rows = this.filteredLogs.map((log, index) => [
       index + 1,
       log.date || '',
-      log.type || '',
+      this.getActivityTypeLabel(log.type),
       log.amount || 0,
       log.unit || '',
       log.emission || 0,
@@ -400,7 +411,7 @@ export class CarbonLogsComponent implements OnInit {
         },
         error: () => {
           this.isUploading = false;
-          this.toast.error('ไม่สามารถอัพโหลดไฟล์หลักฐานได้');
+          this.toast.error('ไม่สามารถอัปโหลดไฟล์หลักฐานได้');
         },
       });
     }
@@ -423,12 +434,12 @@ export class CarbonLogsComponent implements OnInit {
     // Find the chosen factor
     const factorObj = this.factors.find((f) => Number(f.id) === this.selectedFactorId);
     if (!factorObj) {
-      this.toast.warning('กรุณาเลือก Emission Factor จากฐานข้อมูลก่อนบันทึก');
+      this.toast.warning('กรุณาเลือกสูตรคำนวณคาร์บอนก่อนบันทึก');
       return;
     }
     const factorVal = Number(factorObj.factor_value);
     if (!Number.isFinite(factorVal)) {
-      this.toast.error('Emission Factor ในฐานข้อมูลไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบ');
+      this.toast.error('สูตรคำนวณคาร์บอนไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบ');
       return;
     }
     const unit = factorObj.unit;
@@ -448,7 +459,7 @@ export class CarbonLogsComponent implements OnInit {
 
     this.carbonService.addLog(payload).subscribe({
       next: () => {
-        this.toast.success('บันทึกข้อมูลเรียบร้อยแล้ว!');
+        this.toast.success('บันทึกข้อมูลเรียบร้อยแล้ว');
         this.fetchLogs();
         this.newEntry = {
           activity_type: '',

@@ -49,7 +49,16 @@
           <span class="req-id text-muted">#{{ request?.id }}</span>
         </h1>
         <div class="header-meta">
-          <span>ปีประเมิน {{ request?.assessment_year }}</span>
+          <span
+            >ปีประเมิน พ.ศ.
+            {{
+              request?.assessment_year
+                ? request!.assessment_year > 2400
+                  ? request!.assessment_year
+                  : request!.assessment_year + 543
+                : '-'
+            }}</span
+          >
           <span class="sep">·</span>
           <span>ส่งคำขอ {{ request?.submitted_at | thaiDate }}</span>
           <span class="sep">·</span>

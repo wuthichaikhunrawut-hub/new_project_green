@@ -196,9 +196,9 @@ export class AssessorHistoryComponent implements OnInit {
   // Thresholds match AssessorService.resolveCertificationLevel / CategoryScoring — a stale
   // 90/70/50 set was found duplicated here independently and disagreed with the rest of the app.
   certLevel(score: number): string {
-    if (score >= 90) return 'ทอง (Gold)';
-    if (score >= 80) return 'เงิน (Silver)';
-    if (score >= 60) return 'ทองแดง (Bronze)';
+    if (score >= 90) return 'ระดับทอง';
+    if (score >= 80) return 'ระดับเงิน';
+    if (score >= 60) return 'ระดับทองแดง';
     if (score > 0) return 'ไม่ผ่านเกณฑ์';
     return '-';
   }

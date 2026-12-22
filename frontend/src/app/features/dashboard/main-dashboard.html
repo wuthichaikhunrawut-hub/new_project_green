@@ -38,7 +38,7 @@
       <div class="page-header-left">
         <h2 class="page-title">แดชบอร์ดองค์กร</h2>
         <p class="page-subtitle mb-0">
-          {{ orgData?.name || orgData?.org_name || 'ภาพรวมการดำเนินงานสำนักงานสีเขียวและคาร์บอนฟุตพริ้นท์' }}
+          {{ orgData?.name || orgData?.org_name || 'ภาพรวมการดำเนินงานสำนักงานสีเขียวและคาร์บอนฟุตพรินต์' }}
         </p>
       </div>
       <div class="page-actions d-flex flex-wrap gap-2 align-items-center">
@@ -143,17 +143,17 @@
               <div
                 class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3"
               >
-                <i class="fa-solid fa-award"></i> TGO Certified -
+                <i class="fa-solid fa-award"></i> ผ่านการรับรอง อบก. ·
                 {{
                   certifiedLevel === 'PLATINUM'
-                    ? 'ระดับดีเด่นสูงสุด (G Platinum)'
+                    ? 'ระดับดีเด่นสูงสุด G Platinum'
                     : certifiedLevel === 'PLUS'
-                      ? 'ระดับพัฒนาต่อเนื่อง (G Plus)'
+                      ? 'ระดับพัฒนาต่อเนื่อง G Plus'
                       : certifiedLevel === 'GOLD'
-                        ? 'ระดับดีเยี่ยม (G Gold)'
+                        ? 'ระดับดีเยี่ยม G Gold'
                         : certifiedLevel === 'SILVER'
-                          ? 'ระดับดีมาก (G Silver)'
-                          : 'ระดับดี (G Bronze)'
+                          ? 'ระดับดีมาก G Silver'
+                          : 'ระดับดี G Bronze'
                 }}
               </div>
               <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
@@ -162,7 +162,7 @@
               <p class="text-slate-600">
                 เลขที่ใบรับรอง:
                 <strong class="text-slate-900">{{ certificate?.certificate_no || '-' }}</strong>
-                (หมดอายุ {{ certificate?.expired_at | date: 'd MMM yyyy' }})
+                · หมดอายุ {{ certificate?.expired_at | thaiDate }}
               </p>
             </div>
           </div>
@@ -375,7 +375,7 @@
             <div
               class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3"
             >
-              <i class="fa-solid fa-clock-rotate-left"></i> Approval Passed
+              <i class="fa-solid fa-clock-rotate-left"></i> ผ่านการประเมินแล้ว
             </div>
             <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
               ผ่านการประเมินสำนักงานสีเขียว
@@ -580,7 +580,7 @@
       <!-- Bar Chart -->
       <div class="dashboard-card h-full">
         <div class="chart-title mb-1">การใช้พลังงานย้อนหลัง</div>
-        <div class="chart-subtitle mb-4">พลังงานหมุนเวียน vs ไฟฟ้าจากสายส่ง (kWh)</div>
+        <div class="chart-subtitle mb-4">พลังงานหมุนเวียน เทียบกับ ไฟฟ้าจากสายส่ง (kWh)</div>
         <div class="w-full h-[260px]">
           <div id="apexEnergyBar"></div>
         </div>

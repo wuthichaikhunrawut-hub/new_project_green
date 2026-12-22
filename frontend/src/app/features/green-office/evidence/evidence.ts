@@ -372,7 +372,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
         this.files = this.files.filter((f) => f.id !== id);
         this.isUploading = false;
         this.cdr.detectChanges();
-        this.toast.success('ลบไฟล์เรียบร้อยแล้วครับ!');
+        this.toast.success('ลบไฟล์เรียบร้อยแล้ว');
       },
       error: (err) => {
         console.error('Delete error:', err);
@@ -392,7 +392,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
     if (file?.url) {
       window.open(file.url, '_blank', 'noopener,noreferrer');
     } else {
-      this.toast.error('ไม่พบ URL สำหรับเปิดไฟล์นี้ครับ');
+      this.toast.error('ไม่พบลิงก์สำหรับเปิดไฟล์นี้');
     }
   }
 
@@ -496,7 +496,7 @@ export class GreenOfficeEvidenceComponent implements OnInit {
           this.cancelEdit();
           this.isUploading = false;
           this.cdr.detectChanges();
-          this.toast.success('อัปเดตข้อมูลไฟล์เรียบร้อยครับ');
+          this.toast.success('อัปเดตข้อมูลไฟล์เรียบร้อยแล้ว');
         },
         error: (err) => {
           console.error('Update error:', err);

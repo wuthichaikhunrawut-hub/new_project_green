@@ -69,10 +69,10 @@ export class AiInsightCardComponent {
     const smartRecommendations: string[] = [];
     if (status === 'Achieved') {
       smartRecommendations.push(
-        'รักษามาตรการที่ทำให้ผ่านเป้าหมาย และตั้งเป้าลดลงต่อเนื่อง (Net Zero Roadmap)',
+        'รักษามาตรการที่ผ่านเป้าหมายและตั้งเป้าลดต่อเนื่องสู่ Net Zero',
       );
       smartRecommendations.push(
-        'ทำการทบทวนปัจจัยการปล่อย (EF) และตรวจสอบความถูกต้องของหลักฐานทุกเดือน',
+        'ทบทวนค่าสัมประสิทธิ์คาร์บอนและตรวจสอบความถูกต้องของหลักฐานทุกเดือน',
       );
     } else {
       smartRecommendations.push(

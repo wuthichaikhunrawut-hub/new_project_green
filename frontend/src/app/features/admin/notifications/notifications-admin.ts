@@ -398,7 +398,7 @@ export class NotificationsAdminComponent implements OnInit {
       .post(`${environment.apiUrl}/notifications/${item.id}/approve-academic`, {})
       .subscribe({
         next: () => {
-          this.toast.success('อนุมัติเกณฑ์/สูตรคาร์บอนและบันทึกสู่ระบบสำเร็จเรียบร้อยแล้วครับ!');
+          this.toast.success('อนุมัติและบันทึกข้อมูลเรียบร้อยแล้ว');
           this.loadHistory(true);
           this.cdr.markForCheck();
         },

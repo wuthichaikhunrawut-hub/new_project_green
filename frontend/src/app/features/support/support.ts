@@ -6,12 +6,13 @@ import { NotificationService, NotificationType } from '../../core/services/notif
 import { ToastService } from '../../core/services/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalComponent } from '../../shared/components/ui/modal';
+import { ThaiDatePipe } from '../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-support',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ModalComponent],
+  imports: [CommonModule, FormsModule, ModalComponent, ThaiDatePipe],
   templateUrl: './support.html',
 })
 export class SupportComponent implements OnInit {
@@ -27,6 +28,15 @@ export class SupportComponent implements OnInit {
 
   // Native Angular Accordion State (open first item by default)
   activeFaq: number | null = 1;
+
+  getTicketStatusLabel(status?: string): string {
+    const map: Record<string, string> = {
+      Pending: 'รอตรวจสอบ',
+      'In Progress': 'กำลังดำเนินการ',
+      Resolved: 'แก้ไขแล้ว',
+    };
+    return map[status || ''] || status || '-';
+  }
 
   toggleFaq(index: number) {
     if (this.activeFaq === index) {

@@ -6,8 +6,8 @@
   (click)="toggleChat()"
   [class.open]="isOpen"
   [attr.aria-expanded]="isOpen"
-  [attr.aria-label]="isOpen ? 'ปิดแชทบอท GreenBot' : 'เปิดแชทบอท GreenBot AI'"
-  title="GreenBot AI Assistant"
+  [attr.aria-label]="isOpen ? 'ปิดผู้ช่วย AI GreenBot' : 'เปิดผู้ช่วย AI GreenBot'"
+  title="ผู้ช่วย AI GreenBot"
 >
   @if (isOpen) {
     <svg
@@ -107,7 +107,7 @@
       <div>
         <p class="chat-title">GreenBot</p>
         <p class="chat-subtitle">
-          {{ isSystemAdmin ? 'AI ผู้ช่วยผู้ดูแลระบบ (System Admin)' : 'AI ผู้ช่วยด้านสิ่งแวดล้อม' }}
+          {{ isSystemAdmin ? 'ผู้ช่วย AI ผู้ดูแลระบบ' : 'ผู้ช่วย AI ด้านสิ่งแวดล้อม' }}
         </p>
       </div>
     </div>
@@ -205,13 +205,15 @@
       (keydown)="onKeyEnter($event)"
       [placeholder]="
         isSystemAdmin
-          ? 'ถามสถิติระบบ, คิวรออนุมัติ, Audit Log...'
-          : 'ถามเกี่ยวกับ Green Office หรือ Carbon...'
+          ? 'ถามสถิติระบบ คิวรออนุมัติ หรือประวัติการใช้งาน...'
+          : 'ถามเรื่องสำนักงานสีเขียวหรือคาร์บอนฟุตพรินต์...'
       "
       [disabled]="isLoading"
     ></textarea>
     <button
       class="chat-send-btn"
+      aria-label="ส่งข้อความ"
+      title="ส่งข้อความ"
       (click)="sendMessage()"
       [disabled]="isLoading || !inputMessage.trim()"
     >

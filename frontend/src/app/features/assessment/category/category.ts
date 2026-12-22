@@ -65,7 +65,7 @@ export class CategoryPageComponent implements OnInit {
   // Metadata for categories 1-7
   private categoryTitles = [
     '',
-    'การกำหนดนโยบาย การวางแผน',
+    'การกำหนดนโยบายและการวางแผน',
     'การสื่อสารและสร้างจิตสำนึก',
     'การใช้ทรัพยากรและพลังงาน',
     'การจัดการของเสีย',
@@ -311,7 +311,7 @@ export class CategoryPageComponent implements OnInit {
         }
         this.isUploading = false;
         this.recalculateProgress();
-        this.toast.success('ลบไฟล์เรียบร้อยแล้วครับ!');
+        this.toast.success('ลบไฟล์เรียบร้อยแล้ว');
         this.cdr.markForCheck();
       },
       error: (err) => {
@@ -345,9 +345,12 @@ export class CategoryPageComponent implements OnInit {
     }
   }
 
+  get maxCategory(): number {
+    return this.allCriteria.some((c) => c.category_number === 7) ? 7 : 6;
+  }
+
   goNext() {
-    const maxCategory = this.allCriteria.some((c) => c.category_number === 7) ? 7 : 6;
-    if (this.categoryId < maxCategory) {
+    if (this.categoryId < this.maxCategory) {
       this.router.navigate(['/assessment/category', this.categoryId + 1]);
     } else {
       this.router.navigate(['/dashboard']);
@@ -358,7 +361,7 @@ export class CategoryPageComponent implements OnInit {
     if (file.url) {
       window.open(file.url, '_blank');
     } else {
-      this.toast.success('ไม่พบ URL สำหรับเปิดไฟล์นี้ครับ');
+      this.toast.error('ไม่พบลิงก์สำหรับเปิดไฟล์นี้');
     }
   }
 

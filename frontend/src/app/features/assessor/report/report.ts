@@ -119,8 +119,16 @@ export class AssessorReportComponent implements OnInit {
 
   /** ผลการรับรอง (ภาษาไทยล้วน) */
   get certLevelThai(): string {
-    if (this.assessment?.certified_level) {
-      return this.assessment.certified_level;
+    const raw = (this.assessment?.certified_level || '').trim();
+    if (raw) {
+      const upper = raw.toUpperCase();
+      if (upper === 'GOLD' || raw === 'ทอง') return 'ผ่านเกณฑ์ระดับทอง';
+      if (upper === 'SILVER' || raw === 'เงิน') return 'ผ่านเกณฑ์ระดับเงิน';
+      if (upper === 'BRONZE' || raw === 'ทองแดง') return 'ผ่านเกณฑ์ระดับทองแดง';
+      if (upper === 'PLATINUM') return 'ผ่านเกณฑ์ระดับแพลทินัม';
+      if (upper === 'PLUS') return 'ผ่านเกณฑ์ระดับพลัส';
+      if (upper === 'NONE' || upper === 'FAILED') return 'ไม่ผ่านเกณฑ์';
+      return raw;
     }
     // Fallback for an assessment that has no certified_level yet. Thresholds and wording match
     // CategoryScoring.resolveCertifiedLevel on the backend, which is what ApprovalEngine stores —
@@ -140,9 +148,9 @@ export class AssessorReportComponent implements OnInit {
   /** ชื่อ Scope ภาษาไทย */
   getScopeThaiLabel(scope: number): string {
     const labels: Record<number, string> = {
-      1: 'ทางตรง (Scope 1)',
-      2: 'พลังงาน (Scope 2)',
-      3: 'ทางอ้อม (Scope 3)',
+      1: 'ทางตรง · Scope 1',
+      2: 'พลังงาน · Scope 2',
+      3: 'ทางอ้อม · Scope 3',
     };
     return labels[scope] || `Scope ${scope}`;
   }

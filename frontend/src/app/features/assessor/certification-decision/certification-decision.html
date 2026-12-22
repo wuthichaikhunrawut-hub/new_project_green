@@ -38,13 +38,13 @@
     @if (category7) {
       <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h3 class="font-bold text-slate-900">ผลประเมินหมวดที่ 7 (การดำเนินงานต่อเนื่อง)</h3>
+          <h3 class="font-bold text-slate-900">ผลประเมินหมวดที่ 7 · การดำเนินงานต่อเนื่อง</h3>
           <div class="flex items-center gap-2">
             <span [class]="'badge p-2 px-3 rounded-pill border font-bold ' + category7BadgeClass">
-              {{ category7.level }}
+              {{ category7LevelLabel }}
             </span>
             @if (!category7.is_final) {
-              <span class="text-xs text-slate-400 font-medium">(พรีวิว ยังไม่ใช่ผลสุดท้าย)</span>
+              <span class="text-xs text-slate-400 font-medium">แสดงตัวอย่าง · ยังไม่ใช่ผลสุดท้าย</span>
             }
           </div>
         </div>
@@ -147,7 +147,7 @@
         [disabled]="isSaving"
         (click)="openRevisionConfirm()"
       >
-        ส่งกลับไปแก้ไข
+        ส่งกลับแก้ไข
       </button>
       <button
         type="button"

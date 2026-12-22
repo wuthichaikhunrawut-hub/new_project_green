@@ -349,11 +349,11 @@
               <label class="form-label text-muted small fw-bold">สิทธิ์การใช้งาน</label>
               <select class="form-select rounded-3" [(ngModel)]="selectedUser.role">
                 <option value="" disabled>-- เลือกสิทธิ์การใช้งาน --</option>
-                <option value="EMPLOYEE">EMPLOYEE</option>
-                <option value="EXECUTIVE">EXECUTIVE</option>
-                <option value="ORG_ADMIN">ORG_ADMIN</option>
+                <option value="EMPLOYEE">พนักงาน</option>
+                <option value="EXECUTIVE">ผู้บริหาร</option>
+                <option value="ORG_ADMIN">ผู้ดูแลองค์กร</option>
                 @if (isSystemAdmin) {
-                  <option value="ASSESSOR">ASSESSOR</option>
+                  <option value="ASSESSOR">ผู้ตรวจประเมิน</option>
                 }
               </select>
             </div>

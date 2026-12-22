@@ -223,7 +223,7 @@ export class AdminUsersComponent implements OnInit {
       this.selectedUser = {
         email: '',
         password: '',
-        role: 'USER',
+        role: 'EMPLOYEE',
         is_active: true,
         user_profile: { first_name: '', last_name: '', phone: '' },
       };
@@ -433,7 +433,7 @@ export class AdminUsersComponent implements OnInit {
       .updateUser(this.userToResetPass.id, { password: trimmedPassword })
       .subscribe({
         next: () => {
-          this.toast.success('รีเซ็ตรหัสผ่านเรียบร้อยแล้ว สำรองรหัสผ่านใหม่ให้ผู้ใช้งานด้วยครับ');
+          this.toast.success('รีเซ็ตรหัสผ่านเรียบร้อยแล้ว กรุณาแจ้งรหัสผ่านใหม่ให้ผู้ใช้งานทราบ');
           this.userToResetPass = null;
           this.isSaving = false;
           this.cdr.detectChanges();

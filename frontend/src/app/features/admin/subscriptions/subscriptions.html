@@ -2,7 +2,7 @@
   <div class="container-fluid p-4 admin-subscription-container animate-in">
     <div class="page-header mb-4">
       <div class="page-header-left">
-        <h2 class="page-title">จัดการแพ็กเกจสมาชิก</h2>
+        <h2 class="page-title">จัดการแพ็กเกจและโควตา</h2>
         <p class="page-subtitle mb-0">ระบบจัดการฟีเจอร์และแพ็กเกจระดับองค์กร</p>
       </div>
       <div class="page-actions d-flex gap-2">
@@ -250,7 +250,7 @@
                     <th class="ps-4 py-3 text-muted fw-bold border-0 w-[25%]">ฟีเจอร์ระบบ</th>
                     @for (role of roles; track role) {
                       <th class="text-center py-3 text-muted fw-bold border-0">
-                        {{ role }}
+                        {{ getRoleLabel(role) }}
                       </th>
                     }
                   </tr>

@@ -477,7 +477,7 @@ export class AiScanComponent implements OnInit, OnDestroy {
         next: (res) => this.saveToBackend(res.file_url),
         error: (err) => {
           console.warn('Evidence upload failed, continuing to save carbon log without file URL:', err);
-          this.toast.warning('อัปโหลดไฟล์แนบไม่สำเร็จ (Storage ไม่พร้อมใช้งาน) — กำลังบันทึกข้อมูลคาร์บอนให้ต่อ...');
+          this.toast.warning('อัปโหลดไฟล์แนบไม่สำเร็จ กำลังบันทึกข้อมูลคาร์บอนต่อ...');
           this.saveToBackend(undefined);
         },
       });
@@ -529,7 +529,7 @@ export class AiScanComponent implements OnInit, OnDestroy {
     this.carbonService.addLog(log).subscribe({
       next: () => {
         this.isSaving = false;
-        this.toast.success('บันทึกข้อมูลเข้าสู่ระบบเรียบร้อย!');
+        this.toast.success('บันทึกข้อมูลคาร์บอนเรียบร้อยแล้ว');
         this.reset();
         this.cdr.markForCheck();
       },

@@ -31,7 +31,7 @@ interface ChatMessage {
             (click)="newSession()"
             class="w-full py-2 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 shadow-xs"
           >
-            <i class="fa-solid fa-plus" aria-hidden="true"></i> แชทใหม่
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> แชตใหม่
           </button>
         </div>
 
@@ -74,7 +74,7 @@ interface ChatMessage {
             <i class="fa-solid fa-robot text-white" aria-hidden="true"></i>
           </div>
           <div>
-            <h1 class="text-slate-900 font-bold text-base mb-0">GreenSync AI Assistant</h1>
+            <h1 class="text-slate-900 font-bold text-base mb-0">ผู้ช่วย AI GreenSync</h1>
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span class="text-emerald-700 text-xs font-medium">พร้อมให้บริการ</span>
@@ -92,7 +92,7 @@ interface ChatMessage {
               >
                 <i class="fa-solid fa-leaf text-emerald-600 text-2xl" aria-hidden="true"></i>
               </div>
-              <h2 class="text-slate-900 text-xl font-bold mb-1.5">สวัสดีครับ GreenSync AI พร้อมช่วยเหลือ</h2>
+              <h2 class="text-slate-900 text-xl font-bold mb-1.5">สวัสดี GreenSync AI พร้อมช่วยเหลือคุณ</h2>
               <p class="text-slate-500 text-sm max-w-md">
                 สอบถามข้อมูลเกี่ยวกับเกณฑ์ Green Office, การคำนวณคาร์บอน และแนวทางลดการปล่อยก๊าซเรือนกระจกได้ทันที
               </p>

@@ -7,13 +7,14 @@ import { ToastService } from '../../../core/services/toast.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-assessor-profile',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ThaiDatePipe],
   templateUrl: './assessor-profile.html',
   styleUrls: ['./assessor-profile.css'],
 })
@@ -31,6 +32,15 @@ export class AssessorProfileComponent implements OnInit {
   isUploadingDoc = false;
   showRemoveDocConfirm = false;
   errorMessage = '';
+
+  getVerificationStatusLabel(status?: string): string {
+    const map: Record<string, string> = {
+      Verified: 'ยืนยันตัวตนแล้ว',
+      Pending: 'รอตรวจสอบ',
+      Rejected: 'ไม่ผ่านการตรวจสอบ',
+    };
+    return map[status || 'Pending'] || status || 'รอตรวจสอบ';
+  }
 
   formData = {
     bio: '',

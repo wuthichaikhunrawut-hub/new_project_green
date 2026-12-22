@@ -11,12 +11,13 @@ import { UserSubscriptionsService } from '../../../core/services/user-subscripti
 import { Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-quota-usage',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ThaiDatePipe],
   templateUrl: './quota-usage.html',
 })
 export class QuotaUsageComponent implements OnInit, OnDestroy {
@@ -33,7 +34,7 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
   private quotaSub: Subscription | null = null;
 
   ngOnInit() {
-    this.titleService.setTitle('การใช้งานโควตา - Green Sync');
+    this.titleService.setTitle('การใช้งานโควตา - GreenSync');
     this.loadDashboardData();
 
     this.quotaSub = this.subscriptionService.quotaUpdated$.subscribe(() => {
@@ -212,7 +213,10 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
       },
       dataLabels: {
         enabled: true,
-        formatter: (val: any) => `${val} ครั้ง`,
+        formatter: (val: any, { dataPointIndex }: any) => {
+          const unit = this.getQuotaUnit(this.logs[dataPointIndex]?.feature_code);
+          return `${val} ${unit}`;
+        },
         offsetX: 10,
         style: {
           fontSize: '11px',
@@ -245,11 +249,13 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
         theme: 'light',
         y: {
           formatter: (val: any, { dataPointIndex }: any) => {
-            const limit = this.logs[dataPointIndex].limit;
+            const log = this.logs[dataPointIndex];
+            const limit = log.limit;
+            const unit = this.getQuotaUnit(log?.feature_code);
             if (limit >= 999999 || limit === 0) {
-              return `ใช้งาน: ${val} ครั้ง (ไม่จำกัด)`;
+              return `ใช้งาน: ${val} ${unit} · ไม่จำกัด`;
             }
-            return `ใช้งาน: ${val} / ${limit} ครั้ง`;
+            return `ใช้งาน: ${val} / ${limit} ${unit}`;
           },
         },
       },
@@ -260,6 +266,10 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
       this.barChart = new ApexCharts(element, options);
       this.barChart.render();
     }
+  }
+
+  getQuotaUnit(featureCode?: string): string {
+    return (featureCode || '').toUpperCase().includes('STORAGE') ? 'MB' : 'ครั้ง';
   }
 
   getPercent(used: number, limit: number): number {

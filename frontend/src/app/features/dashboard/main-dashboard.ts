@@ -24,12 +24,13 @@ import { ScoreIndicatorInput } from '../../core/services/audit-score.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { environment } from '../../../environments/environment';
 import { AppIconComponent } from '../../shared/components/ui/icon/icon';
+import { ThaiDatePipe } from '../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent, ThaiDatePipe],
   templateUrl: './main-dashboard.html',
   styleUrls: ['./main-dashboard.css'],
 })
@@ -854,7 +855,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 fontWeight: 600,
                 color: '#111827',
                 offsetY: 6,
-                formatter: (val: any) => Number(val).toFixed(1) + ' t',
+                formatter: (val: any) => Number(val).toFixed(1) + ' tCO₂e',
               },
               total: {
                 show: true,
@@ -862,7 +863,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 label: 'รวมทั้งหมด',
                 fontSize: '12px',
                 color: '#64748b',
-                formatter: () => this.carbonTotal.toFixed(1) + ' t',
+                formatter: () => this.carbonTotal.toFixed(1) + ' tCO₂e',
               },
             },
           },
@@ -894,8 +895,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         stacked: true,
       },
       series: [
-        { name: 'พลังงานหมุนเวียน (Renewable)', data: renewable },
-        { name: 'ไฟฟ้าจากสายส่ง (Grid)', data: grid },
+        { name: 'พลังงานหมุนเวียน', data: renewable },
+        { name: 'ไฟฟ้าจากสายส่ง', data: grid },
       ],
       colors: ['#059669', '#0d9488'], // Emerald (Renewable) & Teal (Grid)
       plotOptions: { bar: { columnWidth: '45%', borderRadius: 4 } },

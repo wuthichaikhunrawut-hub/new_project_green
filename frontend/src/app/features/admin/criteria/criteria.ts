@@ -48,7 +48,7 @@ export class AdminCriteriaComponent implements OnInit {
 
   // Filters
   categoryFilter: string = 'ALL';
-  yearFilter: string = String(new Date().getFullYear());
+  yearFilter: string = String(new Date().getFullYear() + 543);
   searchText: string = '';
 
   readonly categoryTitles: Record<number, string> = {
@@ -83,6 +83,10 @@ export class AdminCriteriaComponent implements OnInit {
     this.criteriaService.getCriteriaList().subscribe({
       next: (data) => {
         this.criteriaList = data;
+        const years = this.availableYears;
+        if (years.length > 0 && !years.includes(Number(this.yearFilter))) {
+          this.yearFilter = String(years[0]);
+        }
         this.groupCriteria();
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -105,9 +109,12 @@ export class AdminCriteriaComponent implements OnInit {
   }
 
   get availableYears(): number[] {
-    const set = new Set<number>([new Date().getFullYear()]);
+    const set = new Set<number>();
     for (const c of this.criteriaList) {
       if (c.year_version) set.add(c.year_version);
+    }
+    if (set.size === 0) {
+      set.add(new Date().getFullYear() + 543);
     }
     return Array.from(set).sort((a, b) => b - a);
   }
@@ -166,7 +173,7 @@ export class AdminCriteriaComponent implements OnInit {
       this.toast.error('ไม่มีข้อมูลสำหรับส่งออก');
       return;
     }
-    const headers = ['หมวดหมู่', 'รหัสข้อ', 'ชื่อเกณฑ์', 'คำอธิบาย', 'คะแนนเต็ม', 'เวอร์ชั่น (ปี)'];
+    const headers = ['หมวดหมู่', 'รหัสข้อ', 'ชื่อเกณฑ์', 'คำอธิบาย', 'คะแนนเต็ม', 'เวอร์ชัน (ปี)'];
     const escapeCsv = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = visibleItems.map((c) =>
       [
@@ -208,7 +215,7 @@ export class AdminCriteriaComponent implements OnInit {
         criteria_name: '',
         max_score: 5,
         description: '',
-        year_version: Number(this.yearFilter) || new Date().getFullYear(),
+        year_version: Number(this.yearFilter) || new Date().getFullYear() + 543,
       };
     }
     this.initialCriteriaSnapshot = JSON.stringify(this.selectedCriteria);
@@ -257,7 +264,7 @@ export class AdminCriteriaComponent implements OnInit {
           ? {
               category_number: Number(this.selectedCriteria.category_number || 1),
               criteria_code: this.selectedCriteria.criteria_code || '',
-              year_version: Number(this.selectedCriteria.year_version || new Date().getFullYear()),
+              year_version: Number(this.selectedCriteria.year_version || new Date().getFullYear() + 543),
               description: this.selectedCriteria.description || '',
             }
           : null,
@@ -268,7 +275,7 @@ export class AdminCriteriaComponent implements OnInit {
         .subscribe({
           next: () => {
             this.toast.success(
-              'ยื่นข้อเสนอแก้ไขเกณฑ์สำนักงานสีเขียวต่อ System Admin เรียบร้อยแล้วครับ',
+              'ส่งข้อเสนอแก้ไขเกณฑ์สำนักงานสีเขียวไปยังผู้ดูแลระบบเรียบร้อยแล้ว',
             );
             this.closeModal();
             this.isSaving = false;
@@ -320,7 +327,7 @@ export class AdminCriteriaComponent implements OnInit {
         (c.criteria_code || '').trim().toLowerCase() === code.toLowerCase(),
     );
     if (dupCode) {
-      this.toast.error(`รหัสข้อ "${code}" มีอยู่แล้วในปีเวอร์ชั่นนี้`);
+      this.toast.error(`รหัสข้อ "${code}" มีอยู่แล้วในปีเวอร์ชันนี้`);
       this.isSaving = false;
       return;
     }
@@ -333,7 +340,7 @@ export class AdminCriteriaComponent implements OnInit {
         (c.criteria_name || '').trim().toLowerCase() === name.toLowerCase(),
     );
     if (dupName) {
-      this.toast.error('ชื่อเกณฑ์ประเมินนี้มีอยู่แล้วในหมวดหมู่และปีเวอร์ชั่นนี้');
+      this.toast.error('ชื่อเกณฑ์ประเมินนี้มีอยู่แล้วในหมวดหมู่และปีเวอร์ชันนี้');
       this.isSaving = false;
       return;
     }

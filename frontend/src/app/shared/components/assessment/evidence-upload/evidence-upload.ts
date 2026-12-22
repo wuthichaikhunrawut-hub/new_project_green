@@ -75,7 +75,7 @@ export class EvidenceUploadComponent {
       });
 
       if (invalidFiles.length > 0) {
-        this.toast.error('ระบบรองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้นครับ');
+        this.toast.error('รองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้น');
         event.target.value = ''; // Reset file input
         return;
       }

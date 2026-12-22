@@ -72,6 +72,10 @@ export class AdminEmissionFactorsComponent implements OnInit {
     this.factorsService.getFactors().subscribe({
       next: (data) => {
         this.factors = data;
+        const years = this.availableYears;
+        if (years.length > 0 && !years.includes(Number(this.yearFilter))) {
+          this.yearFilter = String(years[0]);
+        }
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -94,9 +98,12 @@ export class AdminEmissionFactorsComponent implements OnInit {
   }
 
   get availableYears(): number[] {
-    const set = new Set<number>([new Date().getFullYear()]);
+    const set = new Set<number>();
     for (const f of this.factors) {
       if (f.year) set.add(f.year);
+    }
+    if (set.size === 0) {
+      set.add(new Date().getFullYear());
     }
     return Array.from(set).sort((a, b) => b - a);
   }
@@ -186,7 +193,7 @@ export class AdminEmissionFactorsComponent implements OnInit {
         name: '',
         unit: 'kWh',
         factor_value: 0.0,
-        source: '2569 TGO',
+        source: 'TGO',
         year: Number(this.yearFilter) || new Date().getFullYear(),
       };
     }
@@ -230,8 +237,8 @@ export class AdminEmissionFactorsComponent implements OnInit {
         oldValue: originalValue,
         newValue: String(this.selectedFactor.factor_value || 0),
         reason: isNew
-          ? 'เสนอเพิ่มค่าสัมประสิทธิ์ตัวคูณคาร์บอนฟุตพริ้นท์ใหม่ เพื่อเพิ่มขีดความสามารถการคำนวณการใช้ทรัพยากร'
-          : 'เสนอแก้ไขปรับปรุงตัวคูณคาร์บอนฟุตพริ้นท์เดิม',
+          ? 'เสนอเพิ่มค่าสัมประสิทธิ์ตัวคูณคาร์บอนฟุตพรินต์ใหม่ เพื่อเพิ่มขีดความสามารถการคำนวณการใช้ทรัพยากร'
+          : 'เสนอแก้ไขปรับปรุงตัวคูณคาร์บอนฟุตพรินต์เดิม',
         details: isNew
           ? {
               scope: Number(this.selectedFactor.scope || 1),
@@ -246,7 +253,7 @@ export class AdminEmissionFactorsComponent implements OnInit {
         .post(`${environment.apiUrl}/notifications/propose-academic`, proposePayload)
         .subscribe({
           next: () => {
-            this.toast.success('ยื่นข้อเสนอแก้ไขสูตรคาร์บอนต่อ System Admin เรียบร้อยแล้วครับ');
+            this.toast.success('ส่งข้อเสนอแก้ไขค่าสัมประสิทธิ์คาร์บอนไปยังผู้ดูแลระบบเรียบร้อยแล้ว');
             this.closeModal();
             this.isSaving = false;
             this.cdr.markForCheck();

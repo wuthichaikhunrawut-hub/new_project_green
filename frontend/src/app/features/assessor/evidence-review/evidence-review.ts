@@ -98,7 +98,7 @@ export class AssessorEvidenceReviewComponent implements OnInit {
 
   saveEvidence(): void {
     if (this.pendingCount > 0) {
-      this.toast.error('ยังตรวจไม่ครบ', 'กรุณาระบุผล PASS/FAIL ทุกเกณฑ์');
+      this.toast.error('ยังตรวจไม่ครบ', 'กรุณาระบุผล ผ่าน/ไม่ผ่าน ให้ครบทุกเกณฑ์');
       return;
     }
     this.isSaving = true;

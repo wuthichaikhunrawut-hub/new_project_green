@@ -248,7 +248,7 @@
                         <td class="text-muted">สถานะการตรวจสอบ:</td>
                         <td class="fw-semibold">
                           @if (!selectedAssessor.assessor_profile?.verification_status) {
-                            <span class="badge bg-secondary">N/A</span>
+                            <span class="badge bg-secondary">ไม่ระบุ</span>
                           }
                           @if (selectedAssessor.assessor_profile?.verification_status) {
                             <span
@@ -265,7 +265,15 @@
                                   'Rejected',
                               }"
                             >
-                              {{ selectedAssessor.assessor_profile?.verification_status }}
+                              {{
+                                selectedAssessor.assessor_profile?.verification_status === 'Verified'
+                                  ? 'ยืนยันแล้ว'
+                                  : selectedAssessor.assessor_profile?.verification_status === 'Pending'
+                                    ? 'รอตรวจสอบ'
+                                    : selectedAssessor.assessor_profile?.verification_status === 'Rejected'
+                                      ? 'ปฏิเสธ'
+                                      : selectedAssessor.assessor_profile?.verification_status
+                              }}
                             </span>
                           }
                         </td>
@@ -326,7 +334,7 @@
               <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4">
                   <h6 class="fw-bold text-muted mb-3">
-                    <i class="fa-solid fa-chart-line me-2"></i>ผลการทำงานรายบุคคล (Performance)
+                    <i class="fa-solid fa-chart-line me-2"></i>ผลการทำงานรายบุคคล
                   </h6>
                   @if (isLoadingPerformance) {
                     <div class="text-muted small">กำลังโหลดข้อมูลผลการทำงาน...</div>
@@ -363,7 +371,7 @@
               <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4">
                   <h6 class="fw-bold text-muted mb-3">
-                    <i class="fa-solid fa-building-columns me-2"></i>ข้อมูลการรับเงิน (บัญชีธนาคาร)
+                    <i class="fa-solid fa-building-columns me-2"></i>บัญชีธนาคารรับเงิน
                   </h6>
 
                   @if (
@@ -517,16 +525,16 @@
 <!-- Suspend Confirm Modal -->
 <app-confirm-dialog
   [open]="assessorToSuspend !== null"
-  title="ยืนยันการระงับบัญชี"
+  [title]="assessorToSuspend?.is_active ? 'ยืนยันการระงับบัญชี' : 'ยืนยันการเปิดใช้งานบัญชี'"
   [message]="
     assessorToSuspend
-      ? 'คุณต้องการ' +
+      ? 'ต้องการ' +
         (assessorToSuspend.is_active ? 'ระงับ' : 'เปิดใช้งาน') +
-        'บัญชีผู้ใช้งาน ' +
+        'บัญชี ' +
         assessorToSuspend.username +
-        ' (' +
+        ' · ' +
         assessorToSuspend.email +
-        ') ใช่หรือไม่?'
+        ' หรือไม่?'
       : ''
   "
   [variant]="assessorToSuspend?.is_active ? 'danger' : 'primary'"

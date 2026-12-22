@@ -36,6 +36,17 @@ export class AdminSubscriptionsComponent implements OnInit {
   // Permissions state
   roles = ['System Admin', 'Organization Admin', 'Executive', 'User', 'Assessor'];
 
+  getRoleLabel(role: string): string {
+    const map: Record<string, string> = {
+      'System Admin': 'ผู้ดูแลระบบ',
+      'Organization Admin': 'ผู้ดูแลองค์กร',
+      Executive: 'ผู้บริหาร',
+      User: 'พนักงาน',
+      Assessor: 'ผู้ตรวจประเมิน',
+    };
+    return map[role] || role;
+  }
+
   permissionSettings: Record<string, string> = {};
 
   permissionGroups = [

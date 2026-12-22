@@ -4,7 +4,7 @@
     <div class="page-header-left">
       <h2 class="page-title">ศูนย์ช่วยเหลือ</h2>
       <p class="page-subtitle mb-0">
-        ค้นหาคำตอบจากคำถามที่พบบ่อย หรือส่งเรื่องติดต่อทีมงาน Green Sync โดยตรง
+        ค้นหาคำตอบจากคำถามที่พบบ่อย หรือส่งเรื่องติดต่อทีมงาน GreenSync โดยตรง
       </p>
     </div>
   </div>
@@ -22,7 +22,7 @@
               <div class="border-bottom py-3">
                 <div class="d-flex align-items-center justify-content-between py-2 cursor-pointer select-none" (click)="toggleFaq(1)" (keydown.enter)="toggleFaq(1)" (keydown.space)="toggleFaq(1); $event.preventDefault()" role="button" tabindex="0" [attr.aria-expanded]="activeFaq === 1" >
                   <span class="fw-bold text-dark fs-6 hover:text-success transition-colors"
-                    >การประเมินคาร์บอนฟุตพริ้นท์ต้องใช้ข้อมูลอะไรบ้าง?</span
+                    >การประเมินคาร์บอนฟุตพรินต์ต้องใช้ข้อมูลอะไรบ้าง?</span
                   >
                   <i class="fa-solid text-emerald-600 text-[0.95rem] transition-transform duration-200" [class.fa-chevron-up]="activeFaq === 1" [class.fa-chevron-down]="activeFaq !== 1" ></i>
                 </div>
@@ -45,7 +45,7 @@
                 </div>
                 @if (activeFaq === 2) {
                   <div class="py-2 text-slate-600 text-[0.95rem] leading-relaxed" >
-                    Green Sync ให้ความสำคัญกับความปลอดภัยระดับองค์กร
+                    GreenSync ให้ความสำคัญกับความปลอดภัยระดับองค์กร
                     ข้อมูลเอกสารทุกชิ้นจะถูกเข้ารหัส และการทำงานของระบบ AI
                     ของเราจะไม่มีการนำข้อมูลของคุณไปใช้ฝึกฝนโมเดลสาธารณะ
                   </div>
@@ -201,7 +201,7 @@
               <table class="table table-hover align-middle">
                 <thead class="bg-light">
                   <tr>
-                    <th class="py-3 px-4">Ticket ID</th>
+                    <th class="py-3 px-4">รหัสเรื่อง</th>
                     <th class="py-3 px-4">หัวข้อ</th>
                     <th class="py-3 px-4">ผู้ส่ง</th>
                     <th class="py-3 px-4">สถานะ</th>
@@ -222,11 +222,11 @@
                           [ngClass]="
                             ticket.status === 'Pending' ? 'bg-warning text-dark' : 'bg-success'
                           "
-                          >{{ ticket.status }}</span
+                          >{{ getTicketStatusLabel(ticket.status) }}</span
                         >
                       </td>
                       <td class="px-4 py-3 small text-slate-500">
-                        {{ ticket.date | date: 'dd/MM/yyyy HH:mm' }}
+                        {{ ticket.date | thaiDate }}
                       </td>
                     </tr>
                   }
@@ -256,7 +256,7 @@
       </div>
       <div class="col-md-6">
         <p class="small fw-bold mb-1 text-slate-500">วันที่ส่ง</p>
-        <p class="mb-0">{{ selectedTicket.date | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p class="mb-0">{{ selectedTicket.date | thaiDate }}</p>
       </div>
     </div>
     <div class="mb-4">

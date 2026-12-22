@@ -60,7 +60,7 @@ export class SubscriptionComponent implements OnInit {
   isSubscribingFree = false;
 
   readonly bankAccountName = 'บริษัท กรีนซิงค์ แพลตฟอร์ม จำกัด';
-  readonly bankName = 'ธนาคารกสิกรไทย (KBANK)';
+  readonly bankName = 'ธนาคารกสิกรไทย';
   readonly bankAccountNo = '123-4-56789-0';
   readonly promptPayId = '0105569001234';
 
@@ -531,17 +531,17 @@ export class SubscriptionComponent implements OnInit {
     <!-- Customer & Document Metadata -->
     <div class="info-grid">
       <div class="info-card">
-        <div class="info-title">ข้อมูลลูกค้า / ผู้รับบริการ (Customer)</div>
+        <div class="info-title">ข้อมูลผู้รับบริการ</div>
         <div style="font-weight:700; font-size:13px; margin-bottom:2px;">${orgName}</div>
         <div style="font-size:11.5px; color:#374151;">เลขประจำตัวผู้เสียภาษีอากร: <strong>${taxId}</strong></div>
-        <div style="font-size:11px; color:#6b7280; margin-top:2px;">สำนักงานใหญ่ / หน่วยงานผู้ขอรับบริการ GreenSync ESG Platform</div>
+        <div style="font-size:11px; color:#6b7280; margin-top:2px;">สำนักงานใหญ่ · ผู้ขอรับบริการ GreenSync</div>
       </div>
       <div class="info-card">
-        <div class="info-title">รายละเอียดเอกสาร (Document Info)</div>
-        <div class="kv"><span class="k">เลขที่เอกสาร (No.)</span><span class="v">${invoiceNo}</span></div>
-        <div class="kv"><span class="k">วันที่ออกเอกสาร (Date)</span><span class="v">${fmt(today)}</span></div>
-        <div class="kv"><span class="k">ครบกำหนดชำระ (Due Date)</span><span class="v">${fmt(dueDate)}</span></div>
-        <div class="kv"><span class="k">เงื่อนไขชำระเงิน (Terms)</span><span class="v">เครดิต 7 วัน</span></div>
+        <div class="info-title">รายละเอียดเอกสาร</div>
+        <div class="kv"><span class="k">เลขที่เอกสาร</span><span class="v">${invoiceNo}</span></div>
+        <div class="kv"><span class="k">วันที่ออกเอกสาร</span><span class="v">${fmt(today)}</span></div>
+        <div class="kv"><span class="k">ครบกำหนดชำระ</span><span class="v">${fmt(dueDate)}</span></div>
+        <div class="kv"><span class="k">เงื่อนไขชำระเงิน</span><span class="v">เครดิต 7 วัน</span></div>
       </div>
     </div>
 
@@ -579,18 +579,18 @@ export class SubscriptionComponent implements OnInit {
     <table class="summary-tbl">
       <tr>
         <td rowspan="3" class="baht-text-cell">
-          <div style="font-size:10px; color:#6b7280; font-weight:500; margin-bottom:2px;">จำนวนเงินตัวอักษร (Baht Text)</div>
-          (${bahtText})
+          <div style="font-size:10px; color:#6b7280; font-weight:500; margin-bottom:2px;">จำนวนเงินตัวอักษร</div>
+          ${bahtText}
         </td>
-        <td style="width:28%;">รวมเป็นเงิน (Subtotal)</td>
+        <td style="width:28%;">รวมเป็นเงิน</td>
         <td class="r" style="width:20%; font-weight:600;">${num(this.invoiceSubtotal)}</td>
       </tr>
       <tr>
-        <td>ภาษีมูลค่าเพิ่ม 7% (VAT 7%)</td>
+        <td>ภาษีมูลค่าเพิ่ม 7%</td>
         <td class="r" style="font-weight:600;">${num(this.invoiceVat)}</td>
       </tr>
       <tr class="grand-row">
-        <td>จำนวนเงินรวมทั้งสิ้น (Grand Total)</td>
+        <td>จำนวนเงินรวมทั้งสิ้น</td>
         <td class="r">${num(this.invoiceGrandTotal)}</td>
       </tr>
     </table>
@@ -604,7 +604,7 @@ export class SubscriptionComponent implements OnInit {
 
     <!-- Payment Channels + Real Scannable PromptPay QR -->
     <div class="pay-box">
-      <div class="pay-title">ช่องทางการชำระเงิน (Payment Information &amp; PromptPay QR)</div>
+      <div class="pay-title">ช่องทางการชำระเงินและ PromptPay QR</div>
       <div class="pay-grid">
         <div>
           <strong>โอนเงินเข้าบัญชีธนาคาร</strong><br/>
@@ -613,7 +613,7 @@ export class SubscriptionComponent implements OnInit {
           ชื่อบัญชี: ${this.bankAccountName}
         </div>
         <div>
-          <strong>พร้อมเพย์นิติบุคคล (PromptPay)</strong><br/>
+          <strong>พร้อมเพย์นิติบุคคล</strong><br/>
           รหัสพร้อมเพย์: <strong>${this.promptPayId}</strong><br/>
           อ้างอิงเอกสาร: <strong>${invoiceNo}</strong><br/>
           ยอดชำระสุทธิ: <strong>${num(this.invoiceGrandTotal)} บาท</strong>

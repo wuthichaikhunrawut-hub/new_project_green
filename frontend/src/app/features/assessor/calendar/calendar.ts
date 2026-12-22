@@ -32,6 +32,18 @@ export class Calendar implements OnInit {
   events: any[] = [];
   isLoading = true;
 
+  getStatusLabel(status?: string): string {
+    const map: Record<string, string> = {
+      PENDING: 'รอตรวจ',
+      SUBMITTED: 'ส่งคำขอแล้ว',
+      IN_REVIEW: 'กำลังตรวจ',
+      REVISION_REQUESTED: 'รอแก้ไข',
+      APPROVED: 'อนุมัติแล้ว',
+      REJECTED: 'ไม่ผ่านเกณฑ์',
+    };
+    return map[(status || '').toUpperCase()] || status || '-';
+  }
+
   ngOnInit() {
     this.loadEvents();
   }

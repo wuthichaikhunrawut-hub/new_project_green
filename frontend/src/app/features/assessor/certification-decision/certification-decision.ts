@@ -121,6 +121,17 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     return 'ไม่ผ่านการรับรอง';
   }
 
+  get category7LevelLabel(): string {
+    switch (this.category7?.level) {
+      case 'PLATINUM':
+        return 'ระดับแพลทินัม';
+      case 'PLUS':
+        return 'ระดับพลัส';
+      default:
+        return 'ยังไม่ผ่านเกณฑ์';
+    }
+  }
+
   get category7BadgeClass(): string {
     switch (this.category7?.level) {
       case 'PLATINUM':
@@ -136,7 +147,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     this.pendingAction = 'approve';
     this.confirmVariant = 'primary';
     this.confirmTitle = 'อนุมัติผ่านเกณฑ์';
-    this.confirmMessage = `ยืนยันอนุมัติ ${this.requestName} ระดับ ${this.getCertificationLevel()} (${Math.round(this.scorePercent)}% คะแนนรวม)`;
+    this.confirmMessage = `ยืนยันอนุมัติ ${this.requestName} · ${this.getCertificationLevel()} · คะแนนรวม ${Math.round(this.scorePercent)}%`;
     this.confirmOpen = true;
   }
 
@@ -147,7 +158,7 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     }
     this.pendingAction = 'revision';
     this.confirmVariant = 'danger';
-    this.confirmTitle = 'ส่งกลับไปแก้ไข';
+    this.confirmTitle = 'ส่งกลับแก้ไข';
     this.confirmMessage = `ส่งคำขอของ ${this.requestName} กลับให้องค์กรแก้ไขข้อมูลและหลักฐาน`;
     this.confirmOpen = true;
   }

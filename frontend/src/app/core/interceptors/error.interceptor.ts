@@ -39,12 +39,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // ดึงข้อความแจ้งเตือนจาก API หรือใช้ Default Message
-      let errorMsg = 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
+      let errorMsg = 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง';
       if (error.error && error.error.message) {
         errorMsg =
           typeof error.error.message === 'string' ? error.error.message : error.error.message[0];
-      } else if (error.message) {
-        errorMsg = error.message;
       }
 
       // แสดง Toast แจ้งเตือนข้อผิดพลาดทุกกรณี (ยกเว้น 401 ที่ดักไปแล้ว)

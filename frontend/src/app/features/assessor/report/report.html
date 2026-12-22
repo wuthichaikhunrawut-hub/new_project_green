@@ -30,13 +30,20 @@
           <div class="hdr-left">
             <app-brand-logo [size]="44"></app-brand-logo>
             <p class="hdr-brand">
-              Green Sync Platform
+              GreenSync Platform
               <small>ระบบประเมินสำนักงานสีเขียวอัจฉริยะ</small>
             </p>
           </div>
           <div class="hdr-right">
             <p class="hdr-doc-title">รายงานผลการตรวจประเมินสำนักงานสีเขียวอย่างเป็นทางการ</p>
-            <span class="hdr-year">ปีงบประมาณ {{ assessment.assessment_year }}</span>
+            <span class="hdr-year"
+              >ปีประเมิน พ.ศ.
+              {{
+                assessment.assessment_year > 2400
+                  ? assessment.assessment_year
+                  : assessment.assessment_year + 543
+              }}</span
+            >
           </div>
         </div>
 
@@ -99,7 +106,7 @@
 
         <!-- สถานะการรับรอง -->
         <div class="cert-status">
-          ผ่านเกณฑ์การรับรองมาตรฐานสะสม: <span class="cert-level">{{ certLevelThai }}</span>
+          ผลการรับรองมาตรฐานสำนักงานสีเขียว: <span class="cert-level">{{ certLevelThai }}</span>
         </div>
 
         <!-- ▸ แถวล่าง: ตารางคะแนน + คาร์บอน -->
@@ -128,7 +135,7 @@
                   </tr>
                 }
                 <tr class="row-total">
-                  <td colspan="2" class="text-right">คะแนนรวมสะสมสุทธิ</td>
+                  <td colspan="2" class="text-right">คะแนนรวมสุทธิ</td>
                   <td class="c-max">{{ totalWeight }}</td>
                   <td class="c-score">{{ assessment.total_score | number: '1.1-1' }}</td>
                 </tr>
@@ -188,7 +195,7 @@
 
         <!-- ท้ายกระดาษ -->
         <p class="ftr-line">
-          เอกสารฉบับนี้ออกโดยระบบ Green Sync — สงวนลิขสิทธิ์ © พ.ศ. {{ currentYear }}
+          เอกสารฉบับนี้ออกโดยระบบ GreenSync — สงวนลิขสิทธิ์ © พ.ศ. {{ currentYear }}
         </p>
       </div>
     </div>

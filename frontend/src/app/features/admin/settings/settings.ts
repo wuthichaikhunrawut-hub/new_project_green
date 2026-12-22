@@ -20,7 +20,7 @@ export class AdminSettingsComponent implements OnInit {
 
   settings = {
     defaultBaseYear: 2024,
-    systemName: 'GREEN SYNC',
+    systemName: 'GreenSync',
     maintenanceMode: false,
     carbonStandard: 'TGO',
     carbonThreshold: 50000,
@@ -35,7 +35,7 @@ export class AdminSettingsComponent implements OnInit {
     'smtp.pass': '',
     'smtp.sender': 'Green Office System <no-reply@greensync.com>',
     'smtp.fallback_email': 'admin@greensync.com',
-    'smtp.subject.welcome': 'ยินดีต้อนรับสู่ GreenSync!',
+    'smtp.subject.welcome': 'ยินดีต้อนรับสู่ GreenSync',
     'smtp.subject.reset_password': 'คำขอกำหนดรหัสผ่านใหม่ของคุณ',
   };
 

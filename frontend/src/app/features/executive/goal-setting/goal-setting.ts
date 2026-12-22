@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ExecutiveService } from '../services/executive.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 interface GoalItem {
   title: string;
@@ -24,7 +25,7 @@ interface GoalItem {
   selector: 'app-goal-setting',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ThaiDatePipe],
   templateUrl: './goal-setting.html',
   styleUrl: './goal-setting.css',
 })
@@ -43,6 +44,16 @@ export class GoalSetting implements OnInit {
   orgName = '';
   targetReductionPercent = 0;
   netZeroProgressPercent = 0;
+
+  getGoalStatusLabel(status: GoalItem['status']): string {
+    const map: Record<GoalItem['status'], string> = {
+      'On Track': 'ตามแผน',
+      'At Risk': 'เสี่ยง',
+      Behind: 'ล่าช้า',
+      Completed: 'บรรลุเป้าแล้ว',
+    };
+    return map[status] || status;
+  }
 
   ngOnInit() {
     this.loadData();

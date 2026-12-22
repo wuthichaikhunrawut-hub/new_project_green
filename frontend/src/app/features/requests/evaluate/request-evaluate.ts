@@ -81,13 +81,13 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   private autoSaveTimer: any;
 
   readonly CATEGORY_NAMES: Record<number, string> = {
-    1: 'นโยบายและการจัดการ',
-    2: 'การใช้พลังงานและทรัพยากร',
-    3: 'คุณภาพสิ่งแวดล้อม',
-    4: 'การปล่อยก๊าซเรือนกระจก',
+    1: 'การกำหนดนโยบายและการวางแผน',
+    2: 'การสื่อสารและสร้างจิตสำนึก',
+    3: 'การใช้ทรัพยากรและพลังงาน',
+    4: 'การจัดการของเสีย',
     5: 'สภาพแวดล้อมและความปลอดภัย',
-    6: 'การจัดซื้อจัดจ้างสีเขียว',
-    7: 'การพัฒนาอย่างต่อเนื่อง',
+    6: 'การจัดซื้อจัดจ้างที่เป็นมิตรกับสิ่งแวดล้อม',
+    7: 'การดำเนินงานเพื่อความต่อเนื่อง',
   };
 
   get canEdit(): boolean {
@@ -162,7 +162,7 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
         }
       },
       error: () => {
-        this.toast.success('ไม่พบข้อมูลคำร้องนี้');
+        this.toast.error('ไม่พบข้อมูลคำขอนี้');
         this.goBack();
       },
     });

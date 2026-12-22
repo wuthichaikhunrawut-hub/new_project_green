@@ -137,7 +137,7 @@ export class AssessmentCardComponent {
 
   onFilesSelected(files: FileList) {
     if (!this.detailId()) {
-      this.toast.error('ไม่พบ ID สำหรับแนบหลักฐาน กรุณาลองบันทึกฉบับร่างก่อนครับ');
+      this.toast.error('ยังไม่สามารถแนบหลักฐานได้ กรุณาบันทึกฉบับร่างก่อน');
       return;
     }
 
@@ -150,7 +150,7 @@ export class AssessmentCardComponent {
   private uploadSequential(files: File[], index: number, userId?: number) {
     if (index >= files.length) {
       this.isUploading = false;
-      this.toast.success('อัปโหลดไฟล์หลักฐานสำเร็จเรียบร้อยครับ! 🎉');
+      this.toast.success('อัปโหลดไฟล์หลักฐานสำเร็จ');
       this.emitChange();
       this.cdr.markForCheck();
       return;
@@ -199,7 +199,7 @@ export class AssessmentCardComponent {
           this.fileCount.set(0);
           this.isUploading = false;
           this.emitChange();
-          this.toast.success('ลบหลักฐานเรียบร้อยครับ');
+          this.toast.success('ลบหลักฐานเรียบร้อยแล้ว');
           this.cdr.markForCheck();
           return;
         }
@@ -220,7 +220,7 @@ export class AssessmentCardComponent {
       this.fileCount.set(0);
       this.isUploading = false;
       this.emitChange();
-      this.toast.success('ลบไฟล์หลักฐานทั้งหมดเรียบร้อยแล้วครับ! 🗑️');
+      this.toast.success('ลบไฟล์หลักฐานทั้งหมดเรียบร้อยแล้ว');
       this.cdr.markForCheck();
       return;
     }

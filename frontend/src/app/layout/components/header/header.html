@@ -24,18 +24,18 @@
           <a
             [routerLink]="['/org-admin/quota-usage']"
             class="quota-pill"
-            [title]="'โควตาการใช้เครื่องมือ AI วิเคราะห์ข้อมูลประจำเดือน (' + aiQuotaDisplay() + ')'"
+            [title]="'โควตา AI ประจำเดือน · ' + aiQuotaDisplay()"
           >
             <app-icon name="bolt" [size]="15" class="text-amber-500 me-1.5"></app-icon>
-            AI Usage: {{ aiQuotaDisplay() }}
+            โควตา AI: {{ aiQuotaDisplay() }}
           </a>
         } @else {
           <span
             class="quota-pill"
-            [title]="'โควตาการใช้เครื่องมือ AI วิเคราะห์ข้อมูลประจำเดือน (' + aiQuotaDisplay() + ')'"
+            [title]="'โควตา AI ประจำเดือน · ' + aiQuotaDisplay()"
           >
             <app-icon name="bolt" [size]="15" class="text-amber-500 me-1.5"></app-icon>
-            AI Usage: {{ aiQuotaDisplay() }}
+            โควตา AI: {{ aiQuotaDisplay() }}
           </span>
         }
       </div>

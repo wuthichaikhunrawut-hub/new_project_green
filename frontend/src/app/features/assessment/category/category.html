@@ -241,11 +241,11 @@
         หมวดก่อนหน้า
       </button>
       <button class="btn-nav btn-primary" (click)="goNext()">
-        {{ categoryId < 6 ? 'ถัดไป' : 'กลับสู่หน้าหลัก' }}
+        {{ categoryId < maxCategory ? 'ถัดไป' : 'กลับหน้าหลัก' }}
         <i
           class="fa-solid"
-          [class.fa-arrow-right]="categoryId < 6"
-          [class.fa-house]="categoryId === 6"
+          [class.fa-arrow-right]="categoryId < maxCategory"
+          [class.fa-house]="categoryId >= maxCategory"
         ></i>
       </button>
     </div>

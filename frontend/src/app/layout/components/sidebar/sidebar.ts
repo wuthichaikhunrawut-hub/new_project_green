@@ -44,7 +44,7 @@ export interface SidebarNavSection {
 }
 
 const COMMON_AI_ASSISTANT_ITEM: SidebarNavItem = {
-  label: 'ผู้ช่วย AI (GreenBot)',
+  label: 'ผู้ช่วย AI GreenBot',
   link: '/ai-assistant',
   icon: 'robot',
   badgeText: 'AI',
@@ -149,7 +149,7 @@ export class SidebarComponent implements OnInit {
       case 'EXECUTIVE':
         return 'ผู้บริหาร';
       case 'EMPLOYEE':
-        return 'สมาชิกองค์กร';
+        return 'พนักงาน';
       default:
         return 'GreenSync';
     }
@@ -194,7 +194,7 @@ export class SidebarComponent implements OnInit {
         {
           label: 'ภาพรวม',
           items: [
-            { label: 'ศูนย์ควบคุมหลัก', link: '/admin/dashboard', icon: 'dashboard' },
+            { label: 'แดชบอร์ดผู้ดูแลระบบ', link: '/admin/dashboard', icon: 'dashboard' },
             COMMON_AI_ASSISTANT_ITEM,
           ],
         },
@@ -221,7 +221,7 @@ export class SidebarComponent implements OnInit {
           categoryIcon: 'credit-card',
           items: [
             { label: 'ประวัติการชำระเงิน', link: '/admin/invoices', icon: 'invoice' },
-            { label: 'จัดการแพ็กเกจ & โควต้า', link: '/admin/subscriptions', icon: 'tags' },
+            { label: 'จัดการแพ็กเกจและโควตา', link: '/admin/subscriptions', icon: 'tags' },
           ],
         },
         {
@@ -268,7 +268,7 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
-          label: 'คาร์บอนฟุตพริ้นท์',
+          label: 'คาร์บอนฟุตพรินต์',
           collapsible: true,
           defaultOpen: true,
           categoryIcon: 'bolt',
@@ -305,7 +305,7 @@ export class SidebarComponent implements OnInit {
           ],
         },
         {
-          label: 'แพ็กเกจและการเงิน',
+          label: 'การเงินและสมาชิก',
           items: [
             { label: 'แพ็กเกจและการเงิน', link: '/subscription', icon: 'credit-card' },
           ],
@@ -343,7 +343,7 @@ export class SidebarComponent implements OnInit {
         {
           label: 'แดชบอร์ดภาพรวม',
           items: [
-            { label: 'คอนโซลผู้ตรวจ', link: '/assessor/dashboard', icon: 'dashboard' },
+            { label: 'แดชบอร์ดผู้ตรวจประเมิน', link: '/assessor/dashboard', icon: 'dashboard' },
             COMMON_AI_ASSISTANT_ITEM,
           ],
         },
@@ -351,13 +351,13 @@ export class SidebarComponent implements OnInit {
           label: 'งานตรวจประเมิน',
           items: [
             {
-              label: 'รายการคำขอ',
+              label: 'รายการคำขอรับรอง',
               link: '/assessor/assignments',
               icon: 'checklist',
               badgeCount: pending,
             },
             { label: 'ประวัติการประเมิน', link: '/assessor/history', icon: 'history' },
-            { label: 'ปฏิทินงานตรวจ', link: '/assessor/calendar', icon: 'calendar' },
+            { label: 'ปฏิทินงานตรวจประเมิน', link: '/assessor/calendar', icon: 'calendar' },
           ],
         },
         COMMON_SUPPORT_SECTION,

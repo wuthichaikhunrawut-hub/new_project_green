@@ -81,16 +81,16 @@
                   'fa-circle-xmark': user.assessor_profile?.verification_status === 'Rejected',
                 }"
               ></i>
-              {{ user.assessor_profile?.verification_status || 'Pending' }}
+              {{ getVerificationStatusLabel(user.assessor_profile?.verification_status) }}
             </div>
 
             <div class="border-top pt-3 text-start">
-              <label class="form-label small fw-bold text-muted mb-2">แนะนำตัวสั้นๆ</label>
+              <label class="form-label small fw-bold text-muted mb-2">แนะนำตัวสั้น ๆ</label>
               <textarea
                 class="form-control form-control-sm"
                 rows="3"
                 [(ngModel)]="formData.bio"
-                placeholder="บอกความเป็นคุณ..."
+                placeholder="ระบุประวัติหรือความเชี่ยวชาญโดยย่อ..."
               ></textarea>
             </div>
           </div>
@@ -105,7 +105,7 @@
             <div class="small mb-2">
               <span class="text-muted">ตรวจสอบเมื่อ:</span>
               <div class="fw-bold">
-                {{ user.assessor_profile?.verified_at | date: 'dd/MM/yyyy HH:mm' }}
+                {{ user.assessor_profile?.verified_at | thaiDate }}
               </div>
             </div>
             <!-- verified_by could be linked if needed -->
@@ -215,11 +215,11 @@
                   </div>
                   <div class="text-start">
                     <div class="fw-bold fw-sm text-truncate max-w-[200px]">
-                      ใบรับรองคุณสมบัติ.pdf
+                      เอกสารรับรองคุณสมบัติ
                     </div>
                     <small class="text-muted"
                       >อัปโหลดเมื่อ
-                      {{ user.assessor_profile.updated_at | date: 'dd/MM/yyyy' }}</small
+                      {{ user.assessor_profile.updated_at | thaiDate }}</small
                     >
                   </div>
                 </div>
@@ -298,7 +298,7 @@
                         class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1.5 text-xs"
                       >
                         <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                        ยังไม่ได้เชื่อมต่อ Stripe Connect จริง
+                        ยังไม่ได้เชื่อมต่อ Stripe Connect
                       </span>
                     }
                     @if ((formData.assessor_profile.bank_account_no || '').startsWith('acct_')) {

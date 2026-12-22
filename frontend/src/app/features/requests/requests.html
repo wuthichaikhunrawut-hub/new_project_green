@@ -17,7 +17,7 @@
             ? 'มอบหมายผู้ตรวจประเมินให้กับคำขอรับรอง Green Office ของแต่ละหน่วยงาน'
             : userRoleKey === 'ASSESSOR'
               ? 'จัดการและบันทึกคะแนนการตรวจประเมินเกณฑ์ Green Office ของหน่วยงาน'
-              : 'ตรวจสอบประวัติการส่งคำขอและติดตามสถานะการรับรองสำนักงานสีเขียว (Green Office)'
+              : 'ตรวจสอบประวัติคำขอและติดตามสถานะการรับรองสำนักงานสีเขียว'
         }}
       </p>
     </div>
@@ -77,7 +77,7 @@
       @if (isLoading) {
         <div class="text-center py-5">
           <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">กำลังโหลด...</span>
           </div>
           <p class="mt-3 text-muted fw-medium">กำลังโหลดข้อมูลคำขอ...</p>
         </div>
@@ -104,7 +104,7 @@
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th scope="col" class="ps-4 col-req-id">No. / วันที่ส่ง</th>
+                <th scope="col" class="ps-4 col-req-id">เลขที่คำขอ / วันที่ส่ง</th>
                 @if (userRoleKey === 'SYSTEM_ADMIN' || userRoleKey === 'ASSESSOR' || isAssigner) {
                   <th scope="col">หน่วยงานผู้ขอ</th>
                 }
@@ -293,7 +293,7 @@
         {{ selectedReqForAssign['organization']?.name || 'ไม่ระบุองค์กร' }}
       </div>
       <div class="small text-secondary">
-        ประจำปีประเมิน: {{ selectedReqForAssign.assessment_year }}
+        ประจำปีประเมิน พ.ศ. {{ (selectedReqForAssign.assessment_year || 0) > 2400 ? selectedReqForAssign.assessment_year : (selectedReqForAssign.assessment_year || 0) + 543 }}
       </div>
     </div>
 

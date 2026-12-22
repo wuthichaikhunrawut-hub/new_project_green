@@ -16,7 +16,7 @@ let nextLogoUid = 0;
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Green Sync Logo"
+        aria-label="GreenSync Logo"
       >
         <defs>
           <linearGradient

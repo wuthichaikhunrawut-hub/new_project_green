@@ -204,7 +204,7 @@
             <th class="text-left">วันที่บันทึก</th>
             <th class="text-left">ประเภทกิจกรรม</th>
             <th class="text-right">ปริมาณการใช้</th>
-            <th class="text-center">การปล่อย (kgCO2e)</th>
+            <th class="text-center">การปล่อย (kgCO₂e)</th>
             <th class="text-center">แหล่งที่มา</th>
             <th class="text-right">จัดการ</th>
           </tr>
@@ -235,7 +235,7 @@
                       }"
                     ></i>
                   </div>
-                  <span class="font-semibold text-gray-900 text-sm">{{ log.type }}</span>
+                  <span class="font-semibold text-gray-900 text-sm">{{ getActivityTypeLabel(log.type) }}</span>
                 </div>
               </td>
               <td class="text-right">
@@ -416,7 +416,7 @@
               >
                 @for (f of filteredFactorsForForm; track f) {
                   <option [ngValue]="f.id">
-                    {{ f.name }} ({{ f.factor_value | number: '1.1-4' }} kgCO2e/{{ f.unit }})
+                    {{ f.name }} ({{ f.factor_value | number: '1.1-4' }} kgCO₂e/{{ f.unit }})
                   </option>
                 }
               </select>
@@ -508,12 +508,12 @@
             </div>
             @if (isUploading) {
               <p class="text-xs text-slate-400 mt-2">
-                <i class="fa-solid fa-spinner animate-spin mr-1"></i> กำลังอัพโหลดไฟล์ไปยัง Cloud...
+                <i class="fa-solid fa-spinner animate-spin mr-1"></i> กำลังอัปโหลดไฟล์...
               </p>
             }
             @if (newEntry.evidence_url && !isUploading) {
               <p class="text-xs text-emerald-600 mt-2 font-semibold">
-                <i class="fa-solid fa-circle-check mr-1"></i> อัพโหลดเรียบร้อยแล้ว
+                <i class="fa-solid fa-circle-check mr-1"></i> อัปโหลดเรียบร้อยแล้ว
               </p>
             }
           </div>
@@ -568,7 +568,7 @@
         </div>
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">ประเภทกิจกรรม</span>
-          <span class="font-bold text-slate-800">{{ selectedLogForDetail.type }}</span>
+          <span class="font-bold text-slate-800">{{ getActivityTypeLabel(selectedLogForDetail.type) }}</span>
         </div>
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">ปริมาณการใช้</span>
@@ -579,7 +579,7 @@
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">ปริมาณคาร์บอน</span>
           <span class="font-bold text-emerald-600"
-            >{{ selectedLogForDetail.emission | number: '1.2-2' }} kgCO2e</span
+            >{{ selectedLogForDetail.emission | number: '1.2-2' }} kgCO₂e</span
           >
         </div>
         <div class="flex justify-between py-2 border-b border-slate-100">
