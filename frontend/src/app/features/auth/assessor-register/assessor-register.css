@@ -2,15 +2,16 @@
 
 /* CSS Variables */
 :host {
-  --primary-green: #16a34a;
-  --primary-green-dark: #15803d;
+  --primary-green: var(--color-primary);
+  --primary-green-dark: var(--color-primary-hover);
   --soft-green: var(--color-primary-light);
   --light-green: var(--color-primary-tint);
   --green-50: var(--color-primary-tint);
   --green-100: var(--color-primary-light);
-  --green-500: #16a34a;
-  --green-600: #15803d;
-  --green-700: #166534;
+  --green-200: var(--color-primary-light);
+  --green-500: var(--color-primary);
+  --green-600: var(--color-primary-hover);
+  --green-700: var(--color-primary-dark);
 
   --gray-50: var(--color-bg-app);
   --gray-100: var(--color-bg-muted);
@@ -33,7 +34,7 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --shadow-green: 0 20px 25px -5px rgba(22, 163, 74, 0.15);
+  --shadow-green: 0 20px 25px -5px rgba(5, 150, 105, 0.15);
 
   --transition-fast: all 0.15s ease-in-out;
   --transition-base: all 0.3s ease-in-out;
@@ -62,14 +63,15 @@ body {
 
 /* Main Wrapper */
 .assessor-register-wrapper {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4rem 1rem;
+  padding: 1.5rem 1rem;
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
+  font-family: var(--font-sans);
 }
 
 /* Background Effects */
@@ -103,7 +105,7 @@ body {
 .blob-2 {
   width: 400px;
   height: 400px;
-  background: #22c55e;
+  background: var(--color-primary-bright);
   bottom: -150px;
   left: -100px;
   animation-delay: -5s;
@@ -112,7 +114,7 @@ body {
 .blob-3 {
   width: 300px;
   height: 300px;
-  background: #86efac;
+  background: var(--color-primary-light);
   top: 50%;
   left: 60%;
   animation-delay: -10s;
@@ -124,14 +126,15 @@ body {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-xl);
   width: 100%;
-  max-width: 540px;
-  padding: 2.5rem;
+  max-width: 560px;
+  padding: 1.75rem 2rem;
   position: relative;
   margin: auto;
+  overflow: hidden;
 }
 
 .register-card::before {
@@ -141,28 +144,28 @@ body {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--primary-green), #22c55e, #86efac);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-bright), var(--color-teal-light));
 }
 
 /* Card Header */
 .card-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
 }
 
 .logo-wrapper {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
   display: flex;
   justify-content: center;
-  padding: 1rem;
+  padding: 0.25rem;
   position: relative;
 }
 
 .logo-wrapper::after {
   content: '';
   position: absolute;
-  width: 150px;
-  height: 150px;
-  background: radial-gradient(circle, rgba(22, 163, 74, 0.12) 0%, transparent 70%);
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(5, 150, 105, 0.12) 0%, transparent 70%);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -170,10 +173,10 @@ body {
 }
 
 .brand-logo {
-  height: 100px;
+  height: 80px;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(22, 163, 74, 0.25));
+  filter: drop-shadow(0 6px 12px rgba(5, 150, 105, 0.25));
   transition: transform 0.3s ease;
 }
 
@@ -200,7 +203,7 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
   position: relative;
   padding: 0 0.5rem;
 }
@@ -237,7 +240,7 @@ body {
   color: var(--primary-green);
   border-color: var(--primary-green);
   box-shadow:
-    0 0 0 6px rgba(22, 163, 74, 0.1),
+    0 0 0 6px rgba(5, 150, 105, 0.12),
     var(--shadow-md);
   transform: scale(1.05);
 }
@@ -280,7 +283,7 @@ body {
 
 .step-line.active {
   background: var(--primary-green);
-  box-shadow: 0 0 8px rgba(22, 163, 74, 0.4);
+  box-shadow: 0 0 8px rgba(5, 150, 105, 0.35);
 }
 
 /* Form Styles */
@@ -372,7 +375,7 @@ body {
 .form-input:focus {
   outline: none;
   border-color: var(--primary-green);
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
 }
 
 .form-input::placeholder {
@@ -604,11 +607,11 @@ body {
 
 .alert-soft-success {
   background-color: var(--color-success-light);
-  color: #166534;
+  color: var(--color-success-text);
 }
 
 .shadow-green {
-  box-shadow: 0 10px 20px -5px rgba(22, 163, 74, 0.4);
+  box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.35);
 }
 
 .animate-in {

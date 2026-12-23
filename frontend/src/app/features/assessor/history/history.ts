@@ -165,7 +165,12 @@ export class AssessorHistoryComponent implements OnInit {
       ]),
     ];
 
-    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+    const escapeCsvCell = (raw: string) => {
+      const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const csv = rows.map((r) => r.map((c) => escapeCsvCell(String(c ?? ''))).join(',')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

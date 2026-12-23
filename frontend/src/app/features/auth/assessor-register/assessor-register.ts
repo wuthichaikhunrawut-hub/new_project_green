@@ -152,9 +152,7 @@ export class AssessorRegisterComponent {
         .toPromise();
 
       if (response && response.access_token) {
-        localStorage.setItem('access_token', response.access_token);
-        localStorage.setItem('user', JSON.stringify(response.user));
-
+        // AuthService.registerAssessor() already persists access_token and currentUser.
         // Now authenticated: upload the qualification file and attach it to the new profile.
         // Don't block navigation on failure here — the account already exists; the assessor can
         // re-upload from their profile settings if this part fails.
@@ -171,7 +169,7 @@ export class AssessorRegisterComponent {
           this.isUploading = false;
         }
 
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/assessor/dashboard']);
       }
     } catch (error: any) {
       this.errorMessage = error.error?.message || 'เกิดข้อผิดพลาดในการลงทะเบียน';

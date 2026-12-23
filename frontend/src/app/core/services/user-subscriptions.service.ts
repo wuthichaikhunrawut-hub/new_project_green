@@ -46,13 +46,28 @@ export class UserSubscriptionsService {
 
   createMyInvoice(payload: {
     planId?: number;
-    amount: number;
+    billingCycle?: 'monthly' | 'yearly' | string;
+    amount?: number;
     referenceNumber?: string;
     notes?: string;
   }): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/my/invoices`, payload, {
       headers: this.getHeaders(),
     });
+  }
+
+  cancelMyInvoice(invoiceId: number): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/my/invoices/${invoiceId}/cancel`, {}, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  attachInvoiceSlip(invoiceId: number, slipUrl: string): Observable<any> {
+    return this.http.patch<any>(
+      `${this.apiUrl}/my/invoices/${invoiceId}/slip`,
+      { slipUrl },
+      { headers: this.getHeaders() },
+    );
   }
 
   getPlans(): Observable<any[]> {

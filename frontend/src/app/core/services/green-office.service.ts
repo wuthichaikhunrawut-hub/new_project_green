@@ -4,10 +4,12 @@ import { isPlatformBrowser } from '@angular/common';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { AssessmentCriteria as GreenCriteria } from '../models/assessment.model';
 import { environment } from '../../../environments/environment';
+import { UploadService } from './upload.service';
 
 @Injectable({ providedIn: 'root' })
 export class GreenOfficeService {
   private http = inject(HttpClient);
+  private uploadService = inject(UploadService);
 
   private apiUrl = `${environment.apiUrl}/green-office`;
   private platformId = inject(PLATFORM_ID);
@@ -55,20 +57,22 @@ export class GreenOfficeService {
     return this.http
       .put<any>(`${this.apiUrl}/${criteriaId}/score`, { score }, { headers: this.getHeaders() })
       .pipe(
-        map((res) => res.success || true),
+        map((res) => res?.success === true),
         catchError((err) => throwError(() => err)),
       );
   }
 
   // อัปโหลดไฟล์หลักฐาน
   uploadEvidence(file: File): Observable<string> {
-    const formData = new FormData();
-    formData.append('file', file);
-    return this.http
-      .post<any>(`${this.apiUrl}/upload`, formData, { headers: this.getHeaders() })
-      .pipe(
-        map((res) => res.url || 'https://fake-storage.com/' + file.name),
-        catchError((err) => throwError(() => err)),
-      );
+    return this.uploadService.uploadFile(file, 'evidence').pipe(
+      map((res) => {
+        const url = res?.file_url || res?.url;
+        if (!url) {
+          throw new Error('อัปโหลดไฟล์ไม่สำเร็จ: ไม่ได้รับ URL ไฟล์จากเซิร์ฟเวอร์');
+        }
+        return url;
+      }),
+      catchError((err) => throwError(() => err)),
+    );
   }
 }

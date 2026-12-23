@@ -325,9 +325,24 @@ export class OrgProfileComponent implements OnInit {
           if (this.orgId && isPlatformBrowser(this.platformId)) {
             localStorage.setItem('org_logo_' + this.orgId, res.file_url);
           }
-          this.isLoading = false;
-          this.cdr.detectChanges();
-          this.toast.success('อัปโหลดโลโก้องค์กรสำเร็จ!');
+          if (this.orgId) {
+            this.orgService.updateOrganization(this.orgId, { logo_url: res.file_url } as any).subscribe({
+              next: () => {
+                this.isLoading = false;
+                this.cdr.detectChanges();
+                this.toast.success('อัปโหลดและบันทึกโลโก้องค์กรสำเร็จ!');
+              },
+              error: () => {
+                this.isLoading = false;
+                this.cdr.detectChanges();
+                this.toast.warning('อัปโหลดโลโก้สำเร็จ แต่ไม่สามารถบันทึกลงฐานข้อมูลได้');
+              },
+            });
+          } else {
+            this.isLoading = false;
+            this.cdr.detectChanges();
+            this.toast.success('อัปโหลดโลโก้องค์กรสำเร็จ!');
+          }
         },
         error: (err) => {
           console.error('Logo upload error:', err);

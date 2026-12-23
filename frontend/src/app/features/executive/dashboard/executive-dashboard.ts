@@ -146,7 +146,6 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
         carbonTotal: this.carbonTotal,
         orgTarget: this.orgTarget,
         extra: {
-          industryAvg: 75,
           netZeroProgressPercent: this.netZeroProgressPercent,
         },
       })
@@ -167,10 +166,29 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
         },
       });
 
+    // Derive weak points dynamically from actual org Scope emissions & Green Score
+    const scopeTotals = new Map<number, number>();
+    for (const pt of this.dashboardData?.carbonByScope || []) {
+      scopeTotals.set(pt.scope, (scopeTotals.get(pt.scope) || 0) + (Number(pt.totalEmission) || 0));
+    }
+    const scopeLabels: Record<number, string> = {
+      1: 'Scope 1 direct fuel & combustion emissions',
+      2: 'Scope 2 purchased electricity & energy consumption',
+      3: 'Scope 3 water, waste & paper indirect emissions',
+    };
+    const dynamicWeakPoints = Array.from(scopeTotals.entries())
+      .filter(([, total]) => total > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([scope]) => scopeLabels[scope] || `Scope ${scope} emissions`);
+    if (this.greenScore > 0 && this.greenScore < 80) {
+      dynamicWeakPoints.push(`Green Office score (${this.greenScore}%) below Gold/Silver tier`);
+    }
+
     // Fetch AI Recommendations (with 25s timeout)
     this.insightsService
       .getRecommendations({
-        weakPoints: ['Energy Consumption', 'Scope 2 indirect emissions'],
+        weakPoints: dynamicWeakPoints.length > 0 ? dynamicWeakPoints : ['General ESG & carbon tracking baseline'],
       })
       .pipe(
         timeout(25000),
@@ -317,40 +335,48 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
       },
     };
 
-    if (this.spark1) this.spark1.destroy();
-    this.spark1 = new ApexCharts(document.querySelector('#apexSpark1'), {
-      ...commonOptions,
-      series: [{ data: [65, 68, 70, 72, 75, 78, this.greenScore > 0 ? this.greenScore : 78] }],
-      colors: ['#0d9488'],
-    });
-    this.spark1.render();
+    if (this.spark1) {
+      this.spark1.destroy();
+      this.spark1 = null;
+    }
+    const scoreSeries = this.dashboardData?.scoreTrend || [];
+    const spark1El = document.querySelector('#apexSpark1');
+    if (spark1El && scoreSeries.length >= 2) {
+      this.spark1 = new ApexCharts(spark1El, {
+        ...commonOptions,
+        series: [{ data: scoreSeries }],
+        colors: ['#0d9488'],
+      });
+      this.spark1.render();
+    }
 
-    if (this.spark2) this.spark2.destroy();
-    this.spark2 = new ApexCharts(document.querySelector('#apexSpark2'), {
-      ...commonOptions,
-      series: [{ data: [100, 95, 88, 85, 82, 80, 78] }],
-      colors: ['#2563eb'],
-    });
-    this.spark2.render();
+    if (this.spark2) {
+      this.spark2.destroy();
+      this.spark2 = null;
+    }
+    const carbonSeries = this.dashboardData?.carbonTrend || [];
+    const spark2El = document.querySelector('#apexSpark2');
+    if (spark2El && carbonSeries.length >= 2) {
+      this.spark2 = new ApexCharts(spark2El, {
+        ...commonOptions,
+        series: [{ data: carbonSeries }],
+        colors: ['#2563eb'],
+      });
+      this.spark2.render();
+    }
 
-    if (this.spark3) this.spark3.destroy();
-    this.spark3 = new ApexCharts(document.querySelector('#apexSpark3'), {
-      ...commonOptions,
-      series: [
-        {
-          data: [
-            0,
-            10,
-            25,
-            45,
-            60,
-            80,
-            this.netZeroProgressPercent > 0 ? this.netZeroProgressPercent : 85,
-          ],
-        },
-      ],
-      colors: ['#7c3aed'],
-    });
-    this.spark3.render();
+    if (this.spark3) {
+      this.spark3.destroy();
+      this.spark3 = null;
+    }
+    const spark3El = document.querySelector('#apexSpark3');
+    if (spark3El && this.netZeroProgressPercent > 0) {
+      this.spark3 = new ApexCharts(spark3El, {
+        ...commonOptions,
+        series: [{ data: [0, this.netZeroProgressPercent] }],
+        colors: ['#7c3aed'],
+      });
+      this.spark3.render();
+    }
   }
 }

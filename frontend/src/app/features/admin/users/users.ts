@@ -552,7 +552,7 @@ export class AdminUsersComponent implements OnInit {
     // First apply tab filter
     let filtered = this.users;
 
-    if (this.activeTab === 'SYSTEM_ADMIN') {
+    if (this.activeTab === 'SYSTEM_ADMIN' || this.activeTab === 'ADMIN') {
       filtered = filtered.filter((u) =>
         ['System Admin', 'SYSTEM_ADMIN'].includes(String(u.role).trim()),
       );

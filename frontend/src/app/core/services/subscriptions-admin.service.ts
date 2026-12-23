@@ -28,6 +28,7 @@ export interface Invoice {
   status: string;
   reference_number: string;
   notes: string;
+  slip_url?: string | null;
   created_at: string;
   organization?: { id: number; name: string };
   plan?: SubscriptionPlan | null;

@@ -216,8 +216,8 @@
               [style.width.%]="stats.avgScorePercent"
               [class.bar-gold]="stats.avgScorePercent >= 90"
               [class.bar-silver]="stats.avgScorePercent >= 80 && stats.avgScorePercent < 90"
-              [class.bar-bronze]="stats.avgScorePercent >= 50 && stats.avgScorePercent < 70"
-              [class.bar-fail]="stats.avgScorePercent < 50"
+              [class.bar-bronze]="stats.avgScorePercent >= 60 && stats.avgScorePercent < 80"
+              [class.bar-fail]="stats.avgScorePercent < 60"
             ></div>
           </div>
         </div>
@@ -276,32 +276,6 @@
               <div>
                 <div class="qn-name">โปรไฟล์ผู้ตรวจ</div>
                 <div class="qn-desc">ข้อมูลวิชาชีพและคุณวุฒิ</div>
-              </div>
-              <i class="fa-solid fa-chevron-right qn-arrow"></i>
-            </a>
-            <a routerLink="/admin/criteria" class="qn-item">
-              <div
-                class="qn-icon qn-orange animate-pulse"
-                style="background: rgba(249, 115, 22, 0.1); color: #f97316"
-              >
-                <i class="fa-solid fa-flask"></i>
-              </div>
-              <div>
-                <div class="qn-name">เสนอแก้ไขเกณฑ์ประเมิน</div>
-                <div class="qn-desc">ยื่นข้อเสนอแก้ไขเกณฑ์ Green Office ต่อผู้ดูแลระบบ</div>
-              </div>
-              <i class="fa-solid fa-chevron-right qn-arrow"></i>
-            </a>
-            <a routerLink="/admin/emission-factors" class="qn-item">
-              <div
-                class="qn-icon qn-teal"
-                style="background: rgba(20, 184, 166, 0.1); color: #14b8a6"
-              >
-                <i class="fa-solid fa-leaf"></i>
-              </div>
-              <div>
-                <div class="qn-name">เสนอแก้ไขสูตรคาร์บอน</div>
-                <div class="qn-desc">ยื่นคำเสนอแนะอัตราคาร์บอนฟุตพรินต์</div>
               </div>
               <i class="fa-solid fa-chevron-right qn-arrow"></i>
             </a>

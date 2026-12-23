@@ -74,6 +74,7 @@
       <app-evidence-upload
         [fileCount]="fileCount()"
         [allowClear]="!readOnly()"
+        [disabled]="readOnly()"
         (filesSelected)="onFilesSelected($event)"
         (filesCleared)="onFilesCleared()"
       ></app-evidence-upload>

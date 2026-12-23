@@ -9,6 +9,7 @@ export class ThaiDatePipe implements PipeTransform {
     if (!value) return '-';
 
     const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '-';
     const day = date.getDate();
     const monthNames = [
       'ม.ค.',

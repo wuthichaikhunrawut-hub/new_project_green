@@ -353,18 +353,15 @@
         }
       </div>
 
-      <!-- Assessors & Payout Management -->
+      <!-- Assessors Management -->
       <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 overflow-hidden">
         <div
           class="border-b border-gray-200 px-6 py-4 bg-gray-50/50 flex justify-between items-center"
         >
           <div>
             <h3 class="text-base font-semibold leading-6 text-gray-900">
-              จัดการผู้ตรวจประเมินและการจ่ายค่าตอบแทน
+              รายชื่อผู้ตรวจประเมินในระบบ
             </h3>
-            <p class="text-xs text-amber-700 mt-0.5">
-              หมายเหตุ: ระบบจ่ายค่าตอบแทนผ่าน Stripe ยังไม่รองรับในเวอร์ชัน Java นี้ (503)
-            </p>
           </div>
           <span
             class="inline-flex items-center rounded-md bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700 ring-1 ring-inset ring-purple-600/20"
@@ -378,9 +375,7 @@
               <tr>
                 <th scope="col" class="px-6 py-3">ชื่อผู้ตรวจประเมิน</th>
                 <th scope="col" class="px-6 py-3">ใบอนุญาต & ประสบการณ์</th>
-                <th scope="col" class="px-6 py-3">สถานะบัญชี Stripe</th>
                 <th scope="col" class="px-6 py-3">บัญชีธนาคารหลัก</th>
-                <th scope="col" class="px-6 py-3 text-right">การจัดการ</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 bg-white">
@@ -396,23 +391,6 @@
                       ประสบการณ์: {{ asr.assessor_profile?.years_experience || 0 }} ปี
                     </div>
                   </td>
-                  <td class="whitespace-nowrap px-6 py-4 text-sm">
-                    @if (getStripeAccountId(asr); as stripeId) {
-                      <div>
-                        <span
-                          class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/10"
-                        >
-                          เชื่อมต่อแล้ว ({{ stripeId }})
-                        </span>
-                      </div>
-                    } @else {
-                      <span
-                        class="inline-flex items-center rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-600/10"
-                      >
-                        ยังไม่เชื่อมต่อ
-                      </span>
-                    }
-                  </td>
                   <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                     @if (asr.bank_accounts && asr.bank_accounts.length > 0) {
                       <div>
@@ -426,33 +404,6 @@
                     } @else {
                       <span class="text-xs text-gray-400 font-normal">ไม่มีข้อมูลบัญชีธนาคาร</span>
                     }
-                  </td>
-                  <td class="whitespace-nowrap px-6 py-4 text-right">
-                    <div class="flex items-center justify-end gap-2">
-                      <div class="relative rounded-md shadow-sm w-32">
-                        <div
-                          class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"
-                        >
-                          <span class="text-gray-500 text-xs">฿</span>
-                        </div>
-                        <input
-                          type="number"
-                          [(ngModel)]="payoutAmounts[asr.id]"
-                          name="amount-{{ asr.id }}"
-                          [disabled]="true"
-                          class="block w-full rounded-md border-0 py-1.5 pl-7 pr-2 text-gray-500 bg-gray-100 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 text-xs cursor-not-allowed"
-                          placeholder="0.00"
-                        />
-                      </div>
-                      <button
-                        (click)="processPayout(asr.id)"
-                        [disabled]="true"
-                        title="ระบบจ่ายเงินผ่าน Stripe ยังไม่รองรับในเวอร์ชันนี้ (503)"
-                        class="rounded-md bg-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-sm cursor-not-allowed"
-                      >
-                        ยังไม่รองรับ Stripe
-                      </button>
-                    </div>
                   </td>
                 </tr>
               }

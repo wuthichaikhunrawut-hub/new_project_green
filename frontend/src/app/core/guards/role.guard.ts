@@ -19,7 +19,7 @@ export class RoleGuard implements CanActivate {
     const user = this.authService.getUser();
 
     // Not authenticated, let authGuard (if any) or login page handle it
-    if (!user) {
+    if (!this.authService.isAuthenticated() || !user) {
       this.router.navigate(['/login']);
       return false;
     }

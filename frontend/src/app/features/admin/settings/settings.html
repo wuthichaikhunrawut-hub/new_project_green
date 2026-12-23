@@ -86,66 +86,59 @@
       </div>
     </div>
 
-    <!-- Stripe Integration Settings -->
+    <!-- Bank Transfer & PromptPay Settings -->
     <div class="col-12">
       <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4">
           <h5 class="fw-bold mb-4 border-bottom pb-2">
-            <i class="fa-brands fa-stripe me-2 text-primary text-2xl"></i>การเชื่อมต่อระบบชำระเงิน Stripe
+            <i class="fa-solid fa-building-columns me-2 text-success"></i>บัญชีรับโอนเงินและ PromptPay
           </h5>
 
           <div class="alert alert-info border-0 rounded-3 small">
             <i class="fa-solid fa-circle-info me-2"></i>
-            ใช้สำหรับตัดบัตรเครดิตอัตโนมัติ ดู API Keys ได้ที่แดชบอร์ดของ
-            <a
-              href="https://dashboard.stripe.com/apikeys"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="fw-bold text-decoration-none"
-              >Stripe</a
-            >
+            ข้อมูลบัญชีนี้จะนำไปแสดงในหน้าชำระเงินและใบแจ้งหนี้ (รองรับทั้งบัญชีบุคคลธรรมดาและบัญชีองค์กร)
           </div>
 
           <div class="row g-4 mt-1">
             <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">Stripe Public Key</label>
+              <label class="form-label small fw-bold text-muted">ชื่อธนาคาร</label>
               <input
                 type="text"
                 class="form-control"
-                [(ngModel)]="settings['stripe.public_key']"
-                placeholder="pk_test_..."
-                autocomplete="off"
-                name="stripe_pk"
+                [(ngModel)]="settings['billing.bank_name']"
+                placeholder="เช่น ธนาคารกสิกรไทย"
+                name="billing_bank_name"
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">Stripe Secret Key</label>
+              <label class="form-label small fw-bold text-muted">เลขที่บัญชี</label>
               <input
-                type="password"
+                type="text"
                 class="form-control"
-                [(ngModel)]="settings['stripe.secret_key']"
-                placeholder="sk_test_..."
-                autocomplete="new-password"
-                name="stripe_sk"
+                [(ngModel)]="settings['billing.bank_account_no']"
+                placeholder="เช่น 012-3-45678-9"
+                name="billing_bank_account_no"
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">Stripe Webhook Secret</label>
+              <label class="form-label small fw-bold text-muted">ชื่อเจ้าของบัญชี</label>
               <input
-                type="password"
+                type="text"
                 class="form-control"
-                [(ngModel)]="settings['stripe.webhook_secret']"
-                placeholder="whsec_..."
-                autocomplete="new-password"
-                name="stripe_wh"
+                [(ngModel)]="settings['billing.bank_account_name']"
+                placeholder="ชื่อบุคคล หรือ ชื่อองค์กร"
+                name="billing_bank_account_name"
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold text-muted">สกุลเงินเริ่มต้น</label>
-              <select class="form-select" [(ngModel)]="settings['stripe.currency']">
-                <option value="thb">THB · บาท</option>
-                <option value="usd">USD · ดอลลาร์สหรัฐ</option>
-              </select>
+              <label class="form-label small fw-bold text-muted">เบอร์โทร / รหัส PromptPay</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="settings['billing.promptpay_id']"
+                placeholder="เบอร์มือถือ 10 หลัก หรือ เลขผู้เสียภาษี 13 หลัก"
+                name="billing_promptpay_id"
+              />
             </div>
           </div>
         </div>

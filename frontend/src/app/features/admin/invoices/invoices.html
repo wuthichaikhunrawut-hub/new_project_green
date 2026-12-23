@@ -113,6 +113,16 @@
                     </td>
                     <td class="text-end pe-4">
                       <div class="d-flex gap-2 justify-content-end text-nowrap">
+                        @if (inv.slip_url) {
+                          <a
+                            [href]="inv.slip_url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-sm px-3 rounded-pill fw-bold text-primary text-xs bg-primary-subtle border border-primary-subtle transition-all"
+                          >
+                            <i class="fa-solid fa-image me-1"></i> ดูสลิป
+                          </a>
+                        }
                         @if (inv.status === 'PENDING') {
                           <button
                             type="button"
@@ -128,7 +138,7 @@
                           >
                             <i class="fa-solid fa-xmark me-1"></i> ยกเลิกบิล
                           </button>
-                        } @else {
+                        } @else if (!inv.slip_url) {
                           <span class="text-muted small">-</span>
                         }
                       </div>

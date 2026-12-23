@@ -17,6 +17,7 @@ import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
+import { weightedCategoryTotal } from '../../../core/utils/category-scoring';
 
 interface CarbonScope {
   scope: number;
@@ -124,12 +125,14 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
     if (id) this.loadRequest(id);
     else this.goBack();
 
-    // Auto-save every 30s
-    this.autoSaveTimer = setInterval(() => {
-      if (this.canEdit && this.request && !this.isSaving) {
-        this.saveData();
-      }
-    }, 30000);
+    // Auto-save every 30s (browser only)
+    if (isPlatformBrowser(this.platformId)) {
+      this.autoSaveTimer = setInterval(() => {
+        if (this.canEdit && this.request && !this.isSaving) {
+          this.saveData();
+        }
+      }, 30000);
+    }
   }
 
   ngOnDestroy() {
@@ -224,32 +227,26 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   }
 
   calculateTotalAssessorScore(): number {
-    return (
-      this.request?.details?.reduce(
-        (s: number, d: any) => s + (Number(d.assessor_score) || 0),
-        0,
-      ) ?? 0
+    if (!this.request?.details?.length) return 0;
+    return weightedCategoryTotal(
+      this.request.details.map((d: any) => ({
+        categoryNumber: d.criteria?.category_number,
+        score: Number(d.assessor_score) || 0,
+        maxScore: Number(d.criteria?.max_score) || 0,
+      })),
     );
   }
 
   calculateTotalMaxScore(): number {
-    return (
-      this.request?.details?.reduce(
-        (s: number, d: any) => s + (Number(d.criteria?.max_score) || 5),
-        0,
-      ) ?? 0
-    );
+    return this.request?.details?.length ? 100 : 0;
   }
 
   getCertificationLevel(): { level: string; percent: number; color: string; bg: string } {
-    const total = this.calculateTotalAssessorScore();
+    const weightedTotal = this.calculateTotalAssessorScore();
     const max = this.calculateTotalMaxScore();
     if (max === 0)
       return { level: 'ยังไม่มีข้อมูล', percent: 0, color: 'text-muted', bg: '#6b7280' };
-    const percent = Math.round((total / max) * 100);
-    /*
-    if (percent >= 95) return { level: '🏆 แพลทินัม (Platinum)', percent, color: 'text-info', bg: '#a855f7' };
-    */
+    const percent = Math.round(weightedTotal);
     if (percent >= 90)
       return { level: 'ระดับทอง', percent, color: 'text-warning', bg: '#f59e0b' };
     if (percent >= 80)
@@ -378,7 +375,9 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
   }
 
   exportToPdf() {
-    window.print();
+    if (isPlatformBrowser(this.platformId)) {
+      window.print();
+    }
   }
 
   private saveData(newStatus?: 'APPROVED' | 'REVISION_REQUESTED' | 'REJECTED') {

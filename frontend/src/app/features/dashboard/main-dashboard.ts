@@ -720,12 +720,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     logs.forEach((log) => {
       const logDate = new Date(log.date);
-      if (
-        logDate.getFullYear() === currentYear &&
-        (log.type || '').toLowerCase().includes('electric')
-      ) {
-        const month = logDate.getMonth();
-        // For now, let's assume all electricity is grid unless we have a flag
+      if (logDate.getFullYear() !== currentYear) return;
+      const month = logDate.getMonth();
+      const typeLower = (log.type || '').toLowerCase();
+      if (typeLower.includes('renewable') || typeLower.includes('solar')) {
+        renewable[month] += log.amount || 0;
+      } else if (typeLower.includes('electric')) {
         grid[month] += log.amount || 0;
       }
     });

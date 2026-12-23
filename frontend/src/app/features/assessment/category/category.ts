@@ -150,7 +150,12 @@ export class CategoryPageComponent implements OnInit {
           status = 'uploaded';
           // Map real files if available
           detail.evidence_files.forEach((f: any) => {
-            files.push({ name: f.file_name || 'document.pdf', size: 'Unknown' });
+            files.push({
+              id: f.id ?? f.evidence_file_id,
+              name: f.file_name || 'document.pdf',
+              url: f.file_url ?? f.url,
+              size: f.file_size ? `${(Number(f.file_size) / 1024).toFixed(1)} KB` : 'Unknown',
+            });
           });
         } else if (detail.auditor_comment) {
           status = 'rejected';

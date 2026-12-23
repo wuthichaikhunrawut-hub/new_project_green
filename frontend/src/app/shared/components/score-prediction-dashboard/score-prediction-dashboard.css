@@ -1,7 +1,0 @@
-.score-card {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 10px 40px rgba(2, 6, 23, 0.06);
-}

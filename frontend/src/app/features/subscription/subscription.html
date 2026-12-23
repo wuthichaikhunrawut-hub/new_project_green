@@ -58,31 +58,12 @@
   @if (!isLoading) {
     <!-- ════════════ TAB 1: PLANS ════════════ -->
     @if (activeTab === 'plans') {
-      <div class="mx-auto" style="max-width: 1120px">
-        <!-- Compact Current Plan + Billing Cycle Toolbar -->
-        <div
-          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 px-4 py-3 rounded-4 bg-white shadow-sm border"
-          style="border-color: #e2e8f0 !important"
-        >
-          <div class="d-flex align-items-center gap-3">
-            <div
-              class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-              style="width: 38px; height: 38px; background: #ecfdf5; color: #059669"
-            >
-              <i class="fa-solid fa-crown"></i>
-            </div>
-            <div>
-              <div class="text-muted" style="font-size: 11.5px">แพ็กเกจปัจจุบันขององค์กร</div>
-              <div class="fw-bold text-dark">
-                {{ currentPlan?.plan_name || 'ยังไม่ได้เลือกแพ็กเกจ' }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Billing Cycle Segmented Control -->
+      <div>
+        <!-- Standalone Billing Cycle Toggle (Top) -->
+        <div class="d-flex justify-content-center mb-4">
           <div
-            class="d-inline-flex align-items-center p-1 rounded-pill"
-            style="background: #f1f5f9; border: 1px solid #e2e8f0"
+            class="d-inline-flex align-items-center p-1 rounded-pill bg-white shadow-sm"
+            style="border: 1px solid #e2e8f0"
           >
             <button
               type="button"
@@ -113,12 +94,12 @@
           </div>
         </div>
 
-        <!-- Balanced 3-Column Pricing Cards -->
+        <!-- Perfectly Aligned 3-Column Pricing Cards -->
         <div class="row g-4 align-items-stretch">
           @for (plan of plans; track plan.id) {
             <div class="col-lg-4 col-md-6">
               <div
-                class="card h-100 rounded-4 position-relative overflow-hidden d-flex flex-column transition-all"
+                class="card h-100 rounded-4 position-relative overflow-hidden d-flex flex-column transition-all bg-white"
                 [style.border]="
                   plan.badge === 'popular'
                     ? '2px solid #059669'
@@ -128,40 +109,40 @@
                 "
                 [style.box-shadow]="
                   plan.badge === 'popular'
-                    ? '0 16px 36px -12px rgba(5, 150, 105, 0.22)'
+                    ? '0 14px 32px -12px rgba(5, 150, 105, 0.22)'
                     : '0 2px 8px rgba(15, 23, 42, 0.04)'
                 "
               >
-                <!-- Highlight Top Strip for Popular Plan only -->
-                @if (plan.badge === 'popular') {
-                  <div
-                    class="text-center text-white fw-bold py-1.5"
-                    style="background: #059669; font-size: 12px; letter-spacing: 0.3px"
-                  >
-                    <i class="fa-solid fa-star me-1 text-warning"></i>แพ็กเกจยอดนิยม แนะนำสำหรับองค์กร
-                  </div>
-                }
-
                 <div class="card-body p-4 d-flex flex-column flex-grow-1">
-                  <!-- Plan Title & Active Pill -->
-                  <div class="d-flex justify-content-between align-items-center mb-2">
+                  <!-- Plan Title & Status/Popular Badges (Aligned Across All 3 Cards) -->
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2" style="min-height: 28px">
                     <h5
                       class="fw-bold mb-0"
                       [style.color]="plan.badge === 'popular' ? '#047857' : '#0f172a'"
                     >
                       {{ plan.plan_name }}
                     </h5>
-                    @if (currentPlan?.id === plan.id) {
-                      <span
-                        class="badge rounded-pill px-2.5 py-1 fw-semibold"
-                        style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px"
-                      >
-                        <i class="fa-solid fa-check me-1"></i>ใช้งานอยู่
-                      </span>
-                    }
+                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                      @if (plan.badge === 'popular') {
+                        <span
+                          class="badge rounded-pill px-2.5 py-1 fw-semibold text-white"
+                          style="background: #059669; font-size: 11px"
+                        >
+                          <i class="fa-solid fa-star me-1 text-warning"></i>แนะนำ
+                        </span>
+                      }
+                      @if (currentPlan?.id === plan.id) {
+                        <span
+                          class="badge rounded-pill px-2.5 py-1 fw-semibold"
+                          style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px"
+                        >
+                          <i class="fa-solid fa-check me-1"></i>ใช้งานอยู่
+                        </span>
+                      }
+                    </div>
                   </div>
 
-                  <p class="text-muted small mb-4" style="min-height: 40px; line-height: 1.55">
+                  <p class="text-muted small mb-4" style="min-height: 44px; line-height: 1.55">
                     {{ plan.description }}
                   </p>
 
@@ -218,8 +199,12 @@
                       currentPlan?.id === plan.id
                         ? 'แพ็กเกจปัจจุบัน'
                         : plan.price_per_month === 0
-                          ? 'เริ่มใช้งานฟรี'
-                          : 'ขอออกใบแจ้งหนี้ / อัปเกรด'
+                          ? currentPlan?.price_per_month > 0
+                            ? 'เปลี่ยนเป็นแพ็กเกจฟรี'
+                            : 'เริ่มใช้งานฟรี'
+                          : plan.price_per_month > (currentPlan?.price_per_month || 0)
+                            ? 'อัปเกรดแพ็กเกจ'
+                            : 'เปลี่ยนเป็นแพ็กเกจนี้'
                     }}
                   </button>
 
@@ -256,6 +241,58 @@
                 </div>
               </div>
             </div>
+          }
+        </div>
+
+        <!-- Current Plan & Cancel Subscription Bar (Bottom) -->
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 px-4 py-3 rounded-4 bg-white shadow-sm border"
+          style="border-color: #e2e8f0 !important"
+        >
+          <div class="d-flex align-items-center gap-3">
+            <div
+              class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+              style="width: 40px; height: 40px; background: #ecfdf5; color: #059669"
+            >
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+              <div class="text-muted" style="font-size: 11.5px">แพ็กเกจปัจจุบันขององค์กร</div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-bold text-dark fs-6">
+                  {{ currentPlan?.plan_name || 'ยังไม่ได้เลือกแพ็กเกจ' }}
+                </span>
+                @if (isAutoRenewCancelled) {
+                  <span
+                    class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-2.5 py-1 fw-semibold"
+                    style="font-size: 11px"
+                  >
+                    <i class="fa-solid fa-clock me-1"></i>ยกเลิกต่ออายุแล้ว · ใช้ได้ถึง
+                    {{ formatThaiDate(currentSubscription?.end_date) }}
+                  </span>
+                } @else if (currentSubscription?.end_date && currentPlan?.price_per_month > 0) {
+                  <span
+                    class="badge rounded-pill bg-light text-secondary border px-2.5 py-1 fw-medium"
+                    style="font-size: 11px"
+                  >
+                    <i class="fa-regular fa-calendar me-1"></i>ใช้งานได้ถึง
+                    {{ formatThaiDate(currentSubscription.end_date) }}
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (canCancelPaidPlan) {
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger rounded-pill px-4 py-1.5 fw-semibold"
+              style="font-size: 12.5px"
+              [disabled]="isCancellingSub"
+              (click)="showCancelSubConfirm = true"
+            >
+              <i class="fa-solid fa-ban me-1"></i>ยกเลิกแพ็กเกจ
+            </button>
           }
         </div>
       </div>
@@ -396,16 +433,21 @@
     <!-- ════════════ TAB 3: INVOICE & BANK TRANSFER / QR ════════════ -->
     @if (activeTab === 'billing') {
       <div class="row g-4 mb-4">
-        <!-- Left: Invoice Form -->
+        <!-- Left: Step 1 — Confirm Plan & Create Invoice -->
         <div class="col-lg-7">
           <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="px-4 py-3 border-bottom bg-white d-flex align-items-center justify-content-between">
-              <h6 class="fw-bold text-dark mb-0">
-                <i class="fa-solid fa-file-invoice text-success me-2"></i>ออกใบแจ้งหนี้ / แจ้งยอดชำระ
-              </h6>
-              @if (createdInvoiceNo) {
+              <div class="d-flex align-items-center gap-2">
+                <span
+                  class="badge rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center"
+                  style="width: 24px; height: 24px"
+                  >1</span
+                >
+                <h6 class="fw-bold text-dark mb-0">ยืนยันแพ็กเกจและออกใบแจ้งยอดชำระ</h6>
+              </div>
+              @if (activePendingInvoice) {
                 <span class="badge rounded-pill bg-success-subtle text-success px-3 py-1 fw-semibold">
-                  {{ createdInvoiceNo }}
+                  {{ activePendingInvoice.invoice_no }}
                 </span>
               }
             </div>
@@ -416,10 +458,11 @@
                   <select
                     class="form-select rounded-3"
                     style="height: 42px"
-                    [(ngModel)]="selectedPlanForInvoice"
+                    [ngModel]="selectedPlanId"
+                    (ngModelChange)="onSelectedPlanChange($event)"
                   >
                     @for (plan of paidPlans; track plan.id) {
-                      <option [ngValue]="plan">
+                      <option [ngValue]="plan.id">
                         {{ plan.plan_name }} (฿{{ plan.price_per_month | number: '1.0-0' }}/เดือน)
                       </option>
                     }
@@ -478,8 +521,19 @@
                 </div>
               </div>
 
+              @if (activePendingInvoice) {
+                <div
+                  class="small text-secondary mb-3 px-3 py-2 rounded-3"
+                  style="background: #fffbeb; border: 1px solid #fde68a"
+                >
+                  <i class="fa-solid fa-circle-info text-warning me-1"></i>
+                  มีบิลรอชำระ <strong>{{ activePendingInvoice.invoice_no }}</strong> อยู่แล้ว —
+                  สามารถสแกนจ่ายและแนบสลิปด้านขวาได้ทันที (หากกดออกบิลใหม่ บิลเก่าจะถูกยกเลิกอัตโนมัติ)
+                </div>
+              }
+
               <div class="d-flex flex-wrap justify-content-end gap-2">
-                @if (createdInvoiceNo) {
+                @if (createdInvoiceNo || activePendingInvoice) {
                   <button
                     type="button"
                     class="btn btn-outline-secondary rounded-pill px-4 fw-semibold"
@@ -499,61 +553,152 @@
                   } @else {
                     <i class="fa-solid fa-file-invoice-dollar me-2"></i>
                   }
-                  ออกใบแจ้งยอดชำระ
+                  {{ activePendingInvoice ? 'ออกใบแจ้งยอดใหม่' : 'ออกใบแจ้งยอดชำระ' }}
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Bank Transfer & QR PromptPay -->
+        <!-- Right: Step 2 — Pay via QR/Bank & Attach Slip -->
         <div class="col-lg-5">
           <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="px-4 py-3 border-bottom bg-white">
-              <h6 class="fw-bold text-dark mb-0">
-                <i class="fa-solid fa-qrcode text-success me-2"></i>ช่องทางชำระเงิน (โอนผ่านธนาคาร / QR)
-              </h6>
+            <div class="px-4 py-3 border-bottom bg-white d-flex align-items-center gap-2">
+              <span
+                class="badge rounded-circle d-inline-flex align-items-center justify-content-center"
+                [ngClass]="
+                  activePendingInvoice ? 'bg-success text-white' : 'bg-secondary-subtle text-secondary'
+                "
+                style="width: 24px; height: 24px"
+                >2</span
+              >
+              <h6 class="fw-bold text-dark mb-0">สแกนชำระเงินและแนบสลิป</h6>
             </div>
             <div class="card-body p-4 d-flex flex-column gap-3">
-              <div
-                class="p-3 rounded-4 text-center"
-                style="background: #ecfdf5; border: 1px solid #d1fae5"
-              >
+              @if (!activePendingInvoice) {
                 <div
-                  class="d-inline-flex align-items-center justify-content-center bg-white rounded-3 p-2 shadow-sm mb-2"
+                  class="flex-grow-1 d-flex flex-column align-items-center justify-content-center text-center p-4 rounded-4"
+                  style="background: #f8fafc; border: 1.5px dashed #cbd5e1; min-height: 290px"
                 >
-                  <img
-                    [src]="promptPayQrUrl"
-                    alt="PromptPay QR Code"
-                    style="width: 148px; height: 148px; display: block"
-                  />
-                </div>
-                <div class="small fw-bold" style="color: #047857">พร้อมเพย์ (PromptPay นิติบุคคล)</div>
-                <div class="small text-secondary">รหัสพร้อมเพย์: {{ promptPayId }}</div>
-                <div class="fw-bold text-dark mt-1">
-                  ยอดโอน: ฿{{ invoiceGrandTotal | number: '1.2-2' }}
-                </div>
-              </div>
-
-              <div class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0">
-                <div class="small text-muted mb-1">{{ bankName }}</div>
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                  <div class="fw-bold text-dark fs-5">{{ bankAccountNo }}</div>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
-                    (click)="copyText(bankAccountNo, 'เลขบัญชี')"
+                  <div
+                    class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                    style="width: 60px; height: 60px; background: #ecfdf5"
                   >
-                    <i class="fa-regular fa-copy me-1"></i>{{ copiedBank ? 'คัดลอกแล้ว' : 'คัดลอก' }}
-                  </button>
+                    <i class="fa-solid fa-qrcode fs-3 text-success"></i>
+                  </div>
+                  <div class="fw-bold text-dark mb-1">รอออกใบแจ้งยอดชำระ</div>
+                  <p class="small text-secondary mb-3" style="max-width: 270px">
+                    กดปุ่ม <strong>"ออกใบแจ้งยอดชำระ"</strong> ด้านซ้ายก่อน เพื่อรับเลขที่ใบแจ้งหนี้,
+                    QR PromptPay และปุ่มแนบสลิปการโอนเงิน
+                  </p>
+                  <div class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold">
+                    ยอดประมาณการ: ฿{{ invoiceGrandTotal | number: '1.2-2' }}
+                  </div>
                 </div>
-                <div class="small text-secondary mt-1">ชื่อบัญชี: {{ bankAccountName }}</div>
-              </div>
+              } @else {
+                <div
+                  class="p-3 rounded-4 text-center"
+                  style="background: #ecfdf5; border: 1px solid #d1fae5"
+                >
+                  <div class="small fw-semibold text-secondary mb-2">
+                    เลขที่บิล: <strong class="text-dark">{{ activePendingInvoice.invoice_no }}</strong>
+                  </div>
+                  @if (promptPayId && promptPayQrUrl) {
+                    <div
+                      class="d-inline-flex align-items-center justify-content-center bg-white rounded-3 p-2 shadow-sm mb-2"
+                    >
+                      <img
+                        [src]="promptPayQrUrl"
+                        alt="PromptPay QR Code"
+                        style="width: 148px; height: 148px; display: block"
+                      />
+                    </div>
+                    <div class="small fw-bold" style="color: #047857">พร้อมเพย์ (PromptPay)</div>
+                    <div class="small text-secondary">รหัสพร้อมเพย์: {{ promptPayId }}</div>
+                  } @else {
+                    <div
+                      class="d-inline-flex flex-column align-items-center justify-content-center bg-white rounded-3 p-3 shadow-sm mb-2 text-muted"
+                      style="min-width: 180px; min-height: 110px"
+                    >
+                      <i class="fa-solid fa-qrcode fs-2 mb-2 text-secondary opacity-50"></i>
+                      <span class="small">ยังไม่ได้ตั้งค่ารหัส PromptPay</span>
+                    </div>
+                  }
+                  <div class="fw-bold text-dark fs-5 mt-1">
+                    ยอดโอน: ฿{{ activePendingInvoice.amount | number: '1.2-2' }}
+                  </div>
+                </div>
 
-              <div class="text-muted" style="font-size: 12px; line-height: 1.6">
-                <i class="fa-solid fa-circle-info text-success me-1"></i>
-                สแกนจ่ายผ่านแอปธนาคารแล้วแจ้งเลขที่ใบแจ้งหนี้ให้ผู้ดูแลระบบตรวจสอบเพื่อเปิดใช้งานแพ็กเกจ
-              </div>
+                <div class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0">
+                  <div class="small text-muted mb-1">{{ bankName }}</div>
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div class="fw-bold text-dark fs-5">
+                      {{ bankAccountNo || 'ยังไม่ได้ตั้งค่าเลขบัญชี' }}
+                    </div>
+                    @if (bankAccountNo) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+                        (click)="copyText(bankAccountNo, 'เลขบัญชี')"
+                      >
+                        <i class="fa-regular fa-copy me-1"></i>{{ copiedBank ? 'คัดลอกแล้ว' : 'คัดลอก' }}
+                      </button>
+                    }
+                  </div>
+                  <div class="small text-secondary mt-1">ชื่อบัญชี: {{ bankAccountName }}</div>
+                </div>
+
+                <!-- Direct Slip Upload Action -->
+                <div class="d-flex flex-column gap-2">
+                  @if (activePendingInvoice.slip_url) {
+                    <div
+                      class="d-flex align-items-center justify-content-between px-3 py-2 rounded-3 small"
+                      style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46"
+                    >
+                      <span>
+                        <i class="fa-solid fa-circle-check me-1"></i>แนบสลิปแล้ว รอผู้ดูแลตรวจสอบ
+                      </span>
+                      <a
+                        [href]="activePendingInvoice.slip_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="fw-bold text-success text-decoration-none"
+                      >
+                        ดูสลิป
+                      </a>
+                    </div>
+                  }
+                  <div class="d-flex gap-2">
+                    <label
+                      class="btn btn-success rounded-pill flex-grow-1 fw-semibold mb-0 shadow-sm"
+                      [class.disabled]="uploadingSlipInvoiceId === activePendingInvoice.id"
+                    >
+                      <input
+                        type="file"
+                        accept=".png,.jpg,.jpeg,.pdf"
+                        class="d-none"
+                        [disabled]="uploadingSlipInvoiceId === activePendingInvoice.id"
+                        (change)="onSlipFileSelected($event, activePendingInvoice.id)"
+                      />
+                      @if (uploadingSlipInvoiceId === activePendingInvoice.id) {
+                        <span class="spinner-border spinner-border-sm me-2"></span>กำลังอัปโหลดสลิป...
+                      } @else {
+                        <i class="fa-solid fa-upload me-2"></i
+                        >{{ activePendingInvoice.slip_url ? 'เปลี่ยนสลิปการโอน' : 'แนบสลิปการโอนเงิน' }}
+                      }
+                    </label>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger rounded-pill px-3 fw-semibold"
+                      [disabled]="cancellingInvoiceId === activePendingInvoice.id"
+                      (click)="cancelPendingInvoice(activePendingInvoice.id)"
+                      title="ยกเลิกใบแจ้งหนี้นี้"
+                    >
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -581,7 +726,7 @@
                 <th class="py-3 small fw-semibold text-secondary">เลขที่ใบแจ้งหนี้</th>
                 <th class="py-3 small fw-semibold text-secondary text-end">ยอดชำระ</th>
                 <th class="py-3 small fw-semibold text-secondary text-center">สถานะ</th>
-                <th class="pe-4 py-3 small fw-semibold text-secondary">ช่องทาง</th>
+                <th class="pe-4 py-3 small fw-semibold text-secondary text-end">หลักฐาน / จัดการ</th>
               </tr>
             </thead>
             <tbody>
@@ -594,7 +739,7 @@
                     {{ payment.invoice_no || 'INV-' + (payment.id || '000') }}
                   </td>
                   <td class="text-end fw-bold text-dark">
-                    ฿{{ payment.amount | number: '1.0-0' }}
+                    ฿{{ payment.amount | number: '1.2-2' }}
                   </td>
                   <td class="text-center">
                     <span
@@ -612,11 +757,53 @@
                           ? 'ชำระแล้ว'
                           : payment.payment_status?.toUpperCase() === 'PENDING'
                             ? 'รอตรวจสอบ'
-                            : 'ยกเลิก/ล้มเหลว'
+                            : 'ยกเลิก'
                       }}
                     </span>
                   </td>
-                  <td class="pe-4 small text-secondary">โอนผ่านธนาคาร / QR</td>
+                  <td class="pe-4 text-end">
+                    <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-wrap">
+                      @if (payment.slip_url) {
+                        <a
+                          [href]="payment.slip_url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+                        >
+                          <i class="fa-solid fa-image me-1"></i>ดูสลิป
+                        </a>
+                      }
+                      @if (payment.payment_status?.toUpperCase() === 'PENDING') {
+                        <label
+                          class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold mb-0"
+                          [class.disabled]="uploadingSlipInvoiceId === payment.id"
+                        >
+                          <input
+                            type="file"
+                            accept=".png,.jpg,.jpeg,.pdf"
+                            class="d-none"
+                            [disabled]="uploadingSlipInvoiceId === payment.id"
+                            (change)="onSlipFileSelected($event, payment.id)"
+                          />
+                          @if (uploadingSlipInvoiceId === payment.id) {
+                            <span class="spinner-border spinner-border-sm me-1"></span>กำลังอัปโหลด...
+                          } @else {
+                            <i class="fa-solid fa-upload me-1"></i>{{ payment.slip_url ? 'เปลี่ยนสลิป' : 'แนบสลิป' }}
+                          }
+                        </label>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold"
+                          [disabled]="cancellingInvoiceId === payment.id"
+                          (click)="cancelPendingInvoice(payment.id)"
+                        >
+                          <i class="fa-solid fa-xmark me-1"></i>ยกเลิก
+                        </button>
+                      } @else if (!payment.slip_url) {
+                        <span class="small text-secondary">โอนผ่านธนาคาร / QR</span>
+                      }
+                    </div>
+                  </td>
                 </tr>
               }
               @if (payments.length === 0) {
@@ -642,5 +829,17 @@
     variant="primary"
     (confirm)="confirmSubscribeFreePlan()"
     (cancel)="cancelSubscribeFreePlan()"
+  ></app-confirm-dialog>
+
+  <!-- Confirm Paid Subscription Cancellation Dialog -->
+  <app-confirm-dialog
+    [open]="showCancelSubConfirm"
+    title="ยืนยันการยกเลิกแพ็กเกจ"
+    [message]="cancelSubConfirmMessage"
+    variant="danger"
+    confirmLabel="ยืนยันยกเลิกการต่ออายุ"
+    cancelLabel="คงแพ็กเกจไว้"
+    (confirm)="confirmCancelSubscription()"
+    (cancel)="showCancelSubConfirm = false"
   ></app-confirm-dialog>
 </div>

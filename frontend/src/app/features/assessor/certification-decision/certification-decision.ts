@@ -7,7 +7,6 @@ import { ScoreReviewItem } from '../../../core/models/assessor.model';
 import { Category7Result } from '../../../core/models/assessment.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
-import { ModalComponent } from '../../../shared/components/ui/modal';
 import { AuthService } from '../../../core/services/auth.service';
 import { weightedCategoryTotal } from '../../../core/utils/category-scoring';
 
@@ -17,7 +16,7 @@ type PendingAction = 'approve' | 'revision' | null;
   selector: 'app-assessor-certification-decision',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialogComponent],
   templateUrl: './certification-decision.html',
 })
 export class AssessorCertificationDecisionComponent implements OnInit {
@@ -172,45 +171,8 @@ export class AssessorCertificationDecisionComponent implements OnInit {
     const action = this.pendingAction;
     this.confirmOpen = false;
     this.pendingAction = null;
-    if (action === 'approve') {
-      this.passwordConfirmOpen = true;
-      this.passwordConfirmText = '';
-      this.passwordError = false;
-      this.cdr.detectChanges();
-    }
+    if (action === 'approve') this.executeApprove();
     if (action === 'revision') this.executeRevision();
-  }
-
-  verifyPasswordAndApprove(): void {
-    const user = this.authService.getUser();
-    if (!user || !user.email) {
-      this.toast.error('บัญชีผู้ใช้ไม่สมบูรณ์');
-      return;
-    }
-
-    this.isVerifyingPassword = true;
-    this.passwordError = false;
-
-    // Verify password via login api
-    this.authService
-      .login({
-        email: user.email,
-        password: this.passwordConfirmText,
-      })
-      .subscribe({
-        next: () => {
-          this.passwordConfirmOpen = false;
-          this.isVerifyingPassword = false;
-          this.executeApprove();
-          this.cdr.detectChanges();
-        },
-        error: () => {
-          this.isVerifyingPassword = false;
-          this.passwordError = true;
-          this.toast.error('ยืนยันรหัสผ่านไม่สำเร็จ');
-          this.cdr.detectChanges();
-        },
-      });
   }
 
   private buildDetailsPayload() {

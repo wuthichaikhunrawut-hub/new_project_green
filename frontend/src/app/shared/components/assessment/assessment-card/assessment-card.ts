@@ -140,6 +140,7 @@ export class AssessmentCardComponent {
   }
 
   onFilesSelected(files: FileList) {
+    if (this.readOnly()) return;
     if (!this.detailId()) {
       this.toast.error('ยังไม่สามารถแนบหลักฐานได้ กรุณาบันทึกฉบับร่างก่อน');
       return;

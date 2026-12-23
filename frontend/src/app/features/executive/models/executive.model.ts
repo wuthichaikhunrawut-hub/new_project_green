@@ -20,10 +20,14 @@ export interface ExecutiveDashboardResponse {
   orgId: number;
   orgName: string;
   targetReductionPercent: number;
+  targetYear?: number | null;
+  baseYear?: number;
   approvedCount: number;
   avgApprovedScore: number;
   latestCertifiedLevel: string | null;
   netZeroProgressPercent: number;
+  scoreTrend?: number[];
+  carbonTrend?: number[];
   approvedAssessments: ExecutiveApprovedAssessment[];
   carbonByScope: CarbonScopePoint[];
 }

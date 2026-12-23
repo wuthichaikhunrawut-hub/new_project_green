@@ -24,22 +24,12 @@ export class AdminSettingsComponent implements OnInit {
     maintenanceMode: false,
     carbonStandard: 'TGO',
     carbonThreshold: 50000,
-    'stripe.public_key': '',
-    'stripe.secret_key': '',
-    'stripe.webhook_secret': '',
-    'stripe.currency': 'thb',
-    'smtp.mode': 'mock',
-    'smtp.host': '',
-    'smtp.port': 587,
-    'smtp.user': '',
-    'smtp.pass': '',
-    'smtp.sender': 'Green Office System <no-reply@greensync.com>',
-    'smtp.fallback_email': 'admin@greensync.com',
-    'smtp.subject.welcome': 'ยินดีต้อนรับสู่ GreenSync',
-    'smtp.subject.reset_password': 'คำขอกำหนดรหัสผ่านใหม่ของคุณ',
+    'billing.bank_name': '',
+    'billing.bank_account_no': '',
+    'billing.bank_account_name': '',
+    'billing.promptpay_id': '',
   };
 
-  editingTemplateKey: 'smtp.subject.welcome' | 'smtp.subject.reset_password' | null = null;
   isLoading = true;
   isSaving = false;
 
@@ -52,11 +42,6 @@ export class AdminSettingsComponent implements OnInit {
     this.settingsService.getSettings().subscribe({
       next: (data) => {
         if (data) {
-          // Force update each key to be sure
-          Object.keys(data).forEach((key) => {
-            (this.settings as any)[key] = data[key];
-          });
-          // Also spread for safety
           this.settings = { ...this.settings, ...data };
         }
         this.isLoading = false;
@@ -87,15 +72,5 @@ export class AdminSettingsComponent implements OnInit {
         this.cdr.markForCheck();
       },
     });
-  }
-
-  toggleEditTemplate(key: 'smtp.subject.welcome' | 'smtp.subject.reset_password') {
-    if (this.editingTemplateKey === key) {
-      this.editingTemplateKey = null;
-      this.saveSettings();
-    } else {
-      this.editingTemplateKey = key;
-    }
-    this.cdr.markForCheck();
   }
 }

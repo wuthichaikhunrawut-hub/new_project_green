@@ -128,32 +128,23 @@ export class SupportComponent implements OnInit {
     this.selectedTicket = null;
   }
 
-  updateTicketStatus(status: string) {
-    if (this.selectedTicket && this.selectedTicket.rawId) {
-      if (status === 'Resolved') {
-        this.notificationService.markAsRead(this.selectedTicket.rawId).subscribe({
-          next: () => {
-            setTimeout(() => {
-              this.selectedTicket.status = status;
-              this.loadTicketsForAdmin();
-              this.cdr.detectChanges();
-            }, 0);
-          },
-          error: (err) => {
-            console.error('Error updating ticket status:', err);
-            setTimeout(() => {
-              this.cdr.detectChanges();
-            }, 0);
-          },
-        });
-      } else {
-        // If pending/in progress, keep as pending
-        setTimeout(() => {
-          this.selectedTicket.status = status;
-          this.cdr.detectChanges();
-        }, 0);
-      }
-    }
+  updateTicketStatus(status: 'Resolved') {
+    if (!this.selectedTicket?.rawId || status !== 'Resolved') return;
+    this.notificationService
+      .markAsRead(this.selectedTicket.rawId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.selectedTicket.status = 'Resolved';
+          this.toast.success('อัปเดตสถานะเรื่องเป็นแก้ไขแล้วเรียบร้อย');
+          this.loadTicketsForAdmin();
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.toast.error('ไม่สามารถอัปเดตสถานะเรื่องได้ กรุณาลองใหม่');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   onSubmit() {
@@ -173,37 +164,31 @@ export class SupportComponent implements OnInit {
     };
     const cleanSubject = subjectMap[this.ticket.subject] || this.ticket.subject;
 
-    // We pass recipient_id: 1 directly (the primary System Admin).
-    // This satisfies database foreign key constraints instantly and bypasses
-    // any heavy sequential query bottlenecks in the backend.
-    this.submitTicket(cleanSubject, 1);
+    // Omit recipient_id so NotificationsService.java resolves the active SYSTEM_ADMIN automatically.
+    this.submitTicket(cleanSubject);
   }
 
-  private submitTicket(cleanSubject: string, recipientId: number) {
+  private submitTicket(cleanSubject: string) {
     this.notificationService
       .sendNotification({
         title: `[ตั๋วความช่วยเหลือ] - ${cleanSubject}`,
         message: `รายละเอียด: ${this.ticket.message}`,
         type: NotificationType.SYSTEM,
-        recipient_id: recipientId,
         link: '/support',
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          setTimeout(() => {
-            this.isSubmitting = false;
-            this.submitted = true;
-            this.toast.success('ส่งตั๋วแจ้งปัญหาสำเร็จ!');
-            this.cdr.detectChanges();
-          }, 0);
+          this.isSubmitting = false;
+          this.submitted = true;
+          this.toast.success('ส่งตั๋วแจ้งปัญหาสำเร็จ!');
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Error submitting support ticket:', err);
-          setTimeout(() => {
-            this.isSubmitting = false;
-            this.toast.error('ไม่สามารถส่งตั๋วได้ กรุณาลองใหม่อีกครั้ง');
-            this.cdr.detectChanges();
-          }, 0);
+          this.isSubmitting = false;
+          this.toast.error('ไม่สามารถส่งตั๋วได้ กรุณาลองใหม่อีกครั้ง');
+          this.cdr.markForCheck();
         },
       });
   }

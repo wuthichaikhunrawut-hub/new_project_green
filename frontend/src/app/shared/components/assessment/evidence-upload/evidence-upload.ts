@@ -13,9 +13,10 @@ import { ToastService } from '../../../../core/services/toast.service';
         >แนบหลักฐาน (PDF, รูปภาพ)</label
       >
       <div class="flex items-center gap-3">
-        <label class="cursor-pointer">
+        <label [class.cursor-pointer]="!disabled()" [class.cursor-not-allowed]="disabled()" [class.opacity-50]="disabled()">
           <input
             type="file"
+            [disabled]="disabled()"
             (change)="onFileSelected($event)"
             multiple
             accept=".pdf,.jpg,.jpeg,.png"
@@ -67,10 +68,12 @@ export class EvidenceUploadComponent {
 
   readonly fileCount = input<number>(0);
   readonly allowClear = input<boolean>(true);
+  readonly disabled = input<boolean>(false);
   readonly filesSelected = output<FileList>();
   readonly filesCleared = output<void>();
 
   onFileSelected(event: any) {
+    if (this.disabled()) return;
     const files: FileList = event.target.files;
     if (files.length > 0) {
       const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];

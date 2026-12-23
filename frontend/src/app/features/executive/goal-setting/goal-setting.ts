@@ -69,15 +69,19 @@ export class GoalSetting implements OnInit {
         this.orgName = dashboard.orgName;
         this.targetReductionPercent = dashboard.targetReductionPercent;
         this.netZeroProgressPercent = dashboard.netZeroProgressPercent;
+        if (dashboard.targetYear) {
+          this.targetYear = dashboard.targetYear;
+        }
 
-        this.targetPercent = this.targetReductionPercent || 50;
+        this.targetPercent = this.targetReductionPercent > 0 ? this.targetReductionPercent : null;
         this.initializeGoals();
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Failed to load executive dashboard', err);
-        this.initializeGoals();
+        this.toast.error('ไม่สามารถโหลดข้อมูลเป้าหมายขององค์กรได้');
+        this.goals = [];
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -85,10 +89,14 @@ export class GoalSetting implements OnInit {
   }
 
   initializeGoals() {
+    if (!this.targetReductionPercent || this.targetReductionPercent <= 0) {
+      this.goals = [];
+      return;
+    }
     const primaryGoal: GoalItem = {
       title: 'เป้าหมาย Net Zero ระดับองค์กร',
       targetDate: `${this.targetYear}-12-31`,
-      targetPercent: this.targetReductionPercent || 50,
+      targetPercent: this.targetReductionPercent,
       progress: this.netZeroProgressPercent || 0,
       status: this.netZeroProgressPercent >= 40 ? 'On Track' : 'At Risk',
     };

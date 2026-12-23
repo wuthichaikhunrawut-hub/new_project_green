@@ -86,10 +86,11 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
       const aiQuota = this.logs.find((q) => q.feature_code?.toUpperCase() === 'AI_SCAN');
       if (aiQuota) {
         const used = aiQuota.used || 0;
-        const limit = aiQuota.limit || 50; // default to 50 if 0/undefined
-        const percent = Math.min(Math.round((used / limit) * 100), 100);
+        const rawLimit = Number(aiQuota.limit ?? 0);
+        const isUnlimited = rawLimit === 0 || rawLimit >= 999999;
+        const percent = isUnlimited ? 0 : Math.min(Math.round((used / rawLimit) * 100), 100);
 
-        this.renderAiChart(ApexCharts, percent, used, limit);
+        this.renderAiChart(ApexCharts, percent, used, isUnlimited ? 0 : rawLimit);
       }
 
       this.renderBarChart(ApexCharts);

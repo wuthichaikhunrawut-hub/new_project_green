@@ -114,13 +114,13 @@ export class AssessorProfileComponent implements OnInit {
   }
 
   saveProfile() {
-    this.isSaving = true;
     const currentUser = this.authService.currentUserValue;
     if (!currentUser?.id) return;
+    this.isSaving = true;
 
     const payload = {
       ...this.formData,
-      bio: this.formData.assessor_profile.education_background || this.formData.bio,
+      bio: this.formData.bio,
       bank_account: {
         bank_name: this.formData.assessor_profile.bank_name,
         account_no: this.formData.assessor_profile.bank_account_no,

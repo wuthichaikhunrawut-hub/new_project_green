@@ -50,7 +50,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/assessor/report/report').then((m) => m.AssessorReportComponent),
     title: 'รายงานการประเมิน - GreenSync',
-    canActivate: [RoleGuard],
+    canActivate: [authGuard, RoleGuard],
     data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'ASSESSOR', 'EXECUTIVE'] },
   },
 
@@ -232,10 +232,8 @@ export const routes: Routes = [
       },
       {
         path: 'chatbot',
-        loadComponent: () => import('./features/chatbot/chatbot').then((m) => m.ChatbotComponent),
-        title: 'ผู้ช่วย AI GreenSync - GreenSync',
-        canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE', 'EMPLOYEE'] },
+        redirectTo: 'ai-assistant',
+        pathMatch: 'full',
       },
       {
         path: 'assessor/notifications',
@@ -407,10 +405,8 @@ export const routes: Routes = [
       },
       {
         path: 'subscription/billing',
-        loadComponent: () =>
-          import('./features/subscription/billing/billing').then((m) => m.BillingComponent),
-        title: 'จัดการการชำระเงิน - GreenSync',
-        canActivate: [RoleGuard],
+        redirectTo: 'subscription',
+        pathMatch: 'full',
         data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
       },
       {

@@ -51,7 +51,7 @@ export class AiChatService {
   ];
 
   readonly isSystemAdmin = computed(() => {
-    const role = this.authService.currentUserValue?.role;
+    const role = this.authService.currentUser()?.role;
     return role === UserRole.SYSTEM_ADMIN || String(role || '').toUpperCase() === 'SYSTEM_ADMIN';
   });
 

@@ -49,7 +49,7 @@ export class NotificationService {
     title: string;
     message: string;
     type: NotificationType;
-    recipient_id: number;
+    recipient_id?: number;
     link?: string;
   }): Observable<Notification> {
     return this.http.post<Notification>(this.apiUrl, data);

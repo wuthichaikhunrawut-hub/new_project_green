@@ -187,12 +187,12 @@
               </div>
               <div class="carbon-total-row">
                 <span class="carbon-total-num">{{
-                  toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2'
+                  toTonnes(item.carbonSummary?.totalEmission) | number: '1.2-2'
                 }}</span>
                 <span class="carbon-unit">tCO₂e รวม</span>
               </div>
               <div class="scope-bar-list">
-                @for (scope of item.carbonSummary.scopes; track scope) {
+                @for (scope of item.carbonSummary?.scopes ?? []; track scope) {
                   <div class="scope-row">
                     <div class="scope-label-wrap">
                       <span
@@ -256,10 +256,10 @@
           <div class="gc-carbon">
             <div class="gc-carbon-label">
               <i class="fa-solid fa-leaf"></i>
-              {{ toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2' }} tCO₂e
+              {{ toTonnes(item.carbonSummary?.totalEmission) | number: '1.2-2' }} tCO₂e
             </div>
             <div class="gc-scopes">
-              @for (s of item.carbonSummary.scopes; track s) {
+              @for (s of item.carbonSummary?.scopes ?? []; track s) {
                 <span
                   class="gc-scope-chip"
                   [style.background]="getScopeColor(s.scope) + '20'"

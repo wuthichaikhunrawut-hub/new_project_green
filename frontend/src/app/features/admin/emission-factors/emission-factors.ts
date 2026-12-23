@@ -254,7 +254,7 @@ export class AdminEmissionFactorsComponent implements OnInit {
         .subscribe({
           next: () => {
             this.toast.success('ส่งข้อเสนอแก้ไขค่าสัมประสิทธิ์คาร์บอนไปยังผู้ดูแลระบบเรียบร้อยแล้ว');
-            this.closeModal();
+            this.selectedFactor = null;
             this.isSaving = false;
             this.cdr.markForCheck();
           },

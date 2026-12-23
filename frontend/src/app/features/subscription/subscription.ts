@@ -10,14 +10,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { OrgService } from '../../core/services/org.service';
 import { UsersService } from '../../core/services/users.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { UploadService } from '../../core/services/upload.service';
 import { ConfirmDialogComponent } from '../../shared/components/ui/confirm-dialog';
+import { escapeHtml } from '../../shared/security/html-escape';
+import QRCode from 'qrcode';
 
 @Component({
   selector: 'app-subscription',
@@ -34,6 +37,7 @@ export class SubscriptionComponent implements OnInit {
   private usersService = inject(UsersService);
   private authService = inject(AuthService);
   private toast = inject(ToastService);
+  private uploadService = inject(UploadService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
@@ -41,8 +45,11 @@ export class SubscriptionComponent implements OnInit {
   billingCycle: 'monthly' | 'yearly' = 'monthly';
 
   currentPlan: any = null;
+  currentSubscription: any = null;
   selectedPlanForInvoice: any = null;
+  selectedPlanId: number | null = null;
   plans: any[] = [];
+  paidPlans: any[] = [];
   quotas: any[] = [];
   orgUsersCount = 0;
   permissionSettings: Record<string, string> = {};
@@ -58,11 +65,25 @@ export class SubscriptionComponent implements OnInit {
   copiedBank = false;
   pendingFreePlan: any = null;
   isSubscribingFree = false;
+  showCancelSubConfirm = false;
+  isCancellingSub = false;
+  uploadingSlipInvoiceId: number | null = null;
+  cancellingInvoiceId: number | null = null;
+  private lastQrPayload = '';
+  private cachedQrDataUrl = '';
 
-  readonly bankAccountName = 'บริษัท กรีนซิงค์ แพลตฟอร์ม จำกัด';
-  readonly bankName = 'ธนาคารกสิกรไทย';
-  readonly bankAccountNo = '123-4-56789-0';
-  readonly promptPayId = '0105569001234';
+  get bankAccountName(): string {
+    return String(this.permissionSettings?.['billing.bank_account_name'] ?? '').trim() || 'ยังไม่ได้ตั้งค่าชื่อบัญชี';
+  }
+  get bankName(): string {
+    return String(this.permissionSettings?.['billing.bank_name'] ?? '').trim() || 'ยังไม่ได้ตั้งค่าธนาคารในระบบ';
+  }
+  get bankAccountNo(): string {
+    return String(this.permissionSettings?.['billing.bank_account_no'] ?? '').trim();
+  }
+  get promptPayId(): string {
+    return String(this.permissionSettings?.['billing.promptpay_id'] ?? '').trim();
+  }
 
   ngOnInit() {
     this.loadData();
@@ -105,6 +126,7 @@ export class SubscriptionComponent implements OnInit {
         this.plans = (Array.isArray(data.plans) ? data.plans : []).sort(
           (a: any, b: any) => Number(a.price_per_month || 0) - Number(b.price_per_month || 0),
         );
+        this.paidPlans = this.plans.filter((p) => Number(p?.price_per_month || 0) > 0);
         this.permissionSettings = (data.settings as Record<string, string>) || {};
         this.quotas = Array.isArray(data.quotas) ? data.quotas : [];
         const mappedInvoices = (Array.isArray(data.invoices) ? data.invoices : []).map(
@@ -114,6 +136,7 @@ export class SubscriptionComponent implements OnInit {
             invoice_no: inv.reference_number ?? inv.referenceNumber ?? `INV-${inv.id}`,
             amount: Number(inv.amount || 0),
             payment_status: inv.status || 'PENDING',
+            slip_url: inv.slip_url ?? null,
           }),
         );
         this.payments =
@@ -124,16 +147,19 @@ export class SubscriptionComponent implements OnInit {
               : [];
         this.orgUsersCount = Array.isArray(data.users) ? data.users.length : 0;
 
+        this.currentSubscription = data.subscription || null;
         if (data.subscription && (data.subscription as any).plan) {
           this.currentPlan = (data.subscription as any).plan;
         }
-        if (!this.selectedPlanForInvoice) {
-          this.selectedPlanForInvoice =
-            this.plans.find((p) => p.price_per_month > 0 && p.id !== this.currentPlan?.id) ||
-            this.currentPlan ||
-            this.plans[0] ||
-            null;
-        }
+        const preferredPlan =
+          (this.selectedPlanId ? this.paidPlans.find((p) => p.id === this.selectedPlanId) : null) ||
+          this.paidPlans.find((p) => p.id !== this.currentPlan?.id) ||
+          this.paidPlans[0] ||
+          this.currentPlan ||
+          this.plans[0] ||
+          null;
+        this.selectedPlanForInvoice = preferredPlan;
+        this.selectedPlanId = preferredPlan?.id ?? null;
         if (data.org) {
           this.invoiceOrgName = this.invoiceOrgName || (data.org as any).name || '';
           this.invoiceTaxId = this.invoiceTaxId || (data.org as any).tax_id || '';
@@ -160,21 +186,26 @@ export class SubscriptionComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  get paidPlans(): any[] {
-    return this.plans.filter((p) => Number(p?.price_per_month || 0) > 0);
+  onSelectedPlanChange(planId: number | null) {
+    this.selectedPlanId = planId;
+    this.selectedPlanForInvoice =
+      this.paidPlans.find((p) => Number(p.id) === Number(planId)) || this.paidPlans[0] || null;
+    this.createdInvoiceNo = '';
+    this.cdr.markForCheck();
   }
 
   selectPlan(plan: any) {
     if (this.currentPlan?.id === plan.id) return;
     if (Number(plan?.price_per_month || 0) <= 0) {
       this.pendingFreePlan = plan;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       return;
     }
     this.selectedPlanForInvoice = plan;
+    this.selectedPlanId = plan?.id ?? null;
     this.createdInvoiceNo = '';
     this.activeTab = 'billing';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   get freePlanConfirmMessage(): string {
@@ -205,7 +236,55 @@ export class SubscriptionComponent implements OnInit {
 
   cancelSubscribeFreePlan() {
     this.pendingFreePlan = null;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
+  }
+
+  get canCancelPaidPlan(): boolean {
+    return (
+      Number(this.currentPlan?.price_per_month || 0) > 0 &&
+      this.currentSubscription?.auto_renew !== false
+    );
+  }
+
+  get isAutoRenewCancelled(): boolean {
+    return (
+      Number(this.currentPlan?.price_per_month || 0) > 0 &&
+      this.currentSubscription?.auto_renew === false
+    );
+  }
+
+  get cancelSubConfirmMessage(): string {
+    const endLabel = this.currentSubscription?.end_date
+      ? this.formatThaiDate(this.currentSubscription.end_date)
+      : 'สิ้นสุดรอบบิลปัจจุบัน';
+    return `คุณต้องการยกเลิกการต่ออายุแพ็กเกจ ${this.currentPlan?.plan_name || ''} ใช่หรือไม่? องค์กรจะยังสามารถใช้งานสิทธิ์ทั้งหมดได้จนถึงวันที่ ${endLabel} และระบบจะไม่ต่ออายุในรอบถัดไป`;
+  }
+
+  confirmCancelSubscription() {
+    if (this.isCancellingSub) return;
+    this.isCancellingSub = true;
+    this.showCancelSubConfirm = false;
+    this.cdr.markForCheck();
+
+    this.userSubService
+      .cancelSubscription()
+      .pipe(
+        finalize(() => {
+          this.isCancellingSub = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (res) => {
+          this.toast.success(
+            res?.message || 'ยกเลิกการต่ออายุแพ็กเกจเรียบร้อยแล้ว ยังสามารถใช้งานได้จนครบกำหนด',
+          );
+          this.loadData();
+        },
+        error: (err) => {
+          this.toast.error(err?.error?.message || 'ไม่สามารถยกเลิกแพ็กเกจได้ กรุณาลองใหม่อีกครั้ง');
+        },
+      });
   }
 
   get invoiceSubtotal(): number {
@@ -231,14 +310,38 @@ export class SubscriptionComponent implements OnInit {
     return Math.round((this.invoiceGrandTotal - this.invoiceWht3) * 100) / 100;
   }
 
+  get activePendingInvoice(): any | null {
+    return (
+      this.payments.find((p) => String(p?.payment_status || '').toUpperCase() === 'PENDING') || null
+    );
+  }
+
   get promptPayQrUrl(): string {
-    const payload = this.buildPromptPayPayload(this.promptPayId, this.invoiceGrandTotal);
-    return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(payload)}`;
+    const id = this.promptPayId;
+    if (!id) return '';
+    const amount = this.activePendingInvoice
+      ? Number(this.activePendingInvoice.amount || 0)
+      : this.invoiceGrandTotal;
+    const payload = this.buildPromptPayPayload(id, amount);
+    if (payload !== this.lastQrPayload && typeof window !== 'undefined') {
+      this.lastQrPayload = payload;
+      QRCode.toDataURL(payload, { width: 180, margin: 1 })
+        .then((url) => {
+          if (this.lastQrPayload === payload) {
+            this.cachedQrDataUrl = url;
+            this.cdr.markForCheck();
+          }
+        })
+        .catch(() => {
+          this.cachedQrDataUrl = '';
+        });
+    }
+    return this.cachedQrDataUrl;
   }
 
   /** Standard EMVCo Thai PromptPay QR payload with CRC16-CCITT (BOT specification) */
   private buildPromptPayPayload(target: string, amount?: number): string {
-    const clean = target.replace(/[^0-9]/g, '');
+    const clean = String(target ?? '').replace(/[^0-9]/g, '');
     const tlv = (id: string, val: string) =>
       `${id}${String(val.length).padStart(2, '0')}${val}`;
 
@@ -343,7 +446,7 @@ export class SubscriptionComponent implements OnInit {
       return;
     }
     this.isGeneratingInvoice = true;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
 
     const cycleLabel = this.billingCycle === 'yearly' ? 'รายปี (ส่วนลด 20%)' : 'รายเดือน';
     const notes = `ออกใบแจ้งหนี้สำหรับ ${this.invoiceOrgName.trim()}${this.invoiceTaxId ? ' (เลขผู้เสียภาษี: ' + this.invoiceTaxId.trim() + ')' : ''} | รอบบิล: ${cycleLabel} | รวม VAT 7%`;
@@ -351,9 +454,15 @@ export class SubscriptionComponent implements OnInit {
     this.userSubService
       .createMyInvoice({
         planId: this.selectedPlanForInvoice.id,
-        amount: this.invoiceGrandTotal,
+        billingCycle: this.billingCycle,
         notes,
       })
+      .pipe(
+        finalize(() => {
+          this.isGeneratingInvoice = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (inv) => {
           this.createdInvoiceNo =
@@ -368,16 +477,87 @@ export class SubscriptionComponent implements OnInit {
             },
             ...this.payments,
           ];
-          this.isGeneratingInvoice = false;
           this.toast.success(
             `ออกใบแจ้งหนี้เลขที่ ${this.createdInvoiceNo} และส่งเข้าระบบตรวจสอบเรียบร้อยแล้ว`,
           );
-          this.cdr.detectChanges();
+          this.loadData();
+          this.cdr.markForCheck();
         },
         error: (err) => {
-          this.isGeneratingInvoice = false;
           this.toast.error(err?.error?.message || 'ไม่สามารถออกใบแจ้งหนี้ได้ กรุณาลองใหม่อีกครั้ง');
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  onSlipFileSelected(event: Event, invoiceId: number) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !invoiceId) return;
+    if (file.size > 5 * 1024 * 1024) {
+      this.toast.warning('ขนาดไฟล์สลิปต้องไม่เกิน 5 MB');
+      return;
+    }
+
+    this.uploadingSlipInvoiceId = invoiceId;
+    this.cdr.markForCheck();
+
+    this.uploadService.uploadFile(file, 'general').subscribe({
+      next: (res) => {
+        const slipUrl = res?.file_url || res?.url;
+        if (!slipUrl) {
+          this.uploadingSlipInvoiceId = null;
+          this.toast.error('อัปโหลดสลิปไม่สำเร็จ');
+          this.cdr.markForCheck();
+          return;
+        }
+        this.userSubService
+          .attachInvoiceSlip(invoiceId, slipUrl)
+          .pipe(
+            finalize(() => {
+              this.uploadingSlipInvoiceId = null;
+              this.cdr.markForCheck();
+            }),
+          )
+          .subscribe({
+            next: () => {
+              this.toast.success('แนบสลิปการโอนเงินเรียบร้อยแล้ว รอผู้ดูแลระบบตรวจสอบ');
+              this.loadData();
+            },
+            error: (err) => {
+              this.toast.error(err?.error?.message || 'ไม่สามารถบันทึกสลิปได้');
+            },
+          });
+      },
+      error: (err) => {
+        this.uploadingSlipInvoiceId = null;
+        this.toast.error(err?.error?.message || 'อัปโหลดไฟล์สลิปไม่สำเร็จ');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  cancelPendingInvoice(invoiceId: number) {
+    if (!invoiceId || this.cancellingInvoiceId) return;
+    this.cancellingInvoiceId = invoiceId;
+    this.cdr.markForCheck();
+
+    this.userSubService
+      .cancelMyInvoice(invoiceId)
+      .pipe(
+        finalize(() => {
+          this.cancellingInvoiceId = null;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.toast.success('ยกเลิกใบแจ้งหนี้เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err) => {
+          this.toast.error(err?.error?.message || 'ไม่สามารถยกเลิกใบแจ้งหนี้ได้');
         },
       });
   }
@@ -434,16 +614,18 @@ export class SubscriptionComponent implements OnInit {
   printInvoice() {
     if (typeof window === 'undefined') return;
 
-    const invoiceNo = this.createdInvoiceNo || `INV-${new Date().getFullYear() + 543}-DRAFT`;
+    const invoiceNo = escapeHtml(
+      this.createdInvoiceNo || `INV-${new Date().getFullYear() + 543}-DRAFT`,
+    );
     const today = new Date();
     const dueDate = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
     const fmt = (d: Date) =>
       d.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
-    const planName = this.selectedPlanForInvoice?.plan_name || 'แพ็กเกจ GreenSync';
+    const planName = escapeHtml(this.selectedPlanForInvoice?.plan_name || 'แพ็กเกจ GreenSync');
     const unitLabel = this.billingCycle === 'yearly' ? 'ปี' : 'เดือน';
     const cycleLabel = this.billingCycle === 'yearly' ? 'รายปี (ส่วนลด 20%)' : 'รายเดือน';
-    const orgName = this.invoiceOrgName || '-';
-    const taxId = this.invoiceTaxId || '-';
+    const orgName = escapeHtml(this.invoiceOrgName || '-');
+    const taxId = escapeHtml(this.invoiceTaxId || '-');
     const num = (v: number) =>
       v.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const bahtText = this.toThaiBahtText(this.invoiceGrandTotal);

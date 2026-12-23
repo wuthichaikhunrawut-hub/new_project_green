@@ -130,6 +130,8 @@ export class SidebarComponent implements OnInit {
         return '/admin/settings';
       case 'ASSESSOR':
         return '/assessor/profile';
+      case 'EMPLOYEE':
+        return '/dashboard';
       default:
         return '/org/profile';
     }
@@ -171,8 +173,11 @@ export class SidebarComponent implements OnInit {
     if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) {
       return img;
     }
-    const base = environment.apiUrl.replace(/\/api\/?$/, '');
-    return `${base}${img.startsWith('/') ? '' : '/'}${img}`;
+    const normalizedPath = img.startsWith('/') ? img : `/${img}`;
+    const base = normalizedPath.startsWith('/api/')
+      ? environment.apiUrl.replace(/\/api\/?$/, '')
+      : environment.apiUrl.replace(/\/$/, '');
+    return `${base}${normalizedPath}`;
   });
 
   readonly displayName = computed<string>(() => {

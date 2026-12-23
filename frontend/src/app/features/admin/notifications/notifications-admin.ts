@@ -1,14 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { environment } from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NotificationService, NotificationType } from '../../../core/services/notification.service';
 import { OrgService } from '../../../core/services/org.service';
 import { UsersService } from '../../../core/services/users.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { HttpClient } from '@angular/common/http';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
-import { ModalComponent } from '../../../shared/components/ui/modal';
 
 type TargetType = 'ALL_SYSTEM' | 'ALL_ORG' | 'SPECIFIC_USER';
 
@@ -16,7 +13,7 @@ type TargetType = 'ALL_SYSTEM' | 'ALL_ORG' | 'SPECIFIC_USER';
   selector: 'app-notifications-admin',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent],
   templateUrl: './notifications-admin.html',
   styleUrls: ['./notifications-admin.css'],
 })
@@ -26,7 +23,6 @@ export class NotificationsAdminComponent implements OnInit {
   private usersService = inject(UsersService);
   private cdr = inject(ChangeDetectorRef);
   private toast = inject(ToastService);
-  private http = inject(HttpClient);
 
   organizations: any[] = [];
   allUsers: any[] = [];
@@ -34,12 +30,7 @@ export class NotificationsAdminComponent implements OnInit {
   history: any[] = [];
   isLoadingHistory = false;
 
-  readonly showAcademicApprovalsTab = false;
-  activeAdminTab = 'SEND'; // 'APPROVALS' | 'SEND' | 'HISTORY'
-
-  // Tab 1: Approvals Filters
-  proposalStatusFilter: 'ALL' | 'PENDING' | 'HANDLED' = 'ALL';
-  proposalSearch = '';
+  activeAdminTab: 'SEND' | 'HISTORY' = 'SEND';
 
   // Tab 3: History Filters & Pagination
   historyTypeFilter = 'ALL';
@@ -86,31 +77,7 @@ export class NotificationsAdminComponent implements OnInit {
     return pages;
   }
 
-  get proposalsHistory(): any[] {
-    const q = this.proposalSearch.trim().toLowerCase();
-    return this.history.filter((item) => {
-      if (!this.isRequestProposal(item)) return false;
-      if (!q) return true;
-      const parsed = this.parseRequestProposal(item);
-      const name = String(parsed?.name || item.title || '').toLowerCase();
-      const reason = String(parsed?.reason || '').toLowerCase();
-      return name.includes(q) || reason.includes(q);
-    });
-  }
-
-  getPendingProposalsCount(): number {
-    return this.history.filter(
-      (item) =>
-        this.isRequestProposal(item) && this.parseRequestProposal(item)?.status === 'PENDING',
-    ).length;
-  }
-
-  selectedFactor: any = null;
   notificationToDelete: any | null = null;
-  approvingItem: any | null = null;
-  rejectingItem: any | null = null;
-  rejectReason = '';
-  confirmDiscardReject = false;
 
   targetType: TargetType = 'ALL_SYSTEM';
   selectedOrgId: number | null = null;
@@ -372,90 +339,5 @@ export class NotificationsAdminComponent implements OnInit {
 
   isRequestProposal(item: any): boolean {
     return item.type === 'REQUEST';
-  }
-
-  parseRequestProposal(item: any): any {
-    try {
-      return JSON.parse(item.message);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  approveProposal(item: any) {
-    this.approvingItem = item;
-    this.cdr.markForCheck();
-  }
-
-  confirmApproveProposal() {
-    if (!this.approvingItem) return;
-    const item = this.approvingItem;
-    this.approvingItem = null;
-    this.toast.info('กำลังดำเนินการบันทึกข้อมูลและอนุมัติ...');
-    this.cdr.markForCheck();
-
-    this.http
-      .post(`${environment.apiUrl}/notifications/${item.id}/approve-academic`, {})
-      .subscribe({
-        next: () => {
-          this.toast.success('อนุมัติและบันทึกข้อมูลเรียบร้อยแล้ว');
-          this.loadHistory(true);
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.error(err);
-          this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการทำรายการอนุมัติ');
-          this.cdr.markForCheck();
-        },
-      });
-  }
-
-  openRejectModal(item: any) {
-    this.rejectingItem = item;
-    this.rejectReason = '';
-    this.cdr.markForCheck();
-  }
-
-  requestCloseRejectModal() {
-    if (this.rejectReason.trim()) {
-      this.confirmDiscardReject = true;
-      this.cdr.markForCheck();
-      return;
-    }
-    this.rejectingItem = null;
-    this.cdr.markForCheck();
-  }
-
-  confirmDiscardRejectChanges() {
-    this.confirmDiscardReject = false;
-    this.rejectingItem = null;
-    this.rejectReason = '';
-    this.cdr.markForCheck();
-  }
-
-  confirmRejectProposal() {
-    if (!this.rejectingItem || !this.rejectReason.trim()) {
-      this.toast.warning('กรุณาระบุเหตุผลการปฏิเสธ');
-      return;
-    }
-
-    this.http
-      .post(`${environment.apiUrl}/notifications/${this.rejectingItem.id}/reject-academic`, {
-        reason: this.rejectReason,
-      })
-      .subscribe({
-        next: () => {
-          this.toast.success('ปฏิเสธคำร้องข้อเสนอ และตอบกลับผู้ยื่นขอสำเร็จแล้ว');
-          this.rejectingItem = null;
-          this.rejectReason = '';
-          this.loadHistory(true);
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.error(err);
-          this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการทำรายการปฏิเสธ');
-          this.cdr.markForCheck();
-        },
-      });
   }
 }

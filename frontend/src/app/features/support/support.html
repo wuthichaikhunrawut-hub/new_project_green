@@ -274,34 +274,20 @@
       class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3 mt-4"
     >
       <div class="d-flex align-items-center gap-3">
-        <span class="fw-bold small text-slate-500">อัปเดตสถานะ:</span>
-        <button
-          class="btn btn-sm"
-          [ngClass]="
-            selectedTicket.status === 'Pending' ? 'btn-warning' : 'btn-outline-warning'
-          "
-          (click)="updateTicketStatus('Pending')"
-        >
-          รอตรวจสอบ
-        </button>
-        <button
-          class="btn btn-sm"
-          [ngClass]="
-            selectedTicket.status === 'In Progress' ? 'btn-info' : 'btn-outline-info'
-          "
-          (click)="updateTicketStatus('In Progress')"
-        >
-          กำลังดำเนินการ
-        </button>
-        <button
-          class="btn btn-sm"
-          [ngClass]="
-            selectedTicket.status === 'Resolved' ? 'btn-success' : 'btn-outline-success'
-          "
-          (click)="updateTicketStatus('Resolved')"
-        >
-          แก้ไขแล้ว
-        </button>
+        <span class="fw-bold small text-slate-500">สถานะเรื่อง:</span>
+        @if (selectedTicket.status === 'Resolved') {
+          <span class="badge bg-success px-3 py-2">
+            <i class="fa-solid fa-check-circle me-1"></i>แก้ไขแล้ว
+          </span>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-sm btn-success"
+            (click)="updateTicketStatus('Resolved')"
+          >
+            <i class="fa-solid fa-check me-1"></i>ทำเครื่องหมายว่าแก้ไขแล้ว
+          </button>
+        }
       </div>
     </div>
 

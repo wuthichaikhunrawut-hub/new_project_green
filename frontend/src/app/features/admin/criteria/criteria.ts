@@ -277,7 +277,7 @@ export class AdminCriteriaComponent implements OnInit {
             this.toast.success(
               'ส่งข้อเสนอแก้ไขเกณฑ์สำนักงานสีเขียวไปยังผู้ดูแลระบบเรียบร้อยแล้ว',
             );
-            this.closeModal();
+            this.selectedCriteria = null;
             this.isSaving = false;
             this.cdr.markForCheck();
           },

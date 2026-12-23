@@ -1,7 +1,8 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { BehaviorSubject, Observable, tap, catchError, of } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { User } from '../models/user.model';
 import { environment } from '../../../environments/environment';
 
@@ -18,12 +19,17 @@ export class AuthService {
   private apiUrl = `${environment.apiUrl}/auth`;
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   private platformId = inject(PLATFORM_ID);
+  readonly currentUser = toSignal(this.currentUserSubject.asObservable(), { initialValue: null });
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       const storedUser = localStorage.getItem('currentUser');
-      if (storedUser) {
-        this.currentUserSubject.next(JSON.parse(storedUser));
+      if (storedUser && storedUser !== 'undefined' && storedUser !== 'null') {
+        try {
+          this.currentUserSubject.next(JSON.parse(storedUser));
+        } catch {
+          localStorage.removeItem('currentUser');
+        }
       }
     }
   }
@@ -103,9 +109,11 @@ export class AuthService {
         ...response.user,
         organizationName: response.organization?.name || response.user?.username || '',
       };
-      localStorage.setItem('access_token', response.access_token);
-      localStorage.setItem('currentUser', JSON.stringify(enrichedUser));
-      localStorage.setItem('currentOrg', JSON.stringify(response.organization));
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem('access_token', response.access_token);
+        localStorage.setItem('currentUser', JSON.stringify(enrichedUser));
+        localStorage.setItem('currentOrg', JSON.stringify(response.organization));
+      }
       this.currentUserSubject.next(enrichedUser);
     }
   }
