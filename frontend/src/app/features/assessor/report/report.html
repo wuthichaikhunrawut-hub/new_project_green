@@ -92,7 +92,7 @@
           <!-- บล็อก 2: ผลคะแนนรวม -->
           <div class="blk-score">
             <span class="sc-label">ผลการประเมินรวม</span>
-            <div class="sc-num">{{ assessment.total_score | number: '1.1-1' }}</div>
+            <div class="sc-num">{{ assessment.total_score | number: '1.2-2' }}</div>
             <span class="sc-max">คะแนนจากเต็ม {{ totalWeight }}</span>
           </div>
         </div>
@@ -130,7 +130,7 @@
                 <tr class="row-total">
                   <td colspan="2" class="text-right">คะแนนรวมสะสมสุทธิ</td>
                   <td class="c-max">{{ totalWeight }}</td>
-                  <td class="c-score">{{ assessment.total_score | number: '1.1-1' }}</td>
+                  <td class="c-score">{{ assessment.total_score | number: '1.2-2' }}</td>
                 </tr>
               </tbody>
             </table>

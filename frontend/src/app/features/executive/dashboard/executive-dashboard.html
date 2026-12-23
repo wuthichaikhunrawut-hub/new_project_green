@@ -179,7 +179,7 @@
                 class="hover:bg-slate-50 transition-colors"
               >
                 <td class="py-3 px-4 text-teal-700 font-bold">ปี {{ item.assessmentYear }}</td>
-                <td class="py-3 px-4 font-bold">{{ item.totalScore }} คะแนน</td>
+                <td class="py-3 px-4 font-bold">{{ item.totalScore | number: '1.2-2' }} คะแนน</td>
                 <td class="py-3 px-4">
                   <span
                     class="impact-badge"
