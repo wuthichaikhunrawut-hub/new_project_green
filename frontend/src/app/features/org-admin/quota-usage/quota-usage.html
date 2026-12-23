@@ -93,7 +93,7 @@
                 >
                   <span>รอบถัดไป:</span>
                   <span class="fw-bold text-white">{{
-                    (subscription?.end_date | date: 'd MMM yyyy' : 'th') || 'ไม่จำกัด'
+                    (subscription?.end_date | date: 'd MMM yyyy' : '' : 'th') || 'ไม่จำกัด'
                   }}</span>
                 </div>
               </div>
