@@ -198,7 +198,7 @@
                   {{ certLevel(item.totalScore) }}
                 </div>
                 @if (item.totalScore > 0) {
-                  <div class="cert-score">{{ item.totalScore }} คะแนน</div>
+                  <div class="cert-score">{{ item.totalScore | number: '1.2-2' }} คะแนน</div>
                 }
                 @if (!item.totalScore) {
                   <div class="cert-score">ยังไม่มีคะแนน</div>
@@ -320,7 +320,9 @@
                     [ngClass]="
                       (certModalItem?.totalScore || 0) > 0 ? 'text-slate-800' : 'text-slate-400'
                     "
-                    >{{ certModalItem?.totalScore || '0' }}</span
+                    >{{
+                      certModalItem?.totalScore ? (certModalItem?.totalScore | number: '1.2-2') : '0'
+                    }}</span
                   >
                   <span class="text-sm text-slate-500">คะแนน</span>
                 </div>
