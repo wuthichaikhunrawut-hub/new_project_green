@@ -162,7 +162,7 @@
               <p class="text-slate-600">
                 เลขที่ใบรับรอง:
                 <strong class="text-slate-900">{{ certificate?.certificate_no || '-' }}</strong>
-                (หมดอายุ {{ certificate?.expired_at | date: 'd MMM yyyy' }})
+                (หมดอายุ {{ certificate?.expired_at | date: 'd MMM yyyy' : '+0700' }})
               </p>
             </div>
           </div>

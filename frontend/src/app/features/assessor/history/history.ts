@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
@@ -7,6 +7,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { AssessorAssignmentItem } from '../../../core/models/assessor.model';
 import { openPdfBlob } from '../../../core/utils/pdf-download';
+
+/** YYYY-MM-DD of an instant in Thai time (UTC+7, no DST), for an <input type="date">. */
+export function toThaiDateInput(value: string): string {
+  return formatDate(value, 'yyyy-MM-dd', 'en-US', '+0700');
+}
 
 @Component({
   selector: 'app-assessor-history',
@@ -257,11 +262,14 @@ export class AssessorHistoryComponent implements OnInit {
             this.uploadedFileName = parts[parts.length - 1];
           }
 
+          // The backend stores a picked day as 00:00 Asia/Bangkok (e.g. 2026-12-23 →
+          // 2026-12-22T17:00:00Z). toISOString() reads that back in UTC and showed the day
+          // before, so format it in Thai time for the <input type="date">.
           if (cert.issued_at) {
-            this.issuedAt = new Date(cert.issued_at).toISOString().split('T')[0];
+            this.issuedAt = toThaiDateInput(cert.issued_at);
           }
           if (cert.expired_at) {
-            this.expiredAt = new Date(cert.expired_at).toISOString().split('T')[0];
+            this.expiredAt = toThaiDateInput(cert.expired_at);
           }
           this.cdr.detectChanges();
         }
