@@ -183,11 +183,7 @@
                 <td class="py-3 px-4">
                   <span
                     class="impact-badge"
-                    [ngClass]="{
-                      low: item.certifiedLevel === 'GOLD' || item.certifiedLevel === 'ดีเยี่ยม',
-                      medium: item.certifiedLevel === 'SILVER' || item.certifiedLevel === 'ดีมาก',
-                      high: item.certifiedLevel === 'BRONZE' || item.certifiedLevel === 'ดี',
-                    }"
+                    [ngClass]="levelBadgeClass(item.certifiedLevel)"
                   >
                     {{ item.certifiedLevel }}
                   </span>

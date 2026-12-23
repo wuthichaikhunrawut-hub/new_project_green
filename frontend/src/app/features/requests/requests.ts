@@ -10,6 +10,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { Assessment, AssessmentStatus } from '../../core/models/assessment.model';
 import { ThaiDatePipe } from '../../shared/pipes/thai-date-pipe';
 import { ModalComponent } from '../../shared/components/ui/modal';
+import { certLevelKey } from '../../core/utils/cert-level';
 
 @Component({
   selector: 'app-requests',
@@ -154,6 +155,21 @@ export class RequestsComponent implements OnInit, OnDestroy {
         : true;
       return matchStatus && matchSearch;
     });
+  }
+
+  /** One colour per level. The old inline check matched "ทอง"/"G" for gold, so a Bronze level
+   * ("ระดับ ทองแดง (Bronze)") took both the gold and the bronze colour. */
+  medalColour(level: string | null | undefined): string {
+    switch (certLevelKey(level)) {
+      case 'GOLD':
+        return 'text-warning';
+      case 'SILVER':
+        return 'text-secondary';
+      case 'BRONZE':
+        return 'text-danger';
+      default:
+        return '';
+    }
   }
 
   getStatusBadgeClass(status: string): string {

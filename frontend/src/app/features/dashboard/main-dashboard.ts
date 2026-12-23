@@ -23,6 +23,7 @@ import { InsightsService } from '../../core/services/insights.service';
 import { ScoreIndicatorInput } from '../../core/services/audit-score.service';
 import { UserSubscriptionsService } from '../../core/services/user-subscriptions.service';
 import { environment } from '../../../environments/environment';
+import { certLevelKey } from '../../core/utils/cert-level';
 import { AppIconComponent } from '../../shared/components/ui/icon/icon';
 
 @Component({
@@ -298,15 +299,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         // Find the latest APPROVED assessment
         const approved = list.find((r) => r.status === 'APPROVED');
         if (approved) {
-          // Parse certified level safely (handling values like '🥇 ทอง (Gold)', '🥈 เงิน (Silver)', '🥉 ทองแดง (Bronze)')
-          const rawLevel = approved.certified_level ? approved.certified_level.toUpperCase() : '';
-
-          if (rawLevel.includes('GOLD') || rawLevel.includes('ทอง')) {
-            this.certifiedLevel = 'GOLD';
-          } else if (rawLevel.includes('SILVER') || rawLevel.includes('เงิน')) {
-            this.certifiedLevel = 'SILVER';
-          } else if (rawLevel.includes('BRONZE') || rawLevel.includes('ทองแดง')) {
-            this.certifiedLevel = 'BRONZE';
+          // certLevelKey checks "ทองแดง" before "ทอง" — the old inline check here showed every
+          // Bronze certificate as Gold.
+          const levelKey = certLevelKey(approved.certified_level);
+          if (levelKey !== 'NONE') {
+            this.certifiedLevel = levelKey;
           } else {
             // Robust score fallback if certifiedLevel is missing or unrecognized in DB
             const score = approved.total_score || 0;

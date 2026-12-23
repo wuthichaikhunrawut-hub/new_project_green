@@ -102,7 +102,7 @@
                   </td>
                   <td class="px-4 py-3 text-center">
                     <div>
-                      @switch (org.current_green_status) {
+                      @switch (certLevelKey(org.current_green_status)) {
                         @case ('GOLD') {
                           <span
                             class="badge rounded-pill bg-warning text-dark border border-warning shadow-sm px-3"

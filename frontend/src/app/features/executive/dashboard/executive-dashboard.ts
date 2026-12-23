@@ -14,6 +14,7 @@ import { catchError, of, timeout } from 'rxjs';
 import { ExecutiveService } from '../services/executive.service';
 import { InsightsService } from '../../../core/services/insights.service';
 import { ExecutiveDashboardResponse } from '../models/executive.model';
+import { certLevelKey } from '../../../core/utils/cert-level';
 
 @Component({
   selector: 'app-executive-dashboard',
@@ -62,6 +63,21 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     this.spark1?.destroy();
     this.spark2?.destroy();
     this.spark3?.destroy();
+  }
+
+  /** The backend sends certifiedLevel as stored ("ระดับ ทอง (Gold)"); the old exact match on
+   * 'GOLD'/'SILVER'/'BRONZE' never matched it, so no row ever got a level colour. */
+  levelBadgeClass(level: string | null | undefined): string {
+    switch (certLevelKey(level)) {
+      case 'GOLD':
+        return 'low';
+      case 'SILVER':
+        return 'medium';
+      case 'BRONZE':
+        return 'high';
+      default:
+        return '';
+    }
   }
 
   get latestDataYear(): number {
