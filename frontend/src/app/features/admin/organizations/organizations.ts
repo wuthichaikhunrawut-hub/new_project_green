@@ -7,6 +7,7 @@ import { OrgService } from '../../../core/services/org.service';
 import { Organization, OrgType } from '../../../core/models/organization.model';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { ModalComponent } from '../../../shared/components/ui/modal';
+import { certLevelKey } from '../../../core/utils/cert-level';
 
 @Component({
   selector: 'app-admin-organizations',
@@ -19,6 +20,10 @@ export class AdminOrganizationsComponent implements OnInit {
   toast = inject(ToastService);
 
   private orgService = inject(OrgService);
+
+  /** current_green_status is upper case when a system admin sets it here but lower case when
+   * chosen at registration, so the template switches on the normalized key. */
+  readonly certLevelKey = certLevelKey;
 
   organizations = signal<Organization[]>([]);
   isLoading = signal(true);

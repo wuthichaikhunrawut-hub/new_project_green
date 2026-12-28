@@ -13,6 +13,36 @@ import { RouterModule } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
+export interface AiQuotaDisplay {
+  unlimited: boolean;
+  /** Share of the ring to fill; always 0 when unlimited — there is no limit to be a share of. */
+  percent: number;
+  /** Big number in the middle of the ring. */
+  value: string;
+  /** Small caption above it. */
+  caption: string;
+}
+
+/** What the AI-scan ring shows.
+ *
+ * The backend (SubscriptionsService.getQuotaLimit) sends limit = 0 when no quota is set for the
+ * plan and treats 0 and >= 999999 as unlimited (`allowed = limit == 0 || limit >= 999999 || ...`);
+ * the quota table on this page uses the same rule. The old `limit || 50` turned that 0 into a
+ * made-up limit of 50 ("17 / 50"). null/undefined are treated as unlimited too. */
+export function aiQuotaDisplay(used: unknown, limit: unknown): AiQuotaDisplay {
+  const usedCount = Number(used ?? 0) || 0;
+  const limitNum = limit === null || limit === undefined ? null : Number(limit);
+  if (limitNum === null || !Number.isFinite(limitNum) || limitNum === 0 || limitNum >= 999999) {
+    return { unlimited: true, percent: 0, value: 'ไม่จำกัด', caption: `ใช้ไป ${usedCount} ครั้ง` };
+  }
+  return {
+    unlimited: false,
+    percent: Math.min(Math.round((usedCount / limitNum) * 100), 100),
+    value: `${usedCount} / ${limitNum}`,
+    caption: 'โควตาสแกนบิล AI',
+  };
+}
+
 @Component({
   selector: 'app-quota-usage',
   standalone: true,
@@ -85,23 +115,18 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
 
       const aiQuota = this.logs.find((q) => q.feature_code?.toUpperCase() === 'AI_SCAN');
       if (aiQuota) {
-        const used = aiQuota.used || 0;
-        const rawLimit = Number(aiQuota.limit ?? 0);
-        const isUnlimited = rawLimit === 0 || rawLimit >= 999999;
-        const percent = isUnlimited ? 0 : Math.min(Math.round((used / rawLimit) * 100), 100);
-
-        this.renderAiChart(ApexCharts, percent, used, isUnlimited ? 0 : rawLimit);
+        this.renderAiChart(ApexCharts, aiQuotaDisplay(aiQuota.used, aiQuota.limit));
       }
 
       this.renderBarChart(ApexCharts);
     });
   }
 
-  private renderAiChart(ApexCharts: any, percent: number, used: number, limit: number) {
+  private renderAiChart(ApexCharts: any, ai: AiQuotaDisplay) {
     if (this.aiChart) this.aiChart.destroy();
 
     const options = {
-      series: [percent],
+      series: [ai.percent],
       chart: {
         type: 'radialBar',
         height: 280,
@@ -146,7 +171,7 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
               fontFamily: 'Outfit, Inter, sans-serif',
             },
             value: {
-              formatter: () => `${used} / ${limit}`,
+              formatter: () => ai.value,
               color: '#0f172a',
               fontSize: '22px',
               fontWeight: '900',
@@ -173,7 +198,7 @@ export class QuotaUsageComponent implements OnInit, OnDestroy {
       stroke: {
         dashArray: 4,
       },
-      labels: ['โควตาสแกนบิล AI'],
+      labels: [ai.caption],
     };
 
     const element = document.querySelector('#aiRadialChart');

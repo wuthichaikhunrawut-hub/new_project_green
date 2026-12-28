@@ -216,17 +216,7 @@
                       <span class="badge bg-light text-dark border">
                         <i
                           class="fa-solid fa-medal me-1"
-                          [ngClass]="{
-                            'text-warning':
-                              req.certified_level.includes('ทอง') ||
-                              req.certified_level.includes('G'),
-                            'text-secondary':
-                              req.certified_level.includes('เงิน') ||
-                              req.certified_level.includes('S'),
-                            'text-danger':
-                              req.certified_level.includes('ทองแดง') ||
-                              req.certified_level.includes('B'),
-                          }"
+                          [ngClass]="medalColour(req.certified_level)"
                         >
                         </i>
                         {{ req.certified_level }}

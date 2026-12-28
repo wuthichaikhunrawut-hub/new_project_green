@@ -181,15 +181,11 @@
                 <td class="py-3 px-4 text-teal-700 font-bold">
                   ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }}
                 </td>
-                <td class="py-3 px-4 font-bold">{{ item.totalScore }} คะแนน</td>
+                <td class="py-3 px-4 font-bold">{{ item.totalScore | number: '1.2-2' }} คะแนน</td>
                 <td class="py-3 px-4">
                   <span
                     class="impact-badge"
-                    [ngClass]="{
-                      low: item.certifiedLevel === 'GOLD' || item.certifiedLevel === 'ดีเยี่ยม',
-                      medium: item.certifiedLevel === 'SILVER' || item.certifiedLevel === 'ดีมาก',
-                      high: item.certifiedLevel === 'BRONZE' || item.certifiedLevel === 'ดี',
-                    }"
+                    [ngClass]="levelBadgeClass(item.certifiedLevel)"
                   >
                     {{ getCertLevelLabel(item.certifiedLevel) }}
                   </span>
