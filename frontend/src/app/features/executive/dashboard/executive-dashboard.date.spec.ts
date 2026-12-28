@@ -65,9 +65,9 @@ describe('ExecutiveDashboardComponent approved table dates', () => {
         Array.from(r.querySelectorAll('td')).map((td) => td.textContent?.trim() ?? ''),
       );
       expect(rows).toHaveLength(2);
-      expect(rows[0][4]).toBe('23 ธันวาคม 2026'); // 05:00Z is the 23rd in any zone from UTC-5 to UTC+18
+      expect(rows[0][4]).toBe('23 ธ.ค. 2569'); // formatted in Asia/Bangkok Buddhist Era via thaiDate
       expect(rows[0][5]).toContain('ดาวน์โหลด PDF');
-      expect(rows[1][4]).toBe('15 มิถุนายน 2025');
+      expect(rows[1][4]).toBe('15 มิ.ย. 2568');
       expect(rows[1][5]).toContain('ไม่มีเอกสารอัปโหลด');
     } finally {
       vi.useRealTimers();

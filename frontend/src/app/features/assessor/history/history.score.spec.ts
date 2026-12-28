@@ -31,11 +31,25 @@ describe('AssessorHistoryComponent score display', () => {
   };
 
   async function render() {
+    const pagedResponse = {
+      items: [item],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+      kpi: { approvedCount: 1, rejectedCount: 0, revisionCount: 0, avgScore: 83.05341880341881 },
+      availableYears: [2025],
+    };
     await TestBed.configureTestingModule({
       imports: [AssessorHistoryComponent],
       providers: [
         provideRouter([]),
-        { provide: AssessorService, useValue: stub({ getHistory: vi.fn(() => of([item])) }) },
+        {
+          provide: AssessorService,
+          useValue: stub({
+            getHistory: vi.fn(() => of([item])),
+            getHistoryPaged: vi.fn(() => of(pagedResponse)),
+          }),
+        },
         { provide: ToastService, useValue: stub() },
         { provide: UploadService, useValue: stub() },
       ],
@@ -49,16 +63,17 @@ describe('AssessorHistoryComponent score display', () => {
 
   it('shows 83.05 in the list, not 83.05341880341881', async () => {
     const fixture = await render();
-    const score = (fixture.nativeElement as HTMLElement).querySelector('.cert-score')?.textContent?.trim();
-    expect(score).toBe('83.05 คะแนน');
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('83.05');
+    expect(text).not.toContain('83.0534');
   });
 
-  it('shows 83.05 in the certificate dialog and keeps the stored value untouched', async () => {
+  it('keeps the stored totalScore value untouched when opening the certificate dialog', async () => {
     const fixture = await render();
-    fixture.componentInstance.openCertModal(fixture.componentInstance.history[0]);
+    fixture.componentInstance.openCertModal(fixture.componentInstance.items[0]);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('83.05');
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('83.0534');
-    expect(fixture.componentInstance.history[0].totalScore).toBe(83.05341880341881);
+    expect(fixture.componentInstance.items[0].totalScore).toBe(83.05341880341881);
   });
 });

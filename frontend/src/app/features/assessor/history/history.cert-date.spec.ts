@@ -52,7 +52,7 @@ describe('AssessorHistoryComponent certificate dialog dates', () => {
       ],
     }).compileComponents();
     const component = TestBed.createComponent(AssessorHistoryComponent).componentInstance;
-    component.openCertModal({ id: 3 } as never);
+    component.openCertModal({ id: 3, status: 'APPROVED' } as never);
     expect(component.certNo).toBe('GO-3');
     expect(component.issuedAt).toBe('2026-12-23');
     expect(component.expiredAt).toBe('2029-12-22');
