@@ -1,4 +1,5 @@
 import { ToastService } from '../../../core/services/toast.service';
+import { buildCsvRow } from '../../../core/utils/csv-export';
 import { environment } from '../../../../environments/environment';
 import { ChangeDetectionStrategy,
   Component,
@@ -174,20 +175,17 @@ export class AdminCriteriaComponent implements OnInit {
       return;
     }
     const headers = ['หมวดหมู่', 'รหัสข้อ', 'ชื่อเกณฑ์', 'คำอธิบาย', 'คะแนนเต็ม', 'เวอร์ชัน (ปี)'];
-    const escapeCsv = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = visibleItems.map((c) =>
-      [
+      buildCsvRow([
         c.category_number,
         c.criteria_code,
         c.criteria_name,
         c.description || '',
         c.max_score,
         c.year_version || '',
-      ]
-        .map(escapeCsv)
-        .join(','),
+      ]),
     );
-    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const csv = '\uFEFF' + [buildCsvRow(headers), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

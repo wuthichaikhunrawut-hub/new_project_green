@@ -874,9 +874,20 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
     return `${(size / (1024 * 1024)).toFixed(2)} MB`;
   }
 
+  private isSafePreviewUrl(url: string): boolean {
+    const trimmed = (url || '').trim();
+    if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) return false;
+    const lower = trimmed.toLowerCase();
+    return (
+      lower.startsWith('https://') ||
+      lower.startsWith('http://') ||
+      (trimmed.startsWith('/api/uploads/') && !trimmed.startsWith('//'))
+    );
+  }
+
   openPreview(f: any): void {
     const url = this.getFileUrl(f);
-    if (!url || url === '#') return;
+    if (!url || url === '#' || !this.isSafePreviewUrl(url)) return;
     const type = this.getFileTypeLabel(f).toLowerCase();
     const lowerUrl = url.toLowerCase();
     if (type.includes('pdf') || lowerUrl.includes('.pdf')) {

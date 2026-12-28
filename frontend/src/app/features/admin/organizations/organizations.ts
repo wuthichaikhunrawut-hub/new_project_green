@@ -1,6 +1,7 @@
 import { ToastService } from '../../../core/services/toast.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { buildCsvRow } from '../../../core/utils/csv-export';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { OrgService } from '../../../core/services/org.service';
@@ -299,19 +300,19 @@ export class AdminOrganizationsComponent implements OnInit {
     }
 
     const headers = ['Name', 'Tax ID', 'Industry', 'Employees', 'Reduction Target (%)', 'Status'];
-    const csvRows = [];
-    csvRows.push(headers.join(','));
+    const csvRows = [buildCsvRow(headers)];
 
     for (const org of dataToExport) {
-      const row = [
-        `"${org.name}"`,
-        `"${org.tax_id || '-'}"`,
-        `"${org.industry_type || '-'}"`,
-        `"${org.number_of_employees}"`,
-        `"${org.target_reduction_percent || 0}"`,
-        `"${org.is_active ? 'Active' : 'Suspended'}"`,
-      ];
-      csvRows.push(row.join(','));
+      csvRows.push(
+        buildCsvRow([
+          org.name,
+          org.tax_id || '-',
+          org.industry_type || '-',
+          org.number_of_employees,
+          org.target_reduction_percent || 0,
+          org.is_active ? 'Active' : 'Suspended',
+        ]),
+      );
     }
 
     const csvString = '\uFEFF' + csvRows.join('\r\n');

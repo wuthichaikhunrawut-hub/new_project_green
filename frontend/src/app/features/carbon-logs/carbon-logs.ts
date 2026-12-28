@@ -1,4 +1,5 @@
 import { ToastService } from '../../core/services/toast.service';
+import { buildCsvRow } from '../../core/utils/csv-export';
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -305,11 +306,7 @@ export class CarbonLogsComponent implements OnInit {
     ]);
 
     const csvContent =
-      '\uFEFF' +
-      [
-        headers.map((h) => `"${h.toString().replace(/"/g, '""')}"`).join(','),
-        ...rows.map((r) => r.map((c) => `"${(c ?? '').toString().replace(/"/g, '""')}"`).join(',')),
-      ].join('\r\n');
+      '\uFEFF' + [buildCsvRow(headers), ...rows.map((r) => buildCsvRow(r))].join('\r\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

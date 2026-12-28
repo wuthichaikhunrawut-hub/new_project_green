@@ -1,6 +1,7 @@
 import { ToastService } from '../../../core/services/toast.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { buildCsvRow } from '../../../core/utils/csv-export';
 import { FormsModule } from '@angular/forms';
 import { UsersService, Role } from '../../../core/services/users.service';
 import { User } from '../../../core/models/user.model';
@@ -615,23 +616,23 @@ export class AdminUsersComponent implements OnInit {
       'สถานะ',
       'วันที่ลงทะเบียน',
     ];
-    const csvRows = [];
-    csvRows.push(headers.join(','));
+    const csvRows = [buildCsvRow(headers)];
 
     for (const user of dataToExport) {
       const fullName =
         `${user.user_profile?.first_name || ''} ${user.user_profile?.last_name || ''}`.trim() ||
         '-';
-      const row = [
-        `"${user.email}"`,
-        `"${fullName}"`,
-        `"${user.user_profile?.phone || '-'}"`,
-        `"${user.organization?.name || '-'}"`,
-        `"${this.getRoleLabel(user.role)}"`,
-        `"${this.getStatusLabel(user.is_active)}"`,
-        `"${user.created_at}"`,
-      ];
-      csvRows.push(row.join(','));
+      csvRows.push(
+        buildCsvRow([
+          user.email,
+          fullName,
+          user.user_profile?.phone || '-',
+          user.organization?.name || '-',
+          this.getRoleLabel(user.role),
+          this.getStatusLabel(user.is_active),
+          user.created_at,
+        ]),
+      );
     }
 
     const csvString = '\uFEFF' + csvRows.join('\n');

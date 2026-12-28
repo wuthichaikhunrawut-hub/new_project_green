@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { buildCsvRow } from '../../core/utils/csv-export';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
@@ -175,9 +176,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         `${this.criteriaCompletedCount}/${this.criteriaTotalCount} ข้อ`,
       ],
     ];
-    const csv =
-      '\uFEFF' +
-      rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const csv = '\uFEFF' + rows.map((r) => buildCsvRow(r)).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

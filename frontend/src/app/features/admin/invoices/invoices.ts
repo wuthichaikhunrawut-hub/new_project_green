@@ -6,6 +6,7 @@ import {
   Invoice,
 } from '../../../core/services/subscriptions-admin.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { buildCsvRow } from '../../../core/utils/csv-export';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 
 @Component({
@@ -188,11 +189,7 @@ export class AdminInvoicesComponent implements OnInit {
     ]);
 
     const csvContent =
-      '\uFEFF' +
-      [
-        headers.map((h) => `"${h.toString().replace(/"/g, '""')}"`).join(','),
-        ...rows.map((r) => r.map((c) => `"${(c ?? '').toString().replace(/"/g, '""')}"`).join(',')),
-      ].join('\r\n');
+      '\uFEFF' + [buildCsvRow(headers), ...rows.map((r) => buildCsvRow(r))].join('\r\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

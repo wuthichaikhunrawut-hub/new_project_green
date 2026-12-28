@@ -657,6 +657,13 @@ export class SubscriptionComponent implements OnInit {
     const bahtText = this.toThaiBahtText(this.invoiceGrandTotal);
     const qrUrl = this.promptPayQrUrl;
 
+    const safeBankAccountName = escapeHtml(this.bankAccountName);
+    const safeBankName = escapeHtml(this.bankName);
+    const safeBankAccountNo = escapeHtml(this.bankAccountNo);
+    const safePromptPayId = escapeHtml(this.promptPayId);
+    const safeQrUrl =
+      typeof qrUrl === 'string' && qrUrl.startsWith('data:image/png;base64,') ? qrUrl : '';
+
     const html = `<!DOCTYPE html>
 <html lang="th">
 <head>
@@ -722,11 +729,11 @@ export class SubscriptionComponent implements OnInit {
     <!-- Formal Thai Header -->
     <div class="top-bar">
       <div>
-        <div class="issuer-name">${this.bankAccountName} (สำนักงานใหญ่)</div>
+        <div class="issuer-name">${safeBankAccountName} (สำนักงานใหญ่)</div>
         <div class="issuer-en">GREENSYNC PLATFORM CO., LTD. (HEAD OFFICE)</div>
         <div class="issuer-addr">
           39 หมู่ 1 ต.คลองหก อ.คลองหลวง จ.ปทุมธานี 12110<br/>
-          เลขประจำตัวผู้เสียภาษีอากร: <strong>${this.promptPayId}</strong> | โทร: 02-549-4000 | อีเมล: billing&#64;greensync.th
+          เลขประจำตัวผู้เสียภาษีอากร: <strong>${safePromptPayId}</strong> | โทร: 02-549-4000 | อีเมล: billing&#64;greensync.th
         </div>
       </div>
       <div class="doc-box">
@@ -816,18 +823,18 @@ export class SubscriptionComponent implements OnInit {
       <div class="pay-grid">
         <div>
           <strong>โอนเงินเข้าบัญชีธนาคาร</strong><br/>
-          ธนาคาร: ${this.bankName}<br/>
-          เลขที่บัญชี: <strong>${this.bankAccountNo}</strong><br/>
-          ชื่อบัญชี: ${this.bankAccountName}
+          ธนาคาร: ${safeBankName}<br/>
+          เลขที่บัญชี: <strong>${safeBankAccountNo}</strong><br/>
+          ชื่อบัญชี: ${safeBankAccountName}
         </div>
         <div>
           <strong>พร้อมเพย์นิติบุคคล</strong><br/>
-          รหัสพร้อมเพย์: <strong>${this.promptPayId}</strong><br/>
+          รหัสพร้อมเพย์: <strong>${safePromptPayId}</strong><br/>
           อ้างอิงเอกสาร: <strong>${invoiceNo}</strong><br/>
           ยอดชำระสุทธิ: <strong>${num(this.invoiceGrandTotal)} บาท</strong>
         </div>
         <div class="qr-wrap">
-          <img src="${qrUrl}" alt="PromptPay QR" />
+          <img src="${safeQrUrl}" alt="PromptPay QR" />
           <div class="qr-cap">สแกนจ่าย PromptPay</div>
         </div>
       </div>
@@ -851,7 +858,7 @@ export class SubscriptionComponent implements OnInit {
         <div class="sign-date">วันที่ ........... / ........... / ...............</div>
       </div>
       <div class="sign-box">
-        <div style="font-weight:600;">ในนาม ${this.bankAccountName}</div>
+        <div style="font-weight:600;">ในนาม ${safeBankAccountName}</div>
         <div class="sign-space"></div>
         <div>ผู้วางบิล / ผู้มีอำนาจลงนาม</div>
         <div class="sign-date">วันที่ ${fmt(today)}</div>

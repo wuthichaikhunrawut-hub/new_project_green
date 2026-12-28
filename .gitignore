@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local SQL backups (Low #5)
+database/*backup*.sql
+
 # Java / Quarkus / Maven
 target/
 backend/target/
