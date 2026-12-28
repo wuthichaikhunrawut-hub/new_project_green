@@ -380,9 +380,12 @@ export class AssessorRegisterComponent implements OnInit, OnDestroy {
           console.error('Qualification file upload/link failed after registration', uploadErr);
         } finally {
           this.isUploading = false;
+          // Clear the short-lived onboarding token now that qualification upload is finished;
+          // assessor accounts remain pending until verified by a System Admin.
+          this.authService.logout();
         }
 
-        this.router.navigate(['/assessor/dashboard']);
+        this.router.navigate(['/login'], { queryParams: { pendingAssessor: 'true' } });
       }
     } catch (error: any) {
       this.errorMessage = error.error?.message || 'เกิดข้อผิดพลาดในการลงทะเบียน';
