@@ -82,6 +82,23 @@
   --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
+  /* Layout & Floating Action Button Clearance */
+  --fab-clearance: 7rem;
+
+  /* Certification Level Tokens */
+  --cert-gold-bg: #fef3c7;
+  --cert-gold-text: #92400e;
+  --cert-gold-border: #fcd34d;
+  --cert-gold-dot: #d97706;
+  --cert-silver-bg: #e2e8f0;
+  --cert-silver-text: #1e293b;
+  --cert-silver-border: #94a3b8;
+  --cert-silver-dot: #475569;
+  --cert-bronze-bg: #ffedd5;
+  --cert-bronze-text: #9a3412;
+  --cert-bronze-border: #fdba74;
+  --cert-bronze-dot: #c2410c;
+
   /* Legacy / Compatibility Token Aliases (merged from design-tokens.scss) */
   --brand-green: var(--color-primary);
   --brand-green-dark: var(--color-primary-hover);

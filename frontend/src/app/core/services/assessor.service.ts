@@ -1,5 +1,5 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -8,7 +8,9 @@ import {
   ApproveAssessmentPayload,
   AssessorAssessment,
   AssessorAssignmentItem,
+  AssessorAssignmentsPagedResponse,
   AssessorDashboardResponse,
+  AssessorHistoryPagedResponse,
   OrgCarbonSummary,
   RequestRevisionPayload,
   SaveEvidenceReviewPayload,
@@ -56,9 +58,80 @@ export class AssessorService {
     });
   }
 
+  getAssignmentsPaged(query: {
+    search?: string;
+    status?: string;
+    year?: string | number;
+    urgent?: boolean;
+    sort?: string;
+    page?: number;
+    pageSize?: number;
+  }): Observable<AssessorAssignmentsPagedResponse> {
+    let params = new HttpParams();
+    if (query.search) params = params.set('search', query.search);
+    if (query.status) params = params.set('status', query.status);
+    if (query.year !== undefined && query.year !== null && String(query.year) !== '') {
+      params = params.set('year', String(query.year));
+    }
+    if (query.urgent) params = params.set('urgent', 'true');
+    if (query.sort) params = params.set('sort', query.sort);
+    if (query.page) params = params.set('page', String(query.page));
+    if (query.pageSize) params = params.set('pageSize', String(query.pageSize));
+
+    return this.http.get<AssessorAssignmentsPagedResponse>(`${this.apiUrl}/assignments/paged`, {
+      headers: this.getHeaders(),
+      params,
+    });
+  }
+
   getHistory(): Observable<AssessorAssignmentItem[]> {
     return this.http.get<AssessorAssignmentItem[]>(`${this.apiUrl}/history`, {
       headers: this.getHeaders(),
+    });
+  }
+
+  getHistoryPaged(query: {
+    search?: string;
+    status?: string;
+    year?: string | number;
+    sort?: string;
+    page?: number;
+    pageSize?: number;
+  }): Observable<AssessorHistoryPagedResponse> {
+    let params = new HttpParams();
+    if (query.search) params = params.set('search', query.search);
+    if (query.status) params = params.set('status', query.status);
+    if (query.year !== undefined && query.year !== null && String(query.year) !== '') {
+      params = params.set('year', String(query.year));
+    }
+    if (query.sort) params = params.set('sort', query.sort);
+    if (query.page) params = params.set('page', String(query.page));
+    if (query.pageSize) params = params.set('pageSize', String(query.pageSize));
+
+    return this.http.get<AssessorHistoryPagedResponse>(`${this.apiUrl}/history/paged`, {
+      headers: this.getHeaders(),
+      params,
+    });
+  }
+
+  exportHistoryCsv(query: {
+    search?: string;
+    status?: string;
+    year?: string | number;
+    sort?: string;
+  }): Observable<Blob> {
+    let params = new HttpParams();
+    if (query.search) params = params.set('search', query.search);
+    if (query.status) params = params.set('status', query.status);
+    if (query.year !== undefined && query.year !== null && String(query.year) !== '') {
+      params = params.set('year', String(query.year));
+    }
+    if (query.sort) params = params.set('sort', query.sort);
+
+    return this.http.get(`${this.apiUrl}/history/export-csv`, {
+      headers: this.getHeaders(),
+      params,
+      responseType: 'blob',
     });
   }
 

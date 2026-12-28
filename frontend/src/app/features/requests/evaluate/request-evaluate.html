@@ -1,533 +1,981 @@
-<div class="evaluate-wrapper animate-in" [class.loading]="isLoading">
-  <!-- ═══ CONFIRM DIALOG ═══ -->
-  @if (showConfirm) {
-    <div class="confirm-overlay" (click)="onConfirmCancel()">
-      <div class="confirm-dialog" (click)="$event.stopPropagation()">
-        <div
-          class="confirm-icon"
-          [class.icon-approve]="confirmAction === 'APPROVED'"
-          [class.icon-reject]="confirmAction === 'REJECTED'"
-          [class.icon-revision]="confirmAction === 'REVISION_REQUESTED'"
-        >
-          <i
-            class="fa-solid"
-            [class.fa-check]="confirmAction === 'APPROVED'"
-            [class.fa-xmark]="confirmAction === 'REJECTED'"
-            [class.fa-rotate-left]="confirmAction === 'REVISION_REQUESTED'"
-          ></i>
+<div class="ws-root">
+  <!-- ═══ STICKY TOP HEADER (Request Status vs Assessment Status) ═══ -->
+  <header class="ws-header">
+    <div class="ws-header-left">
+      <button type="button" class="ws-icon-btn" (click)="goBack()" title="กลับหน้ารายการ">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      </button>
+
+      <div class="ws-title-block">
+        <div class="ws-title-row">
+          <h1 class="ws-org-name">
+            {{ request?.organization?.name || 'กำลังโหลดข้อมูลองค์กร...' }}
+          </h1>
+          @if (!isLoading && request) {
+            <span class="ws-status-pill" [class]="unifiedStatusBadge.cssClass">
+              {{ unifiedStatusBadge.label }}
+            </span>
+          }
         </div>
-        <h5 class="confirm-title">{{ confirmTitle }}</h5>
-        <p class="confirm-msg">{{ confirmMsg }}</p>
-        <div class="confirm-actions">
-          <button class="btn-cancel" (click)="onConfirmCancel()">ยกเลิก</button>
-          <button
-            class="btn-confirm"
-            [class.btn-confirm-approve]="confirmAction === 'APPROVED'"
-            [class.btn-confirm-reject]="confirmAction === 'REJECTED'"
-            [class.btn-confirm-revision]="confirmAction === 'REVISION_REQUESTED'"
-            (click)="onConfirmOk()"
+        <div class="ws-meta-row">
+          <span>ปีประเมิน พ.ศ. {{ formatYearBE(request?.assessment_year) }}</span>
+          @if (!isLoading && request) {
+            <span>·</span>
+            <span>ตรวจแล้ว <strong>{{ scoredCount }} / {{ totalCount }}</strong> ข้อ</span>
+            @if (unscoredCount > 0) {
+              <span>·</span>
+              <span>คงเหลือ <strong>{{ unscoredCount }}</strong> ข้อ</span>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (!isLoading && request) {
+      <div class="ws-header-right">
+        @let levelBadge = headerLevelBadge;
+        <div class="ws-score-summary-chip" title="คะแนนรวมถ่วงน้ำหนักปัจจุบัน">
+          <span class="ws-score-summary-val">{{ calculateTotalAssessorScore() }}<small>/100</small></span>
+          <span
+            class="ws-score-summary-level"
+            [style.background]="levelBadge.bg"
+            [style.color]="levelBadge.color"
           >
-            ยืนยัน
+            {{ levelBadge.label }}
+          </span>
+        </div>
+
+        <div class="ws-progress-wrap">
+          <div class="ws-progress-labels">
+            <span>ความคืบหน้า</span>
+            <strong>{{ progressPercent }}%</strong>
+          </div>
+          <progress class="ws-progress-native" [value]="progressPercent" max="100"></progress>
+        </div>
+
+        <!-- Mobile / Tablet Drawer Toggles -->
+        <button
+          type="button"
+          class="ws-btn-outline ws-mobile-toggle"
+          (click)="mobileLeftOpen = !mobileLeftOpen; mobileRightOpen = false"
+          title="เปิดรายการเกณฑ์"
+        >
+          <i class="fa-solid fa-list" aria-hidden="true"></i>
+          <span>เกณฑ์</span>
+        </button>
+        <button
+          type="button"
+          class="ws-btn-outline ws-tablet-toggle"
+          (click)="mobileRightOpen = !mobileRightOpen; mobileLeftOpen = false"
+          title="เปิดแผงหลักฐาน"
+        >
+          <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+          <span>หลักฐาน</span>
+        </button>
+
+        @if (canEdit) {
+          <button
+            type="button"
+            class="ws-btn-primary"
+            [disabled]="!canOpenDecisionModal"
+            [title]="
+              unscoredCount > 0
+                ? 'กรุณาตรวจให้คะแนนครบทุกข้อก่อน (เหลือ ' + unscoredCount + ' ข้อ)'
+                : 'ตรวจสอบความครบถ้วนและสรุปผลการประเมิน'
+            "
+            (click)="openDecisionModal()"
+          >
+            <span>สรุปผลการประเมิน</span>
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  <!-- ═══ LOADING / ERROR STATES ═══ -->
+  @if (isLoading) {
+    <div class="ws-state-box">
+      <div class="ws-spinner"></div>
+      <p>กำลังโหลดข้อมูลคำขอรับรอง...</p>
+    </div>
+  } @else if (loadError || !request) {
+    <div class="ws-state-box">
+      <i class="fa-solid fa-triangle-exclamation ws-error-icon" aria-hidden="true"></i>
+      <h3>ไม่สามารถโหลดข้อมูลคำขอได้</h3>
+      <p>กรุณาตรวจสอบการเชื่อมต่อและลองใหม่อีกครั้ง</p>
+      <div class="d-flex gap-2">
+        <button type="button" class="ws-btn-outline" (click)="goBack()">ย้อนกลับ</button>
+        <button type="button" class="ws-btn-primary" (click)="reloadCurrentRequest()">ลองใหม่</button>
+      </div>
+    </div>
+  } @else {
+    <!-- ═══ THREE-PANEL WORKSPACE ═══ -->
+    <div class="ws-body">
+      @if (mobileLeftOpen || mobileRightOpen) {
+        <div
+          class="ws-drawer-backdrop"
+          (click)="mobileLeftOpen = false; mobileRightOpen = false"
+        ></div>
+      }
+
+      <!-- ── A. LEFT PANEL: CRITERIA NAVIGATION ── -->
+      <aside class="ws-left-panel" [class.drawer-open]="mobileLeftOpen">
+        <div class="ws-panel-head">
+          <div class="ws-panel-title">หมวดและเกณฑ์ประเมิน</div>
+
+          <div class="ws-search-box">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              placeholder="ค้นหารหัสหรือชื่อเกณฑ์..."
+              aria-label="ค้นหารหัสหรือชื่อเกณฑ์"
+              class="ws-search-input"
+            />
+            @if (searchQuery) {
+              <button
+                type="button"
+                class="ws-search-clear"
+                (click)="searchQuery = ''"
+                title="ล้างคำค้นหา"
+                aria-label="ล้างคำค้นหา"
+              >
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+
+          <select [(ngModel)]="statusFilter" class="ws-filter-select" aria-label="กรองตามสถานะการตรวจ">
+            <option value="ALL">ทุกสถานะ ({{ totalCount }})</option>
+            <option value="UNSCORED">ยังไม่ได้ตรวจ</option>
+            <option value="IN_PROGRESS">กำลังตรวจ</option>
+            <option value="PASS">ตรวจแล้ว (ผ่าน)</option>
+            <option value="FAIL">ตรวจแล้ว (ไม่ผ่าน)</option>
+            <option value="REVISION">ต้องดำเนินการเพิ่มเติม</option>
+          </select>
+        </div>
+
+        <div class="ws-left-scroll">
+          @for (group of categoryGroups; track group.categoryNumber; let gi = $index) {
+            @let isExpanded = isCategoryExpanded(group);
+            <div class="ws-cat-group">
+              <button
+                type="button"
+                class="ws-cat-header"
+                [class.ws-cat-active]="gi === activeCategoryIndex"
+                [attr.aria-expanded]="isExpanded"
+                (click)="toggleCategoryExpand(group.categoryNumber)"
+              >
+                <div class="ws-cat-head-top">
+                  <span class="ws-cat-badge">หมวด {{ group.categoryNumber }}</span>
+                  <span class="ws-cat-count">
+                    {{ getGroupScoredCount(group) }}/{{ group.details.length }}
+                  </span>
+                  <i
+                    class="fa-solid ws-cat-chevron"
+                    [class.fa-chevron-down]="isExpanded"
+                    [class.fa-chevron-right]="!isExpanded"
+                    aria-hidden="true"
+                  ></i>
+                </div>
+                <div class="ws-cat-name">{{ group.categoryName }}</div>
+                <progress
+                  class="ws-progress-native ws-progress-native-sm"
+                  [value]="getGroupProgressPercent(group)"
+                  max="100"
+                ></progress>
+              </button>
+
+              @if (isExpanded) {
+                <div class="ws-crit-list">
+                  @for (d of getFilteredDetailsForGroup(group); track d.id) {
+                    @let st = getCriterionStatus(d);
+                    <button
+                      type="button"
+                      class="ws-crit-item"
+                      [class.ws-crit-active]="currentDetail?.id === d.id"
+                      [title]="(d.criteria?.criteria_code || '') + ' ' + (d.criteria?.criteria_name || '')"
+                      (click)="selectCriterionByRef(gi, d)"
+                    >
+                      <i
+                        [class]="'ws-crit-icon ' + getCriterionStatusIcon(st)"
+                        [class.icon-pass]="st === 'PASS'"
+                        [class.icon-fail]="st === 'FAIL'"
+                        [class.icon-revision]="st === 'REVISION'"
+                        [class.icon-progress]="st === 'IN_PROGRESS'"
+                        [class.icon-unscored]="st === 'UNSCORED'"
+                        [title]="getCriterionStatusLabel(st)"
+                        aria-hidden="true"
+                      ></i>
+                      <div class="ws-crit-text-col">
+                        <div class="ws-crit-top-line">
+                          <span class="ws-crit-code">{{ d.criteria?.criteria_code || '-' }}</span>
+                          <span class="ws-crit-score">
+                            {{
+                              d.assessor_score !== null && d.assessor_score !== undefined
+                                ? d.assessor_score
+                                : '-'
+                            }}/{{ d.criteria?.max_score ?? 5 }}
+                          </span>
+                        </div>
+                        <div
+                          class="ws-crit-name-2line"
+                          [title]="d.criteria?.criteria_name || ''"
+                        >
+                          {{ d.criteria?.criteria_name }}
+                        </div>
+                      </div>
+                    </button>
+                  } @empty {
+                    <div class="ws-crit-empty">ไม่พบเกณฑ์ที่ตรงเงื่อนไข</div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </aside>
+
+      <!-- ── B. CENTER PANEL: CRITERIA DETAIL + ASSESSMENT FORM ── -->
+      <main class="ws-center-panel">
+        @if (currentDetail; as item) {
+          @let cStatus = getCriterionStatus(item);
+          <div class="ws-center-scroll">
+            <!-- 1. Combined Criteria Header + Description & Conditions -->
+            <section class="ws-card ws-card-criteria">
+              <div class="ws-crit-top-meta">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="ws-code-badge">
+                    {{ item.criteria?.criteria_code || 'ไม่ระบุรหัส' }}
+                  </span>
+                  <span class="ws-index-text">
+                    หมวด {{ currentGroup?.categoryNumber }} · ข้อ {{ activeDetailIndex + 1 }} / {{ currentGroup?.details?.length || 0 }}
+                  </span>
+                </div>
+                <span
+                  class="ws-status-chip"
+                  [class.chip-pass]="cStatus === 'PASS'"
+                  [class.chip-fail]="cStatus === 'FAIL'"
+                  [class.chip-revision]="cStatus === 'REVISION'"
+                  [class.chip-progress]="cStatus === 'IN_PROGRESS'"
+                  [class.chip-unscored]="cStatus === 'UNSCORED'"
+                >
+                  {{ getCriterionStatusLabel(cStatus) }}
+                </span>
+              </div>
+
+              <h2 class="ws-crit-title">
+                {{ item.criteria?.criteria_name || 'ไม่ระบุชื่อเกณฑ์การประเมิน' }}
+              </h2>
+
+              <div class="ws-crit-divider"></div>
+
+              <p class="ws-desc-text">
+                {{ item.criteria?.description || 'ไม่มีคำอธิบายเพิ่มเติมสำหรับเกณฑ์ข้อนี้' }}
+              </p>
+
+              <div class="ws-meta-pills">
+                @if (item.criteria?.sub_category_name) {
+                  <span class="ws-meta-pill">
+                    <span class="ws-meta-pill-k">หัวข้อย่อย:</span>
+                    {{ item.criteria?.sub_category_name }}
+                  </span>
+                }
+                <span class="ws-meta-pill">
+                  <span class="ws-meta-pill-k">คะแนนเต็ม:</span>
+                  {{ item.criteria?.max_score ?? 5 }} คะแนน
+                </span>
+                @if (item.criteria?.allowed_values?.length) {
+                  <span class="ws-meta-pill">
+                    <span class="ws-meta-pill-k">เกณฑ์คะแนน:</span>
+                    {{ item.criteria?.allowed_values?.join(', ') }}
+                  </span>
+                }
+              </div>
+            </section>
+
+            <!-- 2. Organization Answer (Self Assessment Reference) -->
+            <section class="ws-card ws-card-ref">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <h3 class="ws-section-label mb-0">
+                  <i class="fa-solid fa-building-user" aria-hidden="true"></i>
+                  คำตอบจากองค์กร (อ้างอิง)
+                </h3>
+                <span class="ws-ref-score">
+                  Self Assessment:
+                  <strong>
+                    {{ item.self_score !== null && item.self_score !== undefined ? item.self_score : '-' }}
+                    / {{ item.criteria?.max_score ?? 5 }}
+                  </strong>
+                </span>
+              </div>
+              <div class="ws-answer-box">
+                {{ item.applicant_comment?.trim() || 'องค์กรไม่ได้ระบุคำอธิบายเพิ่มเติมในข้อนี้' }}
+              </div>
+            </section>
+
+            <!-- 3. Assessor Evaluation Form -->
+            <section class="ws-card ws-card-eval">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h3 class="ws-section-label mb-0">
+                  <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+                  การประเมินของผู้ตรวจประเมิน
+                </h3>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  @if (canEdit && item.self_score !== null && item.self_score !== undefined) {
+                    <button
+                      type="button"
+                      class="ws-pf-btn ws-pf-self ws-btn-compact"
+                      [class.active]="item.assessor_score === item.self_score"
+                      (click)="applySelfScore(item)"
+                      title="ให้คะแนนเท่ากับที่องค์กรประเมินตนเอง"
+                    >
+                      <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                      <span>ใช้คะแนนตามองค์กร ({{ item.self_score }})</span>
+                    </button>
+                  }
+                  <span class="ws-assessor-score-badge">
+                    คะแนนที่ให้:
+                    <strong>
+                      {{
+                        item.assessor_score !== null && item.assessor_score !== undefined
+                          ? item.assessor_score
+                          : '-'
+                      }}
+                      / {{ item.criteria?.max_score ?? 5 }}
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Score Pills + Numeric Input -->
+              <div class="ws-score-toolbar">
+                @let scoreOpts = getAllowedScoreOptions(item);
+                @if (scoreOpts.length > 0 && canEdit) {
+                  <div class="ws-score-pills">
+                    @for (val of scoreOpts; track val) {
+                      <button
+                        type="button"
+                        class="ws-score-pill"
+                        [class.ws-score-pill-active]="item.assessor_score === val"
+                        (click)="selectScoreValue(item, val)"
+                      >
+                        {{ val }}
+                      </button>
+                    }
+                  </div>
+                }
+
+                <div class="ws-num-field">
+                  <label class="small text-muted mb-0" for="centerScoreInput">คะแนน:</label>
+                  <div class="ws-num-wrap">
+                    <input
+                      id="centerScoreInput"
+                      type="number"
+                      [value]="item.assessor_score ?? ''"
+                      (change)="onScoreInputChange(item, $event)"
+                      [disabled]="!canEdit"
+                      min="0"
+                      [max]="item.criteria?.max_score ?? 5"
+                      placeholder="-"
+                      class="ws-num-input"
+                    />
+                    <span class="small text-muted">/ {{ item.criteria?.max_score ?? 5 }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Full-Width Criterion Comment -->
+              <div>
+                <label class="ws-field-label" for="centerAuditorComment">
+                  ความคิดเห็นผู้ตรวจประเมิน (เฉพาะข้อ)
+                </label>
+                <textarea
+                  id="centerAuditorComment"
+                  rows="3"
+                  class="ws-textarea"
+                  [value]="item.auditor_comment ?? ''"
+                  (input)="onCommentChange(item, $any($event.target).value)"
+                  [disabled]="!canEdit"
+                  placeholder="ระบุเหตุผล ข้อสังเกต หรือสิ่งที่ตรวจพบในข้อนี้..."
+                ></textarea>
+              </div>
+            </section>
+          </div>
+
+          <!-- Sticky Bottom Action Bar (Never covers content) -->
+          <footer class="ws-center-footer">
+            <div class="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                class="ws-btn-outline"
+                [disabled]="!hasPrevCriterion"
+                title="เกณฑ์ก่อนหน้า (Alt + ←)"
+                (click)="prevCriterion()"
+              >
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>เกณฑ์ก่อนหน้า</span>
+              </button>
+              @if (unscoredCount > 0) {
+                <button
+                  type="button"
+                  class="ws-btn-outline ws-hide-sm"
+                  (click)="jumpToFirstUnscored()"
+                  title="ไปยังเกณฑ์ที่ยังไม่ได้ตรวจ"
+                >
+                  <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+                  <span>ข้อที่ยังไม่ตรวจ</span>
+                </button>
+              }
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              @if (hasUnsavedChanges && canEdit) {
+                <span class="ws-dirty-pill">ยังไม่บันทึก</span>
+              } @else if (saveState === 'saved') {
+                <span class="ws-saved-pill">
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                  บันทึกแล้ว
+                </span>
+              } @else if (saveState === 'saving') {
+                <span class="ws-saving-pill">
+                  <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                  กำลังบันทึก...
+                </span>
+              } @else if (saveState === 'error') {
+                <span class="ws-error-pill">บันทึกไม่สำเร็จ</span>
+              }
+
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="ws-btn-outline"
+                  title="บันทึกข้อนี้ (Ctrl + S)"
+                  (click)="saveEvaluation()"
+                  [disabled]="isSaving"
+                >
+                  <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                  <span>บันทึกข้อนี้</span>
+                </button>
+                <button
+                  type="button"
+                  class="ws-btn-primary"
+                  title="บันทึกและไปข้อถัดไป (Alt + →)"
+                  [disabled]="!hasNextCriterion || isSaving"
+                  (click)="saveAndNextCriterion()"
+                >
+                  <span>บันทึกและไปข้อถัดไป</span>
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="ws-btn-primary"
+                  title="เกณฑ์ถัดไป (Alt + →)"
+                  [disabled]="!hasNextCriterion"
+                  (click)="nextCriterion()"
+                >
+                  <span>เกณฑ์ถัดไป</span>
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+              }
+            </div>
+          </footer>
+        } @else {
+          <div class="ws-state-box">
+            <p>ไม่มีข้อมูลเกณฑ์การประเมินในคำขอนี้</p>
+          </div>
+        }
+      </main>
+
+      <!-- ── C. RIGHT PANEL: EVIDENCE & CARBON REFERENCE ── -->
+      <aside class="ws-right-panel" [class.drawer-open]="mobileRightOpen">
+        <div class="ws-panel-head ws-right-head">
+          <div class="ws-right-tabs" role="tablist" aria-label="แผงข้อมูลประกอบการตรวจ">
+            <button
+              type="button"
+              role="tab"
+              class="ws-right-tab"
+              [class.active]="rightPanelTab === 'evidence'"
+              [attr.aria-selected]="rightPanelTab === 'evidence'"
+              (click)="rightPanelTab = 'evidence'"
+            >
+              <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+              <span>หลักฐาน ({{ allEvidenceForCurrentView.length }})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="ws-right-tab"
+              [class.active]="rightPanelTab === 'carbon'"
+              [attr.aria-selected]="rightPanelTab === 'carbon'"
+              (click)="rightPanelTab = 'carbon'"
+            >
+              <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+              <span>ข้อมูลคาร์บอน</span>
+            </button>
+          </div>
+
+          @if (rightPanelTab === 'evidence' && canEdit) {
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <span class="small text-muted">หมวด {{ currentGroup?.categoryNumber || '-' }}</span>
+              <button
+                type="button"
+                class="ws-btn-amber ws-btn-compact"
+                (click)="openEvidenceRequestModal()"
+                [disabled]="isSaving"
+                title="ขอเอกสารหรือหลักฐานเพิ่มเติมจากองค์กร"
+              >
+                <i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>
+                <span>ขอหลักฐาน</span>
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="ws-right-scroll">
+          @if (rightPanelTab === 'evidence') {
+            @if (allEvidenceForCurrentView.length > 0) {
+              @if (criterionEvidenceFiles.length > 0) {
+                <div class="ws-evidence-group">
+                  <div class="ws-evidence-group-label">
+                    หลักฐานเฉพาะข้อนี้ ({{ criterionEvidenceFiles.length }})
+                  </div>
+                  <div class="d-flex flex-column gap-2">
+                    @for (file of criterionEvidenceFiles; track file.id ?? $index) {
+                      <div class="ws-file-card">
+                        <div class="ws-file-head">
+                          <i [class]="getFileIconClass(file)" aria-hidden="true"></i>
+                          <div class="min-w-0 flex-grow-1">
+                            <div class="ws-file-name" [title]="getFileName(file)">
+                              {{ getFileName(file) }}
+                            </div>
+                            <div class="ws-file-meta">
+                              <span class="ws-file-type-tag">{{ getFileTypeLabel(file) }}</span>
+                              <span>{{ formatFileSize(file.file_size) }}</span>
+                              @if (file.uploaded_at) {
+                                <span>· {{ file.uploaded_at | thaiDate }}</span>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                        <div class="ws-file-actions">
+                          <button type="button" class="ws-btn-mini" (click)="openPreview(file)">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                            <span>ดูตัวอย่าง</span>
+                          </button>
+                          <button type="button" class="ws-btn-mini" (click)="downloadFile(file)">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            <span>ดาวน์โหลด</span>
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (uniqueCategoryEvidenceFiles.length > 0) {
+                <div class="ws-evidence-group">
+                  <div class="ws-evidence-group-label">
+                    หลักฐานประจำหมวด {{ currentGroup?.categoryNumber || '' }} ({{ uniqueCategoryEvidenceFiles.length }})
+                  </div>
+                  <div class="d-flex flex-column gap-2">
+                    @for (file of uniqueCategoryEvidenceFiles; track file.id ?? $index) {
+                      <div class="ws-file-card">
+                        <div class="ws-file-head">
+                          <i [class]="getFileIconClass(file)" aria-hidden="true"></i>
+                          <div class="min-w-0 flex-grow-1">
+                            <div class="ws-file-name" [title]="getFileName(file)">
+                              {{ getFileName(file) }}
+                            </div>
+                            <div class="ws-file-meta">
+                              <span class="ws-file-type-tag">{{ getFileTypeLabel(file) }}</span>
+                              <span>{{ formatFileSize(file.file_size) }}</span>
+                              @if (file.uploaded_at) {
+                                <span>· {{ file.uploaded_at | thaiDate }}</span>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                        <div class="ws-file-actions">
+                          <button type="button" class="ws-btn-mini" (click)="openPreview(file)">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                            <span>ดูตัวอย่าง</span>
+                          </button>
+                          <button type="button" class="ws-btn-mini" (click)="downloadFile(file)">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            <span>ดาวน์โหลด</span>
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            } @else {
+              <div class="ws-empty-evidence">
+                <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                <div class="fw-semibold text-dark mt-2">ยังไม่มีเอกสารหลักฐาน</div>
+                <p class="small text-muted mb-3">
+                  องค์กรยังไม่ได้อัปโหลดไฟล์สำหรับเกณฑ์หรือหมวดนี้
+                </p>
+                @if (canEdit) {
+                  <button
+                    type="button"
+                    class="ws-btn-outline"
+                    (click)="openEvidenceRequestModal()"
+                  >
+                    <i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>
+                    <span>ขอหลักฐานเพิ่มเติม</span>
+                  </button>
+                }
+              </div>
+
+              @if (currentEvidenceWarning; as warningText) {
+                <div class="ws-evidence-warning ws-evidence-warning-side" role="alert">
+                  <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  <span>{{ warningText }}</span>
+                </div>
+              }
+            }
+          } @else {
+            @if (carbonLoading) {
+              <div class="ws-empty-evidence">
+                <div class="ws-spinner mx-auto"></div>
+                <div class="small text-muted">กำลังโหลดข้อมูลคาร์บอนองค์กร...</div>
+              </div>
+            } @else if (carbonSummary) {
+              <div class="ws-carbon-total">
+                <span class="ws-carbon-label">การปล่อยก๊าซเรือนกระจกรวม</span>
+                <div class="ws-carbon-value">
+                  {{ carbonSummary.totalEmission | number: '1.0-2' }}
+                  <small>kgCO₂e</small>
+                </div>
+              </div>
+              <div class="d-flex flex-column gap-2 mt-3">
+                @for (sc of carbonSummary.scopes; track sc.scope) {
+                  <div class="ws-carbon-scope-card">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                      <span class="ws-carbon-scope-title">Scope {{ sc.scope }}</span>
+                      <strong class="ws-carbon-scope-val">
+                        {{ sc.totalEmission | number: '1.0-2' }} kgCO₂e
+                      </strong>
+                    </div>
+                    <div class="ws-carbon-scope-sub">
+                      <span>{{ sc.label }}</span>
+                      <span>· {{ sc.logCount }} รายการ</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="ws-empty-evidence">
+                <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+                <div class="fw-semibold text-dark mt-2">ยังไม่มีข้อมูลคาร์บอน</div>
+                <p class="small text-muted mb-0">
+                  องค์กรยังไม่มีบันทึกการปล่อยก๊าซเรือนกระจกในระบบ
+                </p>
+              </div>
+            }
+          }
+        </div>
+      </aside>
+    </div>
+  }
+
+  <!-- ═══ DOCUMENT PREVIEW MODAL (With Fullscreen) ═══ -->
+  @if (previewFile) {
+    <div class="ws-modal-backdrop" (click)="closePreview()">
+      <div
+        class="ws-preview-modal"
+        [class.ws-preview-fullscreen]="previewFullscreen"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="ws-modal-head">
+          <div class="min-w-0">
+            <h3 class="h6 fw-bold mb-0 text-truncate">{{ getFileName(previewFile) }}</h3>
+            <span class="small text-muted">
+              {{ getFileTypeLabel(previewFile) }} · {{ formatFileSize(previewFile.file_size) }}
+              @if (previewFile.uploaded_at) {
+                · {{ previewFile.uploaded_at | thaiDate }}
+              }
+            </span>
+          </div>
+          <div class="d-flex gap-2">
+            <button
+              type="button"
+              class="ws-btn-outline"
+              (click)="previewFullscreen = !previewFullscreen"
+              [title]="previewFullscreen ? 'ย่อหน้าต่าง' : 'เปิดเต็มหน้าจอ'"
+            >
+              <i
+                [class]="previewFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand'"
+                aria-hidden="true"
+              ></i>
+              <span>{{ previewFullscreen ? 'ย่อ' : 'เต็มหน้าจอ' }}</span>
+            </button>
+            <button type="button" class="ws-btn-outline" (click)="downloadFile(previewFile)">
+              <i class="fa-solid fa-download" aria-hidden="true"></i>
+              <span>ดาวน์โหลด</span>
+            </button>
+            <button type="button" class="ws-icon-btn" (click)="closePreview()" title="ปิด">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="ws-preview-body">
+          @if (previewKind === 'image') {
+            <img [src]="getFileUrl(previewFile)" [alt]="getFileName(previewFile)" class="ws-preview-img" />
+          } @else if (previewKind === 'pdf' && previewSafeUrl) {
+            <iframe [src]="previewSafeUrl" class="ws-preview-iframe" title="Document Preview"></iframe>
+          } @else {
+            <div class="ws-state-box">
+              <p>ไฟล์ประเภทนี้ไม่รองรับการแสดงตัวอย่างในหน้าจอ</p>
+              <button type="button" class="ws-btn-primary" (click)="downloadFile(previewFile)">
+                ดาวน์โหลด / เปิดไฟล์
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ REQUEST ADDITIONAL EVIDENCE MODAL ═══ -->
+  @if (showEvidenceRequestModal) {
+    <div class="ws-modal-backdrop" (click)="showEvidenceRequestModal = false">
+      <div class="ws-dialog-modal" (click)="$event.stopPropagation()">
+        <div class="ws-modal-head">
+          <h3 class="h6 fw-bold mb-0">ขอหลักฐานเพิ่มเติม</h3>
+          <button type="button" class="ws-icon-btn" (click)="showEvidenceRequestModal = false">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="p-4 d-flex flex-column gap-3">
+          <div>
+            <label class="ws-field-label" for="reqDocInput">เอกสารที่ต้องการ</label>
+            <input
+              id="reqDocInput"
+              type="text"
+              class="ws-input"
+              [(ngModel)]="evidenceRequestDoc"
+              placeholder="เช่น ประกาศนโยบายสิ่งแวดล้อมฉบับลงนาม, ภาพถ่ายจุดคัดแยกขยะ"
+            />
+          </div>
+          <div>
+            <label class="ws-field-label" for="reqNoteInput">รายละเอียดเพิ่มเติม</label>
+            <textarea
+              id="reqNoteInput"
+              rows="3"
+              class="ws-textarea"
+              [(ngModel)]="evidenceRequestNote"
+              placeholder="ระบุรายละเอียดหรือสิ่งที่ต้องการให้องค์กรแก้ไขเพิ่มเติม..."
+            ></textarea>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button
+              type="button"
+              class="ws-btn-outline"
+              (click)="showEvidenceRequestModal = false"
+            >
+              ยกเลิก
+            </button>
+            <button
+              type="button"
+              class="ws-btn-primary"
+              [disabled]="isSaving"
+              (click)="submitEvidenceRequest()"
+            >
+              {{ isSaving ? 'กำลังส่ง...' : 'ส่งคำขอหลักฐานเพิ่มเติม' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ INCOMPLETE DECISION WARNING DIALOG ═══ -->
+  @if (showIncompleteDecisionConfirm) {
+    <div class="ws-modal-backdrop" (click)="showIncompleteDecisionConfirm = false">
+      <div class="ws-confirm-modal" (click)="$event.stopPropagation()">
+        <h3 class="h6 fw-bold mb-2">ยังตรวจประเมินไม่ครบทุกข้อ</h3>
+        <p class="small text-muted mb-4">
+          คุณยังตรวจไม่ครบทุกข้อ (เหลือ {{ unscoredCount }} ข้อ) แน่ใจหรือไม่ที่จะสรุปผลการประเมิน
+        </p>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+          <button
+            type="button"
+            class="ws-btn-outline"
+            (click)="showIncompleteDecisionConfirm = false"
+          >
+            กลับไปตรวจต่อ
+          </button>
+          <button
+            type="button"
+            class="ws-btn-primary"
+            (click)="jumpToFirstUnscored(true); showIncompleteDecisionConfirm = false"
+          >
+            ไปยังข้อที่ยังไม่ตรวจ
           </button>
         </div>
       </div>
     </div>
   }
 
-  <!-- ═══ TOP HEADER BAR ═══ -->
-  <div class="evaluate-header">
-    <div class="header-left">
-      <button (click)="goBack()" class="back-btn" title="ย้อนกลับ">
-        <i class="fa-solid fa-arrow-left"></i>
-      </button>
-      <div class="header-info">
-        <h1 class="header-title">
-          ตรวจประเมิน
-          @if (request?.organization?.name) {
-            <span class="org-name">{{ request!.organization.name }}</span>
-          }
-          <span class="req-id text-muted">#{{ request?.id }}</span>
-        </h1>
-        <div class="header-meta">
-          <span
-            >ปีประเมิน พ.ศ.
-            {{
-              request?.assessment_year
-                ? request!.assessment_year > 2400
-                  ? request!.assessment_year
-                  : request!.assessment_year + 543
-                : '-'
-            }}</span
-          >
-          <span class="sep">·</span>
-          <span>ส่งคำขอ {{ request?.submitted_at | thaiDate }}</span>
-          <span class="sep">·</span>
-          <span class="status-badge" [class]="getStatusClass(request?.status || '')">{{
-            getStatusLabel(request?.status || '')
-          }}</span>
+  <!-- ═══ FINAL DECISION & COMPLETENESS MODAL ═══ -->
+  @if (showDecisionModal && request) {
+    <div class="ws-modal-backdrop" (click)="showDecisionModal = false">
+      <div class="ws-dialog-modal" (click)="$event.stopPropagation()">
+        <div class="ws-modal-head">
+          <h3 class="h6 fw-bold mb-0">ตรวจสอบความครบถ้วนและสรุปผลการประเมิน</h3>
+          <button type="button" class="ws-icon-btn" (click)="showDecisionModal = false">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
         </div>
-      </div>
-    </div>
-    @if (!isLoading) {
-      <div class="header-right">
-        <div class="progress-indicator">
-          <span class="progress-label">ตรวจแล้ว {{ scoredCount }}/{{ totalCount }} ข้อ</span>
-          <div class="progress-bar-mini">
-            <div class="progress-fill" [style.width.%]="progressPercent"></div>
+        <div class="p-4 d-flex flex-column gap-3">
+          <div class="ws-eval-box">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-muted">คะแนนรวมถ่วงน้ำหนัก</span>
+              <strong class="fs-5 text-forest">{{ calculateTotalAssessorScore() }} / 100</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-muted">ระดับการรับรอง</span>
+              <strong>{{ getCertificationLevel().level }} ({{ getCertificationLevel().percent }}%)</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small text-muted">ความครบถ้วนของเกณฑ์</span>
+              <strong>ตรวจแล้ว {{ scoredCount }} / {{ totalCount }} ข้อ</strong>
+            </div>
+          </div>
+
+          @if (unscoredCount > 0) {
+            <div class="ws-warn-box d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span>
+                ยังขาดการประเมินอีก <strong>{{ unscoredCount }} ข้อ</strong> (ไม่อนุญาตให้สรุปผลอนุมัติจนกว่าจะครบ)
+              </span>
+              @if (firstUnscoredInfo; as missing) {
+                <button
+                  type="button"
+                  class="ws-btn-outline"
+                  (click)="jumpToFirstUnscored(true)"
+                >
+                  ไปยังข้อ {{ missing.code }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (hasUnsavedChanges) {
+            <div class="ws-warn-box d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span>มีข้อมูลที่ยังไม่ได้บันทึก กรุณาบันทึกก่อนสรุปผล</span>
+              <button type="button" class="ws-btn-outline" (click)="saveDraft()" [disabled]="isSaving">
+                บันทึกข้อมูลตอนนี้
+              </button>
+            </div>
+          }
+
+          <div>
+            <label class="ws-field-label" for="modalOverallComment">
+              ข้อคิดเห็นภาพรวม <span class="text-danger">*</span>
+            </label>
+            <textarea
+              id="modalOverallComment"
+              rows="3"
+              class="ws-textarea"
+              [ngModel]="overallComment"
+              (ngModelChange)="onOverallCommentChange($event)"
+              placeholder="สรุปผลการประเมินและข้อเสนอแนะสำหรับองค์กร..."
+            ></textarea>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-end gap-2">
+            <button
+              type="button"
+              class="ws-btn-amber"
+              [disabled]="isSaving || hasUnsavedChanges"
+              (click)="openConfirm('REVISION_REQUESTED')"
+            >
+              ขอให้แก้ไข
+            </button>
+            <button
+              type="button"
+              class="ws-btn-danger"
+              [disabled]="isSaving || hasUnsavedChanges"
+              (click)="openConfirm('REJECTED')"
+            >
+              ปฏิเสธคำขอ
+            </button>
+            <button
+              type="button"
+              class="ws-btn-primary"
+              [disabled]="!canFinalizeDecision"
+              (click)="openConfirm('APPROVED')"
+            >
+              อนุมัติผ่านรับรอง
+            </button>
           </div>
         </div>
       </div>
-    }
-  </div>
-
-  <!-- ═══ LOADING STATE ═══ -->
-  @if (isLoading) {
-    <div class="loading-state">
-      <div class="spinner-ring"></div>
-      <p>กำลังโหลดข้อมูลคำขอรับรอง...</p>
     </div>
   }
 
-  <!-- ═══ MAIN 3-COLUMN LAYOUT ═══ -->
-  @if (!isLoading && request) {
-    <div class="evaluate-body">
-      <!-- ── LEFT PANEL: ข้อมูลองค์กร + Carbon ── -->
-      <aside class="left-panel">
-        <!-- Organization Info -->
-        <div class="info-card">
-          <div class="card-header-label">
-            <i class="fa-solid fa-building"></i>
-            ข้อมูลองค์กร
-          </div>
-          <div class="org-info-grid">
-            <div class="info-row">
-              <span class="info-label">ชื่อองค์กร</span>
-              <span class="info-val fw-semibold">{{ request.organization?.name ?? '-' }}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">ประเภทธุรกิจ</span>
-              <span class="info-val">{{ request.organization?.industry_type ?? '-' }}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">จำนวนพนักงาน</span>
-              <span class="info-val"
-                >{{ (request.organization?.number_of_employees | number) ?? '-' }} คน</span
-              >
-            </div>
-            <div class="info-row">
-              <span class="info-label">พื้นที่ใช้สอย</span>
-              <span class="info-val"
-                >{{ request.organization?.total_floor_area ?? '-' }} ตร.ม.</span
-              >
-            </div>
-          </div>
+  <!-- ═══ UNSAVED CHANGES SWITCH CRITERION MODAL ═══ -->
+  @if (showUnsavedSwitchModal) {
+    <div class="ws-modal-backdrop" (click)="cancelSwitch()">
+      <div class="ws-confirm-modal" (click)="$event.stopPropagation()">
+        <h3 class="h6 fw-bold mb-2">มีข้อมูลที่ยังไม่ได้บันทึก</h3>
+        <p class="small text-muted mb-4">
+          คุณมีการแก้ไขคะแนนหรือความคิดเห็นในเกณฑ์นี้ ต้องการบันทึกก่อนเปลี่ยนข้อหรือไม่?
+        </p>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+          <button type="button" class="ws-btn-outline" (click)="cancelSwitch()">ยกเลิก</button>
+          <button type="button" class="ws-btn-danger" (click)="confirmSwitchDiscardAndGo()">
+            ไม่บันทึกและเปลี่ยนข้อ
+          </button>
+          <button
+            type="button"
+            class="ws-btn-primary"
+            [disabled]="isSaving"
+            (click)="confirmSwitchSaveAndGo()"
+          >
+            บันทึกและเปลี่ยนข้อ
+          </button>
         </div>
+      </div>
+    </div>
+  }
 
-        <!-- Carbon Summary -->
-        <div class="info-card carbon-card">
-          <div class="card-header-label">
-            <i class="fa-solid fa-leaf"></i>
-            ข้อมูล Carbon Footprint
-          </div>
-
-          @if (carbonLoading) {
-            <div class="carbon-loading">
-              <div class="mini-spinner"></div>
-              <span>กำลังโหลด...</span>
-            </div>
-          }
-
-          @if (!carbonLoading && carbonSummary) {
-            <div class="scope-list">
-              @for (scope of carbonSummary.scopes; track scope) {
-                <div class="scope-item">
-                  <div
-                    class="scope-icon-wrap"
-                    [style.background]="getScopeColor(scope.scope) + '20'"
-                  >
-                    <i
-                      class="fa-solid"
-                      [class]="getScopeIcon(scope.scope)"
-                      [style.color]="getScopeColor(scope.scope)"
-                    ></i>
-                  </div>
-                  <div class="scope-details">
-                    <div class="scope-name">Scope {{ scope.scope }}</div>
-                    <div class="scope-desc">{{ scope.label | slice: 9 }}</div>
-                  </div>
-                  <div class="scope-value" [style.color]="getScopeColor(scope.scope)">
-                    {{ ((scope.totalEmission || 0) / 1000).toFixed(2) }}<small>tCO₂e</small>
-                  </div>
-                </div>
-              }
-            </div>
-            <div class="carbon-total">
-              <span>รวมทั้งหมด</span>
-              <strong>{{ ((carbonSummary.totalEmission || 0) / 1000).toFixed(2) }} tCO₂e</strong>
-            </div>
-          }
-
-          @if (!carbonLoading && !carbonSummary) {
-            <div class="carbon-empty">
-              <i class="fa-regular fa-circle-xmark"></i>
-              <span>ไม่พบข้อมูลคาร์บอน</span>
-            </div>
-          }
+  <!-- ═══ CONFIRM ACTION MODAL ═══ -->
+  @if (showConfirm) {
+    <div class="ws-modal-backdrop" (click)="onConfirmCancel()">
+      <div class="ws-confirm-modal" (click)="$event.stopPropagation()">
+        <h3 class="h6 fw-bold mb-2">{{ confirmTitle }}</h3>
+        <p class="small text-muted mb-4">{{ confirmMsg }}</p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="ws-btn-outline" (click)="onConfirmCancel()">ยกเลิก</button>
+          <button type="button" class="ws-btn-primary" (click)="onConfirmOk()">ยืนยัน</button>
         </div>
+      </div>
+    </div>
+  }
 
-        <!-- Progress summary -->
-        <div class="info-card progress-card">
-          <div class="card-header-label">
-            <i class="fa-solid fa-chart-pie"></i>
-            ความคืบหน้าการตรวจ
-          </div>
-          <div class="category-score-list">
-            @for (group of categoryGroups; track group) {
-              <div class="category-score-item">
-                <div class="cat-name">{{ group.categoryName }}</div>
-                <div class="cat-bar-wrap">
-                  <div class="cat-bar">
-                    <div
-                      class="cat-bar-fill"
-                      [style.width.%]="getCategoryPercent(group)"
-                      [class.cat-bar-gold]="getCategoryPercent(group) >= 90"
-                      [class.cat-bar-silver]="
-                        getCategoryPercent(group) >= 80 && getCategoryPercent(group) < 90
-                      "
-                      [class.cat-bar-bronze]="
-                        getCategoryPercent(group) >= 50 && getCategoryPercent(group) < 70
-                      "
-                      [class.cat-bar-fail]="getCategoryPercent(group) < 50"
-                    ></div>
-                  </div>
-                  <span class="cat-score-text"
-                    >{{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}</span
-                  >
-                </div>
-              </div>
-            }
-          </div>
+  <!-- ═══ UNSAVED CHANGES LEAVE CONFIRM ═══ -->
+  @if (showLeaveConfirm) {
+    <div class="ws-modal-backdrop" (click)="showLeaveConfirm = false">
+      <div class="ws-confirm-modal" (click)="$event.stopPropagation()">
+        <h3 class="h6 fw-bold mb-2">ยังไม่ได้บันทึกการเปลี่ยนแปลง</h3>
+        <p class="small text-muted mb-4">
+          คุณมีการแก้ไขคะแนนหรือความคิดเห็นที่ยังไม่ได้บันทึก ต้องการออกจากหน้านี้หรือไม่?
+        </p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="ws-btn-outline" (click)="showLeaveConfirm = false">
+            อยู่ต่อ
+          </button>
+          <button type="button" class="ws-btn-danger" (click)="confirmLeave()">ออกโดยไม่บันทึก</button>
         </div>
-      </aside>
-
-      <!-- ── CENTER PANEL: เกณฑ์การประเมิน ── -->
-      <main class="center-panel">
-        <!-- Tab Navigation -->
-        @if (categoryGroups.length > 0) {
-          <div class="tab-nav">
-            @for (group of categoryGroups; track group; let i = $index) {
-              <button class="tab-btn" [class.active]="activeTab === i" (click)="activeTab = i">
-                <span class="tab-num">{{ group.categoryNumber }}</span>
-                <span class="tab-label">{{ group.categoryName }}</span>
-                <span class="tab-score" [class.tab-score-done]="getCategoryPercent(group) > 0">
-                  {{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}
-                </span>
-              </button>
-            }
-          </div>
-        }
-
-        <!-- Criteria Items for Active Tab -->
-        @for (group of categoryGroups; track group; let gi = $index) {
-          @if (activeTab === gi) {
-            <div class="criteria-group">
-              <div class="group-banner">
-                <span class="group-num">หมวด {{ group.categoryNumber }}</span>
-                <span class="group-name">{{ group.categoryName }}</span>
-                <span class="group-total-score"
-                  >{{ getCategoryAssessorScore(group) }} /
-                  {{ getCategoryMaxScore(group) }} คะแนน</span
-                >
-              </div>
-
-              @for (item of group.details; track item; let idx = $index) {
-                <div class="criteria-card">
-                  <!-- Criteria Header -->
-                  <div class="criteria-card-header">
-                    <div class="criteria-meta">
-                      <span class="criteria-code">{{
-                        item.criteria?.criteria_code ?? 'ข้อ ' + (idx + 1)
-                      }}</span>
-                      <span class="criteria-name">{{
-                        item.criteria?.criteria_name ?? 'ไม่ระบุชื่อเกณฑ์'
-                      }}</span>
-                    </div>
-                    <span class="max-score-badge">เต็ม {{ item.criteria?.max_score ?? 5 }}</span>
-                  </div>
-
-                  <!-- Description -->
-                  @if (item.criteria?.description) {
-                    <div class="criteria-desc">
-                      <i class="fa-solid fa-circle-info"></i>
-                      {{ item.criteria?.description }}
-                    </div>
-                  }
-
-                  <div class="criteria-body">
-                    <!-- Org Self Assessment -->
-                    <div class="section-block self-assessment-block">
-                      <div class="section-label">
-                        <i class="fa-solid fa-user"></i> ข้อมูลจากองค์กร
-                      </div>
-                      <div class="self-info">
-                        <div class="self-score-display">
-                          <span>ประเมินตนเอง</span>
-                          <strong
-                            >{{ getSelfScore(item) }} / {{ item.criteria?.max_score ?? 5 }}</strong
-                          >
-                        </div>
-                        @if (getApplicantComment(item)) {
-                          <div class="self-comment">
-                            <i class="fa-regular fa-comment"></i>
-                            {{ getApplicantComment(item) }}
-                          </div>
-                        }
-                      </div>
-                    </div>
-
-                    <!-- Evidence Files -->
-                    <div class="section-block evidence-block">
-                      <div class="section-label">
-                        <i class="fa-solid fa-paperclip"></i> ไฟล์หลักฐาน
-                        <span class="file-count">{{ getEvidenceFiles(item).length }} ไฟล์</span>
-                      </div>
-                      @if (getEvidenceFiles(item).length > 0) {
-                        <div class="evidence-list">
-                          @for (file of getEvidenceFiles(item); track file) {
-                            <a
-                              [href]="getFileUrl(file)"
-                              target="_blank"
-                              class="file-chip"
-                              [title]="getFileName(file)"
-                            >
-                              <i class="fa-regular fa-file"></i>
-                              <span>{{ getFileName(file) | slice: 0 : 30 }}</span>
-                              <i class="fa-solid fa-arrow-up-right-from-square open-icon"></i>
-                            </a>
-                          }
-                        </div>
-                      } @else {
-                        <div class="no-files"><i class="fa-solid fa-ban"></i> ไม่มีไฟล์แนบ</div>
-                      }
-                    </div>
-
-                    <!-- Assessor Score Input -->
-                    <div class="section-block assessor-input-block">
-                      <div class="section-label">
-                        <i class="fa-solid fa-clipboard-check"></i> ผลการตรวจของท่าน
-                      </div>
-
-                      <div class="score-row">
-                        <div class="score-input-wrap">
-                          <label>คะแนนที่ให้</label>
-                          <div class="score-input-group">
-                            <input
-                              type="number"
-                              [value]="getScore(item)"
-                              (change)="setScore(item, $event)"
-                              [disabled]="!canEdit"
-                              min="0"
-                              [max]="item.criteria?.max_score ?? 5"
-                              class="score-input"
-                              [class.score-pass]="isPass(item)"
-                              [class.score-fail]="isFailing(item)"
-                            />
-                            <span class="score-max">/ {{ item.criteria?.max_score ?? 5 }}</span>
-
-                            @if (isPass(item)) {
-                              <span class="score-status-badge score-status-pass">
-                                <i class="fa-solid fa-circle-check"></i> ผ่านเกณฑ์
-                              </span>
-                            }
-                            @if (isFailing(item)) {
-                              <span class="score-status-badge score-status-fail">
-                                <i class="fa-solid fa-circle-xmark"></i> ไม่ผ่านเกณฑ์
-                              </span>
-                            }
-                          </div>
-                        </div>
-
-                        @if (canEdit) {
-                          <div class="pass-fail-wrap">
-                            <label>ผลตรวจเร็ว</label>
-                            <div class="pass-fail-btns">
-                              <button
-                                type="button"
-                                class="pf-btn pf-pass"
-                                [class.active]="isPass(item)"
-                                (click)="setPassFail(item, true)"
-                              >
-                                <i class="fa-solid fa-check"></i> ผ่าน
-                              </button>
-                              <button
-                                type="button"
-                                class="pf-btn pf-fail"
-                                [class.active]="isFailing(item)"
-                                (click)="setPassFail(item, false)"
-                              >
-                                <i class="fa-solid fa-xmark"></i> ไม่ผ่าน
-                              </button>
-                            </div>
-                          </div>
-                        }
-                      </div>
-
-                      <div class="comment-wrap">
-                        <label>ข้อคิดเห็นเฉพาะข้อ</label>
-                        <textarea
-                          class="comment-input"
-                          rows="3"
-                          [value]="getComment(item)"
-                          (input)="setComment(item, $any($event.target).value)"
-                          [disabled]="!canEdit"
-                          placeholder="ระบุข้อเสนอแนะ ข้อบกพร่อง หรือจุดที่ต้องปรับปรุง..."
-                        ></textarea>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-
-              <!-- Save draft for this category -->
-              @if (canEdit) {
-                <div class="group-footer">
-                  <button class="btn-save-draft" (click)="saveDraft()" [disabled]="isSaving">
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    {{ isSaving ? 'กำลังบันทึก...' : 'บันทึกร่างหมวดนี้' }}
-                  </button>
-                </div>
-              }
-            </div>
-          }
-        }
-
-        <!-- Empty state -->
-        @if (categoryGroups.length === 0) {
-          <div class="criteria-empty">
-            <i class="fa-regular fa-folder-open"></i>
-            <p>ไม่มีข้อมูลเกณฑ์การประเมินในคำขอนี้</p>
-          </div>
-        }
-      </main>
-
-      <!-- ── RIGHT PANEL: สรุปคะแนน + Action ── -->
-      <aside class="right-panel">
-        <!-- Score Summary -->
-        <div class="score-summary-card">
-          <div class="card-header-label">
-            <i class="fa-solid fa-chart-bar"></i>
-            สรุปคะแนนรวม
-          </div>
-
-          <div class="total-score-display">
-            <div class="total-num">{{ calculateTotalAssessorScore() }}</div>
-            <div class="total-denom">/ {{ calculateTotalMaxScore() }}</div>
-          </div>
-
-          <!-- Certification Level -->
-          <div class="cert-level-display">
-            <div
-              class="cert-level-badge"
-              [style.background]="getCertificationLevel().bg + '20'"
-              [style.border-color]="getCertificationLevel().bg"
-            >
-              <span class="cert-level-text" [style.color]="getCertificationLevel().bg">{{
-                getCertificationLevel().level
-              }}</span>
-              <span class="cert-percent">({{ getCertificationLevel().percent }}%)</span>
-            </div>
-          </div>
-
-          <!-- Per-category mini bars -->
-          <div class="mini-bar-list">
-            @for (group of categoryGroups; track group) {
-              <div class="mini-bar-row">
-                <span class="mini-bar-label">หมวด {{ group.categoryNumber }}</span>
-                <div class="mini-bar">
-                  <div class="mini-bar-fill" [style.width.%]="getCategoryPercent(group)"></div>
-                </div>
-                <span class="mini-bar-val"
-                  >{{ getCategoryAssessorScore(group) }}/{{ getCategoryMaxScore(group) }}</span
-                >
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Overall Comment -->
-        <div class="overall-comment-card">
-          <div class="card-header-label">
-            <i class="fa-solid fa-comment-dots"></i>
-            ข้อคิดเห็นภาพรวม
-            @if (canEdit) {
-              <span class="required-mark">*</span>
-            }
-          </div>
-          <textarea
-            class="overall-textarea"
-            rows="5"
-            [(ngModel)]="overallComment"
-            [disabled]="!canEdit"
-            placeholder="สรุปผลการตรวจประเมินโดยรวม, ข้อแนะนำสำหรับองค์กร, และเหตุผลในการตัดสิน..."
-          ></textarea>
-        </div>
-
-        <!-- Action Buttons -->
-        @if (canEdit) {
-          <div class="action-buttons">
-            <button class="action-btn btn-pdf" (click)="exportToPdf()">
-              <i class="fa-solid fa-print"></i> พิมพ์ / PDF
-            </button>
-            <button class="action-btn btn-draft" (click)="saveDraft()" [disabled]="isSaving">
-              <i class="fa-solid fa-floppy-disk"></i>
-              {{ isSaving ? 'กำลังบันทึก...' : 'บันทึกร่าง' }}
-            </button>
-            <button
-              class="action-btn btn-revision"
-              (click)="openConfirm('REVISION_REQUESTED')"
-              [disabled]="isSaving"
-            >
-              <i class="fa-solid fa-rotate-left"></i> ขอให้แก้ไข
-            </button>
-            <button
-              class="action-btn btn-reject"
-              (click)="openConfirm('REJECTED')"
-              [disabled]="isSaving"
-            >
-              <i class="fa-solid fa-xmark"></i> ปฏิเสธคำขอ
-            </button>
-            <button
-              class="action-btn btn-approve"
-              (click)="openConfirm('APPROVED')"
-              [disabled]="isSaving || !allScoredAndHasComment"
-              [title]="
-                !allScoredAndHasComment
-                  ? 'กรอกคะแนนครบทุกข้อและเพิ่มข้อคิดเห็นภาพรวมก่อนอนุมัติ'
-                  : ''
-              "
-            >
-              <i class="fa-solid fa-check"></i> อนุมัติผ่านรับรอง
-            </button>
-            @if (!allScoredAndHasComment) {
-              <div class="approve-hint">
-                <i class="fa-solid fa-circle-info"></i>
-                กรอกคะแนนครบ {{ totalCount }} ข้อ และเพิ่มข้อคิดเห็นภาพรวมก่อนอนุมัติ
-              </div>
-            }
-          </div>
-        }
-
-        <!-- View-only note -->
-        @if (!canEdit) {
-          <div class="readonly-note">
-            <i class="fa-solid fa-lock"></i>
-            คำขอนี้ปิดการแก้ไขแล้ว ({{ getStatusLabel(request.status) }})
-            <button class="back-link" (click)="goBack()">
-              <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
-            </button>
-          </div>
-        }
-      </aside>
+      </div>
     </div>
   }
 </div>

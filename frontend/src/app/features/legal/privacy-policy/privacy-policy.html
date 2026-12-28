@@ -1,87 +1,196 @@
-<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans text-gray-800">
-  <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 sm:p-12">
-    <div class="mb-8">
-      <a
-        routerLink="/login"
-        class="text-green-600 hover:text-green-700 font-medium inline-flex items-center transition-colors"
-      >
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M10 19l-7-7m0 0l7-7m-7 7h18"
-          ></path>
-        </svg>
-        กลับหน้าเข้าสู่ระบบ
+<!-- Sticky Legal Navigation -->
+<header class="legal-nav">
+  <div class="legal-nav-inner">
+    <a routerLink="/" class="legal-brand">
+      <app-brand-logo [size]="34" [showText]="true"></app-brand-logo>
+    </a>
+
+    <nav class="legal-switcher" aria-label="สลับเอกสารทางกฎหมาย">
+      <a routerLink="/terms">ข้อตกลงการให้บริการ</a>
+      <a routerLink="/privacy-policy" class="is-active">นโยบายความเป็นส่วนตัว</a>
+    </nav>
+
+    <div class="legal-nav-actions">
+      <a routerLink="/register" class="legal-back-btn">
+        <i class="fa-solid fa-arrow-left"></i> กลับหน้าลงทะเบียน
       </a>
     </div>
+  </div>
+</header>
 
-    <h1 class="text-3xl font-bold text-gray-900 mb-2">นโยบายความเป็นส่วนตัว</h1>
-    <p class="text-gray-500 mb-8 pb-8 border-b border-gray-100">อัปเดตล่าสุด: พฤษภาคม 2569</p>
+<!-- Hero Header + PDPA Key Highlights -->
+<section class="legal-hero">
+  <div class="legal-hero-inner">
+    <span class="legal-kicker">
+      <i class="fa-solid fa-user-shield"></i> PDPA COMPLIANT • PRIVACY POLICY
+    </span>
 
-    <div class="prose prose-green max-w-none">
-      <p class="text-lg text-gray-600 mb-8">
-        แพลตฟอร์ม GreenSync ("บริษัท", "เรา", "พวกเรา" หรือ "ของเรา")
-        ตระหนักถึงความสำคัญของการคุ้มครองข้อมูลส่วนบุคคลตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ.
-        2562 (PDPA) นโยบายนี้อธิบายถึงวิธีการที่เราเก็บรวบรวม ใช้ เปิดเผย
-        และปกป้องข้อมูลส่วนบุคคลของท่านเมื่อท่านใช้งานแพลตฟอร์มของเรา
-      </p>
+    <div class="legal-hero-head">
+      <div>
+        <h1>นโยบายความเป็นส่วนตัว</h1>
+        <div class="legal-meta">
+          <span><i class="fa-regular fa-calendar"></i> มีผลบังคับใช้ตั้งแต่: 1 มกราคม 2569</span>
+          <span><i class="fa-solid fa-balance-scale"></i> สอดคล้อง พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)</span>
+        </div>
+      </div>
+    </div>
 
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">1. ข้อมูลที่เราเก็บรวบรวม</h2>
-      <ul class="list-disc pl-5 space-y-2 text-gray-600 mb-6">
-        <li><strong>ข้อมูลส่วนตัว:</strong> ชื่อ, นามสกุล, ที่อยู่อีเมล, หมายเลขโทรศัพท์</li>
-        <li>
-          <strong>ข้อมูลองค์กร:</strong> ชื่อบริษัท, เลขประจำตัวผู้เสียภาษี, ข้อมูลการใช้พลังงาน,
-          และเอกสารที่อัปโหลดเข้าสู่ระบบประเมิน Green Office
-        </li>
-        <li>
-          <strong>ข้อมูลทางเทคนิค:</strong> หมายเลข IP, ข้อมูลการเข้าสู่ระบบ,
-          ประเภทของเบราว์เซอร์
-        </li>
-      </ul>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">
-        2. วัตถุประสงค์ในการเก็บรวบรวมข้อมูล
-      </h2>
-      <ul class="list-disc pl-5 space-y-2 text-gray-600 mb-6">
-        <li>เพื่อให้บริการและจัดการบัญชีผู้ใช้งานบนแพลตฟอร์ม GreenSync</li>
-        <li>เพื่อใช้ในการวิเคราะห์ข้อมูลการปล่อยคาร์บอนและประเมิน Green Office ผ่านระบบ AI</li>
-        <li>เพื่อประมวลผลการชำระเงินและออกใบเสร็จรับเงิน/ใบกำกับภาษี</li>
-        <li>เพื่อปรับปรุงประสิทธิภาพ ความปลอดภัย และพัฒนาฟีเจอร์ใหม่ ๆ</li>
-      </ul>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">3. การประมวลผลข้อมูลโดย AI</h2>
-      <p class="text-gray-600 mb-6">
-        ระบบของเรามีการใช้ปัญญาประดิษฐ์ AI ในการอ่านและวิเคราะห์เอกสารที่ท่านอัปโหลด (เช่น
-        บิลค่าไฟฟ้า)
-        ข้อมูลเหล่านี้จะถูกประมวลผลบนเซิร์ฟเวอร์ที่ปลอดภัยและจะไม่ถูกนำไปใช้เพื่อฝึกฝนโมเดล AI
-        สาธารณะ หรือเปิดเผยให้แก่บุคคลที่สามที่ไม่มีส่วนเกี่ยวข้อง
-      </p>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">4. การรักษาความปลอดภัยของข้อมูล</h2>
-      <p class="text-gray-600 mb-6">
-        เราใช้มาตรการรักษาความปลอดภัยทางเทคนิคและองค์กรที่เหมาะสม รวมถึงการเข้ารหัสลับ
-        ระดับสากล เพื่อป้องกันการสูญหาย การเข้าถึง การเปลี่ยนแปลง
-        หรือการเปิดเผยข้อมูลส่วนบุคคลของท่านโดยมิชอบ
-      </p>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">5. สิทธิของเจ้าของข้อมูล</h2>
-      <p class="text-gray-600 mb-6">
-        ท่านมีสิทธิในการขอเข้าถึง ขอแก้ไข ขอระงับการใช้ ขอโอนย้าย
-        หรือขอให้ลบข้อมูลส่วนบุคคลของท่านออกจากระบบได้ทุกเมื่อ
-        โดยสามารถดำเนินการผ่านเมนูตั้งค่าในระบบ หรือติดต่อทีมสนับสนุนของเรา
-      </p>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">6. การติดต่อเรา</h2>
-      <p class="text-gray-600 mb-6">
-        หากท่านมีข้อสงสัยเกี่ยวกับนโยบายความเป็นส่วนตัวฉบับนี้
-        สามารถติดต่อเจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคลของเราได้ที่:<br />
-        อีเมล:
-        <a href="mailto:privacy@greensync.com" class="text-green-600 hover:underline"
-          >privacy@greensync.com</a
-        >
-      </p>
+    <div class="summary-strip">
+      <div class="summary-tile">
+        <div class="summary-tile-icon"><i class="fa-solid fa-lock"></i></div>
+        <div>
+          <strong>แยกข้อมูลและสิทธิ์ระดับองค์กร</strong>
+          <p>ควบคุมการเข้าถึงตามบทบาท พร้อมระบบบันทึกประวัติการเข้าถึงเพื่อความปลอดภัย</p>
+        </div>
+      </div>
+      <div class="summary-tile">
+        <div class="summary-tile-icon"><i class="fa-solid fa-server"></i></div>
+        <div>
+          <strong>จัดเก็บเอกสารบนเซิร์ฟเวอร์เฉพาะของระบบ</strong>
+          <p>บิลพลังงาน หลักฐานประเมิน และรายงาน PDF ถูกจัดเก็บอย่างเป็นสัดส่วน</p>
+        </div>
+      </div>
+      <div class="summary-tile">
+        <div class="summary-tile-icon"><i class="fa-solid fa-user-check"></i></div>
+        <div>
+          <strong>คุ้มครองสิทธิเต็มรูปแบบตาม PDPA</strong>
+          <p>เจ้าของข้อมูลสามารถขอเข้าถึง แก้ไข โอนย้าย หรือขอลบข้อมูลได้ทุกเมื่อ</p>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<!-- Single-Column Editorial Content -->
+<main class="legal-body">
+  <article class="legal-article">
+    <nav class="quick-jump-bar" aria-label="ข้ามไปยังหัวข้อ">
+      <a href="#priv-1">01. ข้อมูลที่จัดเก็บ</a>
+      <a href="#priv-2">02. วัตถุประสงค์</a>
+      <a href="#priv-3">03. การประมวลผลด้วย AI</a>
+      <a href="#priv-4">04. ความปลอดภัยข้อมูล</a>
+      <a href="#priv-5">05. ผู้ตรวจประเมิน</a>
+      <a href="#priv-6">06. สิทธิ PDPA &amp; ติดต่อ</a>
+    </nav>
+
+    <p class="legal-lead">
+      แพลตฟอร์ม <strong>GreenSync</strong> ตระหนักถึงความสำคัญของการคุ้มครองข้อมูลส่วนบุคคลและข้อมูลขององค์กร
+      ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (<strong>PDPA</strong>)
+      นโยบายฉบับนี้อธิบายประเภทข้อมูลที่เราเก็บรวบรวม วัตถุประสงค์การใช้งาน และมาตรการดูแลความปลอดภัยข้อมูลของท่าน
+    </p>
+
+    <section id="priv-1" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">01</span>
+        <h2>ข้อมูลที่เราเก็บรวบรวม</h2>
+      </div>
+      <ul class="legal-list">
+        <li>
+          <strong>ข้อมูลผู้ดูแลและผู้ใช้งาน:</strong> ชื่อ-นามสกุล, อีเมลสำหรับเข้าสู่ระบบ,
+          หมายเลขโทรศัพท์, รูปโปรไฟล์ และบทบาทการใช้งาน (รวมถึงข้อมูลความเชี่ยวชาญและบัญชีรับโอนสำหรับผู้ตรวจประเมิน)
+        </li>
+        <li>
+          <strong>ข้อมูลองค์กรและสิ่งแวดล้อม:</strong> ชื่อองค์กร, เลขประจำตัวผู้เสียภาษี (กรณีระบุ),
+          ประเภทอุตสาหกรรม, ข้อมูลขนาดองค์กร, บันทึกการปล่อยคาร์บอน, แบบประเมินสำนักงานสีเขียว และเอกสารหลักฐานที่อัปโหลด
+        </li>
+        <li>
+          <strong>ข้อมูลการชำระเงินและโควตาการใช้งาน:</strong> รายการใบแจ้งยอดชำระ, หลักฐานการโอนเงิน (สลิป)
+          และสถิติการใช้งานฟีเจอร์ตามแพ็กเกจขององค์กร
+        </li>
+        <li>
+          <strong>ข้อมูลการใช้งานและความปลอดภัย:</strong> ประวัติการสนทนากับผู้ช่วย GreenBot,
+          การแจ้งเตือนในระบบ และประวัติการเข้าถึงหรือแก้ไขข้อมูลเพื่อการตรวจสอบย้อนหลัง
+        </li>
+      </ul>
+    </section>
+
+    <section id="priv-2" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">02</span>
+        <h2>วัตถุประสงค์ในการเก็บรวบรวมและใช้ข้อมูล</h2>
+      </div>
+      <ul class="legal-list">
+        <li>ยืนยันตัวตนในการเข้าสู่ระบบและจัดการสิทธิ์การใช้งานให้ตรงตามบทบาทของแต่ละบุคคลในองค์กร</li>
+        <li>คำนวณปริมาณการปล่อยก๊าซเรือนกระจก ประเมินความพร้อมสำนักงานสีเขียว และจัดทำรายงานสรุปผล PDF</li>
+        <li>ส่งการแจ้งเตือนผ่านระบบและอีเมล เช่น การรีเซ็ตรหัสผ่าน หรือการอัปเดตสถานะการตรวจประเมิน</li>
+        <li>ตรวจสอบหลักฐานการชำระเงิน เปิดใช้งานแพ็กเกจ และยกระดับความปลอดภัยของแพลตฟอร์ม</li>
+      </ul>
+    </section>
+
+    <section id="priv-3" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">03</span>
+        <h2>การประมวลผลเอกสารด้วยปัญญาประดิษฐ์ (AI)</h2>
+      </div>
+      <p>
+        แพลตฟอร์มใช้เทคโนโลยีปัญญาประดิษฐ์เพื่อช่วยสกัดตัวเลขจากบิลค่าไฟฟ้า ใบเสร็จเชื้อเพลิง
+        และตอบคำถามด้านความยั่งยืนผ่านผู้ช่วย GreenBot โดยระบบจะประมวลผลเฉพาะเอกสารหรือข้อความที่ผู้ใช้งานเลือกส่งเข้ามาเท่านั้น
+      </p>
+      <div class="legal-callout">
+        <i class="fa-solid fa-lock"></i>
+        <div>
+          <strong>มาตรการปกป้องข้อมูลในการใช้งาน AI</strong>
+          <p>
+            เอกสารบิล หลักฐานประเมิน และประวัติการสนทนาขององค์กรถูกใช้งานเพื่อแสดงผลแก่บัญชีของท่านเท่านั้น
+            และไม่มีการเปิดเผยให้แก่บุคคลหรือองค์กรภายนอกที่ไม่มีสิทธิ์เข้าถึง
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="priv-4" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">04</span>
+        <h2>การจัดเก็บไฟล์และการรักษาความปลอดภัยของข้อมูล</h2>
+      </div>
+      <ul class="legal-list">
+        <li>
+          <strong>การแยกข้อมูลระดับองค์กร:</strong> ข้อมูลของแต่ละองค์กรถูกแยกขอบเขตออกจากกันอย่างชัดเจน
+          พร้อมการเข้ารหัสรหัสผ่านและการสื่อสารตามมาตรฐานความปลอดภัย
+        </li>
+        <li>
+          <strong>การจัดเก็บเอกสารหลักฐาน:</strong> รูปโปรไฟล์ เอกสารหลักฐานประเมิน ใบรับรอง และรายงาน PDF
+          ถูกจัดเก็บบนพื้นที่จัดเก็บเฉพาะของเซิร์ฟเวอร์ระบบอย่างปลอดภัย
+        </li>
+        <li>
+          <strong>การบันทึกประวัติตรวจสอบย้อนหลัง:</strong> ระบบเก็บบันทึกประวัติการดำเนินการและแก้ไขข้อมูลสำคัญ
+          เพื่อความโปร่งใสและป้องกันการเข้าถึงโดยมิชอบ
+        </li>
+      </ul>
+    </section>
+
+    <section id="priv-5" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">05</span>
+        <h2>การเปิดเผยข้อมูลต่อผู้ตรวจประเมิน</h2>
+      </div>
+      <p>
+        เมื่อองค์กรส่งคำขอรับรองสำนักงานสีเขียว ระบบจะอนุญาตให้เฉพาะ <strong>ผู้ตรวจประเมิน</strong>
+        ที่ได้รับมอบหมายให้ดูแลคำขอขององค์กรนั้น เข้าถึงแบบประเมินและเอกสารหลักฐานที่เกี่ยวข้อง
+        เพื่อดำเนินการตรวจสอบ ให้คะแนน ส่งคำขอแก้ไขเอกสาร และออกรายงานสรุปผลเท่านั้น
+      </p>
+    </section>
+
+    <section id="priv-6" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">06</span>
+        <h2>สิทธิของเจ้าของข้อมูลส่วนบุคคล (PDPA) และช่องทางติดต่อ</h2>
+      </div>
+      <p>
+        ท่านมีสิทธิขอเข้าถึง ขอรับสำเนา ขอแก้ไขข้อมูลให้ถูกต้อง ขอระงับการใช้ ขอโอนย้าย
+        หรือขอลบข้อมูลส่วนบุคคลของท่านได้ทุกเมื่อ ผ่านผู้ดูแลองค์กรหรือติดต่อทีมคุ้มครองข้อมูลของเราโดยตรง
+      </p>
+      <div class="contact-card">
+        <div>
+          <strong>เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล — GreenSync</strong>
+          <div class="text-sm text-slate-500 mt-1">
+            อ่านควบคู่กับ <a routerLink="/terms">ข้อตกลงการให้บริการ</a>
+          </div>
+        </div>
+        <a href="mailto:privacy@greensync.th">
+          <i class="fa-regular fa-envelope mr-1"></i> privacy&#64;greensync.th
+        </a>
+      </div>
+    </section>
+  </article>
+</main>

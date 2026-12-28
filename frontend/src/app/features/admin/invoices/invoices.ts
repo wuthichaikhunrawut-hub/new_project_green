@@ -77,10 +77,14 @@ export class AdminInvoicesComponent implements OnInit {
 
   // Update status to PAID
   markAsPaid(id: number) {
+    const inv = this.invoices.find((i) => i.id === id);
+    const hasSlip = Boolean(inv?.slip_url);
     this.pendingInvoiceAction = { id, status: 'PAID' };
-    this.confirmDialogTitle = 'ยืนยันการชำระเงิน';
-    this.confirmDialogMessage = 'ยืนยันเปลี่ยนสถานะใบแจ้งหนี้เป็น "ชำระแล้ว"?';
-    this.confirmDialogVariant = 'primary';
+    this.confirmDialogTitle = hasSlip ? 'ยืนยันการชำระเงิน' : 'ยืนยันการชำระเงิน (ยังไม่มีสลิป)';
+    this.confirmDialogMessage = hasSlip
+      ? 'ยืนยันเปลี่ยนสถานะใบแจ้งหนี้เป็น "ชำระแล้ว" และเปิดใช้งานแพ็กเกจให้องค์กร?'
+      : 'คำเตือน: ใบแจ้งหนี้นี้ยังไม่มีการแนบสลิปการโอนเงิน คุณแน่ใจหรือไม่ว่าตรวจสอบยอดโอนแล้วและต้องการเปิดใช้งานแพ็กเกจทันที?';
+    this.confirmDialogVariant = hasSlip ? 'primary' : 'danger';
     this.confirmDialogOpen = true;
     this.cdr.markForCheck();
   }

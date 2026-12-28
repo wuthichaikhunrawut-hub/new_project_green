@@ -287,6 +287,32 @@ export class SubscriptionComponent implements OnInit {
       });
   }
 
+  isResumingSub = false;
+
+  resumeSubscription() {
+    if (this.isResumingSub) return;
+    this.isResumingSub = true;
+    this.cdr.markForCheck();
+
+    this.userSubService
+      .resumeSubscription()
+      .pipe(
+        finalize(() => {
+          this.isResumingSub = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (res) => {
+          this.toast.success(res?.message || 'เปิดการต่ออายุอัตโนมัติเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err) => {
+          this.toast.error(err?.error?.message || 'ไม่สามารถเปิดการต่ออายุได้ กรุณาลองใหม่อีกครั้ง');
+        },
+      });
+  }
+
   get invoiceSubtotal(): number {
     const monthly = Number(this.selectedPlanForInvoice?.price_per_month || 0);
     if (monthly <= 0) return 0;

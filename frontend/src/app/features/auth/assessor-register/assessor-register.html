@@ -1,440 +1,523 @@
-<div class="assessor-register-wrapper">
-  <!-- Background Effects -->
-  <div class="eco-background">
-    <div class="eco-blob blob-1"></div>
-    <div class="eco-blob blob-2"></div>
-    <div class="eco-blob blob-3"></div>
-  </div>
+<div class="assessor-page">
+  <!-- ===== LEFT PANEL: Clean Minimalist Brand Showcase ===== -->
+  <aside class="assessor-left">
+    <div class="left-mesh" aria-hidden="true"></div>
+    <div class="left-grid-bg" aria-hidden="true"></div>
 
-  <!-- Main Registration Card -->
-  <div class="register-card">
-    <!-- Header -->
-    <div class="card-header text-center">
-      <div class="logo-wrapper">
-        <app-brand-logo [size]="52"></app-brand-logo>
-      </div>
-      <h1 class="register-title">ลงทะเบียนเป็นผู้ตรวจประเมิน Green Office</h1>
-      <p class="register-subtitle">เข้าร่วมเครือข่ายผู้เชี่ยวชาญด้านการประเมินความยั่งยืน</p>
+    <!-- Top Brand Logo -->
+    <div class="left-top-bar">
+      <a routerLink="/" class="brand-link-top">
+        <app-brand-logo [size]="38" [showText]="true"></app-brand-logo>
+      </a>
     </div>
 
-    <!-- Step Indicator -->
-    <div class="step-indicator">
-      <div class="step-item" [class.active]="step === 1" [class.completed]="step > 1">
-        <div class="step-icon">
-          @if (step > 1) {
+    <!-- Center Copy + Clean 3-Point Highlights -->
+    <div class="left-showcase-body">
+      <span class="showcase-eyebrow">
+        <span class="eyebrow-dot"></span> GREEN OFFICE ASSESSOR
+      </span>
+      <h1>
+        ร่วมเครือข่าย<br />
+        <span class="text-em">ผู้ตรวจประเมิน</span><br />
+        มาตรฐานสีเขียว
+      </h1>
+      <p class="showcase-sub">
+        ตรวจประเมินหลักฐานสำนักงานสีเขียวครบ 6 หมวดผ่านระบบออนไลน์
+        ติดตามการแก้ไขได้ทันที และรับค่าตอบแทนอย่างโปร่งใส
+      </p>
+
+      <ul class="assessor-highlights">
+        <li>
+          <span class="highlight-icon" aria-hidden="true">
             <i class="fa-solid fa-check"></i>
-          }
-          @if (step <= 1) {
-            <i class="fa-solid fa-lock"></i>
-          }
-        </div>
-        <div class="step-label">บัญชี</div>
-      </div>
-      <div class="step-line" [class.active]="step > 1"></div>
-      <div class="step-item" [class.active]="step === 2" [class.completed]="step > 2">
-        <div class="step-icon">
-          @if (step > 2) {
+          </span>
+          <span>ตรวจหลักฐานและให้คะแนนครบ 6 หมวดบนแพลตฟอร์มเดียว</span>
+        </li>
+        <li>
+          <span class="highlight-icon" aria-hidden="true">
             <i class="fa-solid fa-check"></i>
-          }
-          @if (step <= 2) {
-            <i class="fa-solid fa-user"></i>
-          }
-        </div>
-        <div class="step-label">โปรไฟล์</div>
-      </div>
-      <div class="step-line" [class.active]="step > 2"></div>
-      <div class="step-item" [class.active]="step === 3" [class.completed]="step > 3">
-        <div class="step-icon">
-          @if (step > 3) {
+          </span>
+          <span>ส่งคำขอแก้ไข (Revision) และสื่อสารกับองค์กรได้แบบเรียลไทม์</span>
+        </li>
+        <li>
+          <span class="highlight-icon" aria-hidden="true">
             <i class="fa-solid fa-check"></i>
-          }
-          @if (step <= 3) {
-            <i class="fa-solid fa-certificate"></i>
-          }
-        </div>
-        <div class="step-label">วิชาชีพ</div>
-      </div>
-      <div class="step-line" [class.active]="step > 3"></div>
-      <div class="step-item" [class.active]="step === 4" [class.completed]="step > 4">
-        <div class="step-icon">
-          @if (step > 4) {
-            <i class="fa-solid fa-check"></i>
-          }
-          @if (step <= 4) {
-            <i class="fa-solid fa-credit-card"></i>
-          }
-        </div>
-        <div class="step-label">การรับเงิน</div>
-      </div>
+          </span>
+          <span>สรุปรายงานผลการตรวจประเมินและเบิกจ่ายค่าตอบแทนชัดเจน</span>
+        </li>
+      </ul>
     </div>
 
-    <!-- Form Content -->
-    <form (ngSubmit)="onRegister()" class="register-form">
-      <!-- Step 1: Account Setup -->
-      <div class="step-content" [class.active]="step === 1">
-        <div class="step-header compact">
-          <h2 class="step-title">สร้างบัญชีผู้ใช้</h2>
-          <p class="step-description">กรอกข้อมูลอีเมลและรหัสผ่านเพื่อเริ่มต้น</p>
-        </div>
+    <!-- Bottom Meta -->
+    <div class="left-bottom-meta">
+      <span><i class="fa-solid fa-lock"></i> ปกป้องข้อมูลตามมาตรฐาน PDPA</span>
+    </div>
+  </aside>
 
-        <div class="form-group compact">
-          <label class="form-label">อีเมล</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-envelope input-icon"></i>
-            <input
-              type="email"
-              class="form-input"
-              [(ngModel)]="userData.email"
-              name="email"
-              placeholder="example@email.com"
-              required
-              autocomplete="email"
-            />
+  <!-- ===== RIGHT PANEL: Minimal Modern SaaS 4-Step Form ===== -->
+  <main class="assessor-right">
+    <!-- Top Clean Bar pinned to top-left corner (matching /register & /login) -->
+    <div class="right-top-nav">
+      <a routerLink="/" class="back-home-link">
+        <i class="fa-solid fa-arrow-left"></i> กลับหน้าแรก
+      </a>
+      <a routerLink="/" class="mobile-brand-inline">
+        <app-brand-logo [size]="30" [showText]="true"></app-brand-logo>
+      </a>
+    </div>
+
+    <div class="assessor-right-inner">
+      <div class="register-card animate-in">
+        <!-- Minimal Stepper + Header -->
+        <div class="register-header">
+          <div class="minimal-stepper" aria-label="ขั้นตอนการลงทะเบียนผู้ตรวจประเมิน">
+            <div class="stepper-meta-row">
+              <span class="stepper-kicker">ขั้นตอนที่ {{ step }} จาก 4 · {{ stepLabel }}</span>
+              @if (step > 1) {
+                <button type="button" class="stepper-back-pill" (click)="goToStep(step - 1)">
+                  ย้อนขั้นตอนก่อนหน้า
+                </button>
+              }
+            </div>
+            <div
+              class="stepper-bar-track"
+              role="progressbar"
+              [attr.aria-valuenow]="step"
+              aria-valuemin="1"
+              aria-valuemax="4"
+            >
+              <span class="stepper-bar-seg" [class.is-active]="step >= 1"></span>
+              <span class="stepper-bar-seg" [class.is-active]="step >= 2"></span>
+              <span class="stepper-bar-seg" [class.is-active]="step >= 3"></span>
+              <span class="stepper-bar-seg" [class.is-active]="step >= 4"></span>
+            </div>
+          </div>
+
+          <div class="register-header-text">
+            <h2>ลงทะเบียนผู้ตรวจประเมิน</h2>
+            <p>
+              @switch (step) {
+                @case (1) {
+                  ตั้งค่าอีเมลและรหัสผ่านสำหรับบัญชีผู้ตรวจประเมินอิสระ
+                }
+                @case (2) {
+                  กรอกชื่อ-นามสกุลและเบอร์โทรศัพท์สำหรับติดต่อประสานงาน
+                }
+                @case (3) {
+                  ระบุเลขที่ใบอนุญาตและแนบไฟล์หลักฐานรับรองคุณสมบัติ
+                }
+                @default {
+                  ระบุบัญชีธนาคารสำหรับรับค่าตอบแทนการตรวจประเมิน
+                }
+              }
+            </p>
           </div>
         </div>
 
-        <div class="form-row compact">
-          <div class="form-group flex-1 compact">
-            <label class="form-label">รหัสผ่าน</label>
-            <div class="input-wrapper" style="position: relative">
-              <i class="fa-solid fa-lock input-icon"></i>
-              <input
-                [type]="showPassword ? 'text' : 'password'"
-                class="form-input"
-                [(ngModel)]="userData.password"
-                name="password"
-                placeholder="••••••••"
-                required
-                autocomplete="new-password"
-                style="padding-right: 2.75rem"
-              />
+        <!-- Form -->
+        <form (ngSubmit)="onRegister()" class="register-form" autocomplete="off" novalidate>
+          <!-- STEP 1: Account Setup -->
+          @if (step === 1) {
+            <div class="step-pane animate-in">
+              <div class="field-group">
+                <label class="form-label" for="assessorEmail">
+                  อีเมล <span class="req">*</span>
+                </label>
+                <input
+                  id="assessorEmail"
+                  type="email"
+                  class="form-input"
+                  [(ngModel)]="userData.email"
+                  (ngModelChange)="clearError()"
+                  name="email"
+                  placeholder="name@domain.com"
+                  required
+                  autocomplete="email"
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="form-label" for="assessorPassword">
+                    รหัสผ่าน <span class="req">*</span>
+                  </label>
+                  <div class="input-wrapper">
+                    <input
+                      id="assessorPassword"
+                      [type]="showPassword ? 'text' : 'password'"
+                      class="form-input has-toggle"
+                      [(ngModel)]="userData.password"
+                      (ngModelChange)="clearError()"
+                      name="password"
+                      placeholder="อย่างน้อย 6 ตัวอักษร"
+                      required
+                      autocomplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      class="btn-toggle-pass"
+                      (click)="showPassword = !showPassword"
+                      [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-eye]="!showPassword"
+                        [class.fa-eye-slash]="showPassword"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (userData.password) {
+                    <div class="pw-strength" [attr.data-level]="passwordStrength.level">
+                      <div class="pw-bar-track">
+                        <div class="pw-bar-fill" [style.width.%]="passwordStrength.score"></div>
+                      </div>
+                      <small>{{ passwordStrength.label }}</small>
+                    </div>
+                  }
+                </div>
+
+                <div class="field-group">
+                  <label class="form-label" for="assessorConfirmPassword">
+                    ยืนยันรหัสผ่าน <span class="req">*</span>
+                  </label>
+                  <div class="input-wrapper">
+                    <input
+                      id="assessorConfirmPassword"
+                      [type]="showConfirmPassword ? 'text' : 'password'"
+                      class="form-input has-toggle"
+                      [(ngModel)]="userData.confirmPassword"
+                      (ngModelChange)="clearError()"
+                      name="confirmPassword"
+                      placeholder="กรอกรหัสผ่านอีกครั้ง"
+                      required
+                      autocomplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      class="btn-toggle-pass"
+                      (click)="showConfirmPassword = !showConfirmPassword"
+                      [attr.aria-label]="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-eye]="!showConfirmPassword"
+                        [class.fa-eye-slash]="showConfirmPassword"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (userData.confirmPassword) {
+                    <div class="pw-match-hint" [class.is-ok]="passwordsMatch">
+                      <i
+                        class="fa-solid"
+                        [ngClass]="passwordsMatch ? 'fa-circle-check' : 'fa-circle-xmark'"
+                      ></i>
+                      {{ passwordsMatch ? 'รหัสผ่านตรงกัน' : 'รหัสผ่านยังไม่ตรงกัน' }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- STEP 2: Personal Information -->
+          @if (step === 2) {
+            <div class="step-pane animate-in">
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="form-label" for="assessorFirstName">
+                    ชื่อจริง <span class="req">*</span>
+                  </label>
+                  <input
+                    id="assessorFirstName"
+                    type="text"
+                    class="form-input"
+                    [(ngModel)]="userData.firstName"
+                    (ngModelChange)="clearError()"
+                    name="firstName"
+                    placeholder="ชื่อจริง"
+                    required
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label class="form-label" for="assessorLastName">
+                    นามสกุล <span class="req">*</span>
+                  </label>
+                  <input
+                    id="assessorLastName"
+                    type="text"
+                    class="form-input"
+                    [(ngModel)]="userData.lastName"
+                    (ngModelChange)="clearError()"
+                    name="lastName"
+                    placeholder="นามสกุล"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="assessorPhone">
+                  เบอร์โทรศัพท์ <span class="req">*</span>
+                </label>
+                <input
+                  id="assessorPhone"
+                  type="tel"
+                  class="form-input"
+                  [(ngModel)]="userData.phone"
+                  (ngModelChange)="clearError()"
+                  name="phone"
+                  placeholder="08x-xxx-xxxx"
+                  required
+                />
+              </div>
+            </div>
+          }
+
+          <!-- STEP 3: Professional Qualification -->
+          @if (step === 3) {
+            <div class="step-pane animate-in">
+              <div class="form-row form-row-2-1">
+                <div class="field-group">
+                  <label class="form-label" for="assessorLicense">
+                    เลขที่ใบอนุญาตผู้ตรวจประเมิน <span class="req">*</span>
+                  </label>
+                  <input
+                    id="assessorLicense"
+                    type="text"
+                    class="form-input"
+                    [(ngModel)]="profileData.license_number"
+                    (ngModelChange)="clearError()"
+                    name="license"
+                    placeholder="AS-XXXX-XXXX"
+                    required
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label class="form-label" for="assessorYears">ประสบการณ์</label>
+                  <div class="input-suffix-wrap">
+                    <input
+                      id="assessorYears"
+                      type="number"
+                      min="0"
+                      class="form-input has-suffix"
+                      [(ngModel)]="profileData.years_experience"
+                      (ngModelChange)="clearError()"
+                      name="years"
+                      placeholder="5"
+                    />
+                    <span class="input-inline-suffix">ปี</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="form-label">
+                  ไฟล์หลักฐานรับรองคุณสมบัติ <span class="req">*</span>
+                </label>
+                <div class="file-upload-box" [class.is-uploaded]="profileData.qualification_file_url">
+                  <input
+                    #evidenceInput
+                    type="file"
+                    id="evidenceFile"
+                    (change)="onFileSelected($event)"
+                    class="file-input-hidden"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                  />
+                  @if (!profileData.qualification_file_url) {
+                    <label for="evidenceFile" class="file-upload-label">
+                      <span class="upload-icon-circle" aria-hidden="true">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                      </span>
+                      <span class="upload-copy">
+                        <strong>คลิกเพื่อเลือกไฟล์หลักฐาน</strong>
+                        <small>รองรับ PDF, JPG, PNG ขนาดไม่เกิน 5MB</small>
+                      </span>
+                    </label>
+                  } @else {
+                    <div class="file-selected-row">
+                      <div class="file-selected-info">
+                        <i class="fa-solid fa-circle-check text-em-icon"></i>
+                        <span class="file-name">{{ profileData.qualification_file_url }}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn-remove-file"
+                        (click)="removeSelectedFile(evidenceInput)"
+                      >
+                        เปลี่ยนไฟล์
+                      </button>
+                    </div>
+                  }
+                </div>
+                @if (isUploading) {
+                  <small class="form-help">
+                    <span class="spinner-border spinner-border-sm"></span> กำลังอัปโหลดไฟล์หลักฐาน...
+                  </small>
+                }
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="assessorEdu">
+                  ประวัติการศึกษา / ความเชี่ยวชาญเพิ่มเติม <span class="opt-hint">(ไม่บังคับ)</span>
+                </label>
+                <textarea
+                  id="assessorEdu"
+                  class="form-input form-textarea"
+                  [(ngModel)]="profileData.education_background"
+                  name="edu"
+                  rows="2"
+                  placeholder="ระบุวุฒิการศึกษาหรือสาขาความเชี่ยวชาญด้านสิ่งแวดล้อม"
+                ></textarea>
+              </div>
+            </div>
+          }
+
+          <!-- STEP 4: Payment Information & Terms -->
+          @if (step === 4) {
+            <div class="step-pane animate-in">
+              <div class="field-group">
+                <label class="form-label" for="assessorBankName">
+                  ชื่อธนาคาร <span class="req">*</span>
+                </label>
+                <select
+                  id="assessorBankName"
+                  class="form-input form-select-clean"
+                  [(ngModel)]="profileData.bank_name"
+                  (ngModelChange)="clearError()"
+                  name="bankName"
+                  required
+                >
+                  <option value="" disabled>เลือกธนาคาร</option>
+                  <option value="ธนาคารกสิกรไทย">ธนาคารกสิกรไทย (KBank)</option>
+                  <option value="ธนาคารไทยพาณิชย์">ธนาคารไทยพาณิชย์ (SCB)</option>
+                  <option value="ธนาคารกรุงเทพ">ธนาคารกรุงเทพ (BBL)</option>
+                  <option value="ธนาคารกรุงไทย">ธนาคารกรุงไทย (KTB)</option>
+                  <option value="ธนาคารกรุงศรีอยุธยา">ธนาคารกรุงศรีอยุธยา (BAY)</option>
+                  <option value="ธนาคารทหารไทยธนชาต">ธนาคารทหารไทยธนชาต (ttb)</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="form-label" for="assessorBankNo">
+                    เลขที่บัญชี <span class="req">*</span>
+                  </label>
+                  <input
+                    id="assessorBankNo"
+                    type="text"
+                    class="form-input"
+                    [(ngModel)]="profileData.bank_account_no"
+                    (ngModelChange)="clearError()"
+                    name="bankNo"
+                    placeholder="XXX-X-XXXXX-X"
+                    required
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label class="form-label" for="assessorBankAccName">
+                    ชื่อบัญชี (ตามหน้าสมุด) <span class="req">*</span>
+                  </label>
+                  <input
+                    id="assessorBankAccName"
+                    type="text"
+                    class="form-input"
+                    [(ngModel)]="profileData.bank_account_name"
+                    (ngModelChange)="clearError()"
+                    name="bankAccName"
+                    placeholder="นายสมชาย ใจดี"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="terms-check">
+                <input
+                  class="terms-checkbox"
+                  type="checkbox"
+                  id="assessorAcceptTerms"
+                  [(ngModel)]="acceptTerms"
+                  (ngModelChange)="clearError()"
+                  name="acceptTerms"
+                  required
+                />
+                <label class="terms-label" for="assessorAcceptTerms">
+                  ฉันได้อ่านและยอมรับ
+                  <a routerLink="/terms" class="brand-link">ข้อตกลงการให้บริการ</a>
+                  และ
+                  <a routerLink="/privacy-policy" class="brand-link">นโยบายความเป็นส่วนตัว</a>
+                </label>
+              </div>
+            </div>
+          }
+
+          <!-- Messages -->
+          @if (errorMessage) {
+            <div class="error-alert" role="alert">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
+          }
+          @if (successMessage && step === 3) {
+            <div class="success-alert">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>{{ successMessage }}</span>
+            </div>
+          }
+
+          <!-- Action Buttons -->
+          <div class="form-actions" [class.is-split]="step > 1">
+            @if (step > 1) {
               <button
                 type="button"
-                (click)="showPassword = !showPassword"
-                [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                title="แสดง/ซ่อนรหัสผ่าน"
-                style="
-                  position: absolute;
-                  right: 12px;
-                  top: 50%;
-                  transform: translateY(-50%);
-                  background: transparent;
-                  border: none;
-                  color: #64748b;
-                  cursor: pointer;
-                  padding: 4px;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
+                class="btn-register-secondary"
+                (click)="prevStep()"
+                [disabled]="isLoading || isUploading"
               >
-                <i
-                  class="fa-solid"
-                  [class.fa-eye]="!showPassword"
-                  [class.fa-eye-slash]="showPassword"
-                ></i>
+                <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
               </button>
-            </div>
-          </div>
-          <div class="form-group flex-1 compact">
-            <label class="form-label">ยืนยันรหัสผ่าน</label>
-            <div class="input-wrapper" style="position: relative">
-              <i class="fa-solid fa-lock input-icon"></i>
-              <input
-                [type]="showConfirmPassword ? 'text' : 'password'"
-                class="form-input"
-                [(ngModel)]="userData.confirmPassword"
-                name="confirmPassword"
-                placeholder="••••••••"
-                required
-                autocomplete="new-password"
-                style="padding-right: 2.75rem"
-              />
+            }
+
+            @if (step < 4) {
               <button
                 type="button"
-                (click)="showConfirmPassword = !showConfirmPassword"
-                [attr.aria-label]="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                title="แสดง/ซ่อนรหัสผ่าน"
-                style="
-                  position: absolute;
-                  right: 12px;
-                  top: 50%;
-                  transform: translateY(-50%);
-                  background: transparent;
-                  border: none;
-                  color: #64748b;
-                  cursor: pointer;
-                  padding: 4px;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
+                class="btn-register-primary flex-grow-1"
+                (click)="nextStep()"
+                [disabled]="isLoading || isUploading"
               >
-                <i
-                  class="fa-solid"
-                  [class.fa-eye]="!showConfirmPassword"
-                  [class.fa-eye-slash]="showConfirmPassword"
-                ></i>
+                ถัดไป <i class="fa-solid fa-arrow-right"></i>
               </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 2: Personal Information -->
-      <div class="step-content" [class.active]="step === 2">
-        <div class="step-header compact">
-          <h2 class="step-title">ข้อมูลส่วนตัว</h2>
-          <p class="step-description">บอกให้เรารู้จักคุณมากขึ้น</p>
-        </div>
-
-        <div class="form-row compact">
-          <div class="form-group flex-1 compact">
-            <label class="form-label">ชื่อจริง</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-user input-icon"></i>
-              <input
-                type="text"
-                class="form-input"
-                [(ngModel)]="userData.firstName"
-                name="firstName"
-                placeholder="ชื่อ"
-                required
-              />
-            </div>
-          </div>
-          <div class="form-group flex-1 compact">
-            <label class="form-label">นามสกุล</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-user input-icon"></i>
-              <input
-                type="text"
-                class="form-input"
-                [(ngModel)]="userData.lastName"
-                name="lastName"
-                placeholder="นามสกุล"
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group compact">
-          <label class="form-label">เบอร์โทรศัพท์</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-phone input-icon"></i>
-            <input
-              type="tel"
-              class="form-input"
-              [(ngModel)]="userData.phone"
-              name="phone"
-              placeholder="08X-XXX-XXXX"
-              required
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 3: Professional Qualification -->
-      <div class="step-content" [class.active]="step === 3">
-        <div class="step-header compact">
-          <h2 class="step-title">ข้อมูลความเชี่ยวชาญ</h2>
-          <p class="step-description">กรุณาระบุเลขใบอนุญาตและอัปโหลดหลักฐาน</p>
-        </div>
-
-        <div class="form-row compact">
-          <div class="form-group flex-2 compact">
-            <label class="form-label">เลขที่ใบอนุญาต</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-certificate input-icon"></i>
-              <input
-                type="text"
-                class="form-input"
-                [(ngModel)]="profileData.license_number"
-                name="license"
-                placeholder="AS-XXXX-XXXX"
-                required
-              />
-            </div>
-          </div>
-          <div class="form-group flex-1 compact">
-            <label class="form-label">ประสบการณ์ (ปี)</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-clock input-icon"></i>
-              <input
-                type="number"
-                class="form-input"
-                [(ngModel)]="profileData.years_experience"
-                name="years"
-                placeholder="5"
-                required
-                min="0"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group compact">
-          <label class="form-label">อัปโหลดไฟล์หลักฐานคุณสมบัติ</label>
-          <div class="file-upload-wrapper" [class.uploaded]="profileData.qualification_file_url">
-            <input
-              type="file"
-              id="evidenceFile"
-              (change)="onFileSelected($event)"
-              class="file-input-hidden"
-              accept=".pdf,.jpg,.jpeg,.png"
-            />
-            <label for="evidenceFile" class="file-upload-label">
-              @if (!profileData.qualification_file_url) {
-                <div class="upload-content">
-                  <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
-                  <span>เลือกไฟล์หลักฐาน · PDF, รูปภาพ</span>
-                </div>
-              }
-              @if (profileData.qualification_file_url) {
-                <div class="upload-content success">
-                  <i class="fa-solid fa-circle-check me-2"></i>
-                  <span>เลือกไฟล์แล้ว: {{ profileData.qualification_file_url }}</span>
-                </div>
-              }
-            </label>
-          </div>
-          @if (profileData.qualification_file_url) {
-            <small class="form-help text-primary">
-              <i class="fa-solid fa-link me-1"></i> จะอัปโหลดไฟล์นี้ตอนยืนยันการลงทะเบียน
-            </small>
-          }
-          @if (isUploading) {
-            <small class="form-help text-primary">
-              <span class="spinner-border spinner-border-sm me-2"></span> กำลังอัปโหลดไฟล์หลักฐาน...
-            </small>
-          }
-        </div>
-
-        <div class="form-group compact">
-          <label class="form-label">ประวัติการศึกษา / ผลงาน</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-graduation-cap input-icon"></i>
-            <textarea
-              class="form-input textarea"
-              [(ngModel)]="profileData.education_background"
-              name="edu"
-              rows="2"
-              placeholder="ข้อมูลการศึกษา..."
-            ></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 4: Payment Information -->
-      <div class="step-content" [class.active]="step === 4">
-        <div class="step-header compact">
-          <h2 class="step-title">ข้อมูลการรับค่าตอบแทน</h2>
-          <p class="step-description">ระบุบัญชีธนาคารเพื่อรับเงินค่าตรวจประเมิน</p>
-        </div>
-
-        <div class="form-group compact">
-          <label class="form-label">ชื่อธนาคาร</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-building-columns input-icon"></i>
-            <select class="form-input" [(ngModel)]="profileData.bank_name" name="bankName" required>
-              <option value="" disabled>เลือกธนาคาร</option>
-              <option value="ธนาคารกสิกรไทย">ธนาคารกสิกรไทย (KBank)</option>
-              <option value="ธนาคารไทยพาณิชย์">ธนาคารไทยพาณิชย์ (SCB)</option>
-              <option value="ธนาคารกรุงเทพ">ธนาคารกรุงเทพ (BBL)</option>
-              <option value="ธนาคารกรุงไทย">ธนาคารกรุงไทย (KTB)</option>
-              <option value="ธนาคารกรุงศรีอยุธยา">ธนาคารกรุงศรีอยุธยา (BAY)</option>
-              <option value="ธนาคารทหารไทยธนชาต">ธนาคารทหารไทยธนชาต (ttb)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group compact">
-          <label class="form-label">เลขที่บัญชี</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-credit-card input-icon"></i>
-            <input
-              type="text"
-              class="form-input"
-              [(ngModel)]="profileData.bank_account_no"
-              name="bankNo"
-              placeholder="XXX-X-XXXXX-X"
-              required
-            />
-          </div>
-        </div>
-
-        <div class="form-group compact">
-          <label class="form-label">ชื่อบัญชี (ภาษาไทย/อังกฤษ ตามหน้าสมุด)</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-signature input-icon"></i>
-            <input
-              type="text"
-              class="form-input"
-              [(ngModel)]="profileData.bank_account_name"
-              name="bankAccName"
-              placeholder="เช่น นายสมชาย ใจดี"
-              required
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Messages -->
-      @if (errorMessage) {
-        <div class="error-message">
-          <i class="fa-solid fa-exclamation-triangle"></i>
-          {{ errorMessage }}
-        </div>
-      }
-      @if (successMessage) {
-        <div class="success-message text-success small mb-3 text-center">
-          <i class="fa-solid fa-circle-check"></i>
-          {{ successMessage }}
-        </div>
-      }
-
-      <!-- Action Buttons -->
-      <div class="form-actions">
-        @if (step > 1) {
-          <button
-            type="button"
-            class="btn-secondary"
-            (click)="prevStep()"
-            [disabled]="isLoading || isUploading"
-          >
-            <i class="fa-solid fa-arrow-left"></i> กลับ
-          </button>
-        }
-
-        @if (step < 4) {
-          <button
-            type="button"
-            class="btn-primary"
-            (click)="nextStep()"
-            [disabled]="isLoading || isUploading"
-          >
-            ถัดไป <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        }
-
-        @if (step === 4) {
-          <button type="submit" class="btn-primary" [disabled]="isLoading || isUploading">
-            @if (isLoading) {
-              <span class="spinner-border spinner-border-sm me-2"></span>
             }
-            @if (!isLoading) {
-              <span>ยืนยันการลงทะเบียน</span>
-            }
-          </button>
-        }
-      </div>
-    </form>
 
-    <!-- Footer Links -->
-    <div class="card-footer">
-      <span class="footer-text">มีบัญชีอยู่แล้ว?</span>
-      <a routerLink="/login" class="footer-link">เข้าสู่ระบบ</a>
+            @if (step === 4) {
+              <button
+                type="submit"
+                class="btn-register-primary flex-grow-1"
+                [disabled]="isLoading || isUploading || !acceptTerms"
+              >
+                @if (isLoading || isUploading) {
+                  <span class="spinner-border spinner-border-sm"></span>
+                  <span>{{ isUploading ? 'กำลังอัปโหลดหลักฐาน...' : 'กำลังลงทะเบียน...' }}</span>
+                } @else {
+                  <span>ยืนยันการลงทะเบียน</span>
+                }
+              </button>
+            }
+          </div>
+        </form>
+      </div>
+
+      <!-- Outside-Card Footer -->
+      <div class="form-footer-outer">
+        <div class="footer-links-row">
+          <span>มีบัญชีอยู่แล้ว?</span>
+          <a routerLink="/login" class="brand-link">เข้าสู่ระบบ</a>
+          <span class="footer-sep">•</span>
+          <a routerLink="/register" class="brand-link-muted">ลงทะเบียนในนามองค์กร</a>
+        </div>
+      </div>
     </div>
-  </div>
+  </main>
 </div>

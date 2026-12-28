@@ -48,6 +48,18 @@ export class RequestsService {
     });
   }
 
+  withdrawRequest(id: number | string): Observable<Assessment> {
+    return this.http.patch<Assessment>(`${this.apiUrl}/${id}/withdraw`, {}, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  unassignAssessor(assessmentId: number | string): Observable<any> {
+    return this.http.delete<any>(`${environment.apiUrl}/assessor-admin/assignments/${assessmentId}`, {
+      headers: this.getHeaders(),
+    });
+  }
+
   deleteRequest(id: number | string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }

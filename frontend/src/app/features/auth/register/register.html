@@ -1,358 +1,688 @@
 <div class="register-page">
-  <!-- ===== LEFT PANEL: Branding (matches Login / Reset Password) ===== -->
-  <div class="register-left">
-    <a routerLink="/" class="brand-logo">
-      <app-brand-logo [size]="42" [showText]="true" variant="dark"></app-brand-logo>
-    </a>
+  <!-- ===== LEFT PANEL: Spatial Isometric Building + Live Eco-Pass ===== -->
+  <aside
+    class="register-left"
+    (pointermove)="onShowcasePointerMove($event)"
+    (pointerleave)="onShowcasePointerLeave($event)"
+  >
+    <div class="left-grid-bg" aria-hidden="true"></div>
+    <div class="left-glow-orb" aria-hidden="true"></div>
 
-    <div class="left-bottom-overlay">
-      <div class="badge-pill">GreenSync Enterprise</div>
-      <h1>เริ่มต้นองค์กร<br />สู่ <span class="text-em">Green Office</span><br />และ Net Zero</h1>
-      <p>
-        ลงทะเบียนองค์กรเพื่อเริ่มประเมินมาตรฐานสำนักงานสีเขียว และติดตามคาร์บอนฟุตพรินต์แบบครบวงจร
-      </p>
-      <div class="left-stats">
-        <div class="stat-pill">
-          <i class="fa-solid fa-building-columns"></i>
-          <span><strong>2 ขั้นตอน</strong> ง่ายและรวดเร็ว</span>
-        </div>
-        <div class="stat-pill">
-          <i class="fa-solid fa-leaf"></i>
-          <span>มาตรฐาน <strong>Green Office</strong></span>
-        </div>
+    <div class="left-topbar">
+      <a routerLink="/" class="brand-logo">
+        <app-brand-logo [size]="38" [showText]="true"></app-brand-logo>
+      </a>
+    </div>
+
+    <!-- Isometric 3D Smart Green Building Showcase with 3D Orbiting Eco-Orbs -->
+    <div class="building-stage">
+      <div class="building-aura" aria-hidden="true"></div>
+      <img
+        src="assets/image/eco-hq-rings.png"
+        alt=""
+        aria-hidden="true"
+        class="building-rings-img"
+      />
+      <img
+        src="assets/image/eco-hq-building.png"
+        alt="Futuristic Smart Green Office HQ"
+        class="building-hero-img"
+      />
+
+      <!-- 4 Glowing Eco-Orbs Orbiting in 3D around the Building -->
+      <img src="assets/image/orb-leaf.png" alt="" aria-hidden="true" class="eco-orb orb-1" />
+      <img src="assets/image/orb-recycle.png" alt="" aria-hidden="true" class="eco-orb orb-2" />
+      <img src="assets/image/orb-wind.png" alt="" aria-hidden="true" class="eco-orb orb-3" />
+      <img src="assets/image/orb-solar.png" alt="" aria-hidden="true" class="eco-orb orb-4" />
+
+      <div class="building-chip chip-solar">
+        <i class="fa-solid fa-solar-panel"></i>
+        <span>Smart Energy Ready</span>
+      </div>
+      <div class="building-chip chip-target">
+        <i class="fa-solid fa-arrow-trend-down"></i>
+        <span>
+          @if (orgData.target_reduction_percent) {
+            เป้าหมาย -{{ orgData.target_reduction_percent }}% CO₂
+          } @else {
+            ตั้งเป้าลดคาร์บอน
+          }
+        </span>
       </div>
     </div>
-  </div>
 
-  <!-- ===== RIGHT PANEL: Compact Registration Form (No desktop scroll) ===== -->
-  <div class="register-right">
-    <div class="register-card animate-in">
-      <!-- Top Header + Inline Progress Stepper -->
-      <div class="register-header">
-        <div class="register-header-text">
-          <div class="mobile-logo">
-            <app-brand-logo [size]="36" [showText]="true"></app-brand-logo>
+    <!-- Redesigned Executive Digital Organization Pass -->
+    <div class="eco-pass-card">
+      <div class="eco-pass-accent" aria-hidden="true"></div>
+
+      <div class="eco-pass-head">
+        <div class="eco-pass-org">
+          <div class="eco-pass-eyebrow">
+            <span class="status-live-dot"></span>
+            <span>ORGANIZATION PASS</span>
           </div>
-          <h2>ลงทะเบียนองค์กร</h2>
-          <p>กรอกข้อมูลเพื่อสร้างบัญชีองค์กรบน GreenSync</p>
+          <h3>{{ orgData.name.trim() || 'ชื่อองค์กรของคุณ' }}</h3>
+          <div class="eco-pass-tags">
+            <span class="eco-tag">
+              <i class="fa-solid" [ngClass]="selectedIndustry?.icon || 'fa-building'"></i>
+              {{ displayIndustryLabel }}
+            </span>
+            @if (orgData.base_year) {
+              <span class="eco-tag eco-tag-year">พ.ศ. {{ orgData.base_year }}</span>
+            }
+          </div>
         </div>
 
-        <div class="progress-steps" aria-label="ขั้นตอนการลงทะเบียน">
-          <div
-            class="step"
-            [class.active]="currentStep === 1"
-            [class.completed]="currentStep > 1"
-          >
-            <div class="step-num">
-              @if (currentStep > 1) {
-                <i class="fa-solid fa-check"></i>
-              } @else {
-                1
-              }
-            </div>
-            <span class="step-label">ข้อมูลองค์กร</span>
-          </div>
-          <div class="step-line" [class.active]="currentStep >= 2"></div>
-          <div class="step" [class.active]="currentStep === 2">
-            <div class="step-num">2</div>
-            <span class="step-label">บัญชีผู้ใช้งาน</span>
-          </div>
+        <div class="eco-pass-emblem" [attr.data-tone]="greenStatusMeta.tone">
+          @if (greenStatusMeta.badgeImg) {
+            <img [src]="greenStatusMeta.badgeImg" [alt]="greenStatusMeta.label" />
+          } @else {
+            <app-brand-logo [size]="30" [showText]="false"></app-brand-logo>
+          }
+          <span class="emblem-tier">
+            {{
+              orgData.current_green_status === 'gold'
+                ? 'G-GOLD'
+                : orgData.current_green_status === 'silver'
+                  ? 'G-SILVER'
+                  : orgData.current_green_status === 'bronze'
+                    ? 'G-BRONZE'
+                    : 'NEW ORG'
+            }}
+          </span>
         </div>
       </div>
 
-      <form (ngSubmit)="onRegister()" class="register-form">
-        <!-- Step 1: Organization Info -->
-        @if (currentStep === 1) {
-          <div class="step-content">
-            <div class="row g-3">
-              <div class="col-12">
-                <label class="form-label" for="orgName">ชื่อองค์กร / หน่วยงาน</label>
-                <input
-                  id="orgName"
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="orgData.name"
-                  name="orgName"
-                  placeholder="ระบุชื่อเต็มขององค์กร"
-                  required
-                />
-              </div>
+      <div class="eco-pass-metrics">
+        <div class="pass-metric-tile">
+          <small>พนักงาน</small>
+          <strong>
+            @if (orgData.number_of_employees) {
+              {{ orgData.number_of_employees | number: '1.0-0' }} <span>คน</span>
+            } @else {
+              –
+            }
+          </strong>
+        </div>
+        <div class="pass-metric-tile">
+          <small>พื้นที่ใช้สอย</small>
+          <strong>
+            @if (orgData.total_floor_area) {
+              {{ orgData.total_floor_area | number: '1.0-0' }} <span>ตร.ม.</span>
+            } @else {
+              –
+            }
+          </strong>
+        </div>
+        <div class="pass-metric-tile is-carbon">
+          <small>คาร์บอนตั้งต้น</small>
+          <strong class="carbon-value-mint">
+            @if (estimatedBaselineCarbon > 0) {
+              ~{{ estimatedBaselineCarbon | number: '1.1-1' }} <span>tCO₂e</span>
+            } @else {
+              –
+            }
+          </strong>
+        </div>
+      </div>
 
-              <div class="col-md-6">
-                <label class="form-label" for="taxId">เลขประจำตัวผู้เสียภาษี</label>
-                <input
-                  id="taxId"
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="orgData.tax_id"
-                  name="taxId"
-                  placeholder="เลข 13 หลัก"
-                />
-              </div>
+      <div class="eco-pass-foot">
+        <div class="pass-foot-status">
+          @if (currentStep === 1) {
+            <span>สถานะ: <strong>{{ greenStatusMeta.label }}</strong></span>
+          } @else {
+            <span>
+              ผู้ดูแลองค์กร:
+              <strong>{{ (userData.firstName + ' ' + userData.lastName).trim() || 'กำลังตั้งค่าบัญชี...' }}</strong>
+            </span>
+          }
+        </div>
+        <span class="pass-foot-verified">
+          <i class="fa-solid fa-circle-check"></i> GreenSync ID
+        </span>
+      </div>
+    </div>
+  </aside>
 
-              <div class="col-md-6">
-                <label class="form-label" for="industry">ประเภทอุตสาหกรรม</label>
-                <select
-                  id="industry"
-                  class="form-select"
-                  [(ngModel)]="orgData.industry_type"
-                  name="industry"
-                >
-                  <option value="">เลือกประเภท...</option>
-                  <option value="office">สำนักงาน (Office)</option>
-                  <option value="factory">โรงงานอุตสาหกรรม (Factory)</option>
-                  <option value="education">สถานศึกษา (Education)</option>
-                  <option value="healthcare">สถานพยาบาล (Healthcare)</option>
-                  <option value="other">อื่นๆ (Other)</option>
-                </select>
-              </div>
+  <!-- ===== RIGHT PANEL: Smart 2-Step Registration Form ===== -->
+  <main class="register-right">
+    <div class="register-right-inner">
+      <!-- Top Clean Bar aligned with Left Panel Logo -->
+      <div class="right-top-nav">
+        <a routerLink="/" class="back-home-link">
+          <i class="fa-solid fa-arrow-left"></i> กลับหน้าแรก
+        </a>
+        <a routerLink="/" class="mobile-brand-inline">
+          <app-brand-logo [size]="30" [showText]="true"></app-brand-logo>
+        </a>
+      </div>
 
-              <div class="col-md-4">
-                <label class="form-label" for="employees">จำนวนพนักงาน</label>
-                <div class="input-group">
-                  <input
-                    id="employees"
-                    type="number"
-                    class="form-control"
-                    [(ngModel)]="orgData.number_of_employees"
-                    name="employees"
-                  />
-                  <span class="input-group-text">คน</span>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label" for="area">พื้นที่ใช้สอยรวม</label>
-                <div class="input-group">
-                  <input
-                    id="area"
-                    type="number"
-                    class="form-control"
-                    [(ngModel)]="orgData.total_floor_area"
-                    name="area"
-                  />
-                  <span class="input-group-text">ตร.ม.</span>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label" for="hours">ชั่วโมงทำงาน/ปี</label>
-                <div class="input-group">
-                  <input
-                    id="hours"
-                    type="number"
-                    class="form-control"
-                    [(ngModel)]="orgData.working_hours_per_year"
-                    name="hours"
-                  />
-                  <span class="input-group-text">ชม.</span>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label" for="baseYear">ปีฐาน ค.ศ.</label>
-                <input
-                  id="baseYear"
-                  type="number"
-                  class="form-control"
-                  [(ngModel)]="orgData.base_year"
-                  name="baseYear"
-                />
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label" for="target">เป้าหมายการลด (%)</label>
-                <div class="input-group">
-                  <input
-                    id="target"
-                    type="number"
-                    class="form-control"
-                    [(ngModel)]="orgData.target_reduction_percent"
-                    name="target"
-                  />
-                  <span class="input-group-text">%</span>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label" for="greenStatus">สถานะ Green Office</label>
-                <select
-                  id="greenStatus"
-                  class="form-select"
-                  [(ngModel)]="orgData.current_green_status"
-                  name="greenStatus"
-                >
-                  <option value="none">ยังไม่ได้เข้าร่วม</option>
-                  <option value="gold">ระดับทอง</option>
-                  <option value="silver">ระดับเงิน</option>
-                  <option value="bronze">ระดับทองแดง</option>
-                </select>
-              </div>
+      <div class="register-card animate-in">
+        <!-- Minimal Stepper + Clean Header -->
+        <div class="register-header">
+          <div class="minimal-stepper" aria-label="ขั้นตอนการลงทะเบียน">
+            <div class="stepper-meta-row">
+              <span class="stepper-kicker">ขั้นตอนที่ {{ currentStep }} จาก 2</span>
+              @if (currentStep === 2) {
+                <button type="button" class="stepper-back-pill" (click)="currentStep = 1">
+                  แก้ไขข้อมูลองค์กร
+                </button>
+              }
             </div>
-
-            <div class="form-actions">
-              <button type="button" class="btn-register-primary w-100" (click)="nextStep()">
-                ถัดไป: ข้อมูลบัญชี <i class="fa-solid fa-arrow-right"></i>
-              </button>
+            <div class="stepper-bar-track" role="progressbar" [attr.aria-valuenow]="currentStep" aria-valuemin="1" aria-valuemax="2">
+              <span class="stepper-bar-seg is-active"></span>
+              <span class="stepper-bar-seg" [class.is-active]="currentStep >= 2"></span>
             </div>
           </div>
-        }
 
-        <!-- Step 2: Admin Info -->
-        @if (currentStep === 2) {
-          <div class="step-content">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label" for="firstName">ชื่อ</label>
-                <input
-                  id="firstName"
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="userData.firstName"
-                  name="firstName"
-                  placeholder="ชื่อจริง"
-                  required
-                />
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="lastName">นามสกุล</label>
-                <input
-                  id="lastName"
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="userData.lastName"
-                  name="lastName"
-                  placeholder="นามสกุล"
-                  required
-                />
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="phone">เบอร์โทรศัพท์</label>
-                <input
-                  id="phone"
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="userData.phone"
-                  name="phone"
-                  placeholder="08x-xxx-xxxx"
-                  required
-                />
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="email">อีเมลติดต่อ</label>
-                <input
-                  id="email"
-                  type="email"
-                  class="form-control"
-                  [(ngModel)]="userData.email"
-                  name="email"
-                  placeholder="example@company.com"
-                  required
-                />
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="password">รหัสผ่าน</label>
-                <div class="input-group">
-                  <input
-                    id="password"
-                    [type]="showPassword ? 'text' : 'password'"
-                    class="form-control"
-                    [(ngModel)]="userData.password"
-                    name="password"
-                    placeholder="อย่างน้อย 6 ตัวอักษร"
-                    required
-                  />
-                  <button
-                    class="btn btn-toggle-pass"
-                    type="button"
-                    (click)="showPassword = !showPassword"
-                    [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                    title="แสดง/ซ่อนรหัสผ่าน"
-                  >
-                    <i
-                      class="fa-solid"
-                      [class.fa-eye]="!showPassword"
-                      [class.fa-eye-slash]="showPassword"
-                    ></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="confirmPass">ยืนยันรหัสผ่าน</label>
-                <div class="input-group">
-                  <input
-                    id="confirmPass"
-                    [type]="showConfirmPassword ? 'text' : 'password'"
-                    class="form-control"
-                    [(ngModel)]="userData.confirmPassword"
-                    name="confirmPass"
-                    placeholder="กรอกรหัสผ่านอีกครั้ง"
-                    required
-                  />
-                  <button
-                    class="btn btn-toggle-pass"
-                    type="button"
-                    (click)="showConfirmPassword = !showConfirmPassword"
-                    [attr.aria-label]="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                    title="แสดง/ซ่อนรหัสผ่าน"
-                  >
-                    <i
-                      class="fa-solid"
-                      [class.fa-eye]="!showConfirmPassword"
-                      [class.fa-eye-slash]="showConfirmPassword"
-                    ></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="terms-check">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                id="acceptTerms"
-                [(ngModel)]="acceptTerms"
-                name="acceptTerms"
-                required
-              />
-              <label class="terms-label" for="acceptTerms">
-                ฉันได้อ่านและยอมรับ
-                <a routerLink="/terms" target="_blank" class="brand-link">ข้อตกลงการให้บริการ</a>
-                และ
-                <a routerLink="/privacy-policy" target="_blank" class="brand-link"
-                  >นโยบายความเป็นส่วนตัว</a
-                >
-              </label>
-            </div>
-
-            <div class="form-actions form-actions-split">
-              <button type="button" class="btn-register-secondary" (click)="prevStep()">
-                <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
-              </button>
-              <button
-                type="submit"
-                class="btn-register-primary flex-grow-1"
-                [disabled]="isLoading || !acceptTerms"
-              >
-                @if (isLoading) {
-                  <span class="spinner-border spinner-border-sm"></span>
-                }
-                สร้างบัญชีและเริ่มใช้งาน
-              </button>
-            </div>
+          <div class="register-header-text">
+            <h2>ลงทะเบียนองค์กร</h2>
+            <p>
+              {{
+                currentStep === 1
+                  ? 'สร้าง Workspace สำนักงานสีเขียวและบัญชีคาร์บอนใน 2 ขั้นตอน'
+                  : 'ตั้งค่าบัญชีผู้ดูแลหลักสำหรับจัดการข้อมูลองค์กรของคุณ'
+              }}
+            </p>
           </div>
-        }
+        </div>
 
-        <div class="form-footer">
+        <form (ngSubmit)="onRegister()" class="register-form" autocomplete="off" novalidate>
+          <!-- STEP 1: ORGANIZATION INFO -->
+          @if (currentStep === 1) {
+            <div class="step-content animate-in">
+              <!-- Group 1: Organization Identity -->
+              <div class="row g-2-5">
+                <div class="col-md-7">
+                  <label class="form-label" for="orgName">
+                    ชื่อองค์กร / หน่วยงาน <span class="req">*</span>
+                  </label>
+                  <input
+                    id="orgName"
+                    type="text"
+                    class="form-control"
+                    [class.is-invalid]="step1Errors['name']"
+                    [(ngModel)]="orgData.name"
+                    (ngModelChange)="step1Errors['name'] = ''"
+                    name="orgName"
+                    placeholder="บริษัท กรีนซิงค์ เทคโนโลยี จำกัด"
+                    required
+                  />
+                  @if (step1Errors['name']) {
+                    <div class="field-error">{{ step1Errors['name'] }}</div>
+                  }
+                </div>
+
+                <div class="col-md-5">
+                  <label class="form-label" for="taxId">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label>
+                  <input
+                    id="taxId"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="13"
+                    class="form-control"
+                    [class.is-invalid]="step1Errors['tax_id']"
+                    [value]="orgData.tax_id"
+                    (input)="onTaxIdInput($event)"
+                    (blur)="onTaxIdBlur()"
+                    name="taxId"
+                    placeholder="01055XXXXXXXX"
+                  />
+                  @if (step1Errors['tax_id']) {
+                    <div class="field-error">{{ step1Errors['tax_id'] }}</div>
+                  }
+                </div>
+
+                <!-- Industry Visual Chips (Full-width 5-col grid) -->
+                <div class="col-12">
+                  <span class="form-label d-block">
+                    ประเภทอุตสาหกรรม <span class="req">*</span>
+                  </span>
+                  <div class="industry-chips" role="radiogroup" aria-label="ประเภทอุตสาหกรรม">
+                    @for (opt of industries; track opt.value) {
+                      <button
+                        type="button"
+                        class="industry-chip"
+                        [class.is-selected]="orgData.industry_type === opt.value"
+                        [attr.aria-checked]="orgData.industry_type === opt.value"
+                        role="radio"
+                        (click)="selectIndustry(opt)"
+                      >
+                        <span class="chip-outline-icon" aria-hidden="true">
+                          @switch (opt.value) {
+                            @case ('office') {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="2" width="16" height="20" rx="2" />
+                                <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
+                              </svg>
+                            }
+                            @case ('factory') {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                                <path d="M17 18h1M12 18h1M7 18h1" />
+                              </svg>
+                            }
+                            @case ('education') {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                                <path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5" />
+                              </svg>
+                            }
+                            @case ('healthcare') {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="3" />
+                                <path d="M12 8v8M8 12h8" />
+                              </svg>
+                            }
+                            @default {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                                <polyline points="2 17 12 22 22 17" />
+                                <polyline points="2 12 12 17 22 12" />
+                              </svg>
+                            }
+                          }
+                        </span>
+                        <span>{{ opt.label }}</span>
+                      </button>
+                    }
+                  </div>
+                  @if (step1Errors['industry_type']) {
+                    <div class="field-error">{{ step1Errors['industry_type'] }}</div>
+                  }
+                  @if (orgData.industry_type === 'other') {
+                    <div class="mt-2 animate-in">
+                      <input
+                        id="customIndustry"
+                        type="text"
+                        class="form-control"
+                        [class.is-invalid]="step1Errors['customIndustry']"
+                        [(ngModel)]="customIndustry"
+                        (ngModelChange)="step1Errors['customIndustry'] = ''"
+                        name="customIndustry"
+                        placeholder="ระบุประเภทอุตสาหกรรม (โรงแรม, ค้าปลีก, โลจิสติกส์, หน่วยงานราชการ ฯลฯ)"
+                      />
+                      @if (step1Errors['customIndustry']) {
+                        <div class="field-error">{{ step1Errors['customIndustry'] }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Group 2: Collapsible Optional Environmental Baseline (Progressive Disclosure) -->
+              <div class="baseline-accordion" [class.is-open]="showBaselineMetrics">
+                <button
+                  type="button"
+                  class="baseline-accordion-trigger"
+                  [attr.aria-expanded]="showBaselineMetrics"
+                  (click)="toggleBaselineMetrics()"
+                >
+                  <span class="baseline-trigger-text">
+                    + เพิ่มข้อมูลพื้นฐานด้านสิ่งแวดล้อมเพื่อคำนวณคาร์บอนตั้งต้น (ไม่บังคับ)
+                  </span>
+                  <i class="fa-solid fa-chevron-down baseline-chevron" aria-hidden="true"></i>
+                </button>
+
+                <div class="baseline-accordion-panel">
+                  <div class="baseline-accordion-inner">
+                    <div class="row g-2-5">
+                      <div class="col-md-4">
+                        <label class="form-label" for="greenStatus">สถานะ Green Office</label>
+                        <select
+                          id="greenStatus"
+                          class="form-select"
+                          [(ngModel)]="orgData.current_green_status"
+                          name="greenStatus"
+                        >
+                          <option value="none">ยังไม่ได้เข้าร่วม</option>
+                          <option value="gold">ระดับทอง (G-Gold)</option>
+                          <option value="silver">ระดับเงิน (G-Silver)</option>
+                          <option value="bronze">ระดับทองแดง (G-Bronze)</option>
+                        </select>
+                      </div>
+
+                      <div class="col-md-4">
+                        <label class="form-label label-with-tip" for="baseYear">
+                          <span>ปีฐาน พ.ศ.</span>
+                          <span
+                            class="info-tip"
+                            tabindex="0"
+                            aria-label="ปี พ.ศ. ตั้งต้นที่ใช้เปรียบเทียบผลการลดก๊าซเรือนกระจก"
+                          >
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span class="info-tip-bubble">
+                              ปี พ.ศ. ตั้งต้นที่ใช้เปรียบเทียบผลการลดก๊าซเรือนกระจก
+                            </span>
+                          </span>
+                        </label>
+                        <input
+                          id="baseYear"
+                          type="number"
+                          min="2500"
+                          max="2600"
+                          class="form-control"
+                          [(ngModel)]="orgData.base_year"
+                          name="baseYear"
+                          placeholder="2569"
+                        />
+                      </div>
+
+                      <div class="col-md-4">
+                        <label class="form-label" for="target">เป้าหมายลด</label>
+                        <div class="input-suffix-wrap">
+                          <input
+                            id="target"
+                            type="number"
+                            min="0"
+                            max="100"
+                            class="form-control has-suffix"
+                            [class.is-invalid]="step1Errors['target']"
+                            [(ngModel)]="orgData.target_reduction_percent"
+                            name="target"
+                            placeholder="20"
+                          />
+                          <span class="input-inline-suffix">%</span>
+                        </div>
+                        @if (step1Errors['target']) {
+                          <div class="field-error">{{ step1Errors['target'] }}</div>
+                        }
+                      </div>
+
+                      <div class="col-md-4">
+                        <label class="form-label" for="employees">จำนวนพนักงาน</label>
+                        <div class="input-suffix-wrap">
+                          <input
+                            id="employees"
+                            type="number"
+                            min="0"
+                            class="form-control has-suffix"
+                            [class.is-invalid]="step1Errors['employees']"
+                            [(ngModel)]="orgData.number_of_employees"
+                            name="employees"
+                            placeholder="50"
+                          />
+                          <span class="input-inline-suffix">คน</span>
+                        </div>
+                        @if (step1Errors['employees']) {
+                          <div class="field-error">{{ step1Errors['employees'] }}</div>
+                        }
+                      </div>
+
+                      <div class="col-md-4">
+                        <label class="form-label" for="area">พื้นที่ใช้สอยรวม</label>
+                        <div class="input-suffix-wrap">
+                          <input
+                            id="area"
+                            type="number"
+                            min="0"
+                            class="form-control has-suffix"
+                            [class.is-invalid]="step1Errors['area']"
+                            [(ngModel)]="orgData.total_floor_area"
+                            name="area"
+                            placeholder="800"
+                          />
+                          <span class="input-inline-suffix">ตร.ม.</span>
+                        </div>
+                        @if (step1Errors['area']) {
+                          <div class="field-error">{{ step1Errors['area'] }}</div>
+                        }
+                      </div>
+
+                      <div class="col-md-4">
+                        <label class="form-label label-with-tip" for="hours">
+                          <span>ชั่วโมงทำงาน/ปี</span>
+                          <span
+                            class="info-tip"
+                            tabindex="0"
+                            aria-label="คำนวณมาตรฐานจาก 8 ชม. × 5 วัน × 52 สัปดาห์ = 2,080 ชม./ปี"
+                          >
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span class="info-tip-bubble">
+                              คำนวณมาตรฐานจาก 8 ชม. × 5 วัน × 52 สัปดาห์ = 2,080 ชม./ปี
+                            </span>
+                          </span>
+                        </label>
+                        <div class="input-suffix-wrap">
+                          <input
+                            id="hours"
+                            type="number"
+                            min="0"
+                            class="form-control has-suffix"
+                            [(ngModel)]="orgData.working_hours_per_year"
+                            name="hours"
+                            placeholder="2080"
+                          />
+                          <span class="input-inline-suffix">ชม.</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn-register-primary w-100" (click)="nextStep()">
+                  ถัดไป: ตั้งค่าบัญชีผู้ดูแลองค์กร <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <p class="cta-trust-footnote">
+                  เริ่มใช้งานฟรี • ไม่ต้องผูกบัตรเครดิต
+                </p>
+              </div>
+            </div>
+          }
+
+          <!-- STEP 2: ADMIN ACCOUNT INFO -->
+          @if (currentStep === 2) {
+            <div class="step-content animate-in">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="firstName">ชื่อ <span class="req">*</span></label>
+                  <input
+                    id="firstName"
+                    type="text"
+                    class="form-control"
+                    [class.is-invalid]="step2Errors['firstName']"
+                    [(ngModel)]="userData.firstName"
+                    (ngModelChange)="step2Errors['firstName'] = ''"
+                    name="firstName"
+                    placeholder="ชื่อจริง"
+                    required
+                  />
+                  @if (step2Errors['firstName']) {
+                    <div class="field-error">{{ step2Errors['firstName'] }}</div>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="lastName">นามสกุล <span class="req">*</span></label>
+                  <input
+                    id="lastName"
+                    type="text"
+                    class="form-control"
+                    [class.is-invalid]="step2Errors['lastName']"
+                    [(ngModel)]="userData.lastName"
+                    (ngModelChange)="step2Errors['lastName'] = ''"
+                    name="lastName"
+                    placeholder="นามสกุล"
+                    required
+                  />
+                  @if (step2Errors['lastName']) {
+                    <div class="field-error">{{ step2Errors['lastName'] }}</div>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    class="form-control"
+                    [class.is-invalid]="step2Errors['phone']"
+                    [(ngModel)]="userData.phone"
+                    (ngModelChange)="step2Errors['phone'] = ''"
+                    name="phone"
+                    placeholder="08x-xxx-xxxx"
+                    required
+                  />
+                  @if (step2Errors['phone']) {
+                    <div class="field-error">{{ step2Errors['phone'] }}</div>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="email">
+                    อีเมลผู้ดูแล <span class="req">*</span>
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    autocomplete="off"
+                    class="form-control"
+                    [class.is-invalid]="step2Errors['email']"
+                    [(ngModel)]="userData.email"
+                    (ngModelChange)="step2Errors['email'] = ''"
+                    name="email"
+                    placeholder="name@company.com"
+                    required
+                  />
+                  @if (step2Errors['email']) {
+                    <div class="field-error">{{ step2Errors['email'] }}</div>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="password">รหัสผ่าน <span class="req">*</span></label>
+                  <div class="input-group">
+                    <input
+                      id="password"
+                      [type]="showPassword ? 'text' : 'password'"
+                      autocomplete="new-password"
+                      class="form-control"
+                      [class.is-invalid]="step2Errors['password']"
+                      [(ngModel)]="userData.password"
+                      (ngModelChange)="step2Errors['password'] = ''"
+                      name="password"
+                      placeholder="อย่างน้อย 6 ตัวอักษร"
+                      required
+                    />
+                    <button
+                      class="btn btn-toggle-pass"
+                      type="button"
+                      (click)="showPassword = !showPassword"
+                      [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-eye]="!showPassword"
+                        [class.fa-eye-slash]="showPassword"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (userData.password) {
+                    <div class="pw-strength" [attr.data-level]="passwordStrength.level">
+                      <div class="pw-bar-track">
+                        <div class="pw-bar-fill" [style.width.%]="passwordStrength.score"></div>
+                      </div>
+                      <small>{{ passwordStrength.label }}</small>
+                    </div>
+                  }
+                  @if (step2Errors['password']) {
+                    <div class="field-error">{{ step2Errors['password'] }}</div>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="confirmPass">
+                    ยืนยันรหัสผ่าน <span class="req">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      id="confirmPass"
+                      [type]="showConfirmPassword ? 'text' : 'password'"
+                      autocomplete="new-password"
+                      class="form-control"
+                      [class.is-invalid]="step2Errors['confirmPassword']"
+                      [(ngModel)]="userData.confirmPassword"
+                      (ngModelChange)="step2Errors['confirmPassword'] = ''"
+                      name="confirmPass"
+                      placeholder="กรอกรหัสผ่านอีกครั้ง"
+                      required
+                    />
+                    <button
+                      class="btn btn-toggle-pass"
+                      type="button"
+                      (click)="showConfirmPassword = !showConfirmPassword"
+                      [attr.aria-label]="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-eye]="!showConfirmPassword"
+                        [class.fa-eye-slash]="showConfirmPassword"
+                      ></i>
+                    </button>
+                  </div>
+                  @if (userData.confirmPassword) {
+                    <div class="pw-match-hint" [class.is-ok]="passwordsMatch">
+                      <i
+                        class="fa-solid"
+                        [ngClass]="passwordsMatch ? 'fa-circle-check' : 'fa-circle-xmark'"
+                      ></i>
+                      {{ passwordsMatch ? 'รหัสผ่านตรงกัน' : 'รหัสผ่านยังไม่ตรงกัน' }}
+                    </div>
+                  }
+                  @if (step2Errors['confirmPassword']) {
+                    <div class="field-error">{{ step2Errors['confirmPassword'] }}</div>
+                  }
+                </div>
+              </div>
+
+              <div class="terms-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="acceptTerms"
+                  [(ngModel)]="acceptTerms"
+                  name="acceptTerms"
+                  required
+                />
+                <label class="terms-label" for="acceptTerms">
+                  ฉันได้อ่านและยอมรับ
+                  <a routerLink="/terms" class="brand-link">ข้อตกลงการให้บริการ</a>
+                  และ
+                  <a routerLink="/privacy-policy" class="brand-link"
+                    >นโยบายความเป็นส่วนตัว</a
+                  >
+                </label>
+              </div>
+
+              <div class="form-actions form-actions-split">
+                <button type="button" class="btn-register-secondary" (click)="prevStep()">
+                  <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
+                </button>
+                <button
+                  type="submit"
+                  class="btn-register-primary flex-grow-1"
+                  [disabled]="isLoading || !acceptTerms"
+                >
+                  @if (isLoading) {
+                    <span class="spinner-border spinner-border-sm"></span>
+                  }
+                  สร้างบัญชีและเข้าสู่แดชบอร์ด
+                </button>
+              </div>
+            </div>
+          }
+        </form>
+      </div>
+
+      <!-- Outside-Card Footer Link -->
+      <div class="form-footer-outer">
+        <div class="footer-row">
           <span>มีบัญชีอยู่แล้ว?</span>
           <a routerLink="/login" class="brand-link">เข้าสู่ระบบที่นี่</a>
         </div>
-      </form>
+      </div>
     </div>
-  </div>
+  </main>
 </div>

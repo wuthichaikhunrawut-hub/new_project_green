@@ -1,79 +1,204 @@
-<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans text-gray-800">
-  <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 sm:p-12">
-    <div class="mb-8">
-      <a
-        routerLink="/login"
-        class="text-green-600 hover:text-green-700 font-medium inline-flex items-center transition-colors"
-      >
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M10 19l-7-7m0 0l7-7m-7 7h18"
-          ></path>
-        </svg>
-        กลับหน้าเข้าสู่ระบบ
+<!-- Sticky Legal Navigation -->
+<header class="legal-nav">
+  <div class="legal-nav-inner">
+    <a routerLink="/" class="legal-brand">
+      <app-brand-logo [size]="34" [showText]="true"></app-brand-logo>
+    </a>
+
+    <nav class="legal-switcher" aria-label="สลับเอกสารทางกฎหมาย">
+      <a routerLink="/terms" class="is-active">ข้อตกลงการให้บริการ</a>
+      <a routerLink="/privacy-policy">นโยบายความเป็นส่วนตัว</a>
+    </nav>
+
+    <div class="legal-nav-actions">
+      <a routerLink="/register" class="legal-back-btn">
+        <i class="fa-solid fa-arrow-left"></i> กลับหน้าลงทะเบียน
       </a>
     </div>
+  </div>
+</header>
 
-    <h1 class="text-3xl font-bold text-gray-900 mb-2">ข้อตกลงการให้บริการ</h1>
-    <p class="text-gray-500 mb-8 pb-8 border-b border-gray-100">อัปเดตล่าสุด: พฤษภาคม 2569</p>
+<!-- Hero Header + Key Takeaways -->
+<section class="legal-hero">
+  <div class="legal-hero-inner">
+    <span class="legal-kicker">
+      <i class="fa-solid fa-file-contract"></i> TERMS OF SERVICE
+    </span>
 
-    <div class="prose prose-green max-w-none">
-      <p class="text-lg text-gray-600 mb-8">
-        ยินดีต้อนรับสู่แพลตฟอร์ม GreenSync การใช้งานเว็บไซต์และแอปพลิเคชันนี้
-        ถือว่าท่านได้ยอมรับและผูกพันตามข้อตกลงการให้บริการฉบับนี้อย่างครบถ้วน
-        หากท่านไม่เห็นด้วยกับเงื่อนไขข้อใดข้อหนึ่ง กรุณาระงับการใช้งานแพลตฟอร์มของเรา
-      </p>
+    <div class="legal-hero-head">
+      <div>
+        <h1>ข้อตกลงการให้บริการ</h1>
+        <div class="legal-meta">
+          <span><i class="fa-regular fa-calendar"></i> มีผลบังคับใช้ตั้งแต่: 1 มกราคม 2569</span>
+          <span><i class="fa-solid fa-building"></i> แพลตฟอร์ม GreenSync</span>
+        </div>
+      </div>
+    </div>
 
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">1. ขอบเขตการให้บริการ</h2>
-      <p class="text-gray-600 mb-6">
-        GreenSync เป็นแพลตฟอร์ม SaaS สำหรับช่วยองค์กรประเมินและบริหารจัดการคาร์บอนฟุตพรินต์
-        และการประเมินสำนักงานสีเขียว (Green Office)
-        โดยมีบริการวิเคราะห์ข้อมูลด้วยเทคโนโลยีปัญญาประดิษฐ์ (AI)
-      </p>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">2. บัญชีผู้ใช้งานและความปลอดภัย</h2>
-      <ul class="list-disc pl-5 space-y-2 text-gray-600 mb-6">
-        <li>ท่านต้องให้ข้อมูลที่ถูกต้อง ครบถ้วน และเป็นปัจจุบันในการสมัครสมาชิก</li>
-        <li>ท่านเป็นผู้รับผิดชอบในการรักษาความลับของรหัสผ่านบัญชีผู้ใช้งานของท่าน</li>
-        <li>
-          แพลตฟอร์มไม่อนุญาตให้ใช้บัญชีร่วมกันระหว่างองค์กรเพื่อหลีกเลี่ยงข้อจำกัดการใช้งาน (Quota)
-        </li>
-      </ul>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">
-        3. การสมัครสมาชิกและการชำระเงิน
-      </h2>
-      <ul class="list-disc pl-5 space-y-2 text-gray-600 mb-6">
-        <li>
-          บริการของเราเป็นรูปแบบการสมัครสมาชิก (Subscription)
-          ซึ่งจะมีการต่ออายุและหักค่าบริการอัตโนมัติ (Auto-renewal) จนกว่าท่านจะกดยกเลิก
-        </li>
-        <li>
-          การประมวลผลการชำระเงินกระทำผ่านผู้ให้บริการบุคคลที่สาม (Stripe)
-          โดยเราจะไม่เก็บข้อมูลบัตรเครดิตของท่านไว้บนเซิร์ฟเวอร์ของเรา
-        </li>
-        <li>
-          หากการหักเงินไม่สำเร็จ
-          ระบบจะระงับการเข้าถึงฟีเจอร์พรีเมียมของท่านจนกว่าจะมีการชำระเงินที่สมบูรณ์
-        </li>
-      </ul>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">4. การยกเลิกและนโยบายการคืนเงิน</h2>
-      <p class="text-gray-600 mb-6">
-        ท่านสามารถยกเลิกการสมัครสมาชิกได้ทุกเมื่อ โดยระบบจะมีผลในรอบบิลถัดไป ทั้งนี้
-        บริษัทขอสงวนสิทธิ์ในการไม่คืนเงินสำหรับรอบบิลที่ได้ชำระเสร็จสิ้นและมีการใช้งานระบบไปแล้ว
-      </p>
-
-      <h2 class="text-xl font-semibold text-gray-900 mt-8 mb-4">5. ข้อจำกัดความรับผิด</h2>
-      <p class="text-gray-600 mb-6">
-        ผลการประเมินและข้อมูลตัวเลขที่ระบบ AI ช่วยคำนวณ
-        เป็นการประมาณการและอ้างอิงจากหลักฐานที่ท่านอัปโหลด
-        บริษัทไม่รับประกันว่าข้อมูลจะสามารถนำไปใช้ในการอ้างอิงทางกฎหมาย
-        หรือแทนที่การตรวจสอบจากผู้ตรวจประเมินรับอนุญาต อย่างเป็นทางการได้ 100%
-      </p>
+    <div class="summary-strip">
+      <div class="summary-tile">
+        <div class="summary-tile-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+          <strong>ครบวงจรสำนักงานสีเขียว &amp; คาร์บอนองค์กร</strong>
+          <p>รองรับการประเมิน Green Office ปี 2569 บัญชีคาร์บอน และผู้ช่วย AI</p>
+        </div>
+      </div>
+      <div class="summary-tile">
+        <div class="summary-tile-icon"><i class="fa-solid fa-qrcode"></i></div>
+        <div>
+          <strong>ชำระผ่านธนาคาร &amp; QR PromptPay</strong>
+          <p>ออกใบแจ้งยอดในระบบและแนบสลิปตรวจสอบ ไม่มีระบบหักบัตรอัตโนมัติ</p>
+        </div>
+      </div>
+      <div class="summary-tile">
+        <div class="summary-tile-icon"><i class="fa-solid fa-lock"></i></div>
+        <div>
+          <strong>แยกสิทธิ์การใช้งานตามบทบาท</strong>
+          <p>ข้อมูลแต่ละองค์กรแยกออกจากกันอย่างปลอดภัยและตรวจสอบย้อนหลังได้</p>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<!-- Single-Column Editorial Content -->
+<main class="legal-body">
+  <article class="legal-article">
+    <nav class="quick-jump-bar" aria-label="ข้ามไปยังหัวข้อ">
+      <a href="#terms-1">01. ขอบเขตบริการ</a>
+      <a href="#terms-2">02. บัญชีและสิทธิ์</a>
+      <a href="#terms-3">03. แพ็กเกจและการชำระเงิน</a>
+      <a href="#terms-4">04. การต่ออายุและคืนเงิน</a>
+      <a href="#terms-5">05. เอกสารหลักฐาน</a>
+      <a href="#terms-6">06. ข้อจำกัดและการติดต่อ</a>
+    </nav>
+
+    <p class="legal-lead">
+      ยินดีต้อนรับสู่แพลตฟอร์ม <strong>GreenSync</strong> การลงทะเบียนหรือเข้าใช้งานระบบนี้
+      ถือว่าท่านในฐานะตัวแทนองค์กร สมาชิกองค์กร หรือผู้ตรวจประเมิน ได้อ่าน เข้าใจ
+      และยอมรับผูกพันตามข้อตกลงการให้บริการฉบับนี้อย่างครบถ้วน
+      หากท่านไม่เห็นด้วยกับเงื่อนไขข้อใดข้อหนึ่ง กรุณาระงับการใช้งานแพลตฟอร์ม
+    </p>
+
+    <section id="terms-1" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">01</span>
+        <h2>ขอบเขตการให้บริการ</h2>
+      </div>
+      <p>
+        GreenSync เป็นแพลตฟอร์มบริหารจัดการความยั่งยืนสำหรับองค์กรที่ให้บริการหลักดังต่อไปนี้:
+      </p>
+      <ul class="legal-list">
+        <li>
+          <strong>การจัดการคาร์บอนฟุตพรินต์องค์กร:</strong> บันทึกกิจกรรมและคำนวณปริมาณการปล่อยก๊าซเรือนกระจก
+          (ขอบเขตที่ 1–3) อ้างอิงค่าสัมประสิทธิ์การปล่อยก๊าซเรือนกระจกตามมาตรฐานที่เกี่ยวข้อง
+        </li>
+        <li>
+          <strong>การประเมินสำนักงานสีเขียว (Green Office):</strong> แบบประเมินตนเองตามเกณฑ์ปี 2569,
+          พื้นที่จัดเก็บเอกสารหลักฐาน, ศูนย์ติดตามการแก้ไขข้อมูล และระบบส่งคำขอรับรองต่อผู้ตรวจประเมิน
+        </li>
+        <li>
+          <strong>เครื่องมือช่วยวิเคราะห์ด้วยปัญญาประดิษฐ์ (AI):</strong> ระบบสแกนเอกสารและบิลพลังงานอัตโนมัติ
+          พร้อมผู้ช่วยอัจฉริยะ GreenBot สำหรับให้คำแนะนำด้านเกณฑ์ประเมินและการลดคาร์บอน
+        </li>
+        <li>
+          <strong>แดชบอร์ดและรายงานสรุปผล:</strong> สรุปผลการดำเนินงานรายหมวด เป้าหมายการลดคาร์บอน
+          และการส่งออกรายงานในรูปแบบ PDF
+        </li>
+      </ul>
+    </section>
+
+    <section id="terms-2" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">02</span>
+        <h2>บัญชีผู้ใช้งานและสิทธิ์การเข้าถึง</h2>
+      </div>
+      <p>
+        ระบบแบ่งสิทธิ์การเข้าถึงตามบทบาทหน้าที่ ได้แก่ ผู้ดูแลองค์กร, ผู้บริหาร, ผู้ปฏิบัติงาน,
+        ผู้ตรวจประเมินอิสระ และผู้ดูแลระบบกลาง เพื่อความปลอดภัยและความถูกต้องของข้อมูล
+      </p>
+      <ul class="legal-list">
+        <li>ผู้ลงทะเบียนต้องระบุข้อมูลองค์กรและข้อมูลผู้ดูแลที่ถูกต้อง ครบถ้วน และเป็นปัจจุบัน</li>
+        <li>ผู้ใช้งานแต่ละรายมีหน้าที่เก็บรักษารหัสผ่านและบัญชีของตนเป็นความลับ</li>
+        <li>ไม่อนุญาตให้ใช้บัญชีร่วมกันข้ามองค์กรเพื่อหลีกเลี่ยงโควตาแพ็กเกจ หรือกระทำการใดๆ ที่กระทบต่อความปลอดภัยของระบบ</li>
+      </ul>
+    </section>
+
+    <section id="terms-3" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">03</span>
+        <h2>แพ็กเกจ โควตาการใช้งาน และการชำระเงิน</h2>
+      </div>
+      <ul class="legal-list">
+        <li>
+          สิทธิ์การใช้งานฟีเจอร์ จำนวนผู้ใช้งาน และโควตาการสแกนด้วย AI จะเป็นไปตามแพ็กเกจที่องค์กรเลือกใช้
+          โดยสามารถตรวจสอบสถานะและโควตาคงเหลือได้ตลอดเวลาในระบบ
+        </li>
+        <li>
+          การอัปเกรดแพ็กเกจดำเนินการผ่านการออกใบแจ้งยอดชำระภายในระบบ รองรับการชำระเงินผ่าน
+          <strong>การโอนเงินทางธนาคาร หรือ QR PromptPay</strong> พร้อมแนบหลักฐานการโอนเงิน (สลิป) เพื่อตรวจสอบยอด
+        </li>
+        <li>
+          ระบบไม่มีการจัดเก็บข้อมูลบัตรเครดิตและไม่มีการหักค่าบริการอัตโนมัติ
+          สิทธิ์แพ็กเกจจะเปิดใช้งานเมื่อการตรวจสอบหลักฐานการชำระเงินเสร็จสมบูรณ์
+        </li>
+      </ul>
+    </section>
+
+    <section id="terms-4" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">04</span>
+        <h2>การต่ออายุ การเปลี่ยนแพ็กเกจ และนโยบายการคืนเงิน</h2>
+      </div>
+      <p>
+        ผู้ดูแลองค์กรสามารถปรับเปลี่ยนหรืออัปเกรดแพ็กเกจได้ผ่านเมนู <strong>แพ็กเกจและการเงิน</strong>
+        เมื่อสิ้นสุดรอบการใช้งาน หากองค์กรไม่ได้ต่ออายุ ระบบจะปรับสิทธิ์กลับสู่แพ็กเกจพื้นฐานโดยอัตโนมัติ
+        โดยข้อมูลเดิมขององค์กรยังคงอยู่ครบถ้วน ทั้งนี้ขอสงวนสิทธิ์ไม่คืนค่าบริการสำหรับรอบการใช้งานที่ได้อนุมัติและเปิดใช้งานแล้ว
+      </p>
+    </section>
+
+    <section id="terms-5" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">05</span>
+        <h2>ความรับผิดชอบต่อเอกสารหลักฐานและข้อมูลที่นำเข้า</h2>
+      </div>
+      <p>
+        องค์กรรับรองว่าเอกสาร บิลพลังงาน ภาพถ่าย และหลักฐานทั้งหมดที่อัปโหลดเข้าสู่ระบบเป็นข้อมูลจริง
+        ถูกต้องตามกฎหมาย และไม่ละเมิดสิทธิของบุคคลภายนอก โดยเอกสารจะถูกจัดเก็บไว้เพื่อใช้ประกอบการประเมิน
+        และให้ผู้ตรวจประเมินที่ได้รับมอบหมายตรวจสอบเท่านั้น
+      </p>
+    </section>
+
+    <section id="terms-6" class="legal-section">
+      <div class="legal-section-head">
+        <span class="section-num">06</span>
+        <h2>ข้อจำกัดความรับผิดและช่องทางติดต่อ</h2>
+      </div>
+      <p>
+        ตัวเลขการคำนวณคาร์บอน ผลลัพธ์จากการสแกนเอกสารด้วย AI และคำแนะนำจาก GreenBot
+        เป็นการประมวลผลเพื่อช่วยลดภาระงานขององค์กร ผู้ดูแลองค์กรควรตรวจสอบความถูกต้องก่อนยืนยันส่งประเมิน
+      </p>
+      <div class="legal-callout">
+        <i class="fa-solid fa-circle-info"></i>
+        <div>
+          <strong>หมายเหตุเกี่ยวกับการรับรองมาตรฐานสำนักงานสีเขียว</strong>
+          <p>
+            คะแนนประเมินตนเองในระบบใช้เพื่อช่วยเตรียมความพร้อม
+            การพิจารณาผลรับรองและระดับคะแนนอย่างเป็นทางการขึ้นอยู่กับผลการตรวจประเมินของผู้ตรวจประเมินและหน่วยงานที่เกี่ยวข้อง
+          </p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div>
+          <strong>สอบถามข้อมูลเพิ่มเติมเกี่ยวกับข้อตกลงการให้บริการ</strong>
+          <div class="text-sm text-slate-500 mt-1">
+            อ่านควบคู่กับ <a routerLink="/privacy-policy">นโยบายความเป็นส่วนตัว (PDPA)</a>
+          </div>
+        </div>
+        <a href="mailto:support@greensync.th">
+          <i class="fa-regular fa-envelope mr-1"></i> support&#64;greensync.th
+        </a>
+      </div>
+    </section>
+  </article>
+</main>

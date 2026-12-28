@@ -122,6 +122,12 @@
                           >
                             <i class="fa-solid fa-image me-1"></i> ดูสลิป
                           </a>
+                        } @else if (inv.status === 'PENDING') {
+                          <span
+                            class="badge rounded-pill bg-light text-muted border px-2.5 py-2 fw-normal text-xs"
+                          >
+                            ยังไม่มีสลิป
+                          </span>
                         }
                         @if (inv.status === 'PENDING') {
                           <button

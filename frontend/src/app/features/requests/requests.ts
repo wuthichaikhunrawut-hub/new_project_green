@@ -107,25 +107,52 @@ export class RequestsComponent implements OnInit, OnDestroy {
     this.isAssigning = true;
 
     const assessorId = this.targetAssessorId ? Number(this.targetAssessorId) : null;
+    const req$ = assessorId
+      ? this.requestsService.updateRequest(this.selectedReqForAssign.id, {
+          assessor_user_id: assessorId as any,
+        })
+      : this.requestsService.unassignAssessor(this.selectedReqForAssign.id);
 
-    this.requestsService
-      .updateRequest(this.selectedReqForAssign.id, {
-        assessor_user_id: assessorId as any,
-      })
-      .subscribe({
-        next: () => {
-          this.isAssigning = false;
-          this.toast.success('มอบหมายงานตรวจประเมินเรียบร้อยแล้ว');
-          this.closeAssignModal();
-          this.loadRequests();
-        },
-        error: (err) => {
-          console.error('Failed to assign assessor', err);
-          this.toast.error('เกิดข้อผิดพลาดในการมอบหมายงาน');
-          this.isAssigning = false;
-          this.cdr.detectChanges();
-        },
-      });
+    req$.subscribe({
+      next: () => {
+        this.isAssigning = false;
+        this.toast.success(
+          assessorId ? 'มอบหมายงานตรวจประเมินเรียบร้อยแล้ว' : 'ถอดผู้ตรวจประเมินเรียบร้อยแล้ว',
+        );
+        this.closeAssignModal();
+        this.loadRequests();
+      },
+      error: (err) => {
+        console.error('Failed to assign assessor', err);
+        this.toast.error(err?.error?.message || 'เกิดข้อผิดพลาดในการมอบหมายงาน');
+        this.isAssigning = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  unassignAssessor(req: Assessment) {
+    this.requestsService.unassignAssessor(req.id).subscribe({
+      next: (res) => {
+        this.toast.success(res?.message || 'ถอดผู้ตรวจประเมินและนำคำขอกลับเข้าคิวกลางเรียบร้อยแล้ว');
+        this.loadRequests();
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถถอดผู้ตรวจประเมินได้');
+      },
+    });
+  }
+
+  withdrawRequest(req: Assessment) {
+    this.requestsService.withdrawRequest(req.id).subscribe({
+      next: () => {
+        this.toast.success('ถอนคำขอกลับเป็นฉบับร่างเรียบร้อยแล้ว สามารถแก้ไขในแบบประเมินตนเองได้');
+        this.loadRequests();
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'ไม่สามารถถอนคำขอได้');
+      },
+    });
   }
 
   loadRequests() {

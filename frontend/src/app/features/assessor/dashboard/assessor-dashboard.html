@@ -1,287 +1,388 @@
-<div class="dash-wrapper animate-in">
-  <!-- ══ GREETING BANNER ══ -->
-  <div class="greeting-banner">
-    <div class="greeting-left">
-      <div class="avatar-ring">
-        <div class="avatar-inner">{{ currentUser?.username?.charAt(0)?.toUpperCase() ?? 'A' }}</div>
-      </div>
-      <div>
-        <p class="greeting-sub">{{ greeting }},</p>
-        <h1 class="greeting-name">{{ currentUser?.username ?? 'ผู้ตรวจประเมิน' }}</h1>
-        <p class="greeting-role">
-          <app-icon name="user-shield" [size]="15"></app-icon>
-          ผู้ตรวจประเมิน Green Office
-        </p>
-      </div>
+<div class="container-fluid p-4 animate-in">
+  <!-- Standard Page Header -->
+  <div class="page-header mb-4">
+    <div class="page-header-left">
+      <h2 class="page-title">แดชบอร์ดผู้ตรวจประเมิน</h2>
+      <p class="page-subtitle mb-0">
+        {{ greeting }}คุณ{{ currentUser?.username ?? 'ผู้ตรวจประเมิน' }} —
+        ภาพรวมคิวงานตรวจประเมินและเกณฑ์มาตรฐาน Green Office
+      </p>
     </div>
-    <div class="greeting-right">
-      <button class="refresh-btn" (click)="loadDashboard()" [disabled]="isLoading">
-        <app-icon name="refresh" [size]="15" [class.spin]="isLoading"></app-icon>
-        รีเฟรช
+    <div class="page-actions d-flex gap-2 align-items-center">
+      <button
+        type="button"
+        (click)="loadDashboard()"
+        [disabled]="isLoading"
+        class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+      >
+        <i class="fa-solid fa-rotate-right me-1" [class.fa-spin]="isLoading" aria-hidden="true"></i>
+        รีเฟรชข้อมูล
       </button>
-      <a routerLink="/assessor/assignments" class="all-jobs-btn">
-        <app-icon name="checklist" [size]="16"></app-icon>
-        งานทั้งหมด
+      <a
+        routerLink="/assessor/assignments"
+        class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm"
+      >
+        <i class="fa-solid fa-list-check me-1" aria-hidden="true"></i>
+        รายการคำขอทั้งหมด
       </a>
     </div>
   </div>
 
-  <!-- ══ LOADING ══ -->
-  @if (isLoading) {
-    <div class="loading-state">
-      <div class="spinner-ring"></div>
-      <p>กำลังโหลดข้อมูล...</p>
-    </div>
-  }
-
-  @if (!isLoading) {
-    <!-- ══ STAT CARDS ══ -->
-    <div class="stats-grid">
-      @for (card of statCards; track card) {
-        <div
-          class="stat-card"
-          [ngClass]="card.tone"
-          [class.stat-red-alert]="card.deadline && stats.nearDeadline > 0"
-        >
-          <div class="stat-icon">
-            <app-icon [name]="card.icon" [size]="20"></app-icon>
-            @if (card.deadline && stats.nearDeadline > 0) {
-              <span class="alert-pulse"></span>
-            }
+  <!-- Row 1: 4 Equal-Height KPI Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Pending -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="text-muted small fw-semibold">รอตรวจประเมิน</span>
+            <span class="kpi-icon-box bg-amber-50 text-amber-600">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i>
+            </span>
           </div>
-          <div class="stat-body">
-            <p class="stat-label">{{ card.label }}</p>
-            <p class="stat-number">{{ stats[card.key] }}</p>
-          </div>
-          @if (!card.hideTrendWhenEmpty || stats[card.key] > 0) {
-            <div
-              class="stat-trend"
-              [class.stat-trend-urgent]="card.deadline && stats.nearDeadline > 0"
-            >
-              <app-icon
-                [name]="card.deadline && stats.nearDeadline === 0 ? 'check' : card.trendIcon"
-                [size]="13"
-              ></app-icon>
-              {{ card.deadline && stats.nearDeadline === 0 ? 'ทุกอย่างปกติ' : card.trendText }}
-            </div>
-          }
-        </div>
-      }
-    </div>
-
-    <!-- ══ NEAR DEADLINE ALERT ══ -->
-    @if (nearDeadlineItems.length > 0) {
-      <div class="deadline-alert">
-        <div class="deadline-alert-header">
-          <app-icon name="fire" [size]="16"></app-icon>
-          <span
-            >รายการที่รอนานเกิน 10 วัน — ต้องดำเนินการด่วน ({{
-              nearDeadlineItems.length
-            }}
-            รายการ)</span
-          >
-        </div>
-        <div class="deadline-list">
-          @for (item of nearDeadlineItems; track item) {
-            <div class="deadline-item">
-              <div class="deadline-item-left">
-                <div class="deadline-org">
-                  <app-icon name="building" [size]="15"></app-icon>
-                  {{ item.orgName }}
-                </div>
-                <div class="deadline-meta">
-                  ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }}
-                  <span class="dot">·</span>
-                  รอมา <strong class="days-urgent">{{ getDaysWaiting(item) }} วัน</strong>
-                  <span class="dot">·</span>
-                  <span class="badge-sm" [class]="statusClass(item.status)">{{
-                    statusLabel(item.status)
-                  }}</span>
-                </div>
-              </div>
-              <div class="deadline-actions">
-                <a [routerLink]="['/requests/evaluate', item.id]" class="btn-urgent">
-                  <app-icon name="bolt" [size]="14"></app-icon> ตรวจด่วน
-                </a>
+          @if (isLoading) {
+            <div class="skeleton skel-text mb-2 w-[50%]"></div>
+            <div class="skeleton skel-text w-[75%]"></div>
+          } @else {
+            <div>
+              <div class="h3 fw-bold text-dark mb-1">{{ stats.pending }}</div>
+              <div class="text-muted small">
+                {{ stats.pending > 0 ? 'คำขอใหม่ที่ยังไม่เริ่มตรวจ' : 'ไม่มีคำขอค้างใหม่' }}
               </div>
             </div>
           }
         </div>
       </div>
-    }
+    </div>
 
-    <!-- ══ MAIN CONTENT: 2 COLUMN ══ -->
-    <div class="main-grid">
-      <!-- LEFT: Active Assignments -->
-      <div class="assignments-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">
-            <app-icon name="checklist" [size]="17"></app-icon>
-            คำขอที่ต้องดำเนินการ
-          </h2>
-          <a routerLink="/assessor/assignments" class="see-all-link">ดูทั้งหมด →</a>
+    <!-- In Review -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="text-muted small fw-semibold">กำลังตรวจสอบ</span>
+            <span class="kpi-icon-box bg-sky-50 text-sky-600">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </span>
+          </div>
+          @if (isLoading) {
+            <div class="skeleton skel-text mb-2 w-[50%]"></div>
+            <div class="skeleton skel-text w-[75%]"></div>
+          } @else {
+            <div>
+              <div class="h3 fw-bold text-dark mb-1">{{ stats.inReview }}</div>
+              <div class="text-muted small">อยู่ระหว่างพิจารณาหลักฐาน</div>
+            </div>
+          }
         </div>
+      </div>
+    </div>
 
-        @if (activeItems.length === 0) {
-          <div class="empty-state">
-            <i class="fa-regular fa-circle-check"></i>
-            <p>ไม่มีคำขอค้างในขณะนี้</p>
-            <span>งานของท่านเป็นปัจจุบัน ✓</span>
+    <!-- Revision Requested -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="text-muted small fw-semibold">ส่งกลับแก้ไข</span>
+            <span class="kpi-icon-box bg-teal-50 text-teal-600">
+              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            </span>
+          </div>
+          @if (isLoading) {
+            <div class="skeleton skel-text mb-2 w-[50%]"></div>
+            <div class="skeleton skel-text w-[75%]"></div>
+          } @else {
+            <div>
+              <div class="h3 fw-bold text-dark mb-1">{{ stats.revisionRequested }}</div>
+              <div class="text-muted small">รอองค์กรส่งข้อมูลเพิ่มเติม</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Near Deadline -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100" [class.kpi-card-urgent]="!isLoading && stats.nearDeadline > 0">
+        <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="text-muted small fw-semibold">ใกล้ครบกำหนด</span>
+            <span
+              class="kpi-icon-box"
+              [class.bg-rose-50]="stats.nearDeadline > 0"
+              [class.text-rose-600]="stats.nearDeadline > 0"
+              [class.bg-emerald-50]="stats.nearDeadline === 0"
+              [class.text-emerald-600]="stats.nearDeadline === 0"
+            >
+              <i
+                [class]="
+                  stats.nearDeadline > 0 ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-check'
+                "
+                aria-hidden="true"
+              ></i>
+            </span>
+          </div>
+          @if (isLoading) {
+            <div class="skeleton skel-text mb-2 w-[50%]"></div>
+            <div class="skeleton skel-text w-[75%]"></div>
+          } @else {
+            <div>
+              <div
+                class="h3 fw-bold mb-1"
+                [class.text-rose-600]="stats.nearDeadline > 0"
+                [class.text-dark]="stats.nearDeadline === 0"
+              >
+                {{ stats.nearDeadline }}
+              </div>
+              <div
+                class="small"
+                [class.text-rose-600]="stats.nearDeadline > 0"
+                [class.fw-semibold]="stats.nearDeadline > 0"
+                [class.text-muted]="stats.nearDeadline === 0"
+              >
+                {{ stats.nearDeadline > 0 ? 'รอนานเกิน 10 วัน ต้องเร่งตรวจ' : 'ทุกอย่างอยู่ในกำหนดปกติ' }}
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Urgent Near-Deadline Alert -->
+  @if (!isLoading && nearDeadlineItems.length > 0) {
+    <div class="urgent-alert-panel mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2 text-rose-700 fw-bold small">
+          <span class="urgent-icon-dot">
+            <i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>
+          </span>
+          <span>รายการที่รอนานเกิน 10 วัน — ต้องดำเนินการด่วน ({{ nearDeadlineItems.length }} รายการ)</span>
+        </div>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        @for (item of nearDeadlineItems; track item.id) {
+          <div class="urgent-alert-row d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <div class="urgent-org-avatar">{{ item.orgName.charAt(0) }}</div>
+              <div class="min-w-0">
+                <div class="fw-bold text-dark text-truncate">{{ item.orgName }}</div>
+                <div class="text-muted small d-flex flex-wrap align-items-center gap-1 mt-1">
+                  <span>ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }}</span>
+                  <span>·</span>
+                  <span>รอมา <strong class="text-rose-600">{{ getDaysWaiting(item) }} วัน</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+              <span class="badge-sm" [class]="statusClass(item.status)">
+                {{ statusLabel(item.status) }}
+              </span>
+              <a [routerLink]="['/requests/evaluate', item.id]" class="urgent-action-btn">
+                <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                ตรวจด่วน
+              </a>
+            </div>
           </div>
         }
+      </div>
+    </div>
+  }
 
-        @if (activeItems.length > 0) {
-          <div class="assignment-list">
-            @for (item of activeItems; track item) {
-              <div class="assignment-card">
-                <div class="assignment-top">
-                  <div class="org-info">
-                    <div class="org-avatar">{{ item.orgName.charAt(0) }}</div>
-                    <div>
-                      <div class="org-name">{{ item.orgName }}</div>
-                      <div class="org-meta">
-                        ปีประเมิน พ.ศ. {{ formatYearBE(item.assessmentYear) }}
-                        <span class="dot">·</span>
-                        @if (item.submittedAt) {
-                          <span> ส่งมา {{ getDaysWaiting(item) }} วัน </span>
+  <!-- Row 2: Main 2-Column Content (8 + 4) -->
+  <div class="row g-3">
+    <!-- LEFT: Active Assignments -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div
+          class="card-header bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <h3 class="h6 fw-bold mb-0 text-dark">คำขอที่ต้องดำเนินการ</h3>
+            @if (!isLoading) {
+              <span class="emerald-pill">
+                {{ activeItems.length }} รายการ
+              </span>
+            }
+          </div>
+          <a
+            routerLink="/assessor/assignments"
+            class="text-emerald-600 small fw-semibold text-decoration-none"
+          >
+            ดูทั้งหมด <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="card-body p-0">
+          @if (isLoading) {
+            <div class="p-4 d-flex flex-column gap-3">
+              @for (i of [1, 2, 3]; track i) {
+                <div class="border border-slate-100 rounded-3 p-3">
+                  <div class="skeleton skel-text w-[45%] mb-2"></div>
+                  <div class="skeleton skel-text w-[70%]"></div>
+                </div>
+              }
+            </div>
+          } @else if (activeItems.length === 0) {
+            <div class="text-center py-5 px-4">
+              <div class="empty-icon-wrap mx-auto mb-3 bg-emerald-50 text-emerald-600">
+                <i class="fa-solid fa-circle-check fs-4" aria-hidden="true"></i>
+              </div>
+              <div class="fw-bold text-dark mb-1">ไม่มีคำขอค้างในขณะนี้</div>
+              <div class="text-muted small">งานตรวจประเมินทั้งหมดของคุณเป็นปัจจุบันแล้ว</div>
+            </div>
+          } @else {
+            <div class="divide-y divide-slate-100">
+              @for (item of activeItems; track item.id) {
+                <div class="assignment-row px-4 py-3 d-flex flex-column gap-2">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="org-avatar">{{ item.orgName.charAt(0) }}</div>
+                      <div>
+                        <div class="fw-bold text-dark">{{ item.orgName }}</div>
+                        <div class="text-muted small">
+                          ปีประเมิน พ.ศ. {{ formatYearBE(item.assessmentYear) }}
+                          @if (item.submittedAt) {
+                            <span> · ส่งมา {{ getDaysWaiting(item) }} วัน</span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge-sm" [class]="statusClass(item.status)">
+                        {{ statusLabel(item.status) }}
+                      </span>
+                      <a
+                        [routerLink]="['/requests/evaluate', item.id]"
+                        class="btn btn-sm btn-primary rounded-pill px-3"
+                      >
+                        <i class="fa-solid fa-clipboard-check me-1" aria-hidden="true"></i>ตรวจประเมิน
+                      </a>
+                    </div>
+                  </div>
+
+                  @if (item.carbonSummary) {
+                    <div class="carbon-strip rounded-3 px-3 py-2">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                        <span class="small fw-semibold text-emerald-700">
+                          <i class="fa-solid fa-leaf me-1" aria-hidden="true"></i>
+                          คาร์บอนรวม {{ toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2' }} tCO₂e
+                        </span>
+                        <div class="d-flex flex-wrap gap-2">
+                          @for (scope of item.carbonSummary.scopes; track scope.scope) {
+                            <span class="small text-muted">
+                              <span
+                                class="scope-dot"
+                                [style.background]="getScopeColor(scope.scope)"
+                              ></span>
+                              S{{ scope.scope }}: {{ toTonnes(scope.totalEmission) | number: '1.2-2' }}
+                            </span>
+                          }
+                        </div>
+                      </div>
+                      <div class="scope-progress-track">
+                        @for (scope of item.carbonSummary.scopes; track scope.scope) {
+                          @if (scope.totalEmission > 0) {
+                            <div
+                              class="scope-progress-seg"
+                              [style.width]="scopeBarWidth(scope.totalEmission, item.carbonSummary.totalEmission)"
+                              [style.background]="getScopeColor(scope.scope)"
+                            ></div>
+                          }
                         }
                       </div>
                     </div>
-                  </div>
-                  <div class="assignment-badges">
-                    <span class="badge-sm" [class]="statusClass(item.status)">{{
-                      statusLabel(item.status)
-                    }}</span>
-                  </div>
+                  }
                 </div>
-
-                <!-- Carbon Mini Summary -->
-                @if (item.carbonSummary) {
-                  <div class="carbon-mini">
-                    <div class="carbon-mini-title">
-                      <i class="fa-solid fa-leaf"></i>
-                      คาร์บอนรวม: {{ toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2' }} tCO₂e
-                    </div>
-                    <div class="scope-bars">
-                      @for (scope of item.carbonSummary.scopes; track scope) {
-                        <div class="scope-bar-row">
-                          <span class="scope-tag">S{{ scope.scope }}</span>
-                          <div class="scope-track">
-                            <div
-                              class="scope-fill"
-                              [style.width]="
-                                scopeBarWidth(scope.totalEmission, item.carbonSummary.totalEmission)
-                              "
-                              [style.min-width]="scope.totalEmission > 0 ? '4px' : '0'"
-                              [style.background]="getScopeColor(scope.scope)"
-                            ></div>
-                          </div>
-                          <span class="scope-val">{{ toTonnes(scope.totalEmission) | number: '1.2-2' }}</span>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-
-                <!-- Quick Actions -->
-                <div class="quick-actions">
-                  <a [routerLink]="['/requests/evaluate', item.id]" class="qa-primary">
-                    <i class="fa-solid fa-clipboard-check"></i> ตรวจประเมิน
-                  </a>
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </div>
-
-      <!-- RIGHT: Stats Summary -->
-      <div class="summary-panel">
-        <!-- Score Average Card -->
-        <div class="avg-score-card">
-          <div class="avg-title">
-            <i class="fa-solid fa-chart-line"></i>
-            คะแนนเฉลี่ยที่ให้
-          </div>
-          <div class="avg-display">
-            <div class="avg-number">{{ stats.avgScorePercent | number: '1.0-1' }}</div>
-            <div class="avg-unit">%</div>
-          </div>
-          <div class="avg-cert">
-            ระดับเฉลี่ย: <strong>{{ getCertLevelFromScore(stats.avgScorePercent) }}</strong>
-          </div>
-          <div class="avg-bar">
-            <div
-              class="avg-bar-fill"
-              [style.width.%]="stats.avgScorePercent"
-              [class.bar-gold]="stats.avgScorePercent >= 90"
-              [class.bar-silver]="stats.avgScorePercent >= 80 && stats.avgScorePercent < 90"
-              [class.bar-bronze]="stats.avgScorePercent >= 60 && stats.avgScorePercent < 80"
-              [class.bar-fail]="stats.avgScorePercent < 60"
-            ></div>
-          </div>
-        </div>
-
-        <!-- Work Summary -->
-        <div class="work-summary-card">
-          <div class="ws-title">
-            <i class="fa-solid fa-chart-pie"></i>
-            ภาพรวมงาน
-          </div>
-          <div class="ws-grid">
-            <div class="ws-item">
-              <div class="ws-num ws-amber">{{ stats.pending }}</div>
-              <div class="ws-label">รอตรวจ</div>
+              }
             </div>
-            <div class="ws-item">
-              <div class="ws-num ws-blue">{{ stats.inReview }}</div>
-              <div class="ws-label">กำลังตรวจ</div>
-            </div>
-            <div class="ws-item">
-              <div class="ws-num ws-violet">{{ stats.revisionRequested }}</div>
-              <div class="ws-label">รอแก้ไข</div>
-            </div>
-            <div class="ws-item">
-              <div class="ws-num ws-green">{{ stats.completed }}</div>
-              <div class="ws-label">เสร็จสิ้น</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Nav -->
-        <div class="quick-nav-card">
-          <div class="ws-title">
-            <i class="fa-solid fa-rocket"></i>
-            ทางลัด
-          </div>
-          <div class="quick-nav-list">
-            <a routerLink="/assessor/assignments" class="qn-item">
-              <div class="qn-icon qn-blue"><i class="fa-solid fa-list-check"></i></div>
-              <div>
-                <div class="qn-name">รายการคำขอทั้งหมด</div>
-                <div class="qn-desc">ดูและจัดการคำขอรับรองทั้งหมด</div>
-              </div>
-              <i class="fa-solid fa-chevron-right qn-arrow"></i>
-            </a>
-            <a routerLink="/assessor/history" class="qn-item">
-              <div class="qn-icon qn-green"><i class="fa-solid fa-clock-rotate-left"></i></div>
-              <div>
-                <div class="qn-name">ประวัติการประเมิน</div>
-                <div class="qn-desc">คำขอที่อนุมัติและปฏิเสธแล้ว</div>
-              </div>
-              <i class="fa-solid fa-chevron-right qn-arrow"></i>
-            </a>
-            <a routerLink="/assessor/profile" class="qn-item">
-              <div class="qn-icon qn-violet"><i class="fa-solid fa-user-shield"></i></div>
-              <div>
-                <div class="qn-name">โปรไฟล์ผู้ตรวจ</div>
-                <div class="qn-desc">ข้อมูลวิชาชีพและคุณวุฒิ</div>
-              </div>
-              <i class="fa-solid fa-chevron-right qn-arrow"></i>
-            </a>
-          </div>
+          }
         </div>
       </div>
     </div>
-  }
+
+    <!-- RIGHT: Workload Chart + Avg Score + Quick Nav -->
+    <div class="col-lg-4 d-flex flex-column gap-3">
+      <!-- Workload & Score Card -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div
+          class="card-header bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center"
+        >
+          <h3 class="h6 fw-bold mb-0 text-dark">สัดส่วนงานและคะแนนเฉลี่ย</h3>
+          <span class="emerald-pill">
+            {{ stats.avgScorePercent | number: '1.0-1' }}% · {{ getCertLevelFromScore(stats.avgScorePercent) }}
+          </span>
+        </div>
+        <div class="card-body p-4">
+          @if (isLoading) {
+            <div class="skeleton skel-chart mx-auto"></div>
+          } @else if (totalWorkloadCount === 0) {
+            <div class="text-center py-4 text-muted small">
+              <i class="fa-solid fa-chart-pie fs-3 mb-2 d-block opacity-40" aria-hidden="true"></i>
+              ยังไม่มีข้อมูลงานตรวจประเมิน
+            </div>
+          } @else {
+            <div id="assessorWorkloadChart"></div>
+          }
+
+          <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center small">
+            <span class="text-muted">เสร็จสิ้นแล้วทั้งหมด</span>
+            <span class="fw-bold text-emerald-700">{{ stats.completed }} รายการ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Card -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-bottom px-4 py-3">
+          <h3 class="h6 fw-bold mb-0 text-dark">ทางลัดการทำงาน</h3>
+        </div>
+        <div class="card-body p-3 d-flex flex-column gap-2">
+          <a routerLink="/assessor/assignments" class="quick-link-item">
+            <span class="kpi-icon-box bg-emerald-50 text-emerald-600">
+              <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+            </span>
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold text-dark small">รายการคำขอรับรอง</div>
+              <div class="text-muted text-xs truncate">ตรวจหลักฐานและให้คะแนนองค์กร</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+          </a>
+
+          <a routerLink="/assessor/history" class="quick-link-item">
+            <span class="kpi-icon-box bg-sky-50 text-sky-600">
+              <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            </span>
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold text-dark small">ประวัติการประเมิน</div>
+              <div class="text-muted text-xs truncate">ดูผลย้อนหลังและออกใบรับรอง</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+          </a>
+
+          <a routerLink="/assessor/calendar" class="quick-link-item">
+            <span class="kpi-icon-box bg-amber-50 text-amber-600">
+              <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+            </span>
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold text-dark small">ปฏิทินงานตรวจประเมิน</div>
+              <div class="text-muted text-xs truncate">ติดตามกำหนดส่งและตารางงานรายเดือน</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+          </a>
+
+          <a routerLink="/assessor/profile" class="quick-link-item">
+            <span class="kpi-icon-box bg-teal-50 text-teal-600">
+              <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+            </span>
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold text-dark small">โปรไฟล์ผู้ตรวจประเมิน</div>
+              <div class="text-muted text-xs truncate">ข้อมูลวิชาชีพ คุณวุฒิ และบัญชีรับเงิน</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

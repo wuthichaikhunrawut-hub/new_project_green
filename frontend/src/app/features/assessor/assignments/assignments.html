@@ -1,283 +1,371 @@
-<div class="asgn-wrapper animate-in">
-  <!-- ══ PAGE HEADER ══ -->
-  <div class="page-header">
-    <div class="page-header-left">
-      <h1 class="page-title">
-        <i class="fa-solid fa-list-check"></i>
-        รายการคำขอรับรอง
-      </h1>
-      <p class="page-subtitle">ตรวจหลักฐานและสรุปผลการประเมินตามเกณฑ์ Green Office</p>
-    </div>
-    <div class="page-header-right">
-      <button class="refresh-btn" (click)="load()" [disabled]="isLoading">
-        <i class="fa-solid fa-rotate" [class.spin-anim]="isLoading"></i>
-        รีเฟรช
+<div class="container-fluid p-4 animate-in fab-safe-bottom">
+  <!-- ══ PAGE HEADER (Shared) ══ -->
+  <app-page-header
+    title="รายการคำขอรับรอง"
+    subtitle="คิวงานตรวจประเมินและสรุปผลตามเกณฑ์มาตรฐานสำนักงานสีเขียว"
+  >
+    <button
+      type="button"
+      class="icon-action-btn"
+      (click)="load()"
+      [disabled]="isLoading"
+      title="รีเฟรช"
+      aria-label="รีเฟรช"
+    >
+      <i class="fa-solid fa-rotate-right" [class.fa-spin]="isLoading" aria-hidden="true"></i>
+    </button>
+  </app-page-header>
+
+  <!-- ══ STATUS TABS + URGENT TOGGLE ══ -->
+  <div class="queue-tabs-row mb-3">
+    <div class="queue-tabs" role="tablist" aria-label="กรองตามสถานะคิวงาน">
+      <button
+        type="button"
+        role="tab"
+        class="queue-tab-btn"
+        [class.queue-tab-btn-active]="statusFilter === ''"
+        [attr.aria-selected]="statusFilter === ''"
+        (click)="selectStatusTab('')"
+      >
+        <span>ทั้งหมด</span>
+        <span class="queue-tab-count">{{ counts.all }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="queue-tab-btn"
+        [class.queue-tab-btn-active]="statusFilter === 'WAITING'"
+        [attr.aria-selected]="statusFilter === 'WAITING'"
+        (click)="selectStatusTab('WAITING')"
+      >
+        <span>รอตรวจ</span>
+        <span class="queue-tab-count">{{ counts.waiting }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="queue-tab-btn"
+        [class.queue-tab-btn-active]="statusFilter === 'IN_REVIEW'"
+        [attr.aria-selected]="statusFilter === 'IN_REVIEW'"
+        (click)="selectStatusTab('IN_REVIEW')"
+      >
+        <span>กำลังตรวจ</span>
+        <span class="queue-tab-count">{{ counts.inReview }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="queue-tab-btn"
+        [class.queue-tab-btn-active]="statusFilter === 'REVISION_REQUESTED'"
+        [attr.aria-selected]="statusFilter === 'REVISION_REQUESTED'"
+        (click)="selectStatusTab('REVISION_REQUESTED')"
+      >
+        <span>รอองค์กรแก้ไข</span>
+        <span class="queue-tab-count">{{ counts.revisionRequested }}</span>
       </button>
     </div>
+
+    <label class="urgent-toggle-label">
+      <input
+        type="checkbox"
+        class="urgent-toggle-input"
+        [checked]="urgentOnly"
+        (change)="toggleUrgent()"
+      />
+      <span>เฉพาะงานด่วน ({{ counts.urgent }})</span>
+    </label>
   </div>
 
-  <!-- ══ STATUS QUICK FILTER TABS ══ -->
-  @if (!isLoading) {
-    <div class="status-tabs">
-      <button class="stab" [class.stab-active]="statusFilter === ''" (click)="statusFilter = ''">
-        ทั้งหมด <span class="stab-count">{{ assignments.length }}</span>
-      </button>
-      <button
-        class="stab stab-pending"
-        [class.stab-active]="statusFilter === 'PENDING'"
-        (click)="statusFilter = 'PENDING'"
-      >
-        รอประเมิน <span class="stab-count">{{ countByStatus['PENDING'] || 0 }}</span>
-      </button>
-      <button
-        class="stab stab-review"
-        [class.stab-active]="statusFilter === 'IN_REVIEW'"
-        (click)="statusFilter = 'IN_REVIEW'"
-      >
-        กำลังตรวจ <span class="stab-count">{{ countByStatus['IN_REVIEW'] || 0 }}</span>
-      </button>
-      <button
-        class="stab stab-submitted"
-        [class.stab-active]="statusFilter === 'SUBMITTED'"
-        (click)="statusFilter = 'SUBMITTED'"
-      >
-        รอพิจารณา <span class="stab-count">{{ countByStatus['SUBMITTED'] || 0 }}</span>
-      </button>
-      <button
-        class="stab stab-revision"
-        [class.stab-active]="statusFilter === 'REVISION_REQUESTED'"
-        (click)="statusFilter = 'REVISION_REQUESTED'"
-      >
-        รอแก้ไข <span class="stab-count">{{ countByStatus['REVISION_REQUESTED'] || 0 }}</span>
-      </button>
-    </div>
-  }
-
-  <!-- ══ SEARCH + FILTER BAR ══ -->
-  <div class="filter-bar">
-    <div class="search-wrap">
-      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+  <!-- ══ BORDERLESS FILTER TOOLBAR ══ -->
+  <div class="clean-filter-bar mb-3">
+    <div class="clean-search-field">
+      <i class="fa-solid fa-magnifying-glass text-muted" aria-hidden="true"></i>
       <input
         type="search"
-        [(ngModel)]="searchTerm"
+        [ngModel]="searchTerm"
+        (ngModelChange)="onSearchChange($event)"
         placeholder="ค้นหาชื่อองค์กร..."
-        class="search-input"
+        class="search-field-input"
+        aria-label="ค้นหาชื่อองค์กร"
       />
       @if (searchTerm) {
-        <button class="search-clear" (click)="searchTerm = ''">
-          <i class="fa-solid fa-xmark"></i>
+        <button
+          type="button"
+          class="search-field-clear"
+          (click)="onSearchChange('')"
+          title="ล้างคำค้นหา"
+          aria-label="ล้างคำค้นหา"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       }
     </div>
 
-    <select [(ngModel)]="yearFilter" class="filter-select">
+    <select
+      [(ngModel)]="yearFilter"
+      (ngModelChange)="onFilterChange()"
+      class="clean-select"
+      aria-label="กรองตามปีประเมิน"
+    >
       <option value="">ทุกปีประเมิน</option>
       @for (y of availableYears; track y) {
         <option [value]="y">ปี พ.ศ. {{ formatYearBE(y) }}</option>
       }
     </select>
 
-    @if (searchTerm || statusFilter || yearFilter) {
-      <button class="clear-all-btn" (click)="clearFilters()">
-        <i class="fa-solid fa-filter-circle-xmark"></i> ล้างตัวกรอง
+    @if (hasActiveFilters) {
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+        (click)="clearFilters()"
+      >
+        ล้างตัวกรอง
       </button>
     }
-
-    <div class="view-toggle">
-      <button
-        class="vt-btn"
-        [class.vt-active]="viewMode === 'list'"
-        (click)="viewMode = 'list'"
-        title="มุมมองรายการ"
-      >
-        <i class="fa-solid fa-bars"></i>
-      </button>
-      <button
-        class="vt-btn"
-        [class.vt-active]="viewMode === 'grid'"
-        (click)="viewMode = 'grid'"
-        title="มุมมอง Grid"
-      >
-        <i class="fa-solid fa-grip"></i>
-      </button>
-    </div>
   </div>
 
-  <!-- ══ RESULT COUNT ══ -->
-  @if (!isLoading) {
-    <div class="result-count">
-      แสดง <strong>{{ filteredAssignments.length }}</strong> จาก {{ assignments.length }} รายการ
-    </div>
-  }
-
-  <!-- ══ LOADING ══ -->
+  <!-- ══ LOADING SKELETON ══ -->
   @if (isLoading) {
-    <div class="loading-state">
-      <div class="spinner-ring"></div>
-      <p>กำลังโหลดรายการคำขอ...</p>
-    </div>
-  }
-
-  <!-- ══ EMPTY STATE ══ -->
-  @if (!isLoading && filteredAssignments.length === 0) {
-    <div class="empty-state">
-      <i class="fa-regular fa-folder-open"></i>
-      <p>ไม่พบรายการ</p>
-      @if (searchTerm || statusFilter || yearFilter) {
-        <span> ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง </span>
-      }
-      @if (searchTerm || statusFilter || yearFilter) {
-        <button class="clear-all-btn" (click)="clearFilters()">ล้างตัวกรองทั้งหมด</button>
-      }
-    </div>
-  }
-
-  <!-- ══ LIST VIEW ══ -->
-  @if (!isLoading && filteredAssignments.length > 0 && viewMode === 'list') {
-    <div class="asgn-list">
-      @for (item of filteredAssignments; track item) {
-        <div class="asgn-card" [class.asgn-card-urgent]="isNearDeadline(item)">
-          <!-- Urgent ribbon -->
-          @if (isNearDeadline(item)) {
-            <div class="urgent-ribbon">
-              <i class="fa-solid fa-fire-flame-curved"></i> ด่วน · รอ {{ getDaysWaiting(item) }} วัน
-            </div>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <tbody>
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr>
+              <td><div class="skeleton-bar skeleton-bar-w-75"></div></td>
+              <td class="col-hide-tablet"><div class="skeleton-bar skeleton-bar-w-50"></div></td>
+              <td><div class="skeleton-bar skeleton-bar-w-50"></div></td>
+              <td class="col-hide-mobile"><div class="skeleton-bar skeleton-bar-w-75"></div></td>
+              <td class="col-hide-tablet"><div class="skeleton-bar skeleton-bar-w-50"></div></td>
+              <td><div class="skeleton-bar skeleton-bar-w-50"></div></td>
+            </tr>
           }
+        </tbody>
+      </table>
+    </div>
+  }
 
-          <div class="asgn-card-inner">
-            <!-- LEFT: Org Info -->
-            <div class="asgn-left">
-              <div class="org-avatar-lg">{{ item.orgName.charAt(0) }}</div>
-              <div class="org-detail">
-                <div class="org-name-row">
-                  <span class="org-name">{{ item.orgName }}</span>
-                  <span class="badge-sm" [class]="statusClass(item.status)">{{
-                    statusLabel(item.status)
-                  }}</span>
-                </div>
-                <div class="org-meta">
-                  <span
-                    ><i class="fa-solid fa-calendar-alt"></i> ปีประเมิน พ.ศ.
-                    {{ formatYearBE(item.assessmentYear) }}</span
-                  >
-                  <span class="dot">·</span>
-                  @if (item.submittedAt) {
-                    <span>
-                      <i class="fa-solid fa-clock"></i> ส่งมา {{ getDaysWaiting(item) }} วัน
-                    </span>
-                  }
-                  @if (item.submittedAt) {
-                    <span class="dot">·</span>
-                  }
-                  @if (item.totalScore > 0) {
-                    <span>
-                      <i class="fa-solid fa-star"></i> {{ item.totalScore | number: '1.2-2' }} คะแนน
-                      ({{ getCertLevel(getScorePercent(item)) }})
-                    </span>
-                  }
-                </div>
-              </div>
-            </div>
+  <!-- ══ ERROR STATE ══ -->
+  @if (!isLoading && loadError) {
+    <div class="empty-state py-5 text-center">
+      <i class="fa-solid fa-triangle-exclamation fs-2 mb-3 text-danger" aria-hidden="true"></i>
+      <h3 class="h6 fw-bold text-dark mb-1">ไม่สามารถโหลดรายการคำขอได้</h3>
+      <p class="text-muted small mb-3">กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</p>
+      <button type="button" class="btn btn-sm btn-primary rounded-pill px-4" (click)="load()">
+        ลองใหม่
+      </button>
+    </div>
+  }
 
-            <!-- CENTER: Carbon Summary -->
-            <div class="carbon-panel">
-              <div class="carbon-panel-title">
-                <i class="fa-solid fa-leaf"></i>
-                Carbon Footprint
-              </div>
-              <div class="carbon-total-row">
-                <span class="carbon-total-num">{{
-                  toTonnes(item.carbonSummary?.totalEmission) | number: '1.2-2'
-                }}</span>
-                <span class="carbon-unit">tCO₂e รวม</span>
-              </div>
-              <div class="scope-bar-list">
-                @for (scope of item.carbonSummary?.scopes ?? []; track scope) {
-                  <div class="scope-row">
-                    <div class="scope-label-wrap">
-                      <span
-                        class="scope-dot"
-                        [style.background]="getScopeColor(scope.scope)"
-                      ></span>
-                      <span class="scope-name-sm">S{{ scope.scope }}</span>
-                    </div>
-                    <div class="scope-track">
-                      <div
-                        class="scope-fill-bar"
-                        [style.width]="
-                          scopeBarWidth(scope.totalEmission, item.carbonSummary.totalEmission)
-                        "
-                        [style.min-width]="scope.totalEmission > 0 ? '4px' : '0'"
-                        [style.background]="getScopeColor(scope.scope)"
-                      ></div>
-                    </div>
-                    <span class="scope-emit">{{ toTonnes(scope.totalEmission) | number: '1.2-2' }}</span>
-                  </div>
-                }
-              </div>
-            </div>
-
-            <!-- RIGHT: Actions -->
-            <div class="asgn-actions">
-              <a [routerLink]="['/requests/evaluate', item.id]" class="act-btn act-primary">
-                <i class="fa-solid fa-clipboard-check"></i> ตรวจประเมิน
-              </a>
-            </div>
-          </div>
-        </div>
+  <!-- ══ EMPTY STATES ══ -->
+  @if (!isLoading && !loadError && items.length === 0) {
+    <div class="empty-state py-5 text-center">
+      @if (hasActiveFilters) {
+        <i class="fa-solid fa-magnifying-glass fs-2 mb-3 text-muted" aria-hidden="true"></i>
+        <h3 class="h6 fw-bold text-dark mb-1">ไม่พบรายการตามเงื่อนไข</h3>
+        <p class="text-muted small mb-3">ลองปรับคำค้นหาหรือล้างตัวกรองเพื่อดูรายการทั้งหมด</p>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill px-4"
+          (click)="clearFilters()"
+        >
+          ล้างตัวกรองทั้งหมด
+        </button>
+      } @else {
+        <i class="fa-regular fa-circle-check fs-2 mb-3 text-emerald-600" aria-hidden="true"></i>
+        <h3 class="h6 fw-bold text-dark mb-1">ไม่มีคำขอที่ต้องตรวจ</h3>
+        <p class="text-muted small mb-0">คิวงานตรวจประเมินของคุณเป็นปัจจุบันแล้ว</p>
       }
     </div>
   }
 
-  <!-- ══ GRID VIEW ══ -->
-  @if (!isLoading && filteredAssignments.length > 0 && viewMode === 'grid') {
-    <div class="asgn-grid">
-      @for (item of filteredAssignments; track item) {
-        <div class="asgn-grid-card" [class.asgn-grid-card-urgent]="isNearDeadline(item)">
-          <div class="grid-card-top">
-            <div class="gc-org-avatar">{{ item.orgName.charAt(0) }}</div>
-            <div class="gc-badges">
-              <span class="badge-sm" [class]="statusClass(item.status)">{{
-                statusLabel(item.status)
-              }}</span>
-              @if (isNearDeadline(item)) {
-                <span class="urgent-chip">
-                  <i class="fa-solid fa-fire-flame-curved"></i> ด่วน
-                </span>
-              }
-            </div>
-          </div>
+  <!-- ══ QUEUE DATA TABLE ══ -->
+  @if (!isLoading && !loadError && items.length > 0) {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-sticky-org">องค์กร</th>
+            <th scope="col" class="col-year col-hide-tablet col-hide-mobile">ปีประเมิน</th>
+            <th
+              scope="col"
+              class="col-date col-hide-mobile"
+              [attr.aria-sort]="getAriaSort('waiting')"
+            >
+              <button type="button" class="th-sort-btn" (click)="toggleSort('waiting')">
+                <span>รอมาแล้ว</span>
+                <i
+                  class="fa-solid"
+                  [class.fa-sort-down]="sortBy === 'waiting_desc'"
+                  [class.fa-sort-up]="sortBy === 'waiting_asc'"
+                  [class.fa-sort]="sortBy !== 'waiting_desc' && sortBy !== 'waiting_asc'"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </th>
+            <th
+              scope="col"
+              class="col-progress col-hide-mobile"
+              [attr.aria-sort]="getAriaSort('progress')"
+            >
+              <button type="button" class="th-sort-btn" (click)="toggleSort('progress')">
+                <span>ความคืบหน้า</span>
+                <i
+                  class="fa-solid"
+                  [class.fa-sort-down]="sortBy === 'progress_desc'"
+                  [class.fa-sort-up]="sortBy === 'progress_asc'"
+                  [class.fa-sort]="sortBy !== 'progress_desc' && sortBy !== 'progress_asc'"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </th>
+            <th scope="col" class="col-num col-hide-tablet col-hide-mobile">
+              ปล่อยคาร์บอนรวม (tCO₂e)
+            </th>
+            <th scope="col" class="col-actions">การทำงาน</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.id) {
+            <tr class="data-row" (click)="navigateToEvaluate(item)">
+              <!-- 1. Org + Status Badge (only in "ทั้งหมด" tab) -->
+              <td class="col-sticky-org">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="fw-bold text-dark">{{ item.orgName || '—' }}</span>
+                  @if (statusFilter === '') {
+                    <span class="cert-status-inline" [ngClass]="statusPillClass(item.status)">
+                      {{ statusLabel(item.status) }}
+                    </span>
+                  }
+                </div>
 
-          <div class="gc-org-name">{{ item.orgName }}</div>
-          <div class="gc-meta">
-            ปี พ.ศ. {{ formatYearBE(item.assessmentYear) }} · รอ {{ getDaysWaiting(item) }} วัน
-          </div>
+                <!-- Mobile Stacked Meta (<640px) -->
+                <div class="mobile-only-meta">
+                  <span
+                    class="d-inline-flex align-items-center gap-1"
+                    [class.urgent-text]="isUrgent(item)"
+                  >
+                    @if (isUrgent(item)) {
+                      <span class="urgent-dot" aria-hidden="true"></span>
+                    }
+                    <span>รอ {{ getDaysWaiting(item) }} วัน</span>
+                  </span>
+                  <span>·</span>
+                  <span>ตรวจแล้ว {{ item.scoredCount ?? 0 }}/{{ item.totalCount ?? 0 }}</span>
+                </div>
+              </td>
 
-          <div class="gc-carbon">
-            <div class="gc-carbon-label">
-              <i class="fa-solid fa-leaf"></i>
-              {{ toTonnes(item.carbonSummary?.totalEmission) | number: '1.2-2' }} tCO₂e
-            </div>
-            <div class="gc-scopes">
-              @for (s of item.carbonSummary?.scopes ?? []; track s) {
-                <span
-                  class="gc-scope-chip"
-                  [style.background]="getScopeColor(s.scope) + '20'"
-                  [style.color]="getScopeColor(s.scope)"
-                >
-                  S{{ s.scope }}: {{ toTonnes(s.totalEmission) | number: '1.2-2' }}
-                </span>
-              }
-            </div>
-          </div>
+              <!-- 2. Year -->
+              <td class="col-year col-hide-tablet col-hide-mobile">
+                {{ formatYearBE(item.assessmentYear) }}
+              </td>
 
-          <div class="gc-actions">
-            <a [routerLink]="['/requests/evaluate', item.id]" class="act-btn act-primary">
-              <i class="fa-solid fa-clipboard-check"></i> ตรวจประเมิน
-            </a>
-          </div>
-        </div>
-      }
+              <!-- 3. Waiting Days (Single Urgent Indicator with Tooltip + Aria-label) -->
+              <td class="col-date col-hide-mobile">
+                @if (item.submittedAt) {
+                  <span
+                    class="d-inline-flex align-items-center gap-2"
+                    [class.urgent-text]="isUrgent(item)"
+                    [title]="
+                      isUrgent(item)
+                        ? 'ด่วน: รอมาแล้ว ' + getDaysWaiting(item) + ' วัน (ส่งเมื่อ ' + formatDate(item.submittedAt) + ')'
+                        : 'ส่งคำขอเมื่อ ' + formatDate(item.submittedAt)
+                    "
+                    [attr.aria-label]="
+                      isUrgent(item)
+                        ? 'ด่วน: รอมาแล้ว ' + getDaysWaiting(item) + ' วัน (ส่งเมื่อ ' + formatDate(item.submittedAt) + ')'
+                        : 'รอมาแล้ว ' + getDaysWaiting(item) + ' วัน'
+                    "
+                  >
+                    @if (isUrgent(item)) {
+                      <span class="urgent-dot" aria-hidden="true"></span>
+                    }
+                    <span>{{ getDaysWaiting(item) }} วัน</span>
+                  </span>
+                } @else {
+                  <span>—</span>
+                }
+              </td>
+
+              <!-- 4. Progress -->
+              <td class="col-progress col-hide-mobile">
+                <div class="mini-progress-wrap">
+                  <div class="mini-progress-track">
+                    <div class="mini-progress-fill" [style.width.%]="progressPercent(item)"></div>
+                  </div>
+                  <span class="mini-progress-text">
+                    ตรวจแล้ว {{ item.scoredCount ?? 0 }}/{{ item.totalCount ?? 0 }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- 5. Total Carbon Emission (Plain text, tooltip for Scope 1-3) -->
+              <td class="col-num col-hide-tablet col-hide-mobile" [title]="scopeTooltip(item)">
+                {{
+                  item.carbonSummary
+                    ? (toTonnes(item.carbonSummary.totalEmission) | number: '1.2-2')
+                    : '—'
+                }}
+              </td>
+
+              <!-- 6. Actions (1 primary ghost link + overflow menu) -->
+              <td class="col-actions" (click)="$event.stopPropagation()">
+                <div class="d-inline-flex align-items-center gap-1">
+                  <a [routerLink]="['/requests/evaluate', item.id]" class="ghost-action-btn">
+                    {{ primaryActionLabel(item) }}
+                  </a>
+
+                  <div class="dropdown-anchor">
+                    <button
+                      type="button"
+                      class="icon-ghost-btn"
+                      (click)="toggleRowMenu($event, item.id)"
+                      title="การทำงานเพิ่มเติม"
+                      aria-label="การทำงานเพิ่มเติม"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="openRowMenuId === item.id"
+                    >
+                      <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    </button>
+
+                    @if (openRowMenuId === item.id) {
+                      <div class="dropdown-menu-panel" role="menu">
+                        <button
+                          type="button"
+                          class="menu-item-btn"
+                          role="menuitem"
+                          [disabled]="!canOpenReport(item)"
+                          [title]="
+                            canOpenReport(item)
+                              ? 'เปิดรายงานสรุปผลการประเมิน'
+                              : 'รายงานสรุปพร้อมใช้งานหลังสรุปผลการประเมินแล้ว'
+                          "
+                          (click)="openReport(item, $event)"
+                        >
+                          <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                          <span>เปิดรายงานสรุป</span>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
+
+    <!-- ══ SHARED PAGINATION BAR ══ -->
+    <app-pagination-bar
+      [total]="total"
+      [shownCount]="items.length"
+      [page]="page"
+      [pageSize]="pageSize"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    />
   }
 </div>

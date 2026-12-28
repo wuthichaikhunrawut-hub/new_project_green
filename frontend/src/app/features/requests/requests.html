@@ -166,6 +166,19 @@
                         >
                           <i class="fa-solid fa-user-pen"></i>
                         </button>
+                        @if (
+                          req.assessor_user_id &&
+                          req.status !== 'APPROVED' &&
+                          req.status !== 'REJECTED'
+                        ) {
+                          <button
+                            class="btn btn-xs btn-outline-danger py-1 px-2"
+                            (click)="unassignAssessor(req)"
+                            title="ถอดผู้ตรวจกลับเข้าคิวกลาง"
+                          >
+                            <i class="fa-solid fa-user-minus"></i>
+                          </button>
+                        }
                       </div>
                     </td>
                   }
@@ -236,6 +249,20 @@
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>ทำแบบประเมินต่อ</span>
                           </a>
+                        }
+                        @if (
+                          isOrgAdmin &&
+                          (req.status === 'SUBMITTED' || req.status === 'PENDING') &&
+                          !req.assessor_user_id
+                        ) {
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-warning rounded-pill px-3"
+                            (click)="withdrawRequest(req)"
+                            title="ถอนคำขอกลับมาแก้ไขก่อนมีผู้ตรวจรับงาน"
+                          >
+                            <i class="fa-solid fa-rotate-left me-1"></i>ถอนคำขอ
+                          </button>
                         }
                         <button
                           type="button"

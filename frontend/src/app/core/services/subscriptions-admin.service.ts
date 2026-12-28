@@ -66,7 +66,10 @@ export class SubscriptionsAdminService {
   getInvoices(limit = 200): Observable<Invoice[]> {
     return this.http.get<Invoice[]>(`${this.baseUrl}/invoices?limit=${limit}`);
   }
-  updateInvoiceStatus(id: number, status: string): Observable<Invoice> {
-    return this.http.put<Invoice>(`${this.baseUrl}/invoices/${id}/status`, { status });
+  updateInvoiceStatus(id: number, status: string, reason?: string): Observable<Invoice> {
+    return this.http.put<Invoice>(`${this.baseUrl}/invoices/${id}/status`, {
+      status,
+      ...(reason ? { reason } : {}),
+    });
   }
 }

@@ -1,142 +1,240 @@
 <div class="login-page">
-  <!-- ===== LEFT PANEL: Branding ===== -->
-  <div class="login-left">
-    <div class="left-bg-mesh"></div>
+  <!-- ===== LEFT PANEL: Light Mint-Emerald Brand Showcase ===== -->
+  <aside
+    class="login-left"
+    (pointermove)="onShowcasePointerMove($event)"
+    (pointerleave)="onShowcasePointerLeave($event)"
+  >
+    <div class="left-mesh" aria-hidden="true"></div>
+    <div class="left-grid-bg" aria-hidden="true"></div>
 
-    <!-- TOP: Logo (absolute) -->
-    <a routerLink="/" class="brand-logo">
-      <app-brand-logo [size]="42" [showText]="true" variant="dark"></app-brand-logo>
-    </a>
+    <div class="login-left-inner">
+      <!-- Top Brand Logo -->
+      <div class="left-top-bar">
+        <a routerLink="/" class="brand-link-top">
+          <app-brand-logo [size]="38" [showText]="true"></app-brand-logo>
+        </a>
+      </div>
 
-    <!-- BOTTOM: Text overlay on image -->
-    <div class="left-bottom-overlay">
-      <div class="badge-pill">AI-Powered ESG Platform</div>
-      <h1>บริหารคาร์บอน<br />สู่ <span class="text-em">Net Zero</span><br />อย่างชาญฉลาด</h1>
-      <p>แพลตฟอร์มจัดการ คาร์บอนฟุตพรินต์ และมาตรฐาน ESG ครบวงจร สำหรับองค์กรไทยยุคใหม่</p>
-      <div class="left-stats">
-        <div class="stat-pill">
-          <i class="fa-solid fa-building-columns"></i>
-          <span><strong>500+</strong> องค์กร</span>
+      <!-- Center Copy + Clean Workspace Preview Card -->
+      <div class="left-showcase-body">
+        <span class="showcase-eyebrow">
+          <span class="eyebrow-dot"></span> AI-POWERED ESG &amp; CARBON WORKSPACE
+        </span>
+        <h1>
+          บริหารคาร์บอนและ<br />
+          <span class="text-em">สำนักงานสีเขียว</span> ในที่เดียว
+        </h1>
+        <p class="showcase-sub">
+          เชื่อมต่อข้อมูลพลังงาน บัญชีคาร์บอนฟุตพรินต์ (CFO) และเกณฑ์ประเมินสำนักงานสีเขียวทั้ง 6 หมวด
+          พร้อมผู้ช่วย AI วิเคราะห์เอกสารแบบเรียลไทม์
+        </p>
+
+        <!-- Floating Workspace Preview Card with Ambient Radial Glow -->
+        <div class="preview-card-stage">
+          <div class="preview-ambient-glow" aria-hidden="true"></div>
+          <div class="workspace-preview-card">
+            <div class="preview-accent"></div>
+            <div class="preview-head">
+              <div class="preview-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="preview-url">greensync / workspace</span>
+              <span class="preview-status">
+                <span class="status-dot"></span> พร้อมใช้งาน
+              </span>
+            </div>
+
+            <div class="preview-modules">
+              <div class="preview-module-item">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18" />
+                    <path d="m19 9-5 5-4-4-3 3" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Carbon Footprint (Scope 1–3)</strong>
+                  <small>คำนวณอัตโนมัติตามค่า Emission Factors ของ อบก. (TGO)</small>
+                </div>
+              </div>
+
+              <div class="preview-module-item">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>เกณฑ์สำนักงานสีเขียวครบ 6 หมวด</strong>
+                  <small>แนบหลักฐาน ประเมินตนเอง และส่งตรวจประเมินออนไลน์</small>
+                </div>
+              </div>
+
+              <div class="preview-module-item">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M16 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M20 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M8 21H6a2 2 0 0 1-2-2v-2" />
+                    <path d="M7 12h10" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>AI OCR สแกนบิล &amp; GreenBot</strong>
+                  <small>ดึงค่าไฟ ค่าน้ำมัน และใบเสร็จเข้าสู่บัญชีคาร์บอนอัตโนมัติ</small>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="stat-pill">
-          <i class="fa-solid fa-bolt"></i>
-          <span><strong>99.9%</strong> Accuracy</span>
-        </div>
-        <div class="stat-pill">
-          <i class="fa-solid fa-leaf"></i>
-          <span>มาตรฐาน <strong>ESG</strong></span>
-        </div>
+      </div>
+
+      <!-- Bottom Standards Footer -->
+      <div class="left-bottom-meta">
+        <span><i class="fa-solid fa-lock"></i> แยกสิทธิ์ข้อมูลระดับองค์กร</span>
+        <span><i class="fa-solid fa-circle-check"></i> PDPA &amp; TGO Aligned</span>
       </div>
     </div>
-  </div>
+  </aside>
 
-  <!-- ===== RIGHT PANEL: Form ===== -->
-  <div class="login-right">
-    <div class="form-card animate-in">
-      <!-- Header -->
-      <div class="form-header">
-        <h2>เข้าสู่ระบบ</h2>
-        <p>กรุณากรอกข้อมูลเพื่อดำเนินการต่อ</p>
+  <!-- ===== RIGHT PANEL: Minimal Modern SaaS Login Form ===== -->
+  <main class="login-right">
+    <div class="login-right-inner">
+      <!-- Top Clean Bar strictly aligned with Form Card left edge -->
+      <div class="right-top-nav">
+        <a routerLink="/" class="back-home-link">
+          <i class="fa-solid fa-arrow-left"></i> กลับหน้าแรก
+        </a>
+        <a routerLink="/" class="mobile-brand-inline">
+          <app-brand-logo [size]="30" [showText]="true"></app-brand-logo>
+        </a>
       </div>
 
-      <!-- Form -->
-      <form (ngSubmit)="onLogin()" class="login-form">
-        <div class="field-group">
-          <label for="username">อีเมล</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-envelope"></i>
-            <input
-              type="email"
-              id="username"
-              placeholder="email@organization.com"
-              [(ngModel)]="username"
-              name="username"
-              required
-              autocomplete="email"
-            />
-          </div>
+      <div class="form-card animate-in">
+        <!-- Header -->
+        <div class="form-header">
+          <span class="form-kicker">ยินดีต้อนรับกลับ</span>
+          <h2>เข้าสู่ระบบ</h2>
+          <p>กรอกอีเมลและรหัสผ่านเพื่อเข้าสู่ Workspace ของคุณ</p>
         </div>
 
-        <div class="field-group">
-          <label for="password">
-            รหัสผ่าน
-            <a href="javascript:void(0)" (click)="forgotPassword()" class="forgot-link"
-              >ลืมรหัสผ่าน?</a
-            >
-          </label>
-          <div class="input-wrapper" style="position: relative">
-            <i class="fa-solid fa-lock"></i>
-            <input
-              [type]="showPassword ? 'text' : 'password'"
-              id="password"
-              placeholder="••••••••"
-              [(ngModel)]="password"
-              name="password"
-              required
-              autocomplete="current-password"
-              style="padding-right: 2.75rem"
-            />
-            <button
-              type="button"
-              (click)="showPassword = !showPassword"
-              [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-              title="แสดง/ซ่อนรหัสผ่าน"
-              style="
-                position: absolute;
-                right: 12px;
-                top: 50%;
-                transform: translateY(-50%);
-                background: transparent;
-                border: none;
-                color: #94a3b8;
-                padding: 4px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              "
-            >
-              <i
-                class="fa-solid"
-                [class.fa-eye]="!showPassword"
-                [class.fa-eye-slash]="showPassword"
-                style="position: static; transform: none; pointer-events: auto"
-              ></i>
-            </button>
+        <!-- Form -->
+        <form (ngSubmit)="onLogin()" class="login-form" novalidate>
+          <div class="field-group">
+            <label for="username">อีเมล</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <input
+                type="email"
+                id="username"
+                placeholder="name@organization.com"
+                [(ngModel)]="username"
+                (ngModelChange)="clearError()"
+                name="username"
+                required
+                autocomplete="email"
+              />
+            </div>
           </div>
-        </div>
 
-        <div class="form-options">
-          <label class="remember-me">
-            <input type="checkbox" />
-            <span>จดจำฉันไว้</span>
-          </label>
-        </div>
-
-        @if (errorMessage) {
-          <div class="error-alert">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            {{ errorMessage }}
+          <div class="field-group">
+            <div class="label-row">
+              <label for="password">รหัสผ่าน</label>
+              <button type="button" (click)="forgotPassword()" class="forgot-link">
+                ลืมรหัสผ่าน?
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                class="has-trailing-btn"
+                placeholder="กรอกรหัสผ่านของคุณ"
+                [(ngModel)]="password"
+                (ngModelChange)="clearError()"
+                name="password"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="btn-toggle-eye"
+                (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+                title="แสดง/ซ่อนรหัสผ่าน"
+              >
+                <i
+                  class="fa-solid"
+                  [class.fa-eye]="!showPassword"
+                  [class.fa-eye-slash]="showPassword"
+                ></i>
+              </button>
+            </div>
           </div>
-        }
 
-        <button type="submit" class="btn-login-submit" [disabled]="isLoading">
-          @if (isLoading) {
-            <span class="spinner-border spinner-border-sm me-2"></span>
+          <div class="form-options">
+            <label class="remember-me">
+              <input
+                type="checkbox"
+                [(ngModel)]="rememberEmail"
+                name="rememberEmail"
+              />
+              <span>จดจำอีเมลของฉัน</span>
+            </label>
+          </div>
+
+          @if (errorMessage) {
+            <div class="error-alert" role="alert">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
           }
-          {{ isLoading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ' }}
-        </button>
-      </form>
 
-      <div class="form-footer">
-        <p>ยังไม่มีบัญชีองค์กร? <a routerLink="/register">ลงทะเบียน</a></p>
-        <p class="copyright">© 2026 GreenSync Technology. All rights reserved.</p>
+          <button type="submit" class="btn-login-submit" [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm"></span>
+            }
+            {{ isLoading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Outside-Card Footer -->
+      <div class="form-footer-outer">
+        <div class="footer-links-row">
+          <span>ยังไม่มีบัญชีองค์กร?</span>
+          <a routerLink="/register" class="brand-link">ลงทะเบียนองค์กร</a>
+          <span class="footer-sep">•</span>
+          <a routerLink="/register/assessor" class="brand-link-muted">สมัครผู้ตรวจประเมินอิสระ</a>
+        </div>
+        <p class="copyright">&copy; 2026 GreenSync Technology. All rights reserved.</p>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- Forgot Password Premium Modal -->
+  <!-- Forgot Password Modal -->
   @if (showForgotModal) {
-    <div class="forgot-modal-overlay" (click)="closeForgotModal()">
+    <div
+      class="forgot-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="forgotModalTitle"
+      (click)="closeForgotModal()"
+    >
       <div class="forgot-modal-card animate-in" (click)="$event.stopPropagation()">
         <!-- Success State -->
         @if (forgotSuccess) {
@@ -144,13 +242,13 @@
             <div class="success-icon-wrap">
               <i class="fa-solid fa-paper-plane"></i>
             </div>
-            <h3>ส่งลิงก์เรียบร้อยแล้ว!</h3>
+            <h3 id="forgotModalTitle">ส่งลิงก์เรียบร้อยแล้ว</h3>
             <p>
               หากอีเมล <strong>{{ forgotEmail }}</strong> มีอยู่ในระบบ
-              ลิงก์รีเซ็ตรหัสผ่านจะถูกส่งไปยังอีเมลของคุณ
+              ลิงก์สำหรับตั้งรหัสผ่านใหม่จะถูกส่งไปยังกล่องจดหมายของคุณ
             </p>
-            <p class="forgot-hint">กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปมของคุณ</p>
-            <button type="button" class="btn-forgot-close" (click)="closeForgotModal()">
+            <p class="forgot-hint">กรุณาตรวจสอบทั้งกล่องจดหมายหลักและโฟลเดอร์สแปม</p>
+            <button type="button" class="btn-forgot-submit w-full" (click)="closeForgotModal()">
               กลับหน้าเข้าสู่ระบบ
             </button>
           </div>
@@ -163,25 +261,33 @@
               <div class="forgot-icon-wrap">
                 <i class="fa-solid fa-lock-open"></i>
               </div>
-              <h3>ลืมรหัสผ่าน?</h3>
-              <p>กรอกอีเมลที่ลงทะเบียนไว้ เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้คุณ</p>
+              <h3 id="forgotModalTitle">ลืมรหัสผ่าน?</h3>
+              <p>กรอกอีเมลที่ลงทะเบียนไว้ ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้คุณ</p>
             </div>
 
             <div class="forgot-modal-body">
+              <label class="modal-field-label" for="forgotEmailInput">อีเมลที่ลงทะเบียน</label>
               <div class="input-wrapper">
-                <i class="fa-solid fa-envelope"></i>
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </span>
                 <input
+                  id="forgotEmailInput"
                   type="email"
                   [(ngModel)]="forgotEmail"
-                  placeholder="email@organization.com"
+                  (ngModelChange)="forgotError = ''"
+                  placeholder="name@organization.com"
                   (keyup.enter)="submitForgotPassword()"
                 />
               </div>
 
               @if (forgotError) {
-                <div class="error-alert" style="margin-top: 12px">
+                <div class="error-alert modal-error-alert" role="alert">
                   <i class="fa-solid fa-circle-exclamation"></i>
-                  {{ forgotError }}
+                  <span>{{ forgotError }}</span>
                 </div>
               }
             </div>
@@ -197,7 +303,7 @@
                 [disabled]="forgotLoading"
               >
                 @if (forgotLoading) {
-                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  <span class="spinner-border spinner-border-sm"></span>
                 }
                 {{ forgotLoading ? 'กำลังส่ง...' : 'ส่งลิงก์รีเซ็ต' }}
               </button>

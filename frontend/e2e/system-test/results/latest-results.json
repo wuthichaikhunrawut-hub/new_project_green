@@ -1,0 +1,1451 @@
+{
+  "timestamp": "2026-12-21T09:58:56.092Z",
+  "env": "local_v3",
+  "spreadsheetId": "1JQRW90igNer6oa83_TruJ99JSmFiFcksQkz9KJU5ckU",
+  "counts": {
+    "total": 179,
+    "passed": 173,
+    "failed": 6,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "tcId": "TC-AS-001",
+      "sheet": "Assessor",
+      "row": 3,
+      "title": "ลงทะเบียนผู้ตรวจประเมินใหม่พร้อมแนบเอกสารคุณวุฒิ (/register/assessor)",
+      "status": "passed",
+      "durationMs": 4489
+    },
+    {
+      "tcId": "TC-AS-002",
+      "sheet": "Assessor",
+      "row": 4,
+      "title": "ป้องกันการเข้าสู่ระบบก่อนได้รับการอนุมัติจาก System Admin",
+      "status": "passed",
+      "durationMs": 5145
+    },
+    {
+      "tcId": "TC-AS-003",
+      "sheet": "Assessor",
+      "row": 5,
+      "title": "เข้าสู่ระบบด้วยบัญชี Assessor ที่ยืนยันแล้ว และตรวจสอบเมนูตามบทบาท",
+      "status": "passed",
+      "durationMs": 4422
+    },
+    {
+      "tcId": "TC-AS-004",
+      "sheet": "Assessor",
+      "row": 6,
+      "title": "ตรวจสอบการ์ดสถิติ (Stat Cards 4 ใบ) ปี พ.ศ. หน่วย tCO2e และเกณฑ์ระดับรับรองบนคอนโซล",
+      "status": "passed",
+      "durationMs": 273
+    },
+    {
+      "tcId": "TC-AS-005",
+      "sheet": "Assessor",
+      "row": 8,
+      "title": "ค้นหา กรองสถานะ/ปี พ.ศ. และตรวจยอดคาร์บอนในรายการคำขอ (/assessor/assignments)",
+      "status": "passed",
+      "durationMs": 4948
+    },
+    {
+      "tcId": "TC-AS-006",
+      "sheet": "Assessor",
+      "row": 9,
+      "title": "เปิดหน้าตรวจประเมินคำขอ (/requests/evaluate/:id) จากรายการคำขอ",
+      "status": "passed",
+      "durationMs": 4910
+    },
+    {
+      "tcId": "TC-AS-007",
+      "sheet": "Assessor",
+      "row": 10,
+      "title": "ตรวจไฟล์หลักฐานรายเกณฑ์ (/assessor/evidence/:id) และเปิดดูเอกสารแนบ",
+      "status": "passed",
+      "durationMs": 4993
+    },
+    {
+      "tcId": "TC-AS-008",
+      "sheet": "Assessor",
+      "row": 11,
+      "title": "บันทึกผลการตรวจหลักฐานรายข้อ (ผ่าน / ต้องแก้ไข) พร้อมความเห็นผู้ตรวจ",
+      "status": "passed",
+      "durationMs": 355
+    },
+    {
+      "tcId": "TC-AS-009",
+      "sheet": "Assessor",
+      "row": 12,
+      "title": "ส่งคำขอกลับให้องค์กรแก้ไข (NEEDS_REVISION) — เชื่อมโยง Org Admin Revision Center",
+      "status": "passed",
+      "durationMs": 4907
+    },
+    {
+      "tcId": "TC-AS-010",
+      "sheet": "Assessor",
+      "row": 13,
+      "title": "ตรวจสอบคำขอที่องค์กรส่งแก้ไขกลับมาใหม่ (Resubmitted)",
+      "status": "passed",
+      "durationMs": 337
+    },
+    {
+      "tcId": "TC-AS-011",
+      "sheet": "Assessor",
+      "row": 15,
+      "title": "ให้คะแนนผู้ตรวจรายข้อ (assessor_score) และตรวจสอบการคำนวณคะแนนถ่วงน้ำหนัก (Weighted Score)",
+      "status": "passed",
+      "durationMs": 5047
+    },
+    {
+      "tcId": "TC-AS-012",
+      "sheet": "Assessor",
+      "row": 16,
+      "title": "ตรวจสอบ Logic บล็อกการอนุมัติเมื่อยังกรอกคะแนนผู้ตรวจไม่ครบทุกข้อ (ApprovalEngine HTTP 400)",
+      "status": "passed",
+      "durationMs": 374
+    },
+    {
+      "tcId": "TC-AS-013",
+      "sheet": "Assessor",
+      "row": 17,
+      "title": "ตรวจสอบเกณฑ์ตัดสินระดับเหรียญ (ทอง / เงิน / ทองแดง / ไม่ผ่านเกณฑ์)",
+      "status": "passed",
+      "durationMs": 5116
+    },
+    {
+      "tcId": "TC-AS-014",
+      "sheet": "Assessor",
+      "row": 18,
+      "title": "ตรวจสอบการให้คะแนนและตัดสินผลหมวด 7 (RENEWAL: 7.1 + 7.2 ขั้นต่ำ 3/4 กิจกรรม)",
+      "status": "passed",
+      "durationMs": 316
+    },
+    {
+      "tcId": "TC-AS-015",
+      "sheet": "Assessor",
+      "row": 19,
+      "title": "ตรวจสอบการยืนยันรหัสผ่านผิดเมื่อกดอนุมัติผลการประเมิน",
+      "status": "passed",
+      "durationMs": 260
+    },
+    {
+      "tcId": "TC-AS-016",
+      "sheet": "Assessor",
+      "row": 20,
+      "title": "อนุมัติผ่านเกณฑ์สำเร็จด้วยรหัสผ่านที่ถูกต้อง (เชื่อมโยง Org Admin & Executive)",
+      "status": "passed",
+      "durationMs": 244
+    },
+    {
+      "tcId": "TC-AS-017",
+      "sheet": "Assessor",
+      "row": 21,
+      "title": "ตัดสินไม่ผ่านเกณฑ์ (REJECTED) พร้อมระบุเหตุผลประกอบ",
+      "status": "passed",
+      "durationMs": 4921
+    },
+    {
+      "tcId": "TC-AS-018",
+      "sheet": "Assessor",
+      "row": 23,
+      "title": "ตรวจสอบประวัติการประเมิน กรอง ค้นหา และเรียงลำดับ (/assessor/history)",
+      "status": "passed",
+      "durationMs": 4881
+    },
+    {
+      "tcId": "TC-AS-019",
+      "sheet": "Assessor",
+      "row": 24,
+      "title": "ส่งออกประวัติการประเมินเป็นไฟล์ CSV และ PDF (assessor_history.jasper)",
+      "status": "passed",
+      "durationMs": 359
+    },
+    {
+      "tcId": "TC-AS-020",
+      "sheet": "Assessor",
+      "row": 25,
+      "title": "เปิดรายงานผลการประเมินอย่างเป็นทางการ (/assessor/report/:id) และดาวน์โหลดใบรับรอง PDF",
+      "status": "failed",
+      "durationMs": 5911,
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+    },
+    {
+      "tcId": "TC-AS-021",
+      "sheet": "Assessor",
+      "row": 26,
+      "title": "ตรวจสอบปฏิทินงานตรวจประเมิน (/assessor/calendar) และการสลับเดือน",
+      "status": "passed",
+      "durationMs": 4422
+    },
+    {
+      "tcId": "TC-AS-022",
+      "sheet": "Assessor",
+      "row": 28,
+      "title": "แก้ไขโปรไฟล์ผู้ตรวจ ความเชี่ยวชาญ และข้อมูลบัญชีธนาคารรับค่าตอบแทน (/assessor/profile)",
+      "status": "passed",
+      "durationMs": 4512
+    },
+    {
+      "tcId": "TC-AS-023",
+      "sheet": "Assessor",
+      "row": 29,
+      "title": "ทดสอบผู้ช่วย AI GreenBot (/ai-assistant) ในบทบาท Assessor",
+      "status": "passed",
+      "durationMs": 5478
+    },
+    {
+      "tcId": "TC-AS-024",
+      "sheet": "Assessor",
+      "row": 30,
+      "title": "ตรวจสอบการแจ้งเตือนผู้ตรวจ (/assessor/notifications และ /notifications)",
+      "status": "passed",
+      "durationMs": 4528
+    },
+    {
+      "tcId": "TC-AS-025",
+      "sheet": "Assessor",
+      "row": 31,
+      "title": "ส่งตั๋วความช่วยเหลือในหน้า /support ของสิทธิ์ Assessor",
+      "status": "passed",
+      "durationMs": 4582
+    },
+    {
+      "tcId": "TC-AS-026",
+      "sheet": "Assessor",
+      "row": 32,
+      "title": "ออกจากระบบ (Logout) ของสิทธิ์ Assessor",
+      "status": "passed",
+      "durationMs": 5616
+    },
+    {
+      "tcId": "TC-AS-027",
+      "sheet": "Assessor",
+      "row": 34,
+      "title": "เปิด Modal ออก/อัปโหลดไฟล์ใบรับรองและบันทึกในหน้าประวัติการประเมิน (/assessor/history)",
+      "status": "passed",
+      "durationMs": 5173
+    },
+    {
+      "tcId": "TC-AS-028",
+      "sheet": "Assessor",
+      "row": 35,
+      "title": "อัปโหลดเอกสารคุณวุฒิ/ใบอนุญาตใหม่และลบเอกสารคุณวุฒิในหน้าโปรไฟล์ (/assessor/profile)",
+      "status": "passed",
+      "durationMs": 4466
+    },
+    {
+      "tcId": "TC-AS-029",
+      "sheet": "Assessor",
+      "row": 36,
+      "title": "ให้ผลผ่าน/ไม่ผ่านรายข้อ, กรอกคะแนน/ความเห็น, บันทึกฉบับร่าง และ Export PDF บน /requests/evaluate/:id",
+      "status": "passed",
+      "durationMs": 5106
+    },
+    {
+      "tcId": "TC-AS-030",
+      "sheet": "Assessor",
+      "row": 37,
+      "title": "สลับมุมมอง List/Grid และปุ่มล้างตัวกรองทั้งหมดในรายการคำขอ (/assessor/assignments)",
+      "status": "passed",
+      "durationMs": 4534
+    },
+    {
+      "tcId": "TC-EM-001",
+      "sheet": "Employee",
+      "row": 3,
+      "title": "เข้าสู่ระบบด้วยบัญชี Employee และตรวจสอบเมนูตามบทบาทจริง",
+      "status": "passed",
+      "durationMs": 4736
+    },
+    {
+      "tcId": "TC-EM-002",
+      "sheet": "Employee",
+      "row": 4,
+      "title": "ตรวจสอบการป้องกันสิทธิ์ Backend API ของ Employee (ไม่สามารถสร้างคำขอ/จัดการผู้ใช้ได้)",
+      "status": "passed",
+      "durationMs": 320
+    },
+    {
+      "tcId": "TC-EM-003",
+      "sheet": "Employee",
+      "row": 5,
+      "title": "ตรวจสอบแดชบอร์ดองค์กร (/dashboard) สลับกราฟ รีเฟรช และส่งออก CSV",
+      "status": "passed",
+      "durationMs": 4771
+    },
+    {
+      "tcId": "TC-EM-004",
+      "sheet": "Employee",
+      "row": 7,
+      "title": "ตรวจสอบสถิติประจำเดือน แนวโน้มเปรียบเทียบ และ AI Insight บนหน้า /carbon/logs",
+      "status": "passed",
+      "durationMs": 5090
+    },
+    {
+      "tcId": "TC-EM-005",
+      "sheet": "Employee",
+      "row": 8,
+      "title": "ตรวจสอบ Validation การบันทึกคาร์บอน (เว้นว่างข้อมูล / ปริมาณติดลบหรือ 0)",
+      "status": "passed",
+      "durationMs": 340
+    },
+    {
+      "tcId": "TC-EM-006",
+      "sheet": "Employee",
+      "row": 9,
+      "title": "บันทึกคาร์บอนประเภทไฟฟ้า (Scope 2) และตรวจสอบสูตรคำนวณแม่นยำ 4 ตำแหน่ง",
+      "status": "passed",
+      "durationMs": 262
+    },
+    {
+      "tcId": "TC-EM-007",
+      "sheet": "Employee",
+      "row": 10,
+      "title": "บันทึกคาร์บอนประเภทน้ำมันเชื้อเพลิง (Scope 1) และน้ำ/ขยะ (Scope 3)",
+      "status": "passed",
+      "durationMs": 261
+    },
+    {
+      "tcId": "TC-EM-008",
+      "sheet": "Employee",
+      "row": 11,
+      "title": "แก้ไขรายการคาร์บอน (เปลี่ยนปริมาณหรือเปลี่ยน Factor) แล้วตรวจการคำนวณใหม่",
+      "status": "passed",
+      "durationMs": 279
+    },
+    {
+      "tcId": "TC-EM-009",
+      "sheet": "Employee",
+      "row": 12,
+      "title": "ค้นหา กรองประเภทกิจกรรม กรองแหล่งข้อมูล (AI_OCR / MANUAL) และแบ่งหน้า Pagination",
+      "status": "passed",
+      "durationMs": 4674
+    },
+    {
+      "tcId": "TC-EM-010",
+      "sheet": "Employee",
+      "row": 13,
+      "title": "เปิด Modal ดูรายละเอียดรายการคาร์บอน และส่งออก CSV / PDF (carbon_logs.jasper)",
+      "status": "passed",
+      "durationMs": 405
+    },
+    {
+      "tcId": "TC-EM-011",
+      "sheet": "Employee",
+      "row": 14,
+      "title": "ลบรายการคาร์บอนผ่าน Confirm Dialog และตรวจยอดรวมลดลงตรงจำนวนจริง",
+      "status": "passed",
+      "durationMs": 281
+    },
+    {
+      "tcId": "TC-EM-012",
+      "sheet": "Employee",
+      "row": 16,
+      "title": "อัปโหลดบิล สแกนด้วย AI OCR แปลงวันที่ พ.ศ. เป็น ค.ศ. และบันทึกสำเร็จ",
+      "status": "passed",
+      "durationMs": 4893
+    },
+    {
+      "tcId": "TC-EM-013",
+      "sheet": "Employee",
+      "row": 17,
+      "title": "ตรวจสอบ Validation หน้า AI Scan กรณีไฟล์เกิน 10 MB และภาพไม่ใช่บิล (confidence < 25%)",
+      "status": "passed",
+      "durationMs": 239
+    },
+    {
+      "tcId": "TC-EM-014",
+      "sheet": "Employee",
+      "row": 18,
+      "title": "ทดสอบปุ่มยกเลิกการสแกน (cancelScan) และปุ่มเปิดกล้อง/Fallback (openCamera)",
+      "status": "passed",
+      "durationMs": 4497
+    },
+    {
+      "tcId": "TC-EM-015",
+      "sheet": "Employee",
+      "row": 20,
+      "title": "Employee อัปโหลดไฟล์หลักฐานผูกข้อเกณฑ์และตรวจสอบการเชื่อมโยงไปยัง Org Admin & Assessor",
+      "status": "passed",
+      "durationMs": 4483
+    },
+    {
+      "tcId": "TC-EM-016",
+      "sheet": "Employee",
+      "row": 21,
+      "title": "ตรวจสอบ Validation ขนาดไฟล์เกิน 10 MB และปุ่มค้นหา/กรอง/แก้ไข/ลบไฟล์หลักฐาน",
+      "status": "passed",
+      "durationMs": 5050
+    },
+    {
+      "tcId": "TC-EM-017",
+      "sheet": "Employee",
+      "row": 23,
+      "title": "ติดตามสถานะคำขอรับรองในหน้า /requests แบบอ่านอย่างเดียว (Read-only)",
+      "status": "passed",
+      "durationMs": 5032
+    },
+    {
+      "tcId": "TC-EM-018",
+      "sheet": "Employee",
+      "row": 24,
+      "title": "ทดสอบผู้ช่วย AI GreenBot (/ai-assistant) ในบทบาท Employee",
+      "status": "passed",
+      "durationMs": 4388
+    },
+    {
+      "tcId": "TC-EM-019",
+      "sheet": "Employee",
+      "row": 25,
+      "title": "ตรวจสอบขอบเขตหน้าโปรไฟล์ (/org/profile) — แก้ไขได้เฉพาะข้อมูลส่วนตัว",
+      "status": "passed",
+      "durationMs": 4513
+    },
+    {
+      "tcId": "TC-EM-020",
+      "sheet": "Employee",
+      "row": 26,
+      "title": "ตรวจสอบการแจ้งเตือน (/notifications) สลับแท็บยังไม่อ่าน และกดอ่านทั้งหมด",
+      "status": "passed",
+      "durationMs": 4447
+    },
+    {
+      "tcId": "TC-EM-021",
+      "sheet": "Employee",
+      "row": 27,
+      "title": "ส่งตั๋วความช่วยเหลือในหน้า /support",
+      "status": "passed",
+      "durationMs": 4582
+    },
+    {
+      "tcId": "TC-EM-022",
+      "sheet": "Employee",
+      "row": 28,
+      "title": "ออกจากระบบ (Logout) ของสิทธิ์ Employee",
+      "status": "passed",
+      "durationMs": 6447
+    },
+    {
+      "tcId": "TC-EM-023",
+      "sheet": "Employee",
+      "row": 30,
+      "title": "ส่งออกรายงานสรุปแดชบอร์ดองค์กรเป็น PDF (exportPDF) (/dashboard)",
+      "status": "passed",
+      "durationMs": 400
+    },
+    {
+      "tcId": "TC-EM-024",
+      "sheet": "Employee",
+      "row": 31,
+      "title": "ลากวางไฟล์บิล (Drag & Drop), เปลี่ยนประเภทกิจกรรม และล้างค่าสแกนใหม่ (/ai-scan)",
+      "status": "passed",
+      "durationMs": 4483
+    },
+    {
+      "tcId": "TC-EM-025",
+      "sheet": "Employee",
+      "row": 32,
+      "title": "ตรวจสอบแจ้งเตือนอัปโหลดไฟล์ชื่อซ้ำ, สลับมุมมอง List/Grid และเปิด Preview/ดาวน์โหลดหลักฐาน (/green-office/evidence)",
+      "status": "passed",
+      "durationMs": 4604
+    },
+    {
+      "tcId": "TC-EX-001",
+      "sheet": "Executive",
+      "row": 3,
+      "title": "เข้าสู่ระบบด้วยบัญชี Executive และตรวจสอบเมนูตามบทบาทจริง",
+      "status": "passed",
+      "durationMs": 4370
+    },
+    {
+      "tcId": "TC-EX-002",
+      "sheet": "Executive",
+      "row": 4,
+      "title": "ตรวจสอบการป้องกันสิทธิ์ Backend API ของ Executive (ไม่สามารถแก้ไขข้อมูลปฏิบัติการได้)",
+      "status": "passed",
+      "durationMs": 309
+    },
+    {
+      "tcId": "TC-EX-003",
+      "sheet": "Executive",
+      "row": 5,
+      "title": "ตรวจสอบตัวเลข KPI ระดับผู้บริหารและการแปลงหน่วยคาร์บอน (kgCO2e → tCO2e)",
+      "status": "passed",
+      "durationMs": 241
+    },
+    {
+      "tcId": "TC-EX-004",
+      "sheet": "Executive",
+      "row": 6,
+      "title": "ตรวจสอบกราฟโดนัทสัดส่วนคาร์บอน Scope 1–3 และแนวโน้มรายเดือน",
+      "status": "passed",
+      "durationMs": 4585
+    },
+    {
+      "tcId": "TC-EX-005",
+      "sheet": "Executive",
+      "row": 8,
+      "title": "ตรวจสอบสรุปคะแนนรวมและระดับเหรียญ Green Office ขององค์กร",
+      "status": "passed",
+      "durationMs": 4483
+    },
+    {
+      "tcId": "TC-EX-006",
+      "sheet": "Executive",
+      "row": 9,
+      "title": "ตรวจสอบรายละเอียดความคืบหน้าและป้ายสถานะครบทั้ง 7 หมวด",
+      "status": "passed",
+      "durationMs": 4496
+    },
+    {
+      "tcId": "TC-EX-007",
+      "sheet": "Executive",
+      "row": 11,
+      "title": "ตรวจสอบ Validation หน้าตั้งเป้าหมาย (เว้นว่างข้อมูล และค่านอกช่วง 1–100%)",
+      "status": "passed",
+      "durationMs": 4623
+    },
+    {
+      "tcId": "TC-EX-008",
+      "sheet": "Executive",
+      "row": 12,
+      "title": "บันทึกเป้าหมายลดคาร์บอนหลักสำเร็จและตรวจการอัปเดตข้ามสิทธิ์",
+      "status": "passed",
+      "durationMs": 373
+    },
+    {
+      "tcId": "TC-EX-009",
+      "sheet": "Executive",
+      "row": 14,
+      "title": "เปิดดูและพิมพ์รายงานผลการประเมินอย่างเป็นทางการ (/assessor/report/:id)",
+      "status": "failed",
+      "durationMs": 6171,
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+    },
+    {
+      "tcId": "TC-EX-010",
+      "sheet": "Executive",
+      "row": 15,
+      "title": "ตรวจสอบหน้าการใช้งานโควต้า (/org-admin/quota-usage) ในมุมมองผู้บริหาร",
+      "status": "passed",
+      "durationMs": 4559
+    },
+    {
+      "tcId": "TC-EX-011",
+      "sheet": "Executive",
+      "row": 16,
+      "title": "ทดสอบผู้ช่วย AI GreenBot (/ai-assistant) ในบทบาท Executive",
+      "status": "passed",
+      "durationMs": 5582
+    },
+    {
+      "tcId": "TC-EX-012",
+      "sheet": "Executive",
+      "row": 17,
+      "title": "ตรวจสอบขอบเขตหน้าโปรไฟล์ (/org/profile) — แก้ไขได้เฉพาะชื่อ-นามสกุลส่วนตัว",
+      "status": "passed",
+      "durationMs": 4628
+    },
+    {
+      "tcId": "TC-EX-013",
+      "sheet": "Executive",
+      "row": 18,
+      "title": "ตรวจสอบการแจ้งเตือน (/notifications) เมื่อมีผลประเมินหรือประกาศสำคัญ",
+      "status": "passed",
+      "durationMs": 4665
+    },
+    {
+      "tcId": "TC-EX-014",
+      "sheet": "Executive",
+      "row": 19,
+      "title": "ส่งตั๋วความช่วยเหลือในหน้า /support",
+      "status": "passed",
+      "durationMs": 4523
+    },
+    {
+      "tcId": "TC-EX-015",
+      "sheet": "Executive",
+      "row": 20,
+      "title": "ออกจากระบบ (Logout) ของสิทธิ์ Executive",
+      "status": "passed",
+      "durationMs": 6280
+    },
+    {
+      "tcId": "TC-EX-016",
+      "sheet": "Executive",
+      "row": 22,
+      "title": "ตรวจสอบกล่อง AI Executive Summary และมาตรการแนะนำอัจฉริยะจาก AI (/executive/dashboard)",
+      "status": "passed",
+      "durationMs": 4750
+    },
+    {
+      "tcId": "TC-EX-017",
+      "sheet": "Executive",
+      "row": 23,
+      "title": "ดาวน์โหลดรายงานผู้บริหาร/ใบรับรองเป็น PDF และปุ่มรีเฟรชข้อมูลบน /executive/dashboard",
+      "status": "passed",
+      "durationMs": 5100
+    },
+    {
+      "tcId": "TC-EX-018",
+      "sheet": "Executive",
+      "row": 24,
+      "title": "ตรวจสอบรายการเป้าหมายที่ตั้งไว้ (Active Goals List), แถบความคืบหน้า % และป้ายสถานะ (/executive/goal-setting)",
+      "status": "passed",
+      "durationMs": 4846
+    },
+    {
+      "tcId": "TC-OA-001",
+      "sheet": "Org Admin",
+      "row": 3,
+      "title": "ลงทะเบียนองค์กรใหม่พร้อมบัญชี Org Admin (/register)",
+      "status": "passed",
+      "durationMs": 2796
+    },
+    {
+      "tcId": "TC-OA-002",
+      "sheet": "Org Admin",
+      "row": 4,
+      "title": "ตรวจสอบ Validation หน้าลงทะเบียนองค์กร (อีเมลซ้ำ, Tax ID ผิด, รหัสไม่ตรงกัน)",
+      "status": "passed",
+      "durationMs": 164
+    },
+    {
+      "tcId": "TC-OA-003",
+      "sheet": "Org Admin",
+      "row": 5,
+      "title": "เข้าสู่ระบบด้วยบัญชี Org Admin และตรวจสอบเมนูตามบทบาทจริง",
+      "status": "passed",
+      "durationMs": 4736
+    },
+    {
+      "tcId": "TC-OA-004",
+      "sheet": "Org Admin",
+      "row": 6,
+      "title": "ตรวจสอบตัวเลข KPI แดชบอร์ดองค์กร การสลับกราฟ และ Export สรุปผล",
+      "status": "passed",
+      "durationMs": 284
+    },
+    {
+      "tcId": "TC-OA-005",
+      "sheet": "Org Admin",
+      "row": 8,
+      "title": "Org Admin บันทึกข้อมูลคาร์บอนด้วยตนเองและตรวจสูตรคำนวณ (usage × factor)",
+      "status": "passed",
+      "durationMs": 352
+    },
+    {
+      "tcId": "TC-OA-006",
+      "sheet": "Org Admin",
+      "row": 9,
+      "title": "แก้ไขรายการคาร์บอน (เปลี่ยนปริมาณ/Factor) และตรวจการคำนวณใหม่",
+      "status": "passed",
+      "durationMs": 263
+    },
+    {
+      "tcId": "TC-OA-007",
+      "sheet": "Org Admin",
+      "row": 10,
+      "title": "Org Admin สแกนบิลด้วย AI OCR (/ai-scan) และยืนยันบันทึกลง Carbon Logs",
+      "status": "passed",
+      "durationMs": 4565
+    },
+    {
+      "tcId": "TC-OA-008",
+      "sheet": "Org Admin",
+      "row": 12,
+      "title": "เลือกหมวด 1–6 ให้คะแนนตนเองตามระดับ 0–4 และตรวจการอัปเดต Radar Chart",
+      "status": "passed",
+      "durationMs": 4711
+    },
+    {
+      "tcId": "TC-OA-009",
+      "sheet": "Org Admin",
+      "row": 13,
+      "title": "ตรวจสอบ Backend Validation ป้องกันการส่งคะแนนผิดระดับ (ScoreTiers HTTP 400)",
+      "status": "passed",
+      "durationMs": 391
+    },
+    {
+      "tcId": "TC-OA-010",
+      "sheet": "Org Admin",
+      "row": 14,
+      "title": "บันทึกฉบับร่างแบบประเมินตนเอง (Save Progress) และเปิดกลับมาตรวจสอบ",
+      "status": "passed",
+      "durationMs": 4636
+    },
+    {
+      "tcId": "TC-OA-011",
+      "sheet": "Org Admin",
+      "row": 15,
+      "title": "ตรวจสอบการแจ้งเตือนป้องกันข้อมูลหายเมื่อเปลี่ยนหน้า (unsavedChangesGuard)",
+      "status": "passed",
+      "durationMs": 4645
+    },
+    {
+      "tcId": "TC-OA-012",
+      "sheet": "Org Admin",
+      "row": 16,
+      "title": "ทดสอบแบบประเมินหมวด 7 กรณีขอต่ออายุ (RENEWAL) — ข้อ 7.1 และ 7.2",
+      "status": "passed",
+      "durationMs": 315
+    },
+    {
+      "tcId": "TC-OA-013",
+      "sheet": "Org Admin",
+      "row": 17,
+      "title": "ทดสอบแบบประเมินหมวด 7 กรณีขอยกระดับ (UPGRADE) — แสดงเฉพาะข้อ 7.1",
+      "status": "failed",
+      "durationMs": 287,
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+    },
+    {
+      "tcId": "TC-OA-014",
+      "sheet": "Org Admin",
+      "row": 18,
+      "title": "ส่งออกรายงานผลการประเมินตนเองเป็นไฟล์ PDF",
+      "status": "passed",
+      "durationMs": 489
+    },
+    {
+      "tcId": "TC-OA-015",
+      "sheet": "Org Admin",
+      "row": 20,
+      "title": "อัปโหลดไฟล์หลักฐานผูกกับหมวด/ข้อเกณฑ์ และตรวจ AI ตรวจสอบเอกสาร",
+      "status": "passed",
+      "durationMs": 4720
+    },
+    {
+      "tcId": "TC-OA-016",
+      "sheet": "Org Admin",
+      "row": 21,
+      "title": "ตรวจสอบ Validation อัปโหลดหลักฐาน (ไฟล์เกินขนาด / นามสกุลไม่รองรับ)",
+      "status": "passed",
+      "durationMs": 252
+    },
+    {
+      "tcId": "TC-OA-017",
+      "sheet": "Org Admin",
+      "row": 22,
+      "title": "ค้นหา กรองตามหมวด แก้ไขชื่อไฟล์ และลบไฟล์หลักฐาน",
+      "status": "passed",
+      "durationMs": 5597
+    },
+    {
+      "tcId": "TC-OA-018",
+      "sheet": "Org Admin",
+      "row": 24,
+      "title": "สร้างและส่งคำขอรับรอง Green Office (ประเภทขอใหม่ NEW)",
+      "status": "passed",
+      "durationMs": 4543
+    },
+    {
+      "tcId": "TC-OA-019",
+      "sheet": "Org Admin",
+      "row": 25,
+      "title": "สร้างคำขอรับรองประเภทต่ออายุ (RENEWAL) และตรวจสอบการ Snapshot ประเภทคำขอ",
+      "status": "passed",
+      "durationMs": 327
+    },
+    {
+      "tcId": "TC-OA-020",
+      "sheet": "Org Admin",
+      "row": 26,
+      "title": "ตรวจสอบเงื่อนไขล็อกแบบประเมินหลังส่งคำขอ (AssessmentUpdatePolicy)",
+      "status": "passed",
+      "durationMs": 256
+    },
+    {
+      "tcId": "TC-OA-021",
+      "sheet": "Org Admin",
+      "row": 27,
+      "title": "ติดตามสถานะคำขอรับรองในหน้า /requests กรองสถานะ และเปิดดูรายละเอียด",
+      "status": "passed",
+      "durationMs": 4631
+    },
+    {
+      "tcId": "TC-OA-022",
+      "sheet": "Org Admin",
+      "row": 28,
+      "title": "เปิดศูนย์แก้ไขข้อมูล (/org-admin/revision-center) ดูรายการที่ Assessor ส่งกลับ",
+      "status": "passed",
+      "durationMs": 4513
+    },
+    {
+      "tcId": "TC-OA-023",
+      "sheet": "Org Admin",
+      "row": 29,
+      "title": "แก้ไขตัวเลขคาร์บอนในศูนย์แก้ไขข้อมูล (ตรวจ Validation ค่าติดลบ + คำนวณใหม่)",
+      "status": "passed",
+      "durationMs": 237
+    },
+    {
+      "tcId": "TC-OA-024",
+      "sheet": "Org Admin",
+      "row": 30,
+      "title": "อัปโหลดหลักฐานฉบับแก้ไขและกดส่งกลับให้ผู้ตรวจประเมินตรวจสอบใหม่",
+      "status": "passed",
+      "durationMs": 246
+    },
+    {
+      "tcId": "TC-OA-025",
+      "sheet": "Org Admin",
+      "row": 32,
+      "title": "Org Admin เปิดดูแดชบอร์ดผู้บริหาร (/executive/dashboard) และตรวจยอด tCO2e",
+      "status": "passed",
+      "durationMs": 4596
+    },
+    {
+      "tcId": "TC-OA-026",
+      "sheet": "Org Admin",
+      "row": 33,
+      "title": "Org Admin ตั้งเป้าหมายลดคาร์บอน Net Zero (/executive/goal-setting)",
+      "status": "passed",
+      "durationMs": 4512
+    },
+    {
+      "tcId": "TC-OA-027",
+      "sheet": "Org Admin",
+      "row": 34,
+      "title": "Org Admin ดูสรุปผลประเมินรายหมวด 1–7 (/executive/audit-summary)",
+      "status": "passed",
+      "durationMs": 4591
+    },
+    {
+      "tcId": "TC-OA-028",
+      "sheet": "Org Admin",
+      "row": 36,
+      "title": "แก้ไขข้อมูลโปรไฟล์องค์กรและโปรไฟล์ส่วนตัว (/org/profile)",
+      "status": "passed",
+      "durationMs": 4593
+    },
+    {
+      "tcId": "TC-OA-029",
+      "sheet": "Org Admin",
+      "row": 37,
+      "title": "สร้างผู้ใช้งานใหม่ภายในองค์กร (สิทธิ์ Employee / Executive)",
+      "status": "passed",
+      "durationMs": 564
+    },
+    {
+      "tcId": "TC-OA-030",
+      "sheet": "Org Admin",
+      "row": 38,
+      "title": "แก้ไข ระงับ และลบผู้ใช้งานภายในองค์กร",
+      "status": "passed",
+      "durationMs": 236
+    },
+    {
+      "tcId": "TC-OA-031",
+      "sheet": "Org Admin",
+      "row": 39,
+      "title": "ตรวจสอบหน้าการใช้งานโควต้า (/org-admin/quota-usage) และการนับเพิ่มเมื่อใช้งานจริง",
+      "status": "passed",
+      "durationMs": 4811
+    },
+    {
+      "tcId": "TC-OA-032",
+      "sheet": "Org Admin",
+      "row": 40,
+      "title": "ดูรายการแพ็กเกจ เปรียบเทียบฟีเจอร์ และเปลี่ยนเป็นแพ็กเกจฟรี (/subscription)",
+      "status": "passed",
+      "durationMs": 6984
+    },
+    {
+      "tcId": "TC-OA-033",
+      "sheet": "Org Admin",
+      "row": 41,
+      "title": "อัปเกรดแพ็กเกจและออกใบแจ้งหนี้ในหน้าจัดการการชำระเงิน (/subscription/billing)",
+      "status": "passed",
+      "durationMs": 248
+    },
+    {
+      "tcId": "TC-OA-034",
+      "sheet": "Org Admin",
+      "row": 42,
+      "title": "ตรวจสอบการอัปเดตสถานะใบแจ้งหนี้และแพ็กเกจหลัง System Admin อนุมัติ",
+      "status": "passed",
+      "durationMs": 252
+    },
+    {
+      "tcId": "TC-OA-035",
+      "sheet": "Org Admin",
+      "row": 44,
+      "title": "สอบถามผู้ช่วย AI GreenBot (/ai-assistant) เรื่องเกณฑ์ Green Office ขององค์กร",
+      "status": "passed",
+      "durationMs": 5272
+    },
+    {
+      "tcId": "TC-OA-036",
+      "sheet": "Org Admin",
+      "row": 45,
+      "title": "ตรวจสอบการแจ้งเตือน (/notifications) เมื่อผู้ตรวจมอบหมายงานหรือส่งกลับแก้ไข",
+      "status": "passed",
+      "durationMs": 4804
+    },
+    {
+      "tcId": "TC-OA-037",
+      "sheet": "Org Admin",
+      "row": 46,
+      "title": "ส่งตั๋วความช่วยเหลือในหน้าศูนย์ช่วยเหลือ (/support)",
+      "status": "passed",
+      "durationMs": 4554
+    },
+    {
+      "tcId": "TC-OA-038",
+      "sheet": "Org Admin",
+      "row": 47,
+      "title": "ตรวจสอบปุ่มนำทางลัดและลิงก์นโยบายความเป็นส่วนตัว/ข้อตกลง (/privacy-policy, /terms)",
+      "status": "passed",
+      "durationMs": 4325
+    },
+    {
+      "tcId": "TC-OA-039",
+      "sheet": "Org Admin",
+      "row": 48,
+      "title": "ตรวจสอบการดาวน์โหลดและเปิดดูรายงานผลการประเมินอย่างเป็นทางการ (/assessor/report/:id)",
+      "status": "failed",
+      "durationMs": 6061,
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+    },
+    {
+      "tcId": "TC-OA-040",
+      "sheet": "Org Admin",
+      "row": 49,
+      "title": "ตรวจสอบการส่งออกข้อมูลคาร์บอนเป็น CSV และ PDF จากหน้า /carbon/logs",
+      "status": "passed",
+      "durationMs": 471
+    },
+    {
+      "tcId": "TC-OA-041",
+      "sheet": "Org Admin",
+      "row": 50,
+      "title": "ตรวจสอบการป้องกันการเข้าถึงข้อมูลองค์กรอื่น (Cross-Org Isolation)",
+      "status": "passed",
+      "durationMs": 729
+    },
+    {
+      "tcId": "TC-OA-042",
+      "sheet": "Org Admin",
+      "row": 51,
+      "title": "ออกจากระบบ (Logout) ของ Org Admin และตรวจการป้องกันการกลับเข้าหน้าเดิม",
+      "status": "passed",
+      "durationMs": 7720
+    },
+    {
+      "tcId": "TC-OA-043",
+      "sheet": "Org Admin",
+      "row": 53,
+      "title": "ใช้ AI วิเคราะห์แบบประเมินตนเอง คัดลอกผล และดาวน์โหลด AI Analysis PDF (/assessment)",
+      "status": "passed",
+      "durationMs": 4604
+    },
+    {
+      "tcId": "TC-OA-044",
+      "sheet": "Org Admin",
+      "row": 54,
+      "title": "ส่งต่องานแก้ไขจากศูนย์แก้ไขข้อมูลให้พนักงาน (Send to User) (/org-admin/revision-center)",
+      "status": "passed",
+      "durationMs": 4389
+    },
+    {
+      "tcId": "TC-OA-045",
+      "sheet": "Org Admin",
+      "row": 55,
+      "title": "ตรวจสอบการแจ้งเตือนอัปโหลดไฟล์ชื่อซ้ำและการสลับมุมมอง List / Grid (/green-office/evidence)",
+      "status": "passed",
+      "durationMs": 4626
+    },
+    {
+      "tcId": "TC-OA-046",
+      "sheet": "Org Admin",
+      "row": 56,
+      "title": "ผูกและลบบัตรชำระเงินผ่าน Stripe และคัดลอกเลขบัญชีธนาคาร (/subscription/billing)",
+      "status": "passed",
+      "durationMs": 5470
+    },
+    {
+      "tcId": "TC-OA-047",
+      "sheet": "Org Admin",
+      "row": 57,
+      "title": "สลับรอบบิลรายเดือน/รายปี และคัดลอกข้อมูลโอนเงินในหน้าแพ็กเกจ (/subscription)",
+      "status": "passed",
+      "durationMs": 4797
+    },
+    {
+      "tcId": "TC-OA-048",
+      "sheet": "Org Admin",
+      "row": 58,
+      "title": "Org Admin นำเข้าพนักงานด้วย CSV (Bulk Import), รีเซ็ตรหัสผ่าน และส่งออก CSV (/admin/users)",
+      "status": "passed",
+      "durationMs": 4642
+    },
+    {
+      "tcId": "TC-OA-049",
+      "sheet": "Org Admin",
+      "row": 59,
+      "title": "เปิด/ปิดคำถามที่พบบ่อย (FAQ Accordion) ในหน้าศูนย์ช่วยเหลือ (/support)",
+      "status": "passed",
+      "durationMs": 4673
+    },
+    {
+      "tcId": "TC-PB-001",
+      "sheet": "Public",
+      "row": 3,
+      "title": "ตรวจสอบหน้าแรก Landing Page (/), สไลด์ Hero, เมนูนำทาง และปุ่ม CTA",
+      "status": "passed",
+      "durationMs": 2385
+    },
+    {
+      "tcId": "TC-PB-002",
+      "sheet": "Public",
+      "row": 4,
+      "title": "ตรวจสอบการดึงข้อมูลแพ็กเกจจริงจากฐานข้อมูล (GET /subscriptions/plans) บนส่วนราคา (#Pricing)",
+      "status": "passed",
+      "durationMs": 3471
+    },
+    {
+      "tcId": "TC-PB-003",
+      "sheet": "Public",
+      "row": 5,
+      "title": "ตรวจสอบหน้าเอกสารกฎหมายสาธารณะ (/privacy-policy และ /terms) โดยไม่ต้องล็อกอิน",
+      "status": "passed",
+      "durationMs": 4311
+    },
+    {
+      "tcId": "TC-SA-001",
+      "sheet": "System Admin",
+      "row": 3,
+      "title": "เข้าสู่ระบบด้วยบัญชี System Admin และตรวจสอบเมนูตามบทบาท",
+      "status": "passed",
+      "durationMs": 3105
+    },
+    {
+      "tcId": "TC-SA-002",
+      "sheet": "System Admin",
+      "row": 4,
+      "title": "ป้องกันการเข้าสู่ระบบเมื่อรหัสผ่านผิดหรือข้อมูลว่าง (Validation & 401)",
+      "status": "passed",
+      "durationMs": 2951
+    },
+    {
+      "tcId": "TC-SA-003",
+      "sheet": "System Admin",
+      "row": 5,
+      "title": "ทดสอบปุ่มแสดง/ซ่อนรหัสผ่าน ลืมรหัสผ่าน และหน้าตั้งรหัสผ่านใหม่ (/auth/reset-password)",
+      "status": "passed",
+      "durationMs": 4006
+    },
+    {
+      "tcId": "TC-SA-004",
+      "sheet": "System Admin",
+      "row": 6,
+      "title": "ตรวจสอบความถูกต้องตัวเลข KPI และสัดส่วนแพ็กเกจบนแดชบอร์ด (/admin/dashboard)",
+      "status": "passed",
+      "durationMs": 4848
+    },
+    {
+      "tcId": "TC-SA-005",
+      "sheet": "System Admin",
+      "row": 7,
+      "title": "ตรวจสอบการป้องกันสิทธิ์ Backend API ข้ามบทบาท (API Authorization)",
+      "status": "passed",
+      "durationMs": 311
+    },
+    {
+      "tcId": "TC-SA-006",
+      "sheet": "System Admin",
+      "row": 9,
+      "title": "ค้นหาและกรองสถานะรายชื่อผู้ตรวจประเมิน",
+      "status": "passed",
+      "durationMs": 4818
+    },
+    {
+      "tcId": "TC-SA-007",
+      "sheet": "System Admin",
+      "row": 10,
+      "title": "อนุมัติ/ยืนยันบัญชีผู้ตรวจประเมินใหม่ (เชื่อมโยงสิทธิ์ Assessor)",
+      "status": "failed",
+      "durationMs": 2097,
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m"
+    },
+    {
+      "tcId": "TC-SA-008",
+      "sheet": "System Admin",
+      "row": 11,
+      "title": "ยกเลิกการยืนยัน ระงับ และเปิดใช้งานบัญชีผู้ตรวจประเมินกลับคืน",
+      "status": "passed",
+      "durationMs": 664
+    },
+    {
+      "tcId": "TC-SA-009",
+      "sheet": "System Admin",
+      "row": 12,
+      "title": "มอบหมายงานตรวจประเมินให้ผู้ตรวจ (เชื่อมโยง Org Admin & Assessor)",
+      "status": "passed",
+      "durationMs": 273
+    },
+    {
+      "tcId": "TC-SA-010",
+      "sheet": "System Admin",
+      "row": 13,
+      "title": "เปลี่ยนผู้ตรวจประเมินที่ได้รับมอบหมาย (Reassign Assessor)",
+      "status": "passed",
+      "durationMs": 5536
+    },
+    {
+      "tcId": "TC-SA-011",
+      "sheet": "System Admin",
+      "row": 14,
+      "title": "ตรวจสอบการจ่ายค่าตอบแทนผู้ตรวจ (Payout) กรณีตรวจเสร็จแล้ว vs ยังไม่เสร็จ",
+      "status": "passed",
+      "durationMs": 322
+    },
+    {
+      "tcId": "TC-SA-012",
+      "sheet": "System Admin",
+      "row": 15,
+      "title": "ค้นหา กรอง และเปลี่ยนหน้า Pagination ในแท็บมอบหมายงาน",
+      "status": "passed",
+      "durationMs": 5308
+    },
+    {
+      "tcId": "TC-SA-013",
+      "sheet": "System Admin",
+      "row": 17,
+      "title": "กรองตามแท็บประเภทอุตสาหกรรมและค้นหาองค์กร",
+      "status": "passed",
+      "durationMs": 5078
+    },
+    {
+      "tcId": "TC-SA-014",
+      "sheet": "System Admin",
+      "row": 18,
+      "title": "สร้างองค์กรใหม่ด้วยข้อมูลที่ถูกต้อง",
+      "status": "passed",
+      "durationMs": 341
+    },
+    {
+      "tcId": "TC-SA-015",
+      "sheet": "System Admin",
+      "row": 19,
+      "title": "ตรวจสอบ Validation สร้างองค์กร (ชื่อว่าง, Tax ID ผิด/ซ้ำ, เป้าหมายนอกช่วง 0–100%)",
+      "status": "passed",
+      "durationMs": 233
+    },
+    {
+      "tcId": "TC-SA-016",
+      "sheet": "System Admin",
+      "row": 20,
+      "title": "แก้ไขข้อมูลองค์กรและตรวจสอบ Confirm Discard เมื่อปิด Modal",
+      "status": "passed",
+      "durationMs": 256
+    },
+    {
+      "tcId": "TC-SA-017",
+      "sheet": "System Admin",
+      "row": 21,
+      "title": "ระงับและเปิดใช้งานองค์กร (เชื่อมโยงสิทธิ์ Org Admin & Employee)",
+      "status": "passed",
+      "durationMs": 480
+    },
+    {
+      "tcId": "TC-SA-018",
+      "sheet": "System Admin",
+      "row": 22,
+      "title": "ส่งออกรายชื่อองค์กรเป็นไฟล์ CSV",
+      "status": "passed",
+      "durationMs": 328
+    },
+    {
+      "tcId": "TC-SA-019",
+      "sheet": "System Admin",
+      "row": 24,
+      "title": "ค้นหา กรองตามสิทธิ์ (Role) และกรองตามองค์กร",
+      "status": "passed",
+      "durationMs": 4799
+    },
+    {
+      "tcId": "TC-SA-020",
+      "sheet": "System Admin",
+      "row": 25,
+      "title": "สร้างผู้ใช้งานใหม่พร้อมกำหนดสิทธิ์และสังกัดองค์กร",
+      "status": "passed",
+      "durationMs": 737
+    },
+    {
+      "tcId": "TC-SA-021",
+      "sheet": "System Admin",
+      "row": 26,
+      "title": "ตรวจสอบ Validation สร้างผู้ใช้ (อีเมลซ้ำ รูปแบบอีเมลผิด รหัสผ่านสั้น)",
+      "status": "passed",
+      "durationMs": 241
+    },
+    {
+      "tcId": "TC-SA-022",
+      "sheet": "System Admin",
+      "row": 27,
+      "title": "แก้ไขสิทธิ์/ข้อมูลผู้ใช้งาน และระงับ/เปิดใช้งานบัญชีผู้ใช้",
+      "status": "passed",
+      "durationMs": 688
+    },
+    {
+      "tcId": "TC-SA-023",
+      "sheet": "System Admin",
+      "row": 28,
+      "title": "ลบผู้ใช้งานและป้องกันการลบบัญชีตนเอง",
+      "status": "passed",
+      "durationMs": 238
+    },
+    {
+      "tcId": "TC-SA-024",
+      "sheet": "System Admin",
+      "row": 30,
+      "title": "ตรวจสอบการแสดงผลเกณฑ์ประเมินครบ 7 หมวด และฟังก์ชันค้นหา/กรองหมวด",
+      "status": "passed",
+      "durationMs": 4979
+    },
+    {
+      "tcId": "TC-SA-025",
+      "sheet": "System Admin",
+      "row": 31,
+      "title": "เพิ่มเกณฑ์ประเมินใหม่และตรวจสอบ Validation (ค่าว่าง, คะแนนติดลบ, รหัสซ้ำ)",
+      "status": "passed",
+      "durationMs": 236
+    },
+    {
+      "tcId": "TC-SA-026",
+      "sheet": "System Admin",
+      "row": 32,
+      "title": "แก้ไขเกณฑ์ประเมินและลบเกณฑ์ทดสอบ",
+      "status": "passed",
+      "durationMs": 278
+    },
+    {
+      "tcId": "TC-SA-027",
+      "sheet": "System Admin",
+      "row": 34,
+      "title": "กรองค่าสัมประสิทธิ์ตาม Scope 1–3, กรองปี, ค้นหา และ Export CSV",
+      "status": "passed",
+      "durationMs": 5042
+    },
+    {
+      "tcId": "TC-SA-028",
+      "sheet": "System Admin",
+      "row": 35,
+      "title": "เพิ่มค่าสัมประสิทธิ์ใหม่และตรวจการนำไปใช้คำนวณจริงในหน้า /carbon/logs",
+      "status": "passed",
+      "durationMs": 311
+    },
+    {
+      "tcId": "TC-SA-029",
+      "sheet": "System Admin",
+      "row": 36,
+      "title": "ตรวจสอบ Validation ค่าสัมประสิทธิ์ (ค่าว่าง, ค่าติดลบ/0, ชื่อซ้ำ)",
+      "status": "passed",
+      "durationMs": 237
+    },
+    {
+      "tcId": "TC-SA-030",
+      "sheet": "System Admin",
+      "row": 37,
+      "title": "แก้ไขและลบค่าสัมประสิทธิ์ทดสอบ",
+      "status": "passed",
+      "durationMs": 272
+    },
+    {
+      "tcId": "TC-SA-031",
+      "sheet": "System Admin",
+      "row": 39,
+      "title": "ตรวจสอบรายการใบแจ้งหนี้ กรองสถานะ และดูรายละเอียดสลิปการโอนเงิน",
+      "status": "passed",
+      "durationMs": 4509
+    },
+    {
+      "tcId": "TC-SA-032",
+      "sheet": "System Admin",
+      "row": 40,
+      "title": "อนุมัติการชำระเงินใบแจ้งหนี้ (เชื่อมโยง Org Admin Subscription)",
+      "status": "passed",
+      "durationMs": 248
+    },
+    {
+      "tcId": "TC-SA-033",
+      "sheet": "System Admin",
+      "row": 41,
+      "title": "ปฏิเสธใบแจ้งหนี้พร้อมระบุเหตุผล",
+      "status": "passed",
+      "durationMs": 239
+    },
+    {
+      "tcId": "TC-SA-034",
+      "sheet": "System Admin",
+      "row": 42,
+      "title": "สร้างแพ็กเกจใหม่พร้อมกำหนดฟีเจอร์และโควต้าต่อเดือน",
+      "status": "passed",
+      "durationMs": 4469
+    },
+    {
+      "tcId": "TC-SA-035",
+      "sheet": "System Admin",
+      "row": 43,
+      "title": "แก้ไขราคา/โควต้าแพ็กเกจ และปิด/เปิดใช้งานแพ็กเกจ",
+      "status": "passed",
+      "durationMs": 272
+    },
+    {
+      "tcId": "TC-SA-036",
+      "sheet": "System Admin",
+      "row": 44,
+      "title": "ตรวจสอบ Validation แพ็กเกจ (ราคาติดลบ, ชื่อว่าง, โควต้าติดลบ)",
+      "status": "passed",
+      "durationMs": 236
+    },
+    {
+      "tcId": "TC-SA-037",
+      "sheet": "System Admin",
+      "row": 46,
+      "title": "ส่งการแจ้งเตือนประกาศ (Broadcast) ถึงกลุ่มเป้าหมายและตรวจประวัติการส่ง",
+      "status": "failed",
+      "durationMs": 285,
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m"
+    },
+    {
+      "tcId": "TC-SA-038",
+      "sheet": "System Admin",
+      "row": 47,
+      "title": "ตรวจสอบการกรองและการแสดงผล Audit Logs (/admin/audit-logs)",
+      "status": "passed",
+      "durationMs": 4850
+    },
+    {
+      "tcId": "TC-SA-039",
+      "sheet": "System Admin",
+      "row": 48,
+      "title": "ส่งออก Audit Logs เป็นไฟล์ CSV",
+      "status": "passed",
+      "durationMs": 5547
+    },
+    {
+      "tcId": "TC-SA-040",
+      "sheet": "System Admin",
+      "row": 49,
+      "title": "แก้ไขและบันทึกการตั้งค่าทั่วไปและกฎการประมวลผลคาร์บอน (/admin/settings)",
+      "status": "passed",
+      "durationMs": 4549
+    },
+    {
+      "tcId": "TC-SA-041",
+      "sheet": "System Admin",
+      "row": 50,
+      "title": "ทดสอบเปิด/ปิดโหมดปิดปรับปรุงระบบ (Maintenance Mode) ในหน้า /admin/settings",
+      "status": "passed",
+      "durationMs": 367
+    },
+    {
+      "tcId": "TC-SA-042",
+      "sheet": "System Admin",
+      "row": 51,
+      "title": "ทดสอบผู้ช่วย AI GreenBot (/ai-assistant) ในบทบาท System Admin",
+      "status": "passed",
+      "durationMs": 5962
+    },
+    {
+      "tcId": "TC-SA-043",
+      "sheet": "System Admin",
+      "row": 52,
+      "title": "ตรวจสอบการแจ้งเตือนส่วนตัว (/notifications) สลับแท็บ อ่านรายตัว และอ่านทั้งหมด",
+      "status": "passed",
+      "durationMs": 4684
+    },
+    {
+      "tcId": "TC-SA-044",
+      "sheet": "System Admin",
+      "row": 53,
+      "title": "ตรวจสอบปุ่มย่อ/ขยาย Sidebar และการแสดงผล Responsive",
+      "status": "passed",
+      "durationMs": 4793
+    },
+    {
+      "tcId": "TC-SA-045",
+      "sheet": "System Admin",
+      "row": 54,
+      "title": "ออกจากระบบ (Logout) และตรวจการล้าง Session Token",
+      "status": "passed",
+      "durationMs": 6605
+    },
+    {
+      "tcId": "TC-SA-046",
+      "sheet": "System Admin",
+      "row": 56,
+      "title": "ลบบัญชีผู้ตรวจประเมินผ่าน Confirm Dialog (/admin/assessors)",
+      "status": "passed",
+      "durationMs": 4421
+    },
+    {
+      "tcId": "TC-SA-047",
+      "sheet": "System Admin",
+      "row": 57,
+      "title": "เปิดดูรายงานประจำปีขององค์กร (Annual Report Modal) (/admin/organizations)",
+      "status": "passed",
+      "durationMs": 4987
+    },
+    {
+      "tcId": "TC-SA-048",
+      "sheet": "System Admin",
+      "row": 58,
+      "title": "นำเข้าผู้ใช้งานจำนวนมากด้วยไฟล์ CSV (Bulk Import) และดาวน์โหลดไฟล์ตัวอย่าง (/admin/users)",
+      "status": "passed",
+      "durationMs": 4935
+    },
+    {
+      "tcId": "TC-SA-049",
+      "sheet": "System Admin",
+      "row": 59,
+      "title": "รีเซ็ตรหัสผ่านให้ผู้ใช้งานโดย System Admin (/admin/users)",
+      "status": "passed",
+      "durationMs": 4706
+    },
+    {
+      "tcId": "TC-SA-050",
+      "sheet": "System Admin",
+      "row": 60,
+      "title": "ส่งออกข้อมูลเป็นไฟล์ CSV ในหน้าผู้ใช้งาน เกณฑ์ประเมิน และใบแจ้งหนี้ (/admin/users, /admin/criteria, /admin/invoices)",
+      "status": "passed",
+      "durationMs": 8574
+    },
+    {
+      "tcId": "TC-SA-051",
+      "sheet": "System Admin",
+      "row": 61,
+      "title": "จัดการรายการฟีเจอร์ (Features CRUD) ในแท็บฟีเจอร์ (/admin/subscriptions)",
+      "status": "passed",
+      "durationMs": 5043
+    },
+    {
+      "tcId": "TC-SA-052",
+      "sheet": "System Admin",
+      "row": 62,
+      "title": "กำหนดและบันทึกตารางสิทธิ์รายบทบาท (Role Permissions Matrix) (/admin/subscriptions)",
+      "status": "passed",
+      "durationMs": 4757
+    },
+    {
+      "tcId": "TC-SA-053",
+      "sheet": "System Admin",
+      "row": 63,
+      "title": "อนุมัติ/ปฏิเสธคำขอ Academic Proposal ในแท็บ Approvals และลบประวัติแจ้งเตือน (/admin/notifications)",
+      "status": "passed",
+      "durationMs": 4736
+    },
+    {
+      "tcId": "TC-SA-054",
+      "sheet": "System Admin",
+      "row": 64,
+      "title": "แก้ไขและบันทึกแม่แบบอีเมลแจ้งเตือนระบบ (Email Template) (/admin/settings)",
+      "status": "passed",
+      "durationMs": 6159
+    }
+  ]
+}

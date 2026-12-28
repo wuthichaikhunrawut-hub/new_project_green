@@ -87,8 +87,15 @@ export class AdminAssessorsComponent implements OnInit {
 
     if (this.filterStatus === 'APPROVED') {
       result = result.filter((a) => a.assessor_verified);
+    } else if (this.filterStatus === 'REJECTED') {
+      result = result.filter((a) => a.assessor_profile?.verification_status === 'Rejected');
     } else if (this.filterStatus === 'PENDING') {
-      result = result.filter((a) => !a.assessor_verified && a.is_active);
+      result = result.filter(
+        (a) =>
+          !a.assessor_verified &&
+          a.assessor_profile?.verification_status !== 'Rejected' &&
+          a.is_active,
+      );
     } else if (this.filterStatus === 'SUSPENDED') {
       result = result.filter((a) => !a.is_active);
     }

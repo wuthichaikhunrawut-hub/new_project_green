@@ -78,6 +78,10 @@ export class UserSubscriptionsService {
     return this.http.delete<any>(`${this.apiUrl}/my/cancel`, { headers: this.getHeaders() });
   }
 
+  resumeSubscription(): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/my/resume`, {}, { headers: this.getHeaders() });
+  }
+
   subscribeToPlan(planId: number): Observable<any> {
     return this.http.post<any>(
       `${this.apiUrl}/my/subscribe`,

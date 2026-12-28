@@ -30,9 +30,48 @@ export interface AssessorAssignmentItem {
   assessmentYear: number;
   status: string;
   totalScore: number;
+  certifiedLevel?: string | null;
+  scoredCount?: number;
+  totalCount?: number;
+  isUrgent?: boolean;
   submittedAt: string | null;
+  updatedAt?: string | null;
   carbonSummary: OrgCarbonSummary;
   hasCertificate?: boolean;
+}
+
+export interface AssessorAssignmentsCounts {
+  all: number;
+  waiting: number;
+  inReview: number;
+  revisionRequested: number;
+  urgent: number;
+}
+
+export interface AssessorAssignmentsPagedResponse {
+  items: AssessorAssignmentItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: AssessorAssignmentsCounts;
+  availableYears: number[];
+}
+
+export interface AssessorHistoryKpi {
+  total: number;
+  approved: number;
+  rejected: number;
+  revisionRequested: number;
+  avgScore: number | null;
+}
+
+export interface AssessorHistoryPagedResponse {
+  items: AssessorAssignmentItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  kpi: AssessorHistoryKpi;
+  availableYears: number[];
 }
 
 export interface AssessorDashboardResponse {

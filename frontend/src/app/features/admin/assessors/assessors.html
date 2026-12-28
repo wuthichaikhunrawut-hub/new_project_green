@@ -59,6 +59,7 @@
           <option value="ALL">ทั้งหมด</option>
           <option value="PENDING">รอการอนุมัติ</option>
           <option value="APPROVED">อนุมัติแล้ว</option>
+          <option value="REJECTED">ไม่ผ่านการอนุมัติ</option>
           <option value="SUSPENDED">ถูกระงับ</option>
         </select>
       </div>
@@ -114,13 +115,31 @@
                   <td class="px-4 py-3 text-center">
                     <span
                       class="badge"
-                      [ngClass]="assessor.assessor_verified ? 'bg-primary' : 'bg-warning text-dark'"
+                      [ngClass]="
+                        assessor.assessor_verified
+                          ? 'bg-primary'
+                          : assessor.assessor_profile?.verification_status === 'Rejected'
+                            ? 'bg-danger'
+                            : 'bg-warning text-dark'
+                      "
                     >
                       <i
                         class="fa-solid me-1"
-                        [ngClass]="assessor.assessor_verified ? 'fa-shield-check' : 'fa-clock'"
+                        [ngClass]="
+                          assessor.assessor_verified
+                            ? 'fa-shield-check'
+                            : assessor.assessor_profile?.verification_status === 'Rejected'
+                              ? 'fa-circle-xmark'
+                              : 'fa-clock'
+                        "
                       ></i>
-                      {{ assessor.assessor_verified ? 'อนุมัติแล้ว' : 'รอการอนุมัติ' }}
+                      {{
+                        assessor.assessor_verified
+                          ? 'อนุมัติแล้ว'
+                          : assessor.assessor_profile?.verification_status === 'Rejected'
+                            ? 'ไม่ผ่านการอนุมัติ'
+                            : 'รอการอนุมัติ'
+                      }}
                     </span>
                   </td>
                   <td class="px-4 py-3 text-end text-nowrap">
