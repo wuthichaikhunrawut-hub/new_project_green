@@ -85,7 +85,9 @@ export class AssessorAssignmentsComponent implements OnInit {
   }
 
   get hasActiveFilters(): boolean {
-    return Boolean(this.searchTerm.trim() || this.yearFilter || this.urgentOnly);
+    return Boolean(
+      this.searchTerm.trim() || this.statusFilter || this.yearFilter || this.urgentOnly,
+    );
   }
 
   ngOnInit(): void {
@@ -220,6 +222,7 @@ export class AssessorAssignmentsComponent implements OnInit {
 
   clearFilters(): void {
     this.searchTerm = '';
+    this.statusFilter = '';
     this.yearFilter = '';
     this.urgentOnly = false;
     this.page = 1;

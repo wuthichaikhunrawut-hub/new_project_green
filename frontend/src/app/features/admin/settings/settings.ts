@@ -42,7 +42,17 @@ export class AdminSettingsComponent implements OnInit {
     this.settingsService.getSettings().subscribe({
       next: (data) => {
         if (data) {
-          this.settings = { ...this.settings, ...data };
+          this.settings = {
+            ...this.settings,
+            ...data,
+            'billing.bank_name': data['billing.bank_name'] || data['billing_bank_name'] || '',
+            'billing.bank_account_no':
+              data['billing.bank_account_no'] || data['billing_bank_account_no'] || '',
+            'billing.bank_account_name':
+              data['billing.bank_account_name'] || data['billing_bank_account_name'] || '',
+            'billing.promptpay_id':
+              data['billing.promptpay_id'] || data['billing_promptpay_id'] || '',
+          };
         }
         this.isLoading = false;
         this.cdr.markForCheck();

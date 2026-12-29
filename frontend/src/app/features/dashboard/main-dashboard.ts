@@ -170,7 +170,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     const rows = [
       ['หัวข้อสรุป', 'ค่า', 'หน่วย / หมายเหตุ'],
       ['ชื่อองค์กร', orgName, ''],
-      ['ปริมาณคาร์บอนรวม', String(Math.round(this.carbonTotal)), `tCO2e (${this.carbonLogCount} รายการ)`],
+      ['ปริมาณคาร์บอนรวม', this.carbonTotal.toFixed(2), `tCO2e (${this.carbonLogCount} รายการ)`],
       ['การใช้พลังงานไฟฟ้า', String(Math.round(this.energyUsage)), `kWh (${this.energyLogCount} รายการ)`],
       ['การใช้น้ำประปา', String(Math.round(this.waterUsage)), `m3 (${this.waterLogCount} รายการ)`],
       ['ปริมาณของเสียรวม', String(Math.round(this.wasteTotal)), `kg (${this.wasteLogCount} รายการ)`],

@@ -72,17 +72,29 @@ export class SubscriptionComponent implements OnInit {
   private lastQrPayload = '';
   private cachedQrDataUrl = '';
 
+  private getBillingSetting(dotKey: string, underscoreKey: string): string {
+    return String(
+      this.permissionSettings?.[dotKey] || this.permissionSettings?.[underscoreKey] || '',
+    ).trim();
+  }
+
   get bankAccountName(): string {
-    return String(this.permissionSettings?.['billing.bank_account_name'] ?? '').trim() || 'ยังไม่ได้ตั้งค่าชื่อบัญชี';
+    return (
+      this.getBillingSetting('billing.bank_account_name', 'billing_bank_account_name') ||
+      'ยังไม่ได้ตั้งค่าชื่อบัญชี'
+    );
   }
   get bankName(): string {
-    return String(this.permissionSettings?.['billing.bank_name'] ?? '').trim() || 'ยังไม่ได้ตั้งค่าธนาคารในระบบ';
+    return (
+      this.getBillingSetting('billing.bank_name', 'billing_bank_name') ||
+      'ยังไม่ได้ตั้งค่าธนาคารในระบบ'
+    );
   }
   get bankAccountNo(): string {
-    return String(this.permissionSettings?.['billing.bank_account_no'] ?? '').trim();
+    return this.getBillingSetting('billing.bank_account_no', 'billing_bank_account_no');
   }
   get promptPayId(): string {
-    return String(this.permissionSettings?.['billing.promptpay_id'] ?? '').trim();
+    return this.getBillingSetting('billing.promptpay_id', 'billing_promptpay_id');
   }
 
   ngOnInit() {

@@ -247,7 +247,10 @@ export class CarbonLogsComponent implements OnInit {
       if (this.filterSource !== 'ALL' && source !== this.filterSource) return false;
 
       if (!q) return true;
-      const hay = `${type} ${l.unit} ${source} ${l.amount} ${l.emission} ${l.date}`.toLowerCase();
+      const typeLabel = this.getActivityTypeLabel(type);
+      const sourceLabel = source === 'AI_OCR' ? 'สแกนบิล ai ocr' : 'กรอกเอง manual';
+      const hay =
+        `${type} ${typeLabel} ${l.unit} ${source} ${sourceLabel} ${l.amount} ${l.emission} ${l.date}`.toLowerCase();
       return hay.includes(q);
     });
   }
