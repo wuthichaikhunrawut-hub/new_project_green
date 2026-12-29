@@ -12,39 +12,48 @@ export interface RoleAccount {
   password: string;
 }
 
+function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(
+      `Missing required environment variable "${name}" for system tests. ` +
+        `Provide test account credentials via environment variables (never hardcode them in source).`,
+    );
+  }
+  return value;
+}
+
+function envAccount(emailVar: string, passVar: string): RoleAccount {
+  return {
+    get email(): string {
+      return requireEnv(emailVar);
+    },
+    get password(): string {
+      return requireEnv(passVar);
+    },
+  };
+}
+
 /**
- * Default accounts can be overridden via environment variables before running:
- *   $env:TEST_ADMIN_EMAIL = "..."
- *   $env:TEST_ADMIN_PASS  = "..."
+ * Test accounts MUST be supplied via environment variables before running E2E system tests.
+ * No fallback emails or passwords are stored in the repository:
+ *   TEST_ADMIN_EMAIL / TEST_ADMIN_PASS
+ *   TEST_ORG_ADMIN_EMAIL / TEST_ORG_ADMIN_PASS
+ *   TEST_ORG_ADMIN2_EMAIL / TEST_ORG_ADMIN2_PASS
+ *   TEST_ASSESSOR_EMAIL / TEST_ASSESSOR_PASS
+ *   TEST_EMPLOYEE_EMAIL / TEST_EMPLOYEE_PASS
+ *   TEST_EXECUTIVE_EMAIL / TEST_EXECUTIVE_PASS
  */
 export const ACCOUNTS: Record<
   'systemAdmin' | 'orgAdmin' | 'orgAdmin2' | 'assessor' | 'employee' | 'executive',
   RoleAccount
 > = {
-  systemAdmin: {
-    email: process.env['TEST_ADMIN_EMAIL'] || 'kkuwutthichai@gmail.com',
-    password: process.env['TEST_ADMIN_PASS'] || 'admin2026',
-  },
-  orgAdmin: {
-    email: process.env['TEST_ORG_ADMIN_EMAIL'] || 'orgAdmin@testmail.com',
-    password: process.env['TEST_ORG_ADMIN_PASS'] || 'admin123',
-  },
-  orgAdmin2: {
-    email: process.env['TEST_ORG_ADMIN2_EMAIL'] || 'orgadmin2@testmail.com',
-    password: process.env['TEST_ORG_ADMIN2_PASS'] || 'admin123',
-  },
-  assessor: {
-    email: process.env['TEST_ASSESSOR_EMAIL'] || 'assessor@testmail.com',
-    password: process.env['TEST_ASSESSOR_PASS'] || 'admin123',
-  },
-  employee: {
-    email: process.env['TEST_EMPLOYEE_EMAIL'] || 'employee@testmail.com',
-    password: process.env['TEST_EMPLOYEE_PASS'] || 'admin123',
-  },
-  executive: {
-    email: process.env['TEST_EXECUTIVE_EMAIL'] || 'exective@testmail.com',
-    password: process.env['TEST_EXECUTIVE_PASS'] || 'admin123',
-  },
+  systemAdmin: envAccount('TEST_ADMIN_EMAIL', 'TEST_ADMIN_PASS'),
+  orgAdmin: envAccount('TEST_ORG_ADMIN_EMAIL', 'TEST_ORG_ADMIN_PASS'),
+  orgAdmin2: envAccount('TEST_ORG_ADMIN2_EMAIL', 'TEST_ORG_ADMIN2_PASS'),
+  assessor: envAccount('TEST_ASSESSOR_EMAIL', 'TEST_ASSESSOR_PASS'),
+  employee: envAccount('TEST_EMPLOYEE_EMAIL', 'TEST_EMPLOYEE_PASS'),
+  executive: envAccount('TEST_EXECUTIVE_EMAIL', 'TEST_EXECUTIVE_PASS'),
 };
 
 /** Exact mirror of CarbonLogsService.calculateEmission(usageAmount, factorValue) */
