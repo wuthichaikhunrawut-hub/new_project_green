@@ -14,6 +14,8 @@ export interface Toast {
 export class ToastService {
   private toasts = new BehaviorSubject<Toast[]>([]);
   toasts$ = this.toasts.asObservable();
+  private recentShown = new Map<string, number>();
+  private readonly dedupeWindowMs = 2000;
 
   constructor() {}
 
@@ -23,8 +25,16 @@ export class ToastService {
     duration: number = 3000,
     subtitle?: string,
   ) {
-    const id = Math.random().toString(36).substring(2, 9);
     const fullMessage = subtitle ? `${message}: ${subtitle}` : message;
+    const key = `${type}:${fullMessage}`;
+    const now = Date.now();
+    const last = this.recentShown.get(key);
+    if (last && now - last < this.dedupeWindowMs) {
+      return;
+    }
+    this.recentShown.set(key, now);
+
+    const id = Math.random().toString(36).substring(2, 9);
     const toast: Toast = { id, message: fullMessage, type, duration };
 
     this.toasts.next([...this.toasts.getValue(), toast]);

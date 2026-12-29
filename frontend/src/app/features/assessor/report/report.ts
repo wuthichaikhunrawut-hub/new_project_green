@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser, Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { AssessorAssessment, OrgCarbonSummary } from '../../../core/models/assessor.model';
 import { ToastService } from '../../../core/services/toast.service';
@@ -25,6 +25,7 @@ interface CategorySummary {
 })
 export class AssessorReportComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private assessorService = inject(AssessorService);
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
@@ -184,7 +185,7 @@ export class AssessorReportComponent implements OnInit {
       if (window.history.length > 1 && document.referrer) {
         this.location.back();
       } else {
-        window.close(); // Close the tab if there's no history (e.g. opened via _blank)
+        this.router.navigate(['/assessor/assignments']);
       }
     }
   }

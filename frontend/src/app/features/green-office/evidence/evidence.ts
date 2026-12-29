@@ -7,6 +7,7 @@ import { UploadService } from '../../../core/services/upload.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GreenOfficeService } from '../../../core/services/green-office.service';
 import { GeminiService } from '../../../core/services/gemini.service';
+import { UserSubscriptionsService } from '../../../core/services/user-subscriptions.service';
 
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 
@@ -26,6 +27,8 @@ export class GreenOfficeEvidenceComponent implements OnInit {
   private greenOfficeService = inject(GreenOfficeService);
   private cdr = inject(ChangeDetectorRef);
   private geminiService = inject(GeminiService);
+  private userSubService = inject(UserSubscriptionsService);
+  canAutoValidateAi = false;
 
   files: any[] = [];
 
@@ -59,6 +62,15 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       },
       error: () => {
         this.hasCategory7 = false;
+      },
+    });
+    this.userSubService.getMySubscription().subscribe({
+      next: (sub) => {
+        const planName = String(sub?.plan?.name || sub?.plan_name || '').toLowerCase();
+        this.canAutoValidateAi = !!sub && planName !== '' && !planName.includes('free');
+      },
+      error: () => {
+        this.canAutoValidateAi = false;
       },
     });
   }
@@ -178,6 +190,14 @@ export class GreenOfficeEvidenceComponent implements OnInit {
   }
 
   private setPendingFile(file: File) {
+    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png'];
+    const lowerName = (file.name || '').toLowerCase();
+    const isAllowed = allowedExtensions.some((ext) => lowerName.endsWith(ext));
+    if (!isAllowed) {
+      this.toast.warning('รองรับเฉพาะไฟล์ PDF, JPG, JPEG หรือ PNG เท่านั้น');
+      this.cdr.detectChanges();
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       this.toast.warning('ขนาดไฟล์เกิน 10 MB กรุณาเลือกไฟล์ที่ขนาดเล็กลง');
       this.cdr.detectChanges();
@@ -293,8 +313,8 @@ export class GreenOfficeEvidenceComponent implements OnInit {
         this.cdr.detectChanges(); // Force UI update
         this.toast.success('อัปโหลดไฟล์สำเร็จ!');
 
-        // Auto-validate if category is known
-        if (newFile.category !== 'หมวดที่ยังไม่ระบุ') {
+        // Auto-validate only when category is known and plan allows AI validation
+        if (this.canAutoValidateAi && newFile.category !== 'หมวดที่ยังไม่ระบุ') {
           this.validateFile(newFile);
         }
       },
@@ -342,6 +362,10 @@ export class GreenOfficeEvidenceComponent implements OnInit {
           this.cdr.detectChanges();
           if (err?.name === 'TimeoutError') {
             this.toast.warning('AI ตรวจสอบเอกสารเกินเวลา (25 วินาที) กรุณาลองใหม่ภายหลัง');
+          } else if (err?.status === 403) {
+            this.toast.warning(
+              err?.error?.message || 'แพ็กเกจปัจจุบันไม่รองรับการตรวจสอบเอกสารด้วย AI',
+            );
           } else {
             this.toast.error('การตรวจสอบด้วย AI ล้มเหลว');
           }
