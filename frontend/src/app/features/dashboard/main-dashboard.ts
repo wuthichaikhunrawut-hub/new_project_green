@@ -121,6 +121,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   aiRecommendations: any[] = [];
   readonly isGeneratingAI = signal(true);
 
+  /** Only ORG_ADMIN, EXECUTIVE, and SYSTEM_ADMIN can access /gemini/recommendations (H-10). */
+  get canViewAiRecommendations(): boolean {
+    return this.isOrgAdminOrExecutive;
+  }
+
   get displayAvatarUrl(): string {
     const rawUrl =
       this.orgData?.logo_url ||
@@ -406,6 +411,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private fetchAIRecommendations() {
+    if (!this.canViewAiRecommendations) {
+      this.aiRecommendations = [];
+      this.isGeneratingAI.set(false);
+      this.cdr.markForCheck();
+      return;
+    }
     const energyTarget = this.orgData?.target_energy || 1000;
     const recycleTarget = this.orgData?.target_recycle || 50;
     const data = {

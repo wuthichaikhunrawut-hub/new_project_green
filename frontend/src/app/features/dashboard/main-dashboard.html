@@ -587,7 +587,8 @@
       </div>
     </div>
 
-    <!-- Row 4: AI Insights Row -->
+    <!-- Row 4: AI Insights Row (hidden for EMPLOYEE since /gemini/recommendations is restricted to org managers/executives) -->
+    @if (canViewAiRecommendations) {
     <div class="dash-section-mt dashboard-card fade-in-up bg-white">
       <div
         class="ai-insights-header flex justify-between items-center mb-4 pb-3 border-b border-slate-100"
@@ -667,5 +668,6 @@
         </div>
       }
     </div>
+    }
   </div>
 }
