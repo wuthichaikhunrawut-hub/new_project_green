@@ -46,6 +46,7 @@ import { FormsModule } from '@angular/forms';
             <button
               type="button"
               class="btn btn-sm rounded-pill px-3"
+              style="min-width: 36px; min-height: 36px;"
               [class.btn-primary]="p === page()"
               [class.btn-outline-secondary]="p !== page()"
               (click)="pageChange.emit(p)"

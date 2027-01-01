@@ -362,7 +362,7 @@
 
 <!-- Manual Entry Modal -->
 @if (showManualModal) {
-  <div class="app-modal-backdrop animate-fade-in" (click)="closeManualModal()">
+  <div class="app-modal-backdrop animate-fade-in" (click)="closeManualModal()" role="dialog" aria-modal="true" aria-label="เพิ่มข้อมูลกิจกรรม">
     <div
       class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up"
       (click)="$event.stopPropagation()"
@@ -377,7 +377,8 @@
         <button
           type="button"
           (click)="closeManualModal()"
-          class="text-slate-400 hover:text-slate-600"
+          aria-label="ปิดหน้าต่าง"
+          class="text-slate-400 hover:text-slate-600 p-2"
         >
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
@@ -544,7 +545,7 @@
 
 <!-- Detail Modal -->
 @if (selectedLogForDetail) {
-  <div class="app-modal-backdrop" (click)="closeLogDetails()">
+  <div class="app-modal-backdrop" (click)="closeLogDetails()" role="dialog" aria-modal="true" aria-label="รายละเอียดบันทึกคาร์บอน">
     <div
       class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 animate-in"
       (click)="$event.stopPropagation()"
@@ -557,7 +558,8 @@
         <button
           type="button"
           (click)="closeLogDetails()"
-          class="text-slate-400 hover:text-slate-600"
+          aria-label="ปิดหน้าต่าง"
+          class="text-slate-400 hover:text-slate-600 p-2"
         >
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>

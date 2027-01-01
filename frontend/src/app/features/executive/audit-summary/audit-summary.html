@@ -2,7 +2,7 @@
   <!-- Standard Page Header -->
   <div class="page-header mb-4">
     <div class="page-header-left">
-      <h2 class="page-title">ผลประเมิน Green Office รายหมวด</h2>
+      <h2 class="page-title">ผลประเมินรายหมวด</h2>
       <p class="page-subtitle mb-0">
         สรุปคะแนนความพร้อมตามเกณฑ์สำนักงานสีเขียวรายหมวดของ {{ orgName || 'องค์กร' }}
       </p>
@@ -83,14 +83,14 @@
       </div>
     </div>
 
-    <!-- 6-Category Cards Grid -->
+    <!-- 7-Category Cards Grid -->
     <div class="row g-4">
       @for (cat of categories; track cat.categoryNumber) {
-        <div class="col-md-6">
+        <div class="col-lg-6">
           <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
-              <div class="d-flex align-items-start justify-content-between gap-3">
-                <div class="d-flex align-items-start gap-3 min-w-0">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                <div class="d-flex align-items-start gap-3 min-w-0 flex-grow-1">
                   <div
                     class="d-flex align-items-center justify-content-center rounded-3 fw-bold text-white flex-shrink-0"
                     style="width: 38px; height: 38px; background: #059669"
@@ -98,9 +98,9 @@
                     {{ cat.categoryNumber }}
                   </div>
                   <div class="min-w-0">
-                    <h6 class="fw-bold text-dark mb-1" style="line-height: 1.4">
+                    <h3 class="h6 fw-bold text-dark mb-1" style="line-height: 1.4">
                       {{ cat.name }}
-                    </h6>
+                    </h3>
                     <div class="text-muted" style="font-size: 12px">
                       ดำเนินการแล้ว {{ cat.completedItems }} / {{ cat.totalItems }} ข้อ
                     </div>

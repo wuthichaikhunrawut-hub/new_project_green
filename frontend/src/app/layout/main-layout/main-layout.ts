@@ -2,12 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
+  ViewChild,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarComponent } from '../components/sidebar/sidebar';
@@ -28,6 +31,8 @@ export class MainLayoutComponent implements OnInit {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
+  @ViewChild('contentView') contentView?: ElementRef<HTMLElement>;
+
   readonly user = signal<any>(null);
   readonly isCollapsed = signal(false);
   readonly showLogoutConfirm = signal(false);
@@ -37,6 +42,17 @@ export class MainLayoutComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((currentUser) => {
         this.user.set(currentUser);
+      });
+
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (this.contentView?.nativeElement) {
+          this.contentView.nativeElement.scrollTop = 0;
+        }
       });
   }
 

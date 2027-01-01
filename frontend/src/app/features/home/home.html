@@ -52,16 +52,16 @@
       </li>
     </ul>
     <div class="nav-actions flex items-center gap-3 lg:gap-4 flex-shrink-0">
-      <a routerLink="/login" class="btn-nav-light whitespace-nowrap hidden sm:block">เข้าสู่ระบบ</a>
-      <a routerLink="/register" class="btn-nav-primary whitespace-nowrap">เริ่มต้นใช้งาน</a>
+      <a routerLink="/login" class="btn-nav-light whitespace-nowrap inline-flex items-center min-h-[38px] px-3 sm:px-4">เข้าสู่ระบบ</a>
+      <a routerLink="/register" class="btn-nav-primary whitespace-nowrap hidden sm:inline-flex items-center">เริ่มต้นใช้งาน</a>
 
       <button
         type="button"
         (click)="toggleMobileMenu()"
-        class="lg:hidden text-slate-800 text-2xl focus:outline-none ml-2"
+        class="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-slate-800 text-xl hover:bg-slate-100 focus:outline-none ml-1"
         aria-label="เปิดเมนูนำทาง"
       >
-        <i class="fa-solid" [ngClass]="isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+        <i [class]="'fa-solid ' + (isMobileMenuOpen ? 'fa-xmark' : 'fa-bars')"></i>
       </button>
     </div>
   </div>
@@ -114,16 +114,16 @@
       <a
         routerLink="/login"
         (click)="toggleMobileMenu()"
-        class="w-full py-3 rounded-full border border-slate-200 text-slate-800 font-bold text-center text-sm"
+        class="w-full py-3 rounded-full border border-slate-200 text-slate-800 font-bold text-center text-sm no-underline text-decoration-none"
       >
         เข้าสู่ระบบ
       </a>
       <a
         routerLink="/register"
         (click)="toggleMobileMenu()"
-        class="w-full py-3 rounded-full bg-emerald-600 text-white font-bold text-center text-sm shadow-sm"
+        class="w-full py-3 rounded-full bg-emerald-600 text-white font-bold text-center text-sm shadow-sm no-underline text-decoration-none"
       >
-        เริ่มต้นใช้งานฟรี <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+        เริ่มต้นใช้งานฟรี
       </a>
     </div>
   </div>
@@ -162,7 +162,7 @@
 
       <div class="hero-actions">
         <a routerLink="/register" class="btn-premium-solid">
-          เริ่มต้นใช้งานฟรี <i class="fa-solid fa-arrow-right ml-2"></i>
+          เริ่มต้นใช้งานฟรี
         </a>
         <a
           href="#control-room"
@@ -191,7 +191,7 @@
         </div>
         <div class="divider"></div>
         <div>
-          <strong>6 หมวด</strong>
+          <strong>7 หมวด</strong>
           <span>เกณฑ์ Green Office ปี 2569</span>
         </div>
       </div>
@@ -267,7 +267,7 @@
       </a>
 
       <a href="#control-room" (click)="openOcrDemo($event)" class="telemetry-card node-ai">
-        <div class="telemetry-icon bg-blue-500/15 text-blue-600">
+        <div class="telemetry-icon bg-emerald-500/15 text-emerald-600">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
         </div>
         <div class="telemetry-meta">
@@ -380,7 +380,7 @@
           <span class="step-num">01</span>
           <div>
             <h3>รวมข้อมูลจากทุกแหล่ง</h3>
-            <p>ไฟฟ้า น้ำมัน การเดินทาง ขยะ และเอกสารหลักฐาน 6 หมวดไหลเข้าศูนย์กลางเดียว</p>
+            <p>ไฟฟ้า น้ำมัน การเดินทาง ขยะ และเอกสารหลักฐาน 7 หมวดไหลเข้าศูนย์กลางเดียว</p>
           </div>
         </button>
 
@@ -471,7 +471,7 @@
                 </div>
                 <div class="stream-info">
                   <strong>หลักฐาน Green Office</strong>
-                  <span>6 หมวด • เอกสารพร้อมตรวจประเมิน</span>
+                  <span>7 หมวด • เอกสารพร้อมตรวจประเมิน</span>
                 </div>
                 <span class="stream-val">48 ไฟล์</span>
               </div>
@@ -757,7 +757,7 @@
               }
               @if (card.id === 'green-office') {
                 <div class="module-workflow">
-                  <div><i class="fa-solid fa-check"></i><span>แบบประเมินครบ 6 หมวด พร้อมคู่มือเกณฑ์ล่าสุด</span></div>
+                  <div><i class="fa-solid fa-check"></i><span>แบบประเมินครบ 7 หมวด พร้อมคู่มือเกณฑ์ล่าสุด</span></div>
                   <div><i class="fa-solid fa-check"></i><span>คลังแนบหลักฐานและศูนย์แก้ไขงาน (Revision Center)</span></div>
                   <div><i class="fa-solid fa-check"></i><span>เชื่อมต่อผู้ตรวจประเมินอิสระได้โดยตรง</span></div>
                 </div>
@@ -889,7 +889,7 @@
                     loading="lazy"
                   />
                   <span class="text-xs text-slate-500 mt-3 block">
-                    ระบบเช็กลิสต์และจัดเก็บหลักฐานประเมินสำนักงานสีเขียว 6 หมวด
+                    ระบบเช็กลิสต์และจัดเก็บหลักฐานประเมินสำนักงานสีเขียว 7 หมวด
                   </span>
                 </div>
               }
@@ -1368,8 +1368,7 @@
         </span>
         <h2>
           พร้อมยกระดับองค์กรสู่<br />
-          <span class="text-emerald-400">สำนักงานสีเขียวและ Net-Zero</span>
-          <span class="whitespace-nowrap">แล้วหรือยัง?</span>
+          <span class="text-emerald-400">สำนักงานสีเขียวและ Net-Zero</span>&nbsp;<span class="whitespace-nowrap">แล้วหรือยัง?</span>
         </h2>
         <p>
           เริ่มต้นใช้งาน GreenSync ฟรีวันนี้ ทดลองสแกนบิลด้วย AI OCR และประเมินความพร้อม
@@ -1377,7 +1376,7 @@
         </p>
         <div class="closing-cta-actions">
           <a routerLink="/register" class="closing-btn-primary">
-            เริ่มต้นใช้งานฟรีทันที <i class="fa-solid fa-arrow-right ml-2"></i>
+            เริ่มต้นใช้งานฟรีทันที
           </a>
           <a routerLink="/register/assessor" class="closing-btn-secondary">
             สมัครเป็นผู้ตรวจประเมิน

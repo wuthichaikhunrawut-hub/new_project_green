@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   inject,
   PLATFORM_ID,
   OnInit,
@@ -92,13 +93,30 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.chatService.ensureInitialized();
-    this.isOnAiPage = this.router.url.startsWith('/ai-assistant');
+    this.isOnAiPage =
+      this.router.url.startsWith('/ai-assistant') ||
+      this.router.url.startsWith('/requests/evaluate');
     this.routerSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.isOnAiPage = e.urlAfterRedirects.startsWith('/ai-assistant');
+        this.isOnAiPage =
+          e.urlAfterRedirects.startsWith('/ai-assistant') ||
+          e.urlAfterRedirects.startsWith('/requests/evaluate');
         this.cdr.markForCheck();
       });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (this.showHistory) {
+      this.showHistory = false;
+      this.cdr.markForCheck();
+      return;
+    }
+    if (this.isOpen) {
+      this.chatService.isFloatingOpen.set(false);
+      this.cdr.markForCheck();
+    }
   }
 
   onResizeStart(event: MouseEvent, direction: string) {

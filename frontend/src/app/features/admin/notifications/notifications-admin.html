@@ -420,12 +420,12 @@
                     <span
                       class="badge rounded-pill px-3 py-1.5 text-xs fw-bold"
                       [ngClass]="{
-                        'bg-slate-100 text-slate-700': item.type === 'SYSTEM',
-                        'bg-emerald-50 text-emerald-700 border border-emerald-200':
+                        'bg-light text-dark border border-secondary-subtle': item.type === 'SYSTEM',
+                        'bg-success-subtle text-success-emphasis border border-success-subtle':
                           item.type === 'ASSESSMENT',
-                        'bg-amber-50 text-amber-700 border border-amber-200':
+                        'bg-warning-subtle text-warning-emphasis border border-warning-subtle':
                           item.type === 'DEADLINE',
-                        'bg-danger bg-opacity-10 text-danger': item.type === 'URGENT',
+                        'bg-danger-subtle text-danger-emphasis border border-danger-subtle': item.type === 'URGENT',
                       }"
                     >
                       {{

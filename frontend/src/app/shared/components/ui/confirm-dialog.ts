@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-confirm-dialog',
@@ -203,6 +203,14 @@ export class ConfirmDialogComponent {
 
   onBackdropClick(): void {
     this.cancel.emit();
+  }
+
+  @HostListener('window:keydown.escape', ['$event'])
+  onEscapeKey(event: Event): void {
+    if (this.open()) {
+      event.preventDefault();
+      this.cancel.emit();
+    }
   }
 }
 

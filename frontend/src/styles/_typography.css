@@ -48,6 +48,28 @@ h6 {
   color: var(--color-primary) !important;
 }
 
+.bg-primary {
+  background-color: var(--color-primary) !important;
+}
+
+.btn-outline-primary {
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+.form-check-input:checked {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
 /* Tabular numerals for aligned KPIs, financial figures, scores, and data tables */
 table,
 .stat-value,
@@ -57,4 +79,34 @@ table,
 .status-badge,
 .nav-badge {
   font-variant-numeric: tabular-nums;
+}
+
+/* Consistent Responsive Typography Scale (Tablet & Mobile) */
+@media (max-width: 767.98px) {
+  h1,
+  .page-header-left .page-title,
+  .page-title {
+    font-size: 1.375rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .page-header-left .page-subtitle,
+  .page-subtitle {
+    font-size: 0.85rem !important;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+  }
+
+  .stat-value,
+  .kpi-value,
+  .sum-num {
+    font-size: clamp(1.1rem, 4.5vw, 1.5rem) !important;
+    white-space: nowrap;
+  }
 }

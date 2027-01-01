@@ -1,24 +1,25 @@
 <div class="ai-studio-shell d-flex flex-column position-relative">
   <!-- Slim Top Bar (No second left sidebar) -->
-  <div class="ai-topbar d-flex align-items-center justify-content-between px-4 py-2">
-    <div class="d-flex align-items-center gap-2">
+  <div class="ai-topbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 py-2">
+    <div class="d-flex align-items-center gap-2 min-w-0">
       <img
         src="/assets/images/greenbot.svg"
         alt="GreenBot"
         width="26"
         height="26"
-        class="rounded-circle border bg-white p-1"
+        class="rounded-circle border bg-white p-1 flex-shrink-0"
       />
-      <span class="fw-bold text-slate-800" style="font-size: 0.95rem;">GreenBot</span>
-      <span class="ai-mode-pill">
+      <span class="fw-bold text-slate-800 text-nowrap" style="font-size: 0.95rem;">GreenBot</span>
+      <span class="ai-mode-pill text-nowrap">
         {{ isSystemAdmin ? 'System Admin' : 'Green Office AI' }}
       </span>
     </div>
 
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
       <button
         type="button"
-        class="btn btn-sm btn-light border rounded-pill px-3 d-flex align-items-center gap-2"
+        class="btn btn-sm btn-light border rounded-pill px-3 d-flex align-items-center gap-2 text-nowrap"
+        style="min-height: 36px;"
         (click)="showHistoryDrawer = true"
       >
         <i class="fa-solid fa-clock-rotate-left text-muted"></i>
@@ -32,7 +33,8 @@
 
       <button
         type="button"
-        class="btn btn-sm btn-success rounded-pill px-3 d-flex align-items-center gap-1"
+        class="btn btn-sm btn-success rounded-pill px-3 d-flex align-items-center gap-1 text-nowrap"
+        style="min-height: 36px;"
         (click)="startNewChat()"
       >
         <i class="fa-solid fa-plus"></i>
@@ -166,13 +168,15 @@
 
   <!-- Right Slide-over History Drawer (Never conflicts with left app Sidebar) -->
   @if (showHistoryDrawer) {
-    <div class="ai-drawer-backdrop" (click)="showHistoryDrawer = false">
+    <div class="ai-drawer-backdrop" (click)="showHistoryDrawer = false" role="dialog" aria-modal="true" aria-label="ประวัติการสนทนา">
       <div class="ai-history-drawer d-flex flex-column" (click)="$event.stopPropagation()">
         <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
           <div class="fw-bold text-slate-800">ประวัติการสนทนา</div>
           <button
             type="button"
             class="btn btn-sm btn-light rounded-circle"
+            style="width: 36px; height: 36px;"
+            aria-label="ปิดประวัติการสนทนา"
             (click)="showHistoryDrawer = false"
           >
             <i class="fa-solid fa-xmark"></i>

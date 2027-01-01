@@ -17,8 +17,7 @@
 /* Table Design */
 .table thead th {
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   font-weight: 700;
   color: var(--color-text-muted);
   border-top: none;
@@ -110,8 +109,7 @@
   background: transparent;
   border: none;
   font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   font-weight: 800;
   color: var(--color-text-subtle);
   padding: 12px 24px;
