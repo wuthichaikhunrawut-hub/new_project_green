@@ -15,6 +15,11 @@ import { AuthService } from '../../../core/services/auth.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { AssessorService } from '../../../core/services/assessor.service';
 import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
+import {
+  PasswordStrength,
+  passwordPolicyViolation,
+  passwordStrength,
+} from '../../../core/utils/password-policy';
 
 @Component({
   selector: 'app-assessor-register',
@@ -90,18 +95,8 @@ export class AssessorRegisterComponent implements OnInit, OnDestroy {
     }
   }
 
-  get passwordStrength(): { score: number; label: string; level: 'weak' | 'medium' | 'strong' } {
-    const pw = this.userData.password || '';
-    if (!pw) return { score: 0, label: '', level: 'weak' };
-    let score = 0;
-    if (pw.length >= 6) score++;
-    if (pw.length >= 10) score++;
-    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
-    if (/[0-9]/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
-
-    if (score <= 1) return { score: 25, label: 'อ่อน — แนะนำเพิ่มความยาวและตัวเลข', level: 'weak' };
-    if (score <= 3) return { score: 65, label: 'ปานกลาง — ใช้งานได้ปลอดภัย', level: 'medium' };
-    return { score: 100, label: 'แข็งแกร่ง — ปลอดภัยระดับองค์กร', level: 'strong' };
+  get passwordStrength(): PasswordStrength {
+    return passwordStrength(this.userData.password);
   }
 
   get passwordsMatch(): boolean {
@@ -145,8 +140,9 @@ export class AssessorRegisterComponent implements OnInit, OnDestroy {
         this.errorMessage = 'กรุณากรอกอีเมลให้ถูกต้อง';
         return;
       }
-      if ((this.userData.password || '').length < 6) {
-        this.errorMessage = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+      const passwordError = passwordPolicyViolation(this.userData.password);
+      if (passwordError) {
+        this.errorMessage = passwordError;
         return;
       }
       if (this.userData.password !== this.userData.confirmPassword) {
