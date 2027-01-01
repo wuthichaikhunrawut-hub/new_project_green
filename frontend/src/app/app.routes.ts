@@ -237,13 +237,8 @@ export const routes: Routes = [
       },
       {
         path: 'assessor/notifications',
-        loadComponent: () =>
-          import('./features/assessor/notifications/notifications').then(
-            (m) => m.AssessorNotificationsComponent,
-          ),
-        title: 'การแจ้งเตือน - GreenSync',
-        canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ASSESSOR'] },
+        redirectTo: 'notifications',
+        pathMatch: 'full',
       },
       {
         path: 'assessor/calendar',
