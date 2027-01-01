@@ -24,15 +24,7 @@ export class AssessorService {
   private readonly apiUrl = `${environment.apiUrl}/assessor`;
 
   private getHeaders(): HttpHeaders {
-    let headers = new HttpHeaders();
-    if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('access_token');
-      const user = this.authService.getUser();
-
-      if (user?.role) headers = headers.set('x-user-role', String(user.role));
-      if (user?.id) headers = headers.set('x-user-id', String(user.id));
-    }
-    return headers;
+    return new HttpHeaders();
   }
 
   /** Called right after registerAssessor() returns a token, since the qualification file can't be

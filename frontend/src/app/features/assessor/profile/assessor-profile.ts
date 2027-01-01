@@ -69,12 +69,8 @@ export class AssessorProfileComponent implements OnInit {
       return;
     }
 
-    const userId = currentUser.id;
-
     this.http
-      .get<any>(`${environment.apiUrl}/users/profile/me`, {
-        headers: { 'x-user-id': userId.toString() },
-      })
+      .get<any>(`${environment.apiUrl}/users/profile/me`)
       .subscribe({
         next: (data) => {
           this.user = data || {
@@ -129,9 +125,7 @@ export class AssessorProfileComponent implements OnInit {
     };
 
     this.http
-      .patch<any>(`${environment.apiUrl}/users/profile/me`, payload, {
-        headers: { 'x-user-id': currentUser.id.toString() },
-      })
+      .patch<any>(`${environment.apiUrl}/users/profile/me`, payload)
       .subscribe({
         next: () => {
           this.toast.success('อัปเดตข้อมูลสำเร็จ');

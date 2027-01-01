@@ -18,13 +18,9 @@ export class RequestsService {
     let headers = new HttpHeaders();
 
     if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('access_token');
-      const currentUser = this.authService.getUser();
       const orgId = this.authService.getOrganizationId();
 
       if (orgId) headers = headers.set('x-org-id', String(orgId));
-      if (currentUser?.role) headers = headers.set('x-user-role', String(currentUser.role));
-      if (currentUser?.id) headers = headers.set('x-user-id', String(currentUser.id));
     }
 
     return headers;

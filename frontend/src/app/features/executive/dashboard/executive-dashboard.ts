@@ -150,7 +150,20 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
   private fetchAiInsights(forceRefresh = false) {
     if (!this.dashboardData) return;
 
-    const cacheKey = `exec_ai_cache_${this.greenScore}_${this.carbonTotal}_${this.orgTarget}_${this.approvedCount}`;
+    const orgId = this.dashboardData.orgId ?? 'anon';
+    let userId: string | number = 'anon';
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        const stored = localStorage.getItem('currentUser');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed?.id != null) userId = parsed.id;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    const cacheKey = `exec_ai_cache_${orgId}_${userId}_${this.greenScore}_${this.carbonTotal}_${this.orgTarget}_${this.approvedCount}`;
     if (!forceRefresh && isPlatformBrowser(this.platformId)) {
       try {
         const cached = sessionStorage.getItem(cacheKey);
