@@ -73,6 +73,19 @@ export class OrgProfileComponent implements OnInit {
     );
   }
 
+  get roleLabel(): string {
+    const r = String(this.currentUser?.role || '')
+      .trim()
+      .toUpperCase()
+      .split(' ')
+      .join('_');
+    if (r === 'SYSTEM_ADMIN') return 'ผู้ดูแลระบบ';
+    if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ผู้ดูแลองค์กร';
+    if (r === 'EXECUTIVE') return 'ผู้บริหาร';
+    if (r === 'ASSESSOR') return 'ผู้ตรวจประเมิน';
+    return 'พนักงาน';
+  }
+
   get industryLabel(): string {
     switch (this.orgForm?.get('industry_type')?.value) {
       case 'office':
@@ -83,6 +96,10 @@ export class OrgProfileComponent implements OnInit {
         return 'สถานศึกษา';
       case 'healthcare':
         return 'สถานพยาบาล';
+      case 'private':
+        return 'เอกชน';
+      case 'government':
+        return 'ภาครัฐ';
       default:
         return 'ประเภททั่วไป';
     }
@@ -154,7 +171,7 @@ export class OrgProfileComponent implements OnInit {
   }
 
   private updateCategory7MinRequired(renewalCount: number | null): void {
-    if (renewalCount == null) {
+    if (!this.isOrgAdmin || renewalCount == null) {
       this.category7MinRequired = null;
       return;
     }
@@ -178,9 +195,11 @@ export class OrgProfileComponent implements OnInit {
       user: this.usersService.getUser(this.userId!),
     }).subscribe({
       next: (res) => {
+        const rawIndustry = (res.org?.industry_type || 'other').toLowerCase();
+        const knownIndustries = ['office', 'factory', 'education', 'healthcare', 'private', 'government', 'other'];
         this.savedOrgData = {
           ...res.org,
-          industry_type: (res.org?.industry_type || 'other').toLowerCase(),
+          industry_type: knownIndustries.includes(rawIndustry) ? rawIndustry : 'other',
           current_green_status: (res.org?.current_green_status || 'none').toLowerCase(),
         };
         this.orgForm.patchValue(this.savedOrgData);

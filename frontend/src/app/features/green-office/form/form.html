@@ -25,7 +25,7 @@
       <div class="page-header-left">
         <h2 class="page-title">{{ isReadOnly ? 'เกณฑ์ประเมินตนเอง' : 'แบบประเมินตนเอง' }}</h2>
         <p class="page-subtitle mb-0">
-          เกณฑ์สำนักงานสีเขียว ประจำปี 2569 • {{ categories.length || 6 }} หมวดหลัก
+          เกณฑ์สำนักงานสีเขียว ประจำปี 2569 • {{ categories.length || 7 }} หมวดหลัก
         </p>
       </div>
 
@@ -60,10 +60,14 @@
     </div>
 
     @if (isReadOnly) {
-      <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="status">
-        <i class="fa-solid fa-circle-info"></i>
+      <div
+        class="d-flex align-items-center gap-2 mb-4 p-3 rounded-3 small"
+        style="background-color: #ecfdf5; color: #065f46; border: 1px solid #d1fae5;"
+        role="status"
+      >
+        <i class="fa-solid fa-circle-info text-success"></i>
         <span>
-          <strong>โหมดดูเกณฑ์และแนบหลักฐาน (สำหรับผู้ปฏิบัติงาน)</strong> — คุณสามารถดูรายละเอียดเกณฑ์และแนบไฟล์หลักฐานในแต่ละข้อได้ การให้คะแนนและส่งแบบประเมินดำเนินการโดยผู้ดูแลองค์กร
+          <strong>โหมดดูเกณฑ์ประเมินตนเอง (สำหรับผู้ปฏิบัติงาน)</strong> — คุณสามารถดูรายละเอียดเกณฑ์ทุกข้อและอัปโหลดไฟล์หลักฐานได้ที่เมนู "จัดการไฟล์หลักฐาน" ส่วนการให้คะแนนและส่งแบบประเมินดำเนินการโดยผู้ดูแลองค์กร
         </span>
       </div>
     }

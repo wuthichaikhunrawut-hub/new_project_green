@@ -147,8 +147,30 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
     return 'อยู่ระหว่างการประเมิน';
   }
 
-  private fetchAiInsights() {
+  private fetchAiInsights(forceRefresh = false) {
     if (!this.dashboardData) return;
+
+    const cacheKey = `exec_ai_cache_${this.greenScore}_${this.carbonTotal}_${this.orgTarget}_${this.approvedCount}`;
+    if (!forceRefresh && isPlatformBrowser(this.platformId)) {
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed?.summary) {
+            this.executiveSummary = parsed.summary;
+            this.recommendations = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
+            this.isLoadingSummary = false;
+            this.isUpdatingSummary = false;
+            this.isLoadingRecommendations = false;
+            this.isUpdatingRecommendations = false;
+            this.cdr.detectChanges();
+            return;
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
 
     this.isLoadingSummary = true;
     this.isUpdatingSummary = true;
@@ -178,6 +200,7 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
           this.executiveSummary = this.cleanAiText(res?.summary || '');
           this.isLoadingSummary = false;
           this.isUpdatingSummary = false;
+          this.saveAiCache(cacheKey);
           this.cdr.detectChanges();
         },
       });
@@ -219,9 +242,25 @@ export class ExecutiveDashboardComponent implements OnInit, OnDestroy {
           }));
           this.isLoadingRecommendations = false;
           this.isUpdatingRecommendations = false;
+          this.saveAiCache(cacheKey);
           this.cdr.detectChanges();
         },
       });
+  }
+
+  private saveAiCache(cacheKey: string): void {
+    if (!isPlatformBrowser(this.platformId) || !this.executiveSummary) return;
+    try {
+      sessionStorage.setItem(
+        cacheKey,
+        JSON.stringify({
+          summary: this.executiveSummary,
+          recommendations: this.recommendations,
+        }),
+      );
+    } catch {
+      // ignore storage quota errors
+    }
   }
 
   private cleanAiText(raw: string): string {

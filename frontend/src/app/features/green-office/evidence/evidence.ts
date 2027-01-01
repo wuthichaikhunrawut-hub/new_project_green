@@ -531,6 +531,15 @@ export class GreenOfficeEvidenceComponent implements OnInit {
       });
   }
 
+  get canDeleteOrgData(): boolean {
+    const r = String(this.authService.getUser()?.role || '')
+      .trim()
+      .toUpperCase()
+      .split(' ')
+      .join('_');
+    return r === 'ORG_ADMIN' || r === 'ORGANIZATION_ADMIN' || r === 'SYSTEM_ADMIN';
+  }
+
   closePreview() {
     this.selectedPreviewFile = null;
   }

@@ -288,8 +288,10 @@ export class AdminOrganizationsComponent implements OnInit {
   }
 
   getIndustryLabel(value: string): string {
-    const type = this.industryTypes.find((t) => t.value === String(value).toUpperCase());
-    return type ? type.label.split(' (')[0] : value || 'ไม่ระบุ';
+    const clean = String(value || '').trim();
+    if (!clean || /^\?+$/.test(clean)) return 'ไม่ระบุ';
+    const type = this.industryTypes.find((t) => t.value === clean.toUpperCase());
+    return type ? type.label.split(' (')[0] : clean;
   }
 
   exportToCSV() {

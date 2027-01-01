@@ -287,14 +287,17 @@ export class RequestEvaluateComponent implements OnInit, OnDestroy {
     if (!this.canEdit) return;
     if (this.unscoredCount > 0) {
       this.showIncompleteDecisionConfirm = true;
+      this.cdr.detectChanges();
       return;
     }
     this.showDecisionModal = true;
+    this.cdr.detectChanges();
   }
 
   proceedIncompleteDecision(): void {
     this.showIncompleteDecisionConfirm = false;
     this.showDecisionModal = true;
+    this.cdr.detectChanges();
   }
 
   saveAndNextCriterion(): void {
