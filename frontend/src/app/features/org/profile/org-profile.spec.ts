@@ -18,6 +18,8 @@ describe('OrgProfileComponent — certification_type/renewal_count conditional v
     ),
   };
 
+  const orgAdminUser = { id: 1, role: 'ORG_ADMIN' } as any;
+
   beforeEach(async () => {
     orgService.getCategory7ActivityRequirement.mockClear();
 
@@ -26,7 +28,7 @@ describe('OrgProfileComponent — certification_type/renewal_count conditional v
       providers: [
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: OrgService, useValue: orgService },
-        { provide: AuthService, useValue: { getUser: vi.fn(() => null), getOrganizationId: vi.fn(() => null) } },
+        { provide: AuthService, useValue: { getUser: vi.fn(() => orgAdminUser), getOrganizationId: vi.fn(() => 1) } },
         { provide: UsersService, useValue: {} },
         { provide: UploadService, useValue: {} },
       ],
@@ -34,6 +36,7 @@ describe('OrgProfileComponent — certification_type/renewal_count conditional v
 
     fixture = TestBed.createComponent(OrgProfileComponent);
     component = fixture.componentInstance;
+    component.currentUser = orgAdminUser;
     component.initForms(); // build orgForm/userForm without running the full ngOnInit data load
   });
 
@@ -92,4 +95,16 @@ describe('OrgProfileComponent — certification_type/renewal_count conditional v
     component.orgForm.get('certification_type')?.setValue('UPGRADE');
     expect(component.category7MinRequired).toBeNull();
   });
+
+  it.each(['EXECUTIVE', 'EMPLOYEE'] as const)(
+    'does not call getCategory7ActivityRequirement when currentUser role is %s',
+    (role) => {
+      component.currentUser = { id: 2, role } as any;
+      component.orgForm.get('certification_type')?.setValue('RENEWAL');
+      component.orgForm.get('renewal_count')?.setValue(1);
+
+      expect(orgService.getCategory7ActivityRequirement).not.toHaveBeenCalled();
+      expect(component.category7MinRequired).toBeNull();
+    },
+  );
 });

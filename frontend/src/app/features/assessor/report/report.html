@@ -103,14 +103,14 @@
             <div class="doc-result-item">
               <span class="doc-result-label">คะแนนรวมสุทธิ</span>
               <span class="doc-result-value">
-                {{ assessment.total_score | number: '1.2-2' }}
+                <span class="sc-num">{{ assessment.total_score | number: '1.2-2' }}</span>
                 <small>/ {{ totalWeight }} คะแนน</small>
               </span>
             </div>
             <div class="doc-result-divider"></div>
             <div class="doc-result-item">
               <span class="doc-result-label">ระดับผลการรับรองมาตรฐานสำนักงานสีเขียว</span>
-              <span class="doc-result-level">{{ certLevelThai }}</span>
+              <span class="doc-result-level cert-level">{{ certLevelThai }}</span>
             </div>
           </div>
         </section>
@@ -140,7 +140,7 @@
                 <tr class="row-total">
                   <td colspan="2" class="col-right">รวมคะแนนสุทธิทั้งหมด</td>
                   <td class="col-right">{{ totalWeight | number: '1.0-0' }}</td>
-                  <td class="col-right">{{ assessment.total_score | number: '1.2-2' }}</td>
+                  <td class="col-right c-score">{{ assessment.total_score | number: '1.2-2' }}</td>
                 </tr>
               </tbody>
             </table>
