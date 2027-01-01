@@ -237,7 +237,7 @@ export const routes: Routes = [
       },
       {
         path: 'assessor/notifications',
-        redirectTo: 'notifications',
+        redirectTo: '/notifications',
         pathMatch: 'full',
       },
       {
