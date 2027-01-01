@@ -279,14 +279,17 @@
                   >
                     <i class="fa-regular fa-pen-to-square"></i>
                   </button>
-                  <button
-                    type="button"
-                    class="ev-icon-btn is-danger"
-                    title="ลบไฟล์"
-                    (click)="deleteFile(file.id, $event)"
-                  >
-                    <i class="fa-regular fa-trash-can"></i>
-                  </button>
+                  @if (canDeleteOrgData) {
+                    <button
+                      type="button"
+                      class="ev-icon-btn is-danger"
+                      title="ลบไฟล์"
+                      aria-label="ลบไฟล์"
+                      (click)="deleteFile(file.id, $event)"
+                    >
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  }
                 </div>
               </div>
 

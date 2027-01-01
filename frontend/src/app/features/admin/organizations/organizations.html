@@ -134,7 +134,7 @@
                     <span class="fw-bold text-primary">{{ org.userCount || 0 }}</span>
                   </td>
                   <td class="px-4 py-3 text-center">
-                    <div class="fw-bold">{{ org.number_of_employees | number }} คน</div>
+                    <div class="fw-bold">{{ org.number_of_employees || 0 | number }} คน</div>
                     <div class="small text-muted">
                       {{ org.total_floor_area || 0 | number }} ตร.ม.
                     </div>
@@ -143,8 +143,10 @@
                     <span class="text-success fw-bold h6 mb-0">
                       {{ org.target_reduction_percent ? org.target_reduction_percent + '%' : '-' }}
                     </span>
-                    @if (org.base_year) {
-                      <div class="small text-muted">ปีฐาน: {{ org.base_year }}</div>
+                    @if (org.base_year && org.base_year >= 1900) {
+                      <div class="small text-muted">
+                        ปีฐาน: พ.ศ. {{ org.base_year > 2400 ? org.base_year : org.base_year + 543 }}
+                      </div>
                     }
                   </td>
                   <td class="px-4 py-3 text-center">

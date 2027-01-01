@@ -234,6 +234,11 @@ export class GreenOfficeFormComponent implements OnInit {
         allowedValues: item.allowed_values ?? [],
       });
     }
+    for (const cat of Object.keys(grouped)) {
+      grouped[Number(cat)].sort((a, b) =>
+        String(a.id || '').localeCompare(String(b.id || ''), undefined, { numeric: true }),
+      );
+    }
     this.allQuestions = grouped;
 
     // สร้าง categories จาก catNums ที่มีจริงใน DB

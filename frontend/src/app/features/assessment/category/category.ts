@@ -173,7 +173,7 @@ export class CategoryPageComponent implements OnInit {
         applicantComment: detail?.applicant_comment || '',
         maxScore: criteria.max_score || 0,
       };
-    });
+    }).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
 
     // Calculate progress (approved/uploaded = done)
     const completed = questions.filter(

@@ -136,20 +136,36 @@ export class AdminSubscriptionsComponent implements OnInit {
     return val ? `${val} ครั้ง/เดือน` : 'ไม่จำกัด';
   }
 
+  private normalizeRole(role: string): string {
+    const r = String(role || '')
+      .trim()
+      .toUpperCase()
+      .split(' ')
+      .join('_');
+    if (r === 'ORGANIZATION_ADMIN' || r === 'ORG_ADMIN') return 'ORG_ADMIN';
+    if (r === 'USER' || r === 'EMPLOYEE') return 'USER';
+    return r;
+  }
+
   hasPermission(featureCode: string, role: string): boolean {
     const code = featureCode || '';
     const settingKey = `permission.${code.toLowerCase()}`;
     const value = this.permissionSettings[settingKey];
     if (!value) return false;
+    const target = this.normalizeRole(role);
 
     try {
       if (value.startsWith('[') || value.startsWith('{')) {
         const roles = JSON.parse(value);
-        return Array.isArray(roles) ? roles.includes(role) : roles === role;
+        return Array.isArray(roles)
+          ? roles.some((r) => this.normalizeRole(String(r)) === target)
+          : this.normalizeRole(String(roles)) === target;
       }
-      return value === role;
+      return value
+        .split(',')
+        .some((r) => this.normalizeRole(r) === target);
     } catch {
-      return value === role;
+      return this.normalizeRole(value) === target;
     }
   }
 

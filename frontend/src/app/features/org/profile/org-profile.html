@@ -212,15 +212,7 @@
                   class="badge rounded-pill px-3 py-1 fw-semibold"
                   style="background: #ecfdf5; color: #047857; border: 1px solid #d1fae5"
                 >
-                  {{
-                    isOrgAdmin
-                      ? 'ผู้ดูแลองค์กร'
-                      : currentUser?.role === 'EXECUTIVE'
-                        ? 'ผู้บริหาร'
-                        : currentUser?.role === 'SYSTEM_ADMIN'
-                          ? 'ผู้ดูแลระบบ'
-                          : 'พนักงาน'
-                  }}
+                  {{ roleLabel }}
                 </span>
               </div>
             </div>
@@ -253,7 +245,7 @@
                   @if (!isEditingOrg) {
                     <button
                       type="button"
-                      class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"
+                      class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold text-nowrap"
                       (click)="toggleEditOrg()"
                     >
                       <i class="fa-solid fa-pen-to-square me-1"></i>แก้ไขข้อมูลองค์กร
@@ -324,7 +316,9 @@
                   <option value="factory">โรงงานอุตสาหกรรม</option>
                   <option value="education">สถานศึกษา</option>
                   <option value="healthcare">สถานพยาบาล</option>
-                  <option value="other">อื่นๆ</option>
+                  <option value="private">เอกชน</option>
+                  <option value="government">ภาครัฐ</option>
+                  <option value="other">ประเภททั่วไป / อื่นๆ</option>
                 </select>
               </div>
             </div>

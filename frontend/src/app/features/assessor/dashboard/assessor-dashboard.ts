@@ -101,7 +101,7 @@ export class AssessorDashboardComponent implements OnInit, OnDestroy {
 
   get activeItems(): AssessorAssignmentItem[] {
     return this.assignments
-      .filter((a) => !['APPROVED', 'REJECTED'].includes(a.status) && this.getDaysWaiting(a) < 10)
+      .filter((a) => !['APPROVED', 'REJECTED'].includes(a.status))
       .slice(0, 5);
   }
 

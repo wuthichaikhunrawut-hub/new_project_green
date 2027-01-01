@@ -482,6 +482,15 @@ export class CarbonLogsComponent implements OnInit {
   confirmOpen = false;
   logIdToDelete: string | null = null;
 
+  get canDeleteOrgData(): boolean {
+    const r = String(this.authService.getUser()?.role || '')
+      .trim()
+      .toUpperCase()
+      .split(' ')
+      .join('_');
+    return r === 'ORG_ADMIN' || r === 'ORGANIZATION_ADMIN' || r === 'SYSTEM_ADMIN';
+  }
+
   deleteLog(id: string | undefined) {
     if (!id) return;
     this.logIdToDelete = id;
