@@ -196,8 +196,56 @@
       </div>
     </div>
 
-    <!-- Table -->
-    <div class="overflow-x-auto">
+    <!-- Mobile Card View (< 768px) -->
+    <div class="d-md-none p-3 d-flex flex-column gap-3">
+      @for (log of pagedLogs; track log) {
+        <div class="bg-white border border-slate-200 rounded-4 p-3 shadow-xs">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <div>
+              <div class="fw-bold text-slate-800 text-sm">{{ getActivityTypeLabel(log.type) }}</div>
+              <div class="text-xs text-slate-500">{{ log.date | thaiDate }}</div>
+            </div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
+              {{ log.emission | number: '1.2-2' }} kgCO₂e
+            </span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-slate-100">
+            <div class="text-sm fw-bold text-slate-900">
+              {{ log.amount | number }}
+              <span class="text-xs fw-normal text-slate-500">{{ log.unit }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                class="btn btn-sm btn-light border rounded-pill px-3"
+                style="min-height: 36px;"
+                (click)="viewLogDetails(log)"
+                aria-label="ดูรายละเอียด"
+              >
+                รายละเอียด
+              </button>
+              @if (canDeleteOrgData) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                  style="min-height: 36px;"
+                  (click)="deleteLog(log.id)"
+                  aria-label="ลบรายการ"
+                >
+                  ลบ
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      @if (filteredLogs.length === 0 && !isLoading) {
+        <div class="text-center py-4 text-muted small">ยังไม่มีรายการบันทึกข้อมูลคาร์บอน</div>
+      }
+    </div>
+
+    <!-- Desktop/Tablet Table -->
+    <div class="d-none d-md-block overflow-x-auto">
       <table class="premium-table w-full align-middle">
         <thead>
           <tr>

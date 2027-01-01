@@ -11,6 +11,7 @@ import {
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { ModalComponent } from '../../../shared/components/ui/modal';
 import { AssessorAdminDashboardComponent } from '../../assessor-admin/dashboard/assessor-admin-dashboard';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-admin-assessors',
@@ -22,6 +23,7 @@ import { AssessorAdminDashboardComponent } from '../../assessor-admin/dashboard/
     ConfirmDialogComponent,
     ModalComponent,
     AssessorAdminDashboardComponent,
+    ThaiDatePipe,
   ],
   templateUrl: './assessors.html',
   styleUrls: ['./assessors.css'],

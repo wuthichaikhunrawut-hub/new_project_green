@@ -98,9 +98,64 @@
         </div>
       }
 
-      <!-- Data Table -->
+      <!-- Mobile Card View (< 768px) -->
       @if (!isLoading && requests.length > 0) {
-        <div class="table-responsive">
+        <div class="d-md-none p-3 d-flex flex-column gap-3">
+          @for (req of filteredRequests; track req) {
+            <div class="bg-white border rounded-4 p-3 shadow-xs">
+              <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <div>
+                  <div class="fw-bold text-dark">Req-{{ req.id }}</div>
+                  <div class="small text-muted">{{ req.submitted_at | thaiDate }}</div>
+                </div>
+                <span class="badge" [ngClass]="getStatusBadgeClass(req.status)">
+                  <span class="status-dot"></span>
+                  {{ getStatusLabel(req.status) }}
+                </span>
+              </div>
+              @if (userRoleKey === 'SYSTEM_ADMIN' || userRoleKey === 'ASSESSOR' || isAssigner) {
+                <div class="small fw-semibold text-dark mb-2">
+                  {{ req['organization']?.name || 'ไม่พบข้อมูล' }}
+                </div>
+              }
+              <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
+                <div class="small text-muted">
+                  คะแนน:
+                  <strong class="text-dark">{{ req.total_score ? (req.total_score | number: '1.2-2') : '–' }}</strong>
+                  @if (req.certified_level) {
+                    <span class="badge bg-light text-dark border ms-1">{{ req.certified_level }}</span>
+                  }
+                </div>
+                @if (userRoleKey !== 'USER' && userRoleKey !== 'EMPLOYEE') {
+                  <div class="d-flex gap-2">
+                    @if (req.status === 'APPROVED' || req.status === 'REJECTED' || req.status === 'SCORED') {
+                      <a
+                        [routerLink]="['/assessor/report', req.id]"
+                        class="btn btn-sm btn-outline-success rounded-pill px-3"
+                        style="min-height: 36px; display: inline-flex; align-items: center;"
+                      >
+                        ดูรายงาน
+                      </a>
+                    } @else if (isOrgAdmin && (req.status === 'DRAFT' || req.status === 'PENDING')) {
+                      <a
+                        routerLink="/assessment"
+                        class="btn btn-sm btn-primary rounded-pill px-3"
+                        style="min-height: 36px; display: inline-flex; align-items: center;"
+                      >
+                        ทำแบบประเมิน
+                      </a>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Data Table (Desktop/Tablet) -->
+      @if (!isLoading && requests.length > 0) {
+        <div class="d-none d-md-block table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>

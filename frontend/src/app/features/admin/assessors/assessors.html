@@ -52,7 +52,7 @@
         <select
           id="assessorStatusFilter"
           class="form-select bg-light border-0 shadow-sm rounded-pill px-3"
-          style="min-width: 200px; width: auto"
+          style="min-width: 0; max-width: 100%; width: 100%"
           [(ngModel)]="filterStatus"
           (ngModelChange)="applyFilters()"
         >
@@ -227,7 +227,7 @@
                       <tr>
                         <td class="text-muted">วันที่สมัคร:</td>
                         <td class="fw-semibold">
-                          {{ selectedAssessor.created_at | date: 'dd/MM/yyyy HH:mm' }}
+                          {{ selectedAssessor.created_at | thaiDate: 'datetime' }}
                         </td>
                       </tr>
                     </tbody>
@@ -237,7 +237,7 @@
             </div>
 
             <!-- Professional Info -->
-            <div class="col-md-6">
+            <div class="col-lg-6">
               <div class="card border-0 shadow-sm h-100 rounded-4">
                 <div class="card-body p-4">
                   <h6 class="fw-bold text-muted mb-3">
@@ -303,7 +303,7 @@
                           <td class="fw-semibold">
                             {{
                               selectedAssessor.assessor_profile?.verified_at
-                                | date: 'dd/MM/yyyy HH:mm'
+                                | thaiDate: 'datetime'
                             }}
                           </td>
                         </tr>

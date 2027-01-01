@@ -20,6 +20,9 @@ const BANGKOK_PARTS_FORMATTER = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   month: 'numeric',
   day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
 });
 
 @Pipe({
@@ -27,7 +30,7 @@ const BANGKOK_PARTS_FORMATTER = new Intl.DateTimeFormat('en-US', {
   standalone: true,
 })
 export class ThaiDatePipe implements PipeTransform {
-  transform(value: string | Date | undefined | null): string {
+  transform(value: string | Date | undefined | null, format: 'date' | 'datetime' = 'date'): string {
     if (!value) return '-';
 
     const date = new Date(value);
@@ -39,6 +42,12 @@ export class ThaiDatePipe implements PipeTransform {
     const year = Number(parts.find((p) => p.type === 'year')?.value) + 543; // บวก 543 เป็น พ.ศ.
 
     if (!day || monthIndex < 0 || monthIndex > 11 || Number.isNaN(year)) return '-';
-    return `${day} ${THAI_MONTHS[monthIndex]} ${year}`;
+    const dateStr = `${day} ${THAI_MONTHS[monthIndex]} ${year}`;
+    if (format === 'datetime') {
+      const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
+      const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
+      return `${dateStr} ${hour === '24' ? '00' : hour}:${minute}`;
+    }
+    return dateStr;
   }
 }

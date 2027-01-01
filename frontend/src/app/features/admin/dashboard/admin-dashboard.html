@@ -257,15 +257,15 @@
                 <div class="list-group-item px-4 py-3 d-flex justify-content-between align-items-start gap-3">
                   <div class="min-w-0">
                     <div class="d-flex align-items-center gap-2 mb-1">
-                      <span class="badge bg-light text-dark border">{{ log.action }}</span>
+                      <span class="badge bg-light text-dark border">{{ getActionLabel(log.action) }}</span>
                       <span class="small fw-semibold text-dark text-truncate">
-                        {{ log.user?.email || 'System' }}
+                        {{ log.user?.email || 'ระบบ' }}
                       </span>
                     </div>
                     <div class="small text-muted text-truncate">{{ log.comment }}</div>
                   </div>
                   <span class="small text-muted text-nowrap">
-                    {{ log.created_at | date: 'dd/MM HH:mm' }}
+                    {{ log.created_at | thaiDate: 'datetime' }}
                   </span>
                 </div>
               }
