@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
   OnInit,
   ViewChild,
   effect,
@@ -98,6 +99,17 @@ export class AiAssistantComponent implements OnInit {
     this.chatService.clearAllSessions();
     this.showClearModal = false;
     this.showHistoryDrawer = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (this.showClearModal) {
+      this.showClearModal = false;
+      return;
+    }
+    if (this.showHistoryDrawer) {
+      this.showHistoryDrawer = false;
+    }
   }
 
   private scrollToBottom() {

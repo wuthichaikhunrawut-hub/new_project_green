@@ -401,7 +401,7 @@
 
   <!-- ── Edit File Modal ── -->
   @if (editingFile) {
-    <div class="app-modal-backdrop" (click)="requestCloseEdit()">
+    <div class="app-modal-backdrop" (click)="requestCloseEdit()" role="dialog" aria-modal="true" aria-label="แก้ไขข้อมูลไฟล์หลักฐาน">
       <div
         class="bg-white w-full overflow-hidden"
         style="

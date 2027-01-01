@@ -320,13 +320,17 @@
 
 .ev-list-filters {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  max-width: 100%;
 }
 
 .ev-search-wrap {
   position: relative;
-  width: 220px;
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 240px;
 }
 
 .ev-search-icon {
@@ -366,8 +370,8 @@
 }
 
 .ev-view-btn {
-  width: 30px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: 7px;
   background: transparent;
@@ -623,8 +627,8 @@
 }
 
 .ev-icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: 7px;
   background: transparent;

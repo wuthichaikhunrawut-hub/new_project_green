@@ -10,10 +10,15 @@
   transition: background-color 0.2s ease;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 991px) {
   .top-navbar {
     padding-left: 68px !important;
   }
+}
+
+.mobile-page-title {
+  font-size: 0.95rem;
+  max-width: calc(100vw - 140px);
 }
 
 .btn-toggle {

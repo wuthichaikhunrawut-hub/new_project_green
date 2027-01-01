@@ -141,6 +141,9 @@ export class SidebarComponent implements OnInit {
     if (this.roleKey() === 'SYSTEM_ADMIN') {
       return 'ผู้ดูแลระบบ';
     }
+    if (this.roleKey() === 'ASSESSOR') {
+      return 'ผู้ตรวจประเมิน';
+    }
     const org = this.user()?.organizationName;
     if (org) return org;
     switch (this.roleKey()) {
@@ -594,7 +597,7 @@ export class SidebarComponent implements OnInit {
   }
 
   onNavItemClick(): void {
-    if (isPlatformBrowser(this.platformId) && window.innerWidth < 768) {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth < 992) {
       this.mobileMenuOpen.set(false);
     }
   }
@@ -608,7 +611,7 @@ export class SidebarComponent implements OnInit {
 
   @HostListener('window:resize')
   onResize(): void {
-    if (isPlatformBrowser(this.platformId) && window.innerWidth >= 768 && this.mobileMenuOpen()) {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth >= 992 && this.mobileMenuOpen()) {
       this.mobileMenuOpen.set(false);
     }
   }

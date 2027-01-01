@@ -1,6 +1,6 @@
 import { ToastService } from '../../core/services/toast.service';
 import { buildCsvRow } from '../../core/utils/csv-export';
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -508,5 +508,18 @@ export class CarbonLogsComponent implements OnInit {
       },
     });
     this.logIdToDelete = null;
+  }
+
+  @HostListener('window:keydown.escape')
+  onEscapeKey() {
+    if (this.showManualModal) {
+      this.closeManualModal();
+      this.cdr.markForCheck();
+      return;
+    }
+    if (this.selectedLogForDetail) {
+      this.closeLogDetails();
+      this.cdr.markForCheck();
+    }
   }
 }

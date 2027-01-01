@@ -15,7 +15,7 @@
       <div class="col-lg-7">
         <div class="card border-0 shadow-sm rounded-4 h-100">
           <div class="card-body p-4 p-md-5">
-            <h4 class="fw-bold mb-4">คำถามที่พบบ่อย</h4>
+            <h3 class="fw-bold mb-4 h4">คำถามที่พบบ่อย</h3>
 
             <div class="faq-list">
               <!-- FAQ 1 -->
@@ -116,7 +116,7 @@
           "
         >
           <div class="card-body p-4 p-md-5">
-            <h4 class="fw-bold mb-2 text-white">ติดต่อทีมงาน</h4>
+            <h3 class="fw-bold mb-2 text-white h4">ติดต่อทีมงาน</h3>
             <p class="text-white-50 mb-4 small">
               เราพร้อมช่วยเหลือคุณในเวลาทำการ จันทร์-ศุกร์ (09:00 - 18:00 น.)
             </p>
@@ -144,10 +144,10 @@
             @if (!submitted) {
               <form (ngSubmit)="onSubmit()">
                 <div class="mb-3">
-                  <label class="form-label text-white small fw-bold mb-1"
+                  <label for="supportSubject" class="form-label text-white small fw-bold mb-1"
                     >หัวข้อปัญหา</label
                   >
-                  <select class="form-select rounded-3 border-0 shadow-sm bg-white/95 text-slate-800" [(ngModel)]="ticket.subject" name="subject" required >
+                  <select id="supportSubject" class="form-select rounded-3 border-0 shadow-sm bg-white/95 text-slate-800" [(ngModel)]="ticket.subject" name="subject" required >
                     <option value="" disabled>-- เลือกหัวข้อ --</option>
                     <option value="technical">ปัญหาการใช้งานระบบ</option>
                     <option value="billing">ปัญหาการชำระเงิน</option>
@@ -156,12 +156,19 @@
                   </select>
                 </div>
                 <div class="mb-4">
-                  <label class="form-label text-white small fw-bold mb-1"
+                  <label for="supportMessage" class="form-label text-white small fw-bold mb-1"
                     >รายละเอียด</label
                   >
-                  <textarea class="form-control rounded-3 border-0 shadow-sm bg-white/95 text-slate-800" rows="5" [(ngModel)]="ticket.message" name="message" required placeholder="อธิบายปัญหาที่คุณพบ..." ></textarea>
+                  <textarea id="supportMessage" class="form-control rounded-3 border-0 shadow-sm bg-white/95 text-slate-800" rows="5" [(ngModel)]="ticket.message" name="message" required placeholder="อธิบายปัญหาที่คุณพบ..." ></textarea>
                 </div>
-                <button type="submit" class="btn w-100 fw-bold py-2.5 rounded-pill shadow bg-white text-emerald-700 text-base" [disabled]="isSubmitting || !ticket.subject || !ticket.message" >
+                <button
+                  type="submit"
+                  class="btn w-100 fw-bold py-2.5 rounded-pill shadow text-base"
+                  [style.background-color]="(isSubmitting || !ticket.subject || !ticket.message) ? '#ecfdf5' : '#ffffff'"
+                  [style.color]="'#065f46'"
+                  [style.opacity]="(isSubmitting || !ticket.subject || !ticket.message) ? '0.92' : '1'"
+                  [disabled]="isSubmitting || !ticket.subject || !ticket.message"
+                >
                   @if (isSubmitting) {
                     <span class="spinner-border spinner-border-sm me-2"></span>
                   }
@@ -181,7 +188,7 @@
               </div>
               <div>
                 <span class="d-block text-white-50 small">ส่งอีเมลโดยตรงหาเราที่</span>
-                <span class="fw-medium">support&#64;greensync.th</span>
+                <a href="mailto:support@greensync.th" class="fw-medium text-white text-decoration-underline">support&#64;greensync.th</a>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { ToastService } from '../../../core/services/toast.service';
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { timeout } from 'rxjs';
@@ -533,5 +533,13 @@ export class GreenOfficeEvidenceComponent implements OnInit {
 
   closePreview() {
     this.selectedPreviewFile = null;
+  }
+
+  @HostListener('window:keydown.escape')
+  onEscapeKey() {
+    if (this.editingFile) {
+      this.requestCloseEdit();
+      this.cdr.markForCheck();
+    }
   }
 }

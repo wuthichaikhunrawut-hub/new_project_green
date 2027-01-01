@@ -48,6 +48,9 @@
 }
 
 .legal-switcher a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding: 6px 16px;
   border-radius: 999px;
   font-size: 0.82rem;
@@ -75,6 +78,7 @@
 .legal-back-btn {
   display: inline-flex;
   align-items: center;
+  min-height: 36px;
   gap: 6px;
   padding: 7px 14px;
   border-radius: 999px;
@@ -397,8 +401,18 @@
   .legal-article {
     padding: 1.65rem 1.35rem;
   }
+  .legal-nav-inner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    height: auto;
+  }
   .legal-switcher {
-    display: none;
+    display: inline-flex;
+    order: 3;
+    width: 100%;
+    justify-content: center;
   }
 }
 

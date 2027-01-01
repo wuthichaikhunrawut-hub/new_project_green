@@ -23,6 +23,9 @@
   background-position: right 0.85rem center !important;
   background-repeat: no-repeat !important;
   white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
   line-height: 1.5 !important;
 }
 
@@ -116,6 +119,14 @@ button:disabled {
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+}
+
+.pagination .page-link {
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .search-wrap {

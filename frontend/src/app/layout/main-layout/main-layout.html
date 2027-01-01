@@ -8,7 +8,7 @@
   <main class="main-wrapper">
     <app-header (toggleSidebarEvent)="toggleSidebar()"></app-header>
 
-    <section class="content-view p-4">
+    <section #contentView class="content-view p-4">
       <router-outlet></router-outlet>
     </section>
   </main>

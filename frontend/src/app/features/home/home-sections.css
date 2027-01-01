@@ -140,7 +140,7 @@
 .pricing-heading { margin: 0 0 6px; font-size: clamp(1.6rem,2.6vw,2.25rem); font-weight: 900; line-height: 1.22; letter-spacing: -.015em; color: #0f172a; }
 .pricing-sub { margin: 0 auto; max-width: 600px; font-size: .92rem; color: #64748b; line-height: 1.55; }
 .billing-toggle-container { margin-top: 14px; padding: 4px; }
-.toggle-pill-btn { border: none; background: transparent; color: #475569; font-weight: 700; font-size: .78rem; padding: 6px 18px; border-radius: 999px; cursor: pointer; transition: all .2s; }
+.toggle-pill-btn { border: none; background: transparent; color: #475569; font-weight: 700; font-size: .78rem; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 6px 18px; border-radius: 999px; cursor: pointer; transition: all .2s; }
 .toggle-pill-btn.active { background: #fff; color: #0f172a; box-shadow: 0 4px 12px rgba(15,23,42,.08); }
 .pricing-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; align-items: stretch; }
 .pricing-card { border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; }

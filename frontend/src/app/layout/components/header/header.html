@@ -15,11 +15,14 @@
         }
       </ol>
     </nav>
+    <span class="d-md-none fw-semibold text-dark text-truncate mobile-page-title">
+      {{ currentPageTitle() || portalLabel() }}
+    </span>
   </div>
 
   <div class="top-actions d-flex align-items-center gap-3 shrink-0">
     @if (showAiQuota()) {
-      <div class="quota-info d-none d-lg-block">
+      <div class="quota-info d-none d-md-block">
         @if (canOpenQuotaPage()) {
           <a
             [routerLink]="['/org-admin/quota-usage']"
