@@ -48,6 +48,20 @@ export class AssessorReportComponent implements OnInit {
     }
   }
 
+  getIndustryThaiLabel(type?: string | null): string {
+    const key = String(type || '').trim().toLowerCase();
+    const map: Record<string, string> = {
+      office: 'สำนักงาน',
+      factory: 'โรงงานอุตสาหกรรม',
+      education: 'สถานศึกษา',
+      healthcare: 'สถานพยาบาล',
+      private: 'เอกชน',
+      government: 'ภาครัฐ',
+      other: 'ทั่วไป / อื่นๆ',
+    };
+    return map[key] || (key && !/^\?+$/.test(key) ? type! : '-');
+  }
+
   loadReport() {
     this.isLoading = true;
     this.assessorService.getAssessment(this.assessmentId).subscribe({
