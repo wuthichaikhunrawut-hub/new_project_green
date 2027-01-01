@@ -18,12 +18,13 @@ import {
 } from '../services/admin-analytics.service';
 import { AuditLogsService, AuditLog } from '../services/audit-logs.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ThaiDatePipe],
   templateUrl: './admin-dashboard.html',
   styleUrls: ['./admin-dashboard.css'],
 })
@@ -202,5 +203,24 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.statusChart.render();
       }
     });
+  }
+
+  getActionLabel(action?: string | null): string {
+    const key = String(action || '').trim().toUpperCase();
+    const map: Record<string, string> = {
+      APPROVED: 'อนุมัติแล้ว',
+      SCORED: 'ให้คะแนนแล้ว',
+      SUBMITTED: 'ส่งคำขอแล้ว',
+      REJECTED: 'ไม่ผ่านการประเมิน',
+      REVISION_REQUESTED: 'ส่งกลับแก้ไข',
+      PENDING: 'รอดำเนินการ',
+      IN_PROGRESS: 'กำลังตรวจสอบ',
+      IN_REVIEW: 'กำลังตรวจสอบ',
+      CREATED: 'สร้างรายการ',
+      UPDATED: 'อัปเดตข้อมูล',
+      DELETED: 'ลบรายการ',
+      LOGIN: 'เข้าสู่ระบบ',
+    };
+    return map[key] || action || '-';
   }
 }

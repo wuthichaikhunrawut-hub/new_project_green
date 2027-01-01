@@ -70,7 +70,37 @@
       }
 
       @if (!isLoading()) {
-        <div class="table-responsive flex-grow-1">
+        <!-- Mobile Card View (< 768px) -->
+        <div class="d-md-none p-3 d-flex flex-column gap-3">
+          @for (org of filteredOrganizations(); track org) {
+            <div class="bg-white border rounded-4 p-3 shadow-xs" (click)="openUnitsModal(org)">
+              <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <div class="min-w-0">
+                  <div class="fw-bold text-dark">{{ org.name }}</div>
+                  @if (org.tax_id) {
+                    <div class="small text-muted">{{ org.tax_id }}</div>
+                  }
+                </div>
+                <span class="badge bg-light text-dark border rounded-pill px-2.5 flex-shrink-0">
+                  {{ getIndustryLabel(org.industry_type) }}
+                </span>
+              </div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top small text-muted">
+                <span>{{ org.number_of_employees || 0 | number }} คน · {{ org.total_floor_area || 0 | number }} ตร.ม.</span>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-success rounded-pill px-3"
+                  style="min-height: 36px;"
+                  (click)="$event.stopPropagation(); openEditModal(org)"
+                >
+                  แก้ไขข้อมูล
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="d-none d-md-block table-responsive flex-grow-1">
           <table class="table table-hover align-middle mb-0">
             <thead class="bg-light">
               <tr>

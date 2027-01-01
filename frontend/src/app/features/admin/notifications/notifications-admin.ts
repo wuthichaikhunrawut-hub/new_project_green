@@ -9,11 +9,13 @@ import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-di
 
 type TargetType = 'ALL_SYSTEM' | 'ALL_ORG' | 'SPECIFIC_USER';
 
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
+
 @Component({
   selector: 'app-notifications-admin',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ThaiDatePipe],
   templateUrl: './notifications-admin.html',
   styleUrls: ['./notifications-admin.css'],
 })

@@ -6,12 +6,13 @@ import { ToastService } from '../../../core/services/toast.service';
 import { buildCsvRow } from '../../../core/utils/csv-export';
 import { SkeletonTableComponent } from '../../../shared/components/ui/skeleton-table';
 import { EmptyStateComponent } from '../../../shared/components/ui/empty-state';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, SkeletonTableComponent, EmptyStateComponent],
+  imports: [CommonModule, FormsModule, SkeletonTableComponent, EmptyStateComponent, ThaiDatePipe],
   providers: [DatePipe],
   templateUrl: './audit-logs.html',
   styleUrls: ['./audit-logs.css'],
@@ -133,5 +134,24 @@ export class AdminAuditLogsComponent implements OnInit {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     this.toast.success(`ส่งออก ${this.filteredLogs.length} รายการเป็นไฟล์ CSV เรียบร้อยแล้ว`);
+  }
+
+  getActionLabel(action?: string | null): string {
+    const key = String(action || '').trim().toUpperCase();
+    const map: Record<string, string> = {
+      APPROVED: 'อนุมัติแล้ว',
+      SCORED: 'ให้คะแนนแล้ว',
+      SUBMITTED: 'ส่งคำขอแล้ว',
+      REJECTED: 'ไม่ผ่านการประเมิน',
+      REVISION_REQUESTED: 'ส่งกลับแก้ไข',
+      PENDING: 'รอดำเนินการ',
+      IN_PROGRESS: 'กำลังตรวจสอบ',
+      IN_REVIEW: 'กำลังตรวจสอบ',
+      CREATED: 'สร้างรายการ',
+      UPDATED: 'อัปเดตข้อมูล',
+      DELETED: 'ลบรายการ',
+      LOGIN: 'เข้าสู่ระบบ',
+    };
+    return map[key] || action || '-';
   }
 }

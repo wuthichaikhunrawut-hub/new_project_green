@@ -95,16 +95,16 @@
                 <tr>
                   <td class="px-4 py-3 text-muted small text-nowrap">
                     <i class="fa-regular fa-clock me-1"></i>
-                    {{ log.created_at | date: 'dd/MM/yyyy HH:mm:ss' }}
+                    {{ log.created_at | thaiDate: 'datetime' }}
                   </td>
                   <td class="px-4 py-3 fw-semibold text-slate-800">
-                    {{ log.user ? log.user.username || log.user.email : 'System' }}
-                    @if (log.user?.email) {
+                    {{ log.user ? log.user.username || log.user.email : 'ระบบ' }}
+                    @if (log.user?.email && log.user?.username && log.user?.username !== log.user?.email) {
                       <div class="small text-muted fw-normal">{{ log.user?.email }}</div>
                     }
                   </td>
                   <td class="px-4 py-3">
-                    <span class="badge bg-light text-dark border">{{ log.action }}</span>
+                    <span class="badge bg-light text-dark border">{{ getActionLabel(log.action) }}</span>
                   </td>
                   <td class="px-4 py-3 text-muted">
                     {{ log.comment }}
@@ -134,7 +134,7 @@
             <span>รายการต่อหน้า | ทั้งหมด {{ filteredLogs.length }} รายการ</span>
           </div>
 
-          <nav aria-label="Audit logs pagination">
+          <nav aria-label="แบ่งหน้าประวัติการใช้งานระบบ">
             <ul class="pagination pagination-sm mb-0 gap-1">
               <li class="page-item" [class.disabled]="currentPage === 1">
                 <button

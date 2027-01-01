@@ -9,11 +9,13 @@ import { ToastService } from '../../../core/services/toast.service';
 import { buildCsvRow } from '../../../core/utils/csv-export';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
+
 @Component({
   selector: 'app-admin-invoices',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, DatePipe, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ThaiDatePipe],
   templateUrl: './invoices.html',
   styleUrls: ['./invoices.css'],
 })

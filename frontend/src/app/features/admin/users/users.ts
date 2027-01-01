@@ -10,12 +10,13 @@ import { AuthService } from '../../../core/services/auth.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmDialogComponent } from '../../../shared/components/ui/confirm-dialog';
 import { ModalComponent } from '../../../shared/components/ui/modal';
+import { ThaiDatePipe } from '../../../shared/pipes/thai-date-pipe';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, ConfirmDialogComponent, ModalComponent, ThaiDatePipe],
   templateUrl: './users.html',
   styleUrls: ['./users.css'],
 })
@@ -688,8 +689,11 @@ export class AdminUsersComponent implements OnInit {
       case 'EMPLOYEE':
       case 'USER':
         return 'พนักงานองค์กร';
+      case 'UNASSIGNED':
+      case '':
+        return 'ยังไม่กำหนดสิทธิ์';
       default:
-        return String(role || '-');
+        return String(role || 'ยังไม่กำหนดสิทธิ์');
     }
   }
 

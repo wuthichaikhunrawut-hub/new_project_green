@@ -406,8 +406,8 @@
             <tbody>
               @for (item of paginatedAnnouncementsHistory; track item.id) {
                 <tr>
-                  <td class="ps-4 text-muted small">
-                    {{ item.created_at | date: 'dd/MM/yyyy HH:mm' }}
+                  <td class="ps-4 text-muted small text-nowrap">
+                    {{ item.created_at | thaiDate: 'datetime' }}
                   </td>
                   <td>
                     <span
