@@ -343,21 +343,6 @@
                     [(ngModel)]="selectedPlan.price_per_month"
                   />
                 </div>
-                @if ((selectedPlan.price_per_month || 0) > 0) {
-                  <div class="mb-3">
-                    <label class="input-label">Stripe Price ID</label>
-                    <input
-                      type="text"
-                      class="premium-input font-monospace"
-                      placeholder="price_..."
-                      [(ngModel)]="selectedPlan.stripe_price_id"
-                    />
-                    <div class="form-text">
-                      ต้องตรงกับ Price แบบ recurring ใน Stripe;
-                      แพ็กเกจเสียเงินจะสมัครไม่ได้หากเว้นว่าง
-                    </div>
-                  </div>
-                }
                 <div class="mb-3">
                   <label class="input-label">ป้ายกำกับ</label>
                   <select class="premium-input form-select" [(ngModel)]="selectedPlan.badge">

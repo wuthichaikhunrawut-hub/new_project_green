@@ -1,45 +1,15 @@
 <div class="container-fluid p-4 animate-in fab-safe-bottom">
   <!-- ══ PAGE HEADER (Shared) ══ -->
   <app-page-header title="ประวัติการประเมิน" subtitle="คำขอที่ดำเนินการเสร็จสิ้นแล้ว">
-    <div class="dropdown-anchor">
-      <button
-        type="button"
-        class="btn btn-sm btn-outline-secondary rounded-pill px-3"
-        (click)="toggleExportMenu($event)"
-        [disabled]="total === 0 || isLoading"
-        aria-haspopup="menu"
-        [attr.aria-expanded]="exportMenuOpen"
-      >
-        <i class="fa-solid fa-download me-1" aria-hidden="true"></i>
-        ส่งออก
-        <i class="fa-solid fa-chevron-down ms-1" aria-hidden="true"></i>
-      </button>
-
-      @if (exportMenuOpen) {
-        <div class="dropdown-menu-panel" role="menu" (click)="$event.stopPropagation()">
-          <button
-            type="button"
-            class="menu-item-btn"
-            role="menuitem"
-            (click)="exportCsv()"
-            [disabled]="isDownloadingCsv"
-          >
-            <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
-            <span>{{ isDownloadingCsv ? 'กำลังส่งออก CSV...' : 'ส่งออกเป็น CSV' }}</span>
-          </button>
-          <button
-            type="button"
-            class="menu-item-btn"
-            role="menuitem"
-            (click)="exportPdf()"
-            [disabled]="isDownloadingPdf"
-          >
-            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-            <span>{{ isDownloadingPdf ? 'กำลังสร้าง PDF...' : 'ส่งออกเป็น PDF' }}</span>
-          </button>
-        </div>
-      }
-    </div>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+      (click)="exportPdf()"
+      [disabled]="total === 0 || isLoading || isDownloadingPdf"
+    >
+      <i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>
+      {{ isDownloadingPdf ? 'กำลังสร้าง PDF...' : 'ส่งออกเป็น PDF' }}
+    </button>
 
     <button
       type="button"

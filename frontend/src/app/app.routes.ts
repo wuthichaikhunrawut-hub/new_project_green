@@ -312,7 +312,7 @@ export const routes: Routes = [
           import('./features/org-admin/quota-usage/quota-usage').then((m) => m.QuotaUsageComponent),
         title: 'การใช้งานโควตา - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['ORG_ADMIN', 'SYSTEM_ADMIN', 'EXECUTIVE'] },
+        data: { roles: ['ORG_ADMIN', 'SYSTEM_ADMIN'] },
       },
       // FR-30..32: /executive/* also for ORG_ADMIN (agreement item 10; ExecutiveResource already allows it) — T-12
       {
@@ -396,13 +396,13 @@ export const routes: Routes = [
           import('./features/subscription/subscription').then((m) => m.SubscriptionComponent),
         title: 'แพ็กเกจและการเงิน - GreenSync',
         canActivate: [RoleGuard],
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
         path: 'subscription/billing',
         redirectTo: 'subscription',
         pathMatch: 'full',
-        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EXECUTIVE'] },
+        data: { roles: ['SYSTEM_ADMIN', 'ORG_ADMIN'] },
       },
       {
         path: 'notifications',

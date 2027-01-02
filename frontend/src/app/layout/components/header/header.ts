@@ -72,7 +72,7 @@ export class HeaderComponent implements OnInit {
   });
 
   readonly canOpenQuotaPage = computed<boolean>(() =>
-    ['ORG_ADMIN', 'EXECUTIVE'].includes(this.roleKey()),
+    ['ORG_ADMIN'].includes(this.roleKey()),
   );
 
   readonly showAiQuota = computed<boolean>(
@@ -141,7 +141,7 @@ export class HeaderComponent implements OnInit {
   }
 
   private fetchAiQuota(): void {
-    if (!['ORG_ADMIN', 'EXECUTIVE'].includes(this.roleKey())) {
+    if (!['ORG_ADMIN'].includes(this.roleKey())) {
       this.aiQuotaUsed.set(null);
       this.aiQuotaLimit.set(null);
       return;

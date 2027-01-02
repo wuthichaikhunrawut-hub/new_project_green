@@ -49,12 +49,6 @@ export class AdminUsersComponent implements OnInit {
   pageSize = 10;
   pageSizeOptions = [10, 20, 50];
 
-  // For Bulk Import Modal
-  showImportModal = false;
-  importOrgId: number | null = null;
-  importFile: File | null = null;
-  isImporting = false;
-
   get countByRole() {
     return {
       all: this.users.length,
@@ -492,62 +486,6 @@ export class AdminUsersComponent implements OnInit {
   getPageNumbers(): number[] {
     const total = this.totalPages();
     return Array.from({ length: total }, (_, i) => i + 1);
-  }
-
-  openImportModal() {
-    this.importOrgId = this.isOrgAdmin ? this.currentOrgId : null;
-    this.importFile = null;
-    this.showImportModal = true;
-  }
-
-  closeImportModal() {
-    this.showImportModal = false;
-    this.importFile = null;
-  }
-
-  onImportFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    this.importFile = input.files && input.files.length > 0 ? input.files[0] : null;
-  }
-
-  downloadSampleCsv() {
-    const sample = '\uFEFFemail,firstName,lastName,phone\nemployee1@company.com,สมชาย,ใจดี,0812345678\n';
-    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'users_import_template.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  submitBulkImport() {
-    if (!this.importFile) {
-      this.toast.error('กรุณาเลือกไฟล์ CSV');
-      return;
-    }
-    if (this.isSystemAdmin && !this.importOrgId) {
-      this.toast.error('กรุณาเลือกองค์กรปลายทางก่อนนำเข้าข้อมูล');
-      return;
-    }
-    this.isImporting = true;
-    this.usersService.bulkImportUsers(this.importFile, this.importOrgId).subscribe({
-      next: (res) => {
-        this.toast.success(`นำเข้าผู้ใช้งานสำเร็จ ${res.count} รายการ`);
-        this.isImporting = false;
-        this.closeImportModal();
-        this.loadUsers();
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('Failed to bulk import users:', err);
-        this.toast.error(
-          'นำเข้าผู้ใช้งานไม่สำเร็จ: ' + (err.error?.message || err.message || 'เกิดข้อผิดพลาด'),
-        );
-        this.isImporting = false;
-        this.cdr.detectChanges();
-      },
-    });
   }
 
   filteredUsers(): User[] {

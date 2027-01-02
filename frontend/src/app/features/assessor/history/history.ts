@@ -68,7 +68,6 @@ export class AssessorHistoryComponent implements OnInit {
   isLoading = true;
   loadError = false;
   isDownloadingPdf = false;
-  isDownloadingCsv = false;
 
   // Dropdown menus
   exportMenuOpen = false;
@@ -303,39 +302,6 @@ export class AssessorHistoryComponent implements OnInit {
       .subscribe({
         next: (blob) => openPdfBlob(blob),
         error: () => this.toast.error('สร้างรายงาน PDF ไม่สำเร็จ'),
-      });
-  }
-
-  exportCsv(): void {
-    this.exportMenuOpen = false;
-    if (this.isDownloadingCsv || this.total === 0) return;
-    this.isDownloadingCsv = true;
-    this.cdr.detectChanges();
-    this.assessorService
-      .exportHistoryCsv({
-        search: this.searchTerm.trim() || undefined,
-        status: this.statusFilter || undefined,
-        year: this.yearFilter || undefined,
-        sort: this.sortBy,
-      })
-      .pipe(
-        timeout(15000),
-        finalize(() => {
-          this.isDownloadingCsv = false;
-          this.cdr.detectChanges();
-        }),
-      )
-      .subscribe({
-        next: (blob) => {
-          if (typeof document === 'undefined' || typeof URL === 'undefined') return;
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `assessor-history-${new Date().toISOString().slice(0, 10)}.csv`;
-          a.click();
-          URL.revokeObjectURL(url);
-        },
-        error: () => this.toast.error('ส่งออกไฟล์ CSV ไม่สำเร็จ'),
       });
   }
 

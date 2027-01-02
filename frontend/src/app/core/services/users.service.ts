@@ -38,22 +38,6 @@ export class UsersService {
     return this.http.get<User[]>(this.apiUrl, { headers: this.getHeaders(), params: httpParams });
   }
 
-  bulkImportUsers(
-    file: File,
-    orgId?: number | null,
-  ): Observable<{ success: boolean; count: number }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (orgId !== null && orgId !== undefined) {
-      formData.append('orgId', String(orgId));
-    }
-    return this.http.post<{ success: boolean; count: number }>(
-      `${this.apiUrl}/bulk-import`,
-      formData,
-      { headers: this.getHeaders() },
-    );
-  }
-
   getRoles(): Observable<Role[]> {
     return this.http.get<Role[]>(`${this.apiUrl}/roles`, { headers: this.getHeaders() });
   }

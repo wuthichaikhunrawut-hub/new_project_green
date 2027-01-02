@@ -15,9 +15,6 @@
         <button type="button" class="btn btn-outline-secondary shadow-sm rounded-pill px-4" (click)="exportToCSV()">
           <i class="fa-solid fa-file-export me-2"></i> ส่งออก CSV
         </button>
-        <button type="button" class="btn btn-outline-success shadow-sm rounded-pill px-4" (click)="openImportModal()">
-          <i class="fa-solid fa-file-import me-2"></i> นำเข้า CSV
-        </button>
       }
       <button type="button" class="btn btn-primary shadow-sm rounded-pill px-4" (click)="openEditModal()">
         <i class="fa-solid fa-user-plus me-2"></i> เพิ่มผู้ใช้งานใหม่
@@ -528,77 +525,6 @@
   (confirm)="confirmDiscardUserChanges()"
   (cancel)="showDiscardUserConfirm = false"
 />
-
-<!-- Bulk Import CSV Modal -->
-@if (showImportModal) {
-  <app-modal
-    [open]="showImportModal"
-    title="นำเข้าผู้ใช้งานจากไฟล์ CSV"
-    subtitle="สร้างบัญชีพนักงานจำนวนมากเข้าสู่องค์กรที่เลือก"
-    maxWidth="lg"
-    (close)="closeImportModal()"
-  >
-    <i modal-icon class="fa-solid fa-file-import text-emerald-600"></i>
-
-    <div class="mb-3">
-      <div class="alert alert-light border rounded-3 small mb-3">
-        <div class="fw-bold mb-1">รูปแบบไฟล์ CSV ที่รองรับ</div>
-        <div>คอลัมน์เรียงตามลำดับ: <code>email,firstName,lastName,phone</code> (มีหัวตารางในแถวแรก)</div>
-        <div class="mt-2">
-          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" (click)="downloadSampleCsv()">
-            <i class="fa-solid fa-download me-1"></i> ดาวน์โหลดไฟล์ตัวอย่าง CSV
-          </button>
-        </div>
-      </div>
-
-      @if (isSystemAdmin) {
-        <div class="mb-3">
-          <label class="form-label text-muted small fw-bold">
-            องค์กรปลายทาง <span class="text-danger">*</span>
-          </label>
-          <select class="form-select rounded-3" [(ngModel)]="importOrgId">
-            <option [ngValue]="null" disabled>-- เลือกองค์กร --</option>
-            @for (org of organizations; track org.id) {
-              <option [ngValue]="org.id">{{ org.name }}</option>
-            }
-          </select>
-        </div>
-      }
-
-      <div>
-        <label class="form-label text-muted small fw-bold">
-          เลือกไฟล์ CSV <span class="text-danger">*</span>
-        </label>
-        <input
-          type="file"
-          class="form-control rounded-3"
-          accept=".csv,text/csv"
-          (change)="onImportFileSelected($event)"
-        />
-      </div>
-    </div>
-
-    <div modal-footer class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-      <button
-        type="button"
-        class="btn btn-light rounded-pill px-4 fw-bold"
-        (click)="closeImportModal()"
-        [disabled]="isImporting"
-      >
-        ยกเลิก
-      </button>
-      <button
-        type="button"
-        class="btn btn-primary rounded-pill px-4 fw-bold"
-        (click)="submitBulkImport()"
-        [disabled]="isImporting || !importFile || (isSystemAdmin && !importOrgId)"
-      >
-        <i class="fa-solid fa-upload me-2"></i>
-        {{ isImporting ? 'กำลังนำเข้า...' : 'นำเข้าผู้ใช้งาน' }}
-      </button>
-    </div>
-  </app-modal>
-}
 
 <!-- Suspend Confirm Modal -->
 <app-confirm-dialog

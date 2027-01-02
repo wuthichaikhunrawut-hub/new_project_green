@@ -106,27 +106,6 @@ export class AssessorService {
     });
   }
 
-  exportHistoryCsv(query: {
-    search?: string;
-    status?: string;
-    year?: string | number;
-    sort?: string;
-  }): Observable<Blob> {
-    let params = new HttpParams();
-    if (query.search) params = params.set('search', query.search);
-    if (query.status) params = params.set('status', query.status);
-    if (query.year !== undefined && query.year !== null && String(query.year) !== '') {
-      params = params.set('year', String(query.year));
-    }
-    if (query.sort) params = params.set('sort', query.sort);
-
-    return this.http.get(`${this.apiUrl}/history/export-csv`, {
-      headers: this.getHeaders(),
-      params,
-      responseType: 'blob',
-    });
-  }
-
   getCarbonSummary(orgId: number): Observable<OrgCarbonSummary> {
     return this.http.get<OrgCarbonSummary>(`${this.apiUrl}/organizations/${orgId}/carbon-summary`, {
       headers: this.getHeaders(),

@@ -12,7 +12,7 @@
 | **Frontend** | Angular 21 (SSR + Express 5), TypeScript 5.9 | Tailwind CSS v4, ApexCharts, jsPDF, html2canvas, QRCode, Cobe |
 | **Frontend Test** | Vitest (Unit) + Playwright (E2E) | `npm test`, `npm run test:e2e`, `npm run typecheck` |
 | **Backend** | Java 21 + Quarkus 3.40.1 (Maven `./mvnw.cmd`) | REST Jackson, Hibernate ORM Panache, Validator, Lombok, SmallRye OpenAPI |
-| **Database** | PostgreSQL (`127.0.0.1:5433/greenoffice`) | Flyway Migration (`V1`–`V10`), Hibernate `schema-management.strategy: validate` |
+| **Database** | PostgreSQL (`127.0.0.1:5433/greenoffice`) | Flyway Migration (`V1`–`V11`), Hibernate `schema-management.strategy: validate` |
 | **Auth & Security** | JWT (`jjwt 0.13.0`) + Quarkus Security | Role-based Access Control (`SYSTEM_ADMIN`, `ASSESSOR`, `ORG_ADMIN`, `EXECUTIVE`, `EMPLOYEE`) |
 | **File Storage** | **Local Disk Storage** | เก็บไฟล์ที่ `backend/uploads/{avatars,certificates,evidence,general,reports}` เสิร์ฟผ่าน `/uploads/local/...` |
 | **PDF / Reports** | JasperReports 7.0.8 | เทมเพลต `.jrxml`/`.jasper` ใน `backend/src/main/resources/reports/` (ฟอนต์ Sarabun) |
@@ -26,7 +26,7 @@
 
 | ของเดิมที่เลิกใช้ | สถานะ | สิ่งที่ใช้แทนในปัจจุบัน | กฎห้ามสำหรับ AI |
 | :--- | :--- | :--- | :--- |
-| **Stripe** | เลิกใช้แล้ว (Removed) | ระบบจัดการแพ็กเกจ/ใบแจ้งหนี้ภายในฐานข้อมูล (ไม่มี Stripe SDK ใน `pom.xml`) | **ห้าม** เพิ่ม Stripe SDK, Checkout, Webhook, หรือแนะนำให้ตั้งค่า Stripe (แม้จะมีคอลัมน์ `stripe_*` หรือ `@stripe/stripe-js` ค้างเป็น legacy) |
+| **Stripe** | เลิกใช้แล้ว (Removed ใน `V11`) | ระบบจัดการแพ็กเกจ/ใบแจ้งหนี้ผ่าน PromptPay QR และแนบสลิป (ลบคอลัมน์ `stripe_*` แล้วใน `V11`) | **ห้าม** เพิ่ม Stripe SDK, Checkout, Webhook, หรือแนะนำให้ตั้งค่า Stripe |
 | **Supabase** | เลิกใช้แล้ว (Removed) | Local Disk Storage (`backend/uploads/`) + Local/Docker PostgreSQL | **ห้าม** ใช้ Supabase Storage, Supabase Auth, หรือให้ใส่ค่า `SUPABASE_*` (แม้จะมีคลาส legacy `SupabaseStorageService.java` ค้างอยู่) |
 | **ตาราง `organization_units`** | ลบแล้วใน `V10` | ผูกข้อมูลกับ `organizations` โดยตรง | **ห้าม** อ้างอิงหรือสร้าง query ที่เรียกตาราง `organization_units` |
 | **Role `USER`** | รวมเข้ากับ `EMPLOYEE` แล้วใน `V2` | ใช้ `EMPLOYEE` แทน | **ห้าม** สร้างเงื่อนไขแยกสิทธิ์ `USER` ใหม่ ให้ใช้ `EMPLOYEE` |
@@ -77,7 +77,7 @@ ALL-ROLES/
 | **Shared (ทุก Role ที่ล็อกอิน)** | `/ai-assistant` (GreenBot), `/notifications`, `/requests` (ติดตามผลประเมิน), `/support` *(ยกเว้น System Admin)* |
 | **EMPLOYEE** | `/dashboard`, `/carbon/logs`, `/ai-scan`, `/assessment`, `/green-office/evidence` |
 | **ORG_ADMIN** | สิทธิ์ของ Employee + `/assessment/category/:id`, `/org/profile`, `/org-admin/revision-center`, `/org-admin/quota-usage`, `/requests/create`, `/admin/users`, `/subscription`, `/subscription/billing`, `/assessor/report/:id` |
-| **EXECUTIVE** | `/dashboard`, `/executive/dashboard`, `/executive/goal-setting`, `/executive/audit-summary`, `/assessment/category/:id`, `/org/profile`, `/org-admin/quota-usage`, `/subscription`, `/subscription/billing`, `/assessor/report/:id` |
+| **EXECUTIVE** | `/dashboard`, `/executive/dashboard`, `/executive/goal-setting`, `/executive/audit-summary`, `/assessment/category/:id`, `/org/profile`, `/assessor/report/:id` |
 | **ASSESSOR** | `/assessor/dashboard`, `/assessor/assignments`, `/assessor/calendar`, `/assessor/evidence/:id`, `/assessor/decide/:id`, `/assessor/report/:id`, `/assessor/history`, `/assessor/notifications`, `/assessor/profile`, `/requests/evaluate/:id`, `/assessor-admin/dashboard` |
 | **SYSTEM_ADMIN** | `/admin/dashboard`, `/admin/users`, `/admin/organizations`, `/admin/assessors`, `/admin/criteria`, `/admin/emission-factors`, `/admin/subscriptions`, `/admin/invoices`, `/admin/notifications`, `/admin/audit-logs`, `/admin/settings` (+ เข้าดูหน้าประเมิน/รายงานได้ทั้งหมด) |
 
