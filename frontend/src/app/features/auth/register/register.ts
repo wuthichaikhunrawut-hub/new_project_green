@@ -15,6 +15,11 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, AuthResponse } from '../../../core/services/auth.service';
 import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
+import {
+  PasswordStrength,
+  passwordPolicyViolation,
+  passwordStrength,
+} from '../../../core/utils/password-policy';
 
 interface IndustryOption {
   value: string;
@@ -124,18 +129,8 @@ export class RegisterComponent implements OnInit, OnDestroy {
     return Math.max(0, emp * 0.42 + area * factor);
   }
 
-  get passwordStrength(): { score: number; label: string; level: 'weak' | 'medium' | 'strong' } {
-    const pw = this.userData.password || '';
-    if (!pw) return { score: 0, label: '', level: 'weak' };
-    let score = 0;
-    if (pw.length >= 6) score++;
-    if (pw.length >= 10) score++;
-    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
-    if (/[0-9]/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
-
-    if (score <= 1) return { score: 25, label: 'อ่อน — แนะนำเพิ่มความยาวและตัวเลข', level: 'weak' };
-    if (score <= 3) return { score: 65, label: 'ปานกลาง — ใช้งานได้ปลอดภัย', level: 'medium' };
-    return { score: 100, label: 'แข็งแกร่ง — ปลอดภัยระดับองค์กร', level: 'strong' };
+  get passwordStrength(): PasswordStrength {
+    return passwordStrength(this.userData.password);
   }
 
   get passwordsMatch(): boolean {
@@ -350,8 +345,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errors['email'] = 'กรุณาระบุอีเมลที่ถูกต้อง';
     }
-    if ((this.userData.password || '').length < 6) {
-      errors['password'] = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+    const passwordError = passwordPolicyViolation(this.userData.password);
+    if (passwordError) {
+      errors['password'] = passwordError;
     }
     if (this.userData.password !== this.userData.confirmPassword) {
       errors['confirmPassword'] = 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน';

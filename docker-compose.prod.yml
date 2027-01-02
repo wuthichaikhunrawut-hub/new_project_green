@@ -6,7 +6,8 @@ services:
       dockerfile: Dockerfile
     restart: always
     ports:
-      - "3001:8080"
+      # ผูกเฉพาะ 127.0.0.1 — ภายนอกต้องเข้าผ่าน Cloudflare Tunnel (greensync-frontend-frontend-1:8080 ใน green_sync_network) เท่านั้น
+      - "127.0.0.1:3001:8080"
     environment:
       - NODE_ENV=production
     networks:

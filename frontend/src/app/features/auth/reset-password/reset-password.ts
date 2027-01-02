@@ -4,6 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { BrandLogoComponent } from '../../../shared/components/ui/brand-logo/brand-logo';
+import {
+  PasswordChecks,
+  passwordChecks,
+  passwordPolicyViolation,
+} from '../../../core/utils/password-policy';
 
 @Component({
   selector: 'app-reset-password',
@@ -40,15 +45,20 @@ export class ResetPasswordComponent implements OnInit {
     return this.newPassword === this.confirmPassword && this.confirmPassword.length > 0;
   }
 
-  get passwordMinLength(): boolean {
-    return this.newPassword.length >= 6;
+  get passwordChecks(): PasswordChecks {
+    return passwordChecks(this.newPassword);
+  }
+
+  get passwordValid(): boolean {
+    return passwordPolicyViolation(this.newPassword) === null;
   }
 
   onSubmit() {
     this.errorMessage = '';
 
-    if (!this.passwordMinLength) {
-      this.errorMessage = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+    const passwordError = passwordPolicyViolation(this.newPassword);
+    if (passwordError) {
+      this.errorMessage = passwordError;
       return;
     }
 

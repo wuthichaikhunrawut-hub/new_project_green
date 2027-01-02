@@ -2,6 +2,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { buildCsvRow } from '../../../core/utils/csv-export';
+import { passwordPolicyViolation } from '../../../core/utils/password-policy';
 import { FormsModule } from '@angular/forms';
 import { UsersService, Role } from '../../../core/services/users.service';
 import { User } from '../../../core/models/user.model';
@@ -297,6 +298,14 @@ export class AdminUsersComponent implements OnInit {
       return;
     }
 
+    if (this.selectedUser.password) {
+      const passwordError = passwordPolicyViolation(this.selectedUser.password);
+      if (passwordError) {
+        this.toast.error(passwordError);
+        return;
+      }
+    }
+
     this.isSaving = true;
 
     const payload: any = {
@@ -419,8 +428,9 @@ export class AdminUsersComponent implements OnInit {
   confirmResetPassword() {
     if (!this.userToResetPass) return;
     const trimmedPassword = this.newPasswordInput.trim();
-    if (trimmedPassword.length < 6) {
-      this.toast.error('กรุณากรอกรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร');
+    const passwordError = passwordPolicyViolation(trimmedPassword);
+    if (passwordError) {
+      this.toast.error(passwordError);
       return;
     }
     this.isSaving = true;
